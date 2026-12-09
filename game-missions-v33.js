@@ -1518,10 +1518,9 @@ function cornerStatus(message){
 }
 function cornerButtons(){
  cornerKick.disabled=cornerPhase!=="ready";
- cornerHead.hidden=cornerPhase!=="cross";
- cornerVolley.hidden=cornerPhase!=="cross";
- cornerHead.disabled=cornerPhase!=="cross";
- cornerVolley.disabled=cornerPhase!=="cross";
+ const available=cornerPhase==="cross"&&cornerCross&&performance.now()-cornerCross.begin>=cornerCross.duration*.55;
+ cornerHead.hidden=!available;cornerVolley.hidden=!available;
+ cornerHead.disabled=!available;cornerVolley.disabled=!available;
 }
 function drawCornerPlayer(action="",progress=0){
  const x=attacker.x,y=attacker.y;
@@ -1579,6 +1578,13 @@ function drawCornerPlayer(action="",progress=0){
  c.restore();
 }
 function drawCorner(now=performance.now()){
+ cc.save();
+ const cameraT=cornerPhase==="cross"?clamp((now-cornerCross.begin)/cornerCross.duration,0,1):cornerPhase==="ready"?0:1;
+ const cameraBlend=smooth(clamp(cameraT/.78,0,1));
+ const cameraZoom=mix(1.65,1,cameraBlend);
+ const cameraX=mix(245,410,cameraBlend),cameraY=mix(350,255,cameraBlend);
+ cc.fillStyle="#193d29";cc.fillRect(0,0,W,H);
+ cc.translate(W/2,H/2);cc.scale(cameraZoom,cameraZoom);cc.translate(-cameraX,-cameraY);
  cc.drawImage(background,0,0);
  cc.save();cc.strokeStyle="#fff";cc.lineWidth=3;cc.beginPath();cc.moveTo(70,365);cc.lineTo(70,445);cc.lineTo(220,445);cc.moveTo(70,403);cc.arc(70,445,42,-Math.PI/2,0);cc.stroke();cc.fillStyle="#f4d34b";cc.fillRect(67,385,4,60);polygon(cc,[[71,385],[98,395],[71,405]],"#e84949");cc.restore();
  const flight=cornerPhase==="cross"&&cornerCross;
@@ -1609,6 +1615,7 @@ function drawCorner(now=performance.now()){
   cc.beginPath();cc.moveTo(cornerAim.x-25,cornerAim.y);cc.lineTo(cornerAim.x+25,cornerAim.y);cc.moveTo(cornerAim.x,cornerAim.y-25);cc.lineTo(cornerAim.x,cornerAim.y+25);cc.stroke();cc.restore();
  }else if(cornerPhase==="receive"){bx=attacker.x;by=attacker.y-43;r=12;}
  drawBall(cc,bx,by,r,now/75,balls.get(profile.selected)||balls.get("classic"));
+ cc.restore();
  if(cornerShots===4&&cornerPhase!=="done"){
   cc.save();cc.fillStyle="#fff0a8";cc.font="bold 26px system-ui";cc.textAlign="center";cc.fillText("🔥 KRİTİK SON KORNER",410,50);cc.restore();
  }
@@ -1636,8 +1643,8 @@ cornerCanvas.addEventListener("pointerdown",event=>{
  if(cornerPhase!=="ready")return;
  const rect=cornerCanvas.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);
  const left=(rect.width-W*scale)/2,top=(rect.height-H*scale)/2;
- cornerAim={x:clamp((event.clientX-rect.left-left)/scale,goal.left-15,goal.right+15),
- y:clamp((event.clientY-rect.top-top)/scale,goal.top-15,goal.bottom+15)};
+ cornerAim={x:clamp(((event.clientX-rect.left-left)/scale-W/2)/1.65+245,goal.left-15,goal.right+15),
+ y:clamp(((event.clientY-rect.top-top)/scale-H/2)/1.65+350,goal.top-15,goal.bottom+15)};
  drawCorner();
 });
 cornerKick.addEventListener("click",()=>{
@@ -1645,9 +1652,11 @@ cornerKick.addEventListener("click",()=>{
  cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
  if(cornerShots===4)commentary("Son korner! Kritik an!");
  cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna basılı tut.");
- cornerCross={begin:performance.now(),duration:mix(2900,2100,(cornerPower-20)/80)};
+ cornerCross={begin:performance.now(),duration:mix(4200,3500,(cornerPower-20)/80)};
  function crossFrame(now){
   if(!cornerDialog.open){cornerFrame=null;return;}
+  cornerButtons();
+  if(now-cornerCross.begin>=cornerCross.duration*.55)cornerStatus("Top yaklaşıyor! KAFA veya VOLE tuşuna basılı tut.");
   drawCorner(now);
   if(cornerPhase!=="cross"){cornerFrame=null;return;}
   if(now-cornerCross.begin>=cornerCross.duration){
