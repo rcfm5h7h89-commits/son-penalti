@@ -1226,7 +1226,7 @@ for(const name of ["pointercancel","lostpointercapture"]) {
 
 const vectors={ArrowLeft:[-26,0],ArrowRight:[26,0],ArrowUp:[0,-19],ArrowDown:[0,19]};
 window.addEventListener("keydown",event=>{
-  if(shop.open||matchDialog.open||event.altKey||event.metaKey||event.ctrlKey) return;
+  if(shop.open||matchDialog.open||get("cornerDialog").open||get("freeDialog").open||event.altKey||event.metaKey||event.ctrlKey) return;
   if(Object.hasOwn(vectors,event.key)&&state==="ready"&&event.target!==powerInput) {
     event.preventDefault();
     const [dx,dy]=vectors[event.key];
@@ -1518,6 +1518,8 @@ function cornerStatus(message){
 }
 function cornerButtons(){
  cornerKick.disabled=cornerPhase!=="ready";
+ cornerHead.hidden=cornerPhase!=="cross";
+ cornerVolley.hidden=cornerPhase!=="cross";
  cornerHead.disabled=cornerPhase!=="cross";
  cornerVolley.disabled=cornerPhase!=="cross";
 }
@@ -1626,7 +1628,7 @@ function startCorner(){
 }
 get("openCorner").addEventListener("click",startCorner);
 get("cornerRestart").addEventListener("click",()=>{cornerDialog.close();startCorner();});
-cornerDialog.addEventListener("close",()=>{stopCornerFrame();cornerPhase="ready";});
+cornerDialog.addEventListener("close",()=>{if(cornerDialog.open)return;stopCornerFrame();cornerPhase="ready";cornerHeld=null;});
 get("cornerPower").addEventListener("input",event=>{
  cornerPower=Number(event.target.value);get("cornerPowerText").textContent="%"+cornerPower;
 });
@@ -1643,7 +1645,7 @@ cornerKick.addEventListener("click",()=>{
  cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
  if(cornerShots===4)commentary("Son korner! Kritik an!");
  cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna basılı tut.");
- cornerCross={begin:performance.now(),duration:mix(1350,950,(cornerPower-20)/80)};
+ cornerCross={begin:performance.now(),duration:mix(2900,2100,(cornerPower-20)/80)};
  function crossFrame(now){
   if(!cornerDialog.open){cornerFrame=null;return;}
   drawCorner(now);
