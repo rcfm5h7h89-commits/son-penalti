@@ -1510,6 +1510,7 @@ const cornerDialog=get("cornerDialog"),cornerCanvas=get("cornerField"),cc=corner
 const cornerOrigin={x:85,y:440},attacker={x:410,y:327};
 let cornerShots=0,cornerGoals=0,cornerAim={x:410,y:188},cornerPower=68;
 let cornerPhase="ready",cornerFrame=null,cornerCross=null,cornerAction=null;
+let cornerHeld=null;
 const cornerHead=get("cornerHead"),cornerVolley=get("cornerVolley"),cornerKick=get("cornerKick");
 function cornerStatus(message){
  get("cornerScore").textContent="Gol: "+cornerGoals+" / "+cornerShots+" · Kalan: "+(5-cornerShots);
@@ -1517,8 +1518,8 @@ function cornerStatus(message){
 }
 function cornerButtons(){
  cornerKick.disabled=cornerPhase!=="ready";
- cornerHead.disabled=cornerPhase!=="receive";
- cornerVolley.disabled=cornerPhase!=="receive";
+ cornerHead.disabled=cornerPhase!=="cross";
+ cornerVolley.disabled=cornerPhase!=="cross";
 }
 function drawCornerPlayer(action="",progress=0){
  const x=attacker.x,y=attacker.y;
@@ -1577,11 +1578,12 @@ function drawCornerPlayer(action="",progress=0){
 }
 function drawCorner(now=performance.now()){
  cc.drawImage(background,0,0);
- cc.save();cc.strokeStyle="#ffffffaa";cc.lineWidth=3;cc.beginPath();cc.arc(70,445,42,-Math.PI/2,0);cc.stroke();cc.restore();
+ cc.save();cc.strokeStyle="#fff";cc.lineWidth=3;cc.beginPath();cc.moveTo(70,365);cc.lineTo(70,445);cc.lineTo(220,445);cc.moveTo(70,403);cc.arc(70,445,42,-Math.PI/2,0);cc.stroke();cc.fillStyle="#f4d34b";cc.fillRect(67,385,4,60);polygon(cc,[[71,385],[98,395],[71,405]],"#e84949");cc.restore();
  const flight=cornerPhase==="cross"&&cornerCross;
  const strike=cornerPhase==="strike"&&cornerAction;
  const keeperX=strike?mix(410,cornerAction.keeperX,smooth(clamp((cornerAction.t-.15)/.85,0,1))):410+Math.sin(now/600)*30;
  drawKeeper(keeperX,241,strike?clamp((cornerAction.keeperX-410)/100,-1,1):0,now/1000,cc);
+ cc.save();cc.translate(cornerOrigin.x-22,cornerOrigin.y-48);cc.scale(.58,.58);cc.translate(-attacker.x,-attacker.y);drawCornerPlayer(flight?"volley":"",flight?clamp((now-cornerCross.begin)/260,0,1):0);cc.restore();
  drawCornerPlayer(strike?cornerAction.type:"",strike?cornerAction.t:0);
  cc.save();cc.font="900 24px system-ui";cc.textAlign="center";cc.lineWidth=5;
  cc.strokeStyle="#0c2025";cc.fillStyle="#faffb3";
@@ -1593,6 +1595,7 @@ function drawCorner(now=performance.now()){
   bx=mix(cornerOrigin.x,attacker.x,t)+Math.sin(Math.PI*t)*95;
   by=mix(cornerOrigin.y,attacker.y-43,t)-Math.sin(Math.PI*t)*(80+cornerPower*.3);
   r=mix(22,12,t);
+ }else if(cornerPhase==="miss"){const t=clamp((now-cornerCross.missStart)/450,0,1);bx=attacker.x+190*t;by=attacker.y-43+95*t;r=12;
  }else if(strike){
   const t=cornerAction.t;
   bx=mix(attacker.x,cornerAction.x,t);
@@ -1615,9 +1618,9 @@ function drawCorner(now=performance.now()){
 function stopCornerFrame(){if(cornerFrame!==null){cancelAnimationFrame(cornerFrame);cornerFrame=null;}}
 function startCorner(){
  stopCornerFrame();cornerShots=0;cornerGoals=0;cornerAim={x:410,y:188};
- cornerPhase="ready";cornerCross=null;cornerAction=null;
+ cornerPhase="ready";cornerCross=null;cornerAction=null;cornerHeld=null;
  get("cornerOutcome").hidden=true;cornerButtons();
- cornerStatus("Önce orta aç, sonra gelen topa Kafa veya Vole ile vur!");
+ cornerStatus("Orta aç, top gelene kadar Kafa veya Vole tuşuna basılı tut!");
  if(!cornerDialog.open)cornerDialog.showModal();
  drawCorner();
 }
@@ -1637,18 +1640,20 @@ cornerCanvas.addEventListener("pointerdown",event=>{
 });
 cornerKick.addEventListener("click",()=>{
  if(cornerPhase!=="ready")return;
- cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
+ cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
  if(cornerShots===4)commentary("Son korner! Kritik an!");
- cornerStatus("🚩 Orta geliyor... Oyuncu topu alınca Kafa ve Vole açılacak.");
+ cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna basılı tut.");
  cornerCross={begin:performance.now(),duration:mix(1350,950,(cornerPower-20)/80)};
  function crossFrame(now){
   if(!cornerDialog.open){cornerFrame=null;return;}
   drawCorner(now);
   if(cornerPhase!=="cross"){cornerFrame=null;return;}
   if(now-cornerCross.begin>=cornerCross.duration){
-   cornerFrame=null;cornerPhase="receive";cornerButtons();
-   cornerStatus("⚽ Top oyuncuda! Şimdi KAFA veya VOLE tuşuna bas!");
-   drawCorner(now);
+   cornerFrame=null;cornerPhase="receive";
+   if(cornerHeld){const type=cornerHeld;cornerHeld=null;cornerFinish(type);}else{
+    cornerPhase="miss";cornerButtons();cornerStatus("Top oyuncuyu geçti!");
+    const start=now;function missFrame(t){if(!cornerDialog.open||cornerPhase!=="miss")return;drawCorner(t);if(t-start<450){cornerFrame=requestAnimationFrame(missFrame);}else{cornerFrame=null;cornerAction={label:"ISKALADIN!"};commentary("Oyuncu topu ıskaladı!");finishCorner(false,"ISKALADIN!");}}cornerCross.missStart=start;cornerFrame=requestAnimationFrame(missFrame);
+   }
   }else cornerFrame=requestAnimationFrame(crossFrame);
  }
  cornerFrame=requestAnimationFrame(crossFrame);
@@ -1699,8 +1704,15 @@ function cornerFinish(type){
  }
  cornerFrame=requestAnimationFrame(strikeFrame);
 }
-cornerHead.addEventListener("click",()=>cornerFinish("header"));
-cornerVolley.addEventListener("click",()=>cornerFinish("volley"));
+for(const [button,type] of [[cornerHead,"header"],[cornerVolley,"volley"]]){
+ button.style.touchAction="none";
+ button.addEventListener("pointerdown",event=>{if(cornerPhase!=="cross"||event.button!==0)return;event.preventDefault();button.setPointerCapture(event.pointerId);cornerHeld=type;});
+ for(const name of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(name,()=>{if(cornerHeld===type)cornerHeld=null;});
+ button.addEventListener("keydown",event=>{if(cornerPhase==="cross"&&(event.code==="Space"||event.code==="Enter")){event.preventDefault();cornerHeld=type;}});
+ button.addEventListener("keyup",event=>{if((event.code==="Space"||event.code==="Enter")&&cornerHeld===type){event.preventDefault();cornerHeld=null;}});
+ button.addEventListener("blur",()=>{if(cornerHeld===type)cornerHeld=null;});
+}
+window.addEventListener("blur",()=>{cornerHeld=null;});
 
 const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
