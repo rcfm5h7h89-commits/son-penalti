@@ -1581,8 +1581,8 @@ function drawCorner(now=performance.now()){
  cc.save();
  const cameraT=cornerPhase==="cross"?clamp((now-cornerCross.begin)/cornerCross.duration,0,1):cornerPhase==="ready"?0:1;
  const cameraBlend=smooth(clamp(cameraT/.78,0,1));
- const cameraZoom=mix(1.65,1,cameraBlend);
- const cameraX=mix(245,410,cameraBlend),cameraY=mix(350,255,cameraBlend);
+ const cameraZoom=mix(1.45,0.94,smooth(clamp((cameraT-.55)/.3,0,1)));
+ const followX=mix(cornerOrigin.x,410,cameraT)+Math.sin(Math.PI*cameraT)*95; const followY=mix(cornerOrigin.y,284,cameraT)-Math.sin(Math.PI*cameraT)*(80+cornerPower*.3); const wide=smooth(clamp((cameraT-.55)/.3,0,1)); const cameraX=mix(clamp(followX,230,590),410,wide),cameraY=mix(clamp(followY,175,335),255,wide);
  cc.fillStyle="#193d29";cc.fillRect(0,0,W,H);
  cc.translate(W/2,H/2);cc.scale(cameraZoom,cameraZoom);cc.translate(-cameraX,-cameraY);
  cc.drawImage(background,0,0);
@@ -1600,8 +1600,8 @@ function drawCorner(now=performance.now()){
  let bx=cornerOrigin.x,by=cornerOrigin.y,r=22;
  if(flight){
   const t=clamp((now-cornerCross.begin)/cornerCross.duration,0,1);
-  bx=mix(cornerOrigin.x,attacker.x,t)+Math.sin(Math.PI*t)*95;
-  by=mix(cornerOrigin.y,attacker.y-43,t)-Math.sin(Math.PI*t)*(80+cornerPower*.3);
+  bx=mix(cornerOrigin.x,410,t)+Math.sin(Math.PI*t)*95;
+  by=mix(cornerOrigin.y,284,t)-Math.sin(Math.PI*t)*(80+cornerPower*.3);
   r=mix(22,12,t);
  }else if(cornerPhase==="miss"){const t=clamp((now-cornerCross.missStart)/450,0,1);bx=attacker.x+190*t;by=attacker.y-43+95*t;r=12;
  }else if(strike){
@@ -1629,7 +1629,7 @@ function startCorner(){
  stopCornerFrame();cornerShots=0;cornerGoals=0;cornerAim={x:410,y:188};
  cornerPhase="ready";cornerCross=null;cornerAction=null;cornerHeld=null;
  get("cornerOutcome").hidden=true;cornerButtons();
- cornerStatus("Orta aç, top gelene kadar Kafa veya Vole tuşuna basılı tut!");
+ cornerStatus("Orta aç, top gelene kadar Kafa veya Vole tuşuna bir kez bas!");
  if(!cornerDialog.open)cornerDialog.showModal();
  drawCorner();
 }
@@ -1643,20 +1643,21 @@ cornerCanvas.addEventListener("pointerdown",event=>{
  if(cornerPhase!=="ready")return;
  const rect=cornerCanvas.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);
  const left=(rect.width-W*scale)/2,top=(rect.height-H*scale)/2;
- cornerAim={x:clamp(((event.clientX-rect.left-left)/scale-W/2)/1.65+245,goal.left-15,goal.right+15),
+ cornerAim={x:clamp(((event.clientX-rect.left-left)/scale-W/2)/1.45+230,goal.left-15,goal.right+15),
  y:clamp(((event.clientY-rect.top-top)/scale-H/2)/1.65+350,goal.top-15,goal.bottom+15)};
  drawCorner();
 });
 cornerKick.addEventListener("click",()=>{
  if(cornerPhase!=="ready")return;
- cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
+ attacker.x=410;attacker.y=327;cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
  if(cornerShots===4)commentary("Son korner! Kritik an!");
- cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna basılı tut.");
+ cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna bir kez bas.");
  cornerCross={begin:performance.now(),duration:mix(4200,3500,(cornerPower-20)/80)};
  function crossFrame(now){
   if(!cornerDialog.open){cornerFrame=null;return;}
+  attacker.x=clamp(attacker.x+joyX*2,310,510);attacker.y=clamp(attacker.y+joyY*2,285,390);
   cornerButtons();
-  if(now-cornerCross.begin>=cornerCross.duration*.55)cornerStatus("Top yaklaşıyor! KAFA veya VOLE tuşuna basılı tut.");
+  if(now-cornerCross.begin>=cornerCross.duration*.55)cornerStatus("Top yaklaşıyor! KAFA veya VOLE tuşuna bir kez bas.");
   drawCorner(now);
   if(cornerPhase!=="cross"){cornerFrame=null;return;}
   if(now-cornerCross.begin>=cornerCross.duration){
@@ -1690,7 +1691,7 @@ function cornerFinish(type){
  const timing=clamp((performance.now()-cornerCross.begin)/cornerCross.duration,0,1);
  stopCornerFrame();
  const accuracy=0;
- const contact=true;
+ const contact=Math.hypot(attacker.x-410,attacker.y-327)<65;
  const spread=(type==="header"?61:54)+accuracy*95;
  const x=cornerAim.x+(Math.random()-.5)*spread;
  const y=cornerAim.y+(type==="header"?-9:12)+(Math.random()-.5)*spread*.65;
@@ -1716,13 +1717,17 @@ function cornerFinish(type){
  cornerFrame=requestAnimationFrame(strikeFrame);
 }
 for(const [button,type] of [[cornerHead,"header"],[cornerVolley,"volley"]]){
- button.style.touchAction="none";
- button.addEventListener("pointerdown",event=>{if(cornerPhase!=="cross"||event.button!==0)return;event.preventDefault();button.setPointerCapture(event.pointerId);cornerHeld=type;});
- for(const name of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(name,()=>{if(cornerHeld===type)cornerHeld=null;});
- button.addEventListener("keydown",event=>{if(cornerPhase==="cross"&&(event.code==="Space"||event.code==="Enter")){event.preventDefault();cornerHeld=type;}});
- button.addEventListener("keyup",event=>{if((event.code==="Space"||event.code==="Enter")&&cornerHeld===type){event.preventDefault();cornerHeld=null;}});
- button.addEventListener("blur",()=>{if(cornerHeld===type)cornerHeld=null;});
+ button.style.touchAction="manipulation";
+ button.addEventListener("click",()=>{if(cornerPhase==="cross"&&!button.disabled){cornerHeld=type;cornerStatus("Vuruş seçildi!");}});
 }
+const joy=document.createElement("div");
+joy.style.cssText="width:86px;height:86px;border-radius:50%;background:#344d55;border:2px solid #a8c4ca;position:relative;touch-action:none;flex-shrink:0";
+joy.setAttribute("aria-label","Oyuncu yön joystick");
+const knob=document.createElement("div");knob.style.cssText="position:absolute;left:25px;top:25px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none";joy.append(knob);
+const actions=cornerHead.parentElement;actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="8px";actions.prepend(joy);
+let joyX=0,joyY=0;
+function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.max(28,Math.hypot(x,y));joyX=x/d;joyY=y/d;knob.style.transform="translate("+joyX*25+"px,"+joyY*25+"px)";}
+joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e);});for(const n of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(n,()=>{joyX=joyY=0;knob.style.transform="";});
 window.addEventListener("blur",()=>{cornerHeld=null;});
 
 const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
