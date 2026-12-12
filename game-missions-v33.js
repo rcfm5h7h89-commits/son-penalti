@@ -1478,12 +1478,16 @@ function commentary(message){
   if(speechSynthesis.paused)speechSynthesis.resume();
   // Stretch the goal shout without changing the visible score or other commentary.
   const isGoalShout=/go+l+!|(?:kafa|vole) golü!/i.test(message);
-  const spoken=isGoalShout?"Gooooool! Harika bir gol!":/kurtar/i.test(message)&&Math.random()<.25?"Kaleci adeta duvar ördü!":/dışarı|ıskala/i.test(message)&&Math.random()<.25?"Top tribünlere selam vermeye gitti!":message;
+  const goalLines=["Ve vuruyor! GOOOL! Muhteşem bir vuruş!","GOOOL! İşte futbol bu!","Top ağlarda! GOOOL! Tribünler ayakta!"];
+  const saveLines=["İnanılmaz bir kurtarış! Kaleci gole izin vermiyor!","Müthiş refleks! Kaleci adeta duvar ördü!"];
+  const missLines=["Ah, ne büyük fırsat! Top dışarıda.","Top tribünlere selam vermeye gitti!"];
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  const spoken=isGoalShout?(/robot/i.test(message)?"Robot vuruyor! Ve gol!":pick(goalLines)):/kurtar/i.test(message)?pick(saveLines):/dışarı|ıskala/i.test(message)?pick(missLines):message;
   const speech=new SpeechSynthesisUtterance(spoken);
   speech.lang="tr-TR";
-  speech.voice=chooseCommentatorVoice();
+  const selectedVoice=chooseCommentatorVoice();if(selectedVoice)speech.voice=selectedVoice;
   // Slightly slower, lower-pitched delivery than the old high-pitched voice.
-  speech.rate=isGoalShout?1.20:1.10;speech.pitch=isGoalShout?.82:.62;speech.volume=1;
+  speech.rate=isGoalShout?1.06:1.17;speech.pitch=isGoalShout?.85:.58;speech.volume=1;
   speech.onerror=event=>console.warn("Spiker seslendirme hatası:",event.error);
   speechSynthesis.speak(speech);
  }catch(error){console.warn("Spiker:",error);}
