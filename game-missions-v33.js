@@ -1518,8 +1518,8 @@ function cornerStatus(message){
 }
 function cornerButtons(){
  cornerKick.disabled=cornerPhase!=="ready";
- const available=cornerPhase==="cross"&&cornerCross&&performance.now()-cornerCross.begin>=cornerCross.duration*.55;
- cornerHead.hidden=!available;cornerVolley.hidden=!available;
+ const available=cornerPhase==="cross";
+ cornerHead.hidden=false;cornerVolley.hidden=false;
  cornerHead.disabled=!available;cornerVolley.disabled=!available;
 }
 function drawCornerPlayer(action="",progress=0){
@@ -1581,8 +1581,8 @@ function drawCorner(now=performance.now()){
  cc.save();
  const cameraT=cornerPhase==="cross"?clamp((now-cornerCross.begin)/cornerCross.duration,0,1):cornerPhase==="ready"?0:1;
  const cameraBlend=smooth(clamp(cameraT/.78,0,1));
- const cameraZoom=mix(1.45,0.94,smooth(clamp((cameraT-.55)/.3,0,1)));
- const followX=mix(cornerOrigin.x,410,cameraT)+Math.sin(Math.PI*cameraT)*95; const followY=mix(cornerOrigin.y,284,cameraT)-Math.sin(Math.PI*cameraT)*(80+cornerPower*.3); const wide=smooth(clamp((cameraT-.55)/.3,0,1)); const cameraX=mix(clamp(followX,230,590),410,wide),cameraY=mix(clamp(followY,175,335),255,wide);
+ const cameraZoom=mix(1.12,0.86,smooth(clamp((cameraT-.48)/.35,0,1)));
+ const followX=mix(cornerOrigin.x,410,cameraT)+Math.sin(Math.PI*cameraT)*95; const followY=mix(cornerOrigin.y,284,cameraT)-Math.sin(Math.PI*cameraT)*(80+cornerPower*.3); const wide=smooth(clamp((cameraT-.55)/.3,0,1)); const cameraX=mix(clamp(followX,350,470),410,wide),cameraY=mix(clamp(followY,220,290),255,wide);
  cc.fillStyle="#193d29";cc.fillRect(0,0,W,H);
  cc.translate(W/2,H/2);cc.scale(cameraZoom,cameraZoom);cc.translate(-cameraX,-cameraY);
  cc.drawImage(background,0,0);
@@ -1591,18 +1591,18 @@ function drawCorner(now=performance.now()){
  const strike=cornerPhase==="strike"&&cornerAction;
  const keeperX=strike?mix(410,cornerAction.keeperX,smooth(clamp((cornerAction.t-.15)/.85,0,1))):410+Math.sin(now/600)*30;
  drawKeeper(keeperX,241,strike?clamp((cornerAction.keeperX-410)/100,-1,1):0,now/1000,cc);
- cc.save();cc.translate(cornerOrigin.x-22,cornerOrigin.y-48);cc.scale(.58,.58);cc.translate(-attacker.x,-attacker.y);drawCornerPlayer(flight?"volley":"",flight?clamp((now-cornerCross.begin)/260,0,1):0);cc.restore();
- drawCornerPlayer(strike?cornerAction.type:"",strike?cornerAction.t:0);
+ cc.save();cc.translate(cornerOrigin.x-22,cornerOrigin.y-18);cc.scale(.58,.58);cc.translate(-attacker.x,-attacker.y);drawCornerPlayer(flight?"volley":"",flight?clamp((now-cornerCross.begin)/260,0,1):0);cc.restore();
+ cc.save();cc.translate(attacker.x,attacker.y);cc.scale(.58,.58);cc.translate(-attacker.x,-attacker.y);drawCornerPlayer(strike?cornerAction.type:"",strike?cornerAction.t:0);cc.restore();
  cc.save();cc.font="900 24px system-ui";cc.textAlign="center";cc.lineWidth=5;
  cc.strokeStyle="#0c2025";cc.fillStyle="#faffb3";
- cc.strokeText("OYUNCU",attacker.x,attacker.y+92);
- cc.fillText("OYUNCU",attacker.x,attacker.y+92);cc.restore();
- let bx=cornerOrigin.x,by=cornerOrigin.y,r=22;
+ cc.strokeText("OYUNCU",attacker.x,attacker.y+55);
+ cc.fillText("OYUNCU",attacker.x,attacker.y+55);cc.restore();
+ let bx=cornerOrigin.x,by=cornerOrigin.y,r=12;
  if(flight){
   const t=clamp((now-cornerCross.begin)/cornerCross.duration,0,1);
   bx=mix(cornerOrigin.x,410,t)+Math.sin(Math.PI*t)*95;
   by=mix(cornerOrigin.y,284,t)-Math.sin(Math.PI*t)*(80+cornerPower*.3);
-  r=mix(22,12,t);
+  r=mix(12,9,t);
  }else if(cornerPhase==="miss"){const t=clamp((now-cornerCross.missStart)/450,0,1);bx=attacker.x+190*t;by=attacker.y-43+95*t;r=12;
  }else if(strike){
   const t=cornerAction.t;
@@ -1627,7 +1627,7 @@ function drawCorner(now=performance.now()){
 function stopCornerFrame(){if(cornerFrame!==null){cancelAnimationFrame(cornerFrame);cornerFrame=null;}}
 function startCorner(){
  stopCornerFrame();cornerShots=0;cornerGoals=0;cornerAim={x:410,y:188};
- cornerPhase="ready";cornerCross=null;cornerAction=null;cornerHeld=null;
+ cornerPhase="ready";cornerCross=null;cornerAction=null;cornerHeld=null;attacker.x=410;attacker.y=327;
  get("cornerOutcome").hidden=true;cornerButtons();
  cornerStatus("Orta aç, top gelene kadar Kafa veya Vole tuşuna bir kez bas!");
  if(!cornerDialog.open)cornerDialog.showModal();
@@ -1643,8 +1643,8 @@ cornerCanvas.addEventListener("pointerdown",event=>{
  if(cornerPhase!=="ready")return;
  const rect=cornerCanvas.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);
  const left=(rect.width-W*scale)/2,top=(rect.height-H*scale)/2;
- cornerAim={x:clamp(((event.clientX-rect.left-left)/scale-W/2)/1.45+230,goal.left-15,goal.right+15),
- y:clamp(((event.clientY-rect.top-top)/scale-H/2)/1.65+350,goal.top-15,goal.bottom+15)};
+ cornerAim={x:clamp(((event.clientX-rect.left-left)/scale-W/2)/1.12+350,goal.left-15,goal.right+15),
+ y:clamp(((event.clientY-rect.top-top)/scale-H/2)/1.12+290,goal.top-15,goal.bottom+15)};
  drawCorner();
 });
 cornerKick.addEventListener("click",()=>{
@@ -1724,7 +1724,7 @@ const joy=document.createElement("div");
 joy.style.cssText="width:86px;height:86px;border-radius:50%;background:#344d55;border:2px solid #a8c4ca;position:relative;touch-action:none;flex-shrink:0";
 joy.setAttribute("aria-label","Oyuncu yön joystick");
 const knob=document.createElement("div");knob.style.cssText="position:absolute;left:25px;top:25px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none";joy.append(knob);
-const actions=cornerHead.parentElement;actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="8px";actions.prepend(joy);
+const actions=cornerHead.parentElement;actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="8px";actions.style.flexWrap="wrap";actions.style.justifyContent="center";actions.style.visibility="visible";actions.prepend(joy);cornerHead.style.flex="1 1 90px";cornerVolley.style.flex="1 1 90px";
 let joyX=0,joyY=0;
 function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.max(28,Math.hypot(x,y));joyX=x/d;joyY=y/d;knob.style.transform="translate("+joyX*25+"px,"+joyY*25+"px)";}
 joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e);});for(const n of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(n,()=>{joyX=joyY=0;knob.style.transform="";});
