@@ -1451,10 +1451,6 @@ get("freeRestart").addEventListener("click",()=>{freeDialog.close();startFree();
 // by the browser/operating system; browser speech voices have no reliable gender API.
 let commentaryOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}catch{return false;}})();
 let commentatorVoice=null;
-let commentatorStyle=(()=>{try{return localStorage.getItem("son-penalti-voice-style")||"professional";}catch{return "professional";}})();
-const voiceClips=new Map();let activeClip=null;
-function clipKey(message){return /go+l+!|golü!/i.test(message)?"goal":/kurtar/i.test(message)?"save":/dışarı|ıskala/i.test(message)?"miss":"other";}
-
 function chooseCommentatorVoice(){
  if(!("speechSynthesis" in window))return null;
  const voices=speechSynthesis.getVoices();
@@ -1475,7 +1471,6 @@ if("speechSynthesis" in window){
 }
 function commentary(message){
  if(!commentaryOn)return;
- if(commentatorStyle==="custom"){const clip=voiceClips.get(clipKey(message));if(clip){if(activeClip)activeClip.pause();activeClip=new Audio(clip);activeClip.play().catch(()=>{});return;}}
  if(!("speechSynthesis" in window))return;
  try{
   // Android may silently discard speech immediately following cancel().
@@ -1483,12 +1478,12 @@ function commentary(message){
   if(speechSynthesis.paused)speechSynthesis.resume();
   // Stretch the goal shout without changing the visible score or other commentary.
   const isGoalShout=/go+l+!|(?:kafa|vole) golü!/i.test(message);
-  const spoken=commentatorStyle==="funny"?(isGoalShout?"Gol! Kaleci bugün tatile çıkmış!":/kurtar/i.test(message)?"Kaleci duvar örmüş!":message):isGoalShout?(commentatorStyle==="excited"?"Gooooool! İnanılmaz bir gol!":"Gol!"):message;
+  const spoken=isGoalShout?"Gooooool! Harika bir gol!":/kurtar/i.test(message)&&Math.random()<.25?"Kaleci adeta duvar ördü!":/dışarı|ıskala/i.test(message)&&Math.random()<.25?"Top tribünlere selam vermeye gitti!":message;
   const speech=new SpeechSynthesisUtterance(spoken);
   speech.lang="tr-TR";
   speech.voice=chooseCommentatorVoice();
   // Slightly slower, lower-pitched delivery than the old high-pitched voice.
-  const styles={excited:[1.25,1.02],professional:[1.08,.88],deep:[1.02,.55],funny:[1.15,1.16],custom:[1.08,.88]};const settings=styles[commentatorStyle]||styles.professional;speech.rate=isGoalShout?settings[0]*.95:settings[0];speech.pitch=isGoalShout?Math.min(2,settings[1]+.12):settings[1];speech.volume=1;
+  speech.rate=isGoalShout?1.20:1.10;speech.pitch=isGoalShout?.82:.62;speech.volume=1;
   speech.onerror=event=>console.warn("Spiker seslendirme hatası:",event.error);
   speechSynthesis.speak(speech);
  }catch(error){console.warn("Spiker:",error);}
@@ -1507,14 +1502,6 @@ function toggleCommentary(){
  if(commentaryOn)commentary(matchDialog.open?(tournament?"Turnuva spikeri hazır!":"Maç spikeri hazır!"):"Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor.");
  else if("speechSynthesis" in window)speechSynthesis.cancel();
 }
-const voiceMenu=document.createElement("dialog");voiceMenu.className="shop";voiceMenu.innerHTML='<div class="shop-head"><h2>🎙️ Spiker Seç</h2><form method="dialog"><button class="shop-close">×</button></form></div><div id="voiceChoices" style="display:grid;gap:8px"></div><div id="voiceUploads" hidden><p>Kendi kayıtlarını seç. Dosyalar bu oturumda cihazında kalır.</p></div><p id="voiceNote" role="status"></p>';
-document.body.append(voiceMenu);
-const voiceChoices=voiceMenu.querySelector("#voiceChoices"),voiceUploads=voiceMenu.querySelector("#voiceUploads"),voiceNote=voiceMenu.querySelector("#voiceNote");
-for(const [key,label] of [["excited","🔥 Heyecanlı"],["professional","🎙️ Profesyonel"],["deep","🗣️ Kalın sesli"],["funny","😂 Komik"],["custom","🎤 Kendi sesin"]]){
- const b=document.createElement("button");b.className="match-kick";b.textContent=label;b.onclick=()=>{commentatorStyle=key;try{localStorage.setItem("son-penalti-voice-style",key);}catch{}voiceUploads.hidden=key!=="custom";voiceNote.textContent=label+" seçildi";if(!commentaryOn)toggleCommentary();else commentary("Son Penaltı maçına hoş geldiniz!");};voiceChoices.append(b);
-}
-for(const [key,label] of [["goal","Gol"],["save","Kurtarış"],["miss","Kaçan şut"],["other","Diğer yorumlar"]]){const l=document.createElement("label");l.style.display="block";l.textContent=label+" kaydı: ";const f=document.createElement("input");f.type="file";f.accept="audio/*";f.onchange=()=>{if(!f.files[0])return;const old=voiceClips.get(key);if(old)URL.revokeObjectURL(old);voiceClips.set(key,URL.createObjectURL(f.files[0]));voiceNote.textContent=label+" kaydı eklendi.";};l.append(f);voiceUploads.append(l);}
-for(const id of ["commentaryToggle","matchCommentaryToggle"]){const b=document.createElement("button");b.type="button";b.className="match-open";b.textContent="🎙️ Spiker Seç";b.onclick=()=>{voiceUploads.hidden=commentatorStyle!=="custom";voiceMenu.showModal();};get(id).after(b);}
 get("commentaryToggle").addEventListener("click",toggleCommentary);
 get("matchCommentaryToggle").addEventListener("click",toggleCommentary);
 syncCommentaryButtons();
