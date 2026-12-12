@@ -1614,6 +1614,7 @@ function drawCorner(now=performance.now()){
   cc.save();cc.strokeStyle="#ffed6d";cc.lineWidth=3;cc.beginPath();cc.arc(cornerAim.x,cornerAim.y,19,0,Math.PI*2);cc.stroke();
   cc.beginPath();cc.moveTo(cornerAim.x-25,cornerAim.y);cc.lineTo(cornerAim.x+25,cornerAim.y);cc.moveTo(cornerAim.x,cornerAim.y-25);cc.lineTo(cornerAim.x,cornerAim.y+25);cc.stroke();cc.restore();
  }else if(cornerPhase==="receive"){bx=attacker.x;by=attacker.y-43;r=12;}
+ if(flight){cc.save();cc.strokeStyle="#ffed6d";cc.lineWidth=3;cc.beginPath();cc.arc(cornerAim.x,cornerAim.y,19,0,Math.PI*2);cc.moveTo(cornerAim.x-25,cornerAim.y);cc.lineTo(cornerAim.x+25,cornerAim.y);cc.moveTo(cornerAim.x,cornerAim.y-25);cc.lineTo(cornerAim.x,cornerAim.y+25);cc.stroke();cc.restore();}
  drawBall(cc,bx,by,r,now/75,balls.get(profile.selected)||balls.get("classic"));
  cc.restore();
  if(cornerShots===4&&cornerPhase!=="done"){
@@ -1655,7 +1656,7 @@ cornerKick.addEventListener("click",()=>{
  cornerCross={begin:performance.now(),duration:mix(4200,3500,(cornerPower-20)/80)};
  function crossFrame(now){
   if(!cornerDialog.open){cornerFrame=null;return;}
-  attacker.x=clamp(attacker.x+joyX*2,310,510);attacker.y=clamp(attacker.y+joyY*2,285,390);
+  cornerAim.x=clamp(cornerAim.x+joyX*3,goal.left+8,goal.right-8);cornerAim.y=clamp(cornerAim.y+joyY*3,goal.top+8,goal.bottom-8);
   cornerButtons();
   if(now-cornerCross.begin>=cornerCross.duration*.55)cornerStatus("Top yaklaşıyor! KAFA veya VOLE tuşuna bir kez bas.");
   drawCorner(now);
@@ -1722,11 +1723,11 @@ for(const [button,type] of [[cornerHead,"header"],[cornerVolley,"volley"]]){
 }
 const joy=document.createElement("div");
 joy.style.cssText="width:86px;height:86px;border-radius:50%;background:#344d55;border:2px solid #a8c4ca;position:relative;touch-action:none;flex-shrink:0";
-joy.setAttribute("aria-label","Oyuncu yön joystick");
+joy.setAttribute("aria-label","Topun gideceği yön joystick");
 const knob=document.createElement("div");knob.style.cssText="position:absolute;left:25px;top:25px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none";joy.append(knob);
 const actions=cornerHead.parentElement;actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="8px";actions.style.flexWrap="wrap";actions.style.justifyContent="center";actions.style.visibility="visible";actions.prepend(joy);cornerHead.style.flex="1 1 90px";cornerVolley.style.flex="1 1 90px";
 let joyX=0,joyY=0;
-function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.max(28,Math.hypot(x,y));joyX=x/d;joyY=y/d;knob.style.transform="translate("+joyX*25+"px,"+joyY*25+"px)";}
+function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const d=Math.max(28,Math.hypot(x,y));joyX=x/d;joyY=y/d;if(cornerPhase==="ready"){cornerAim.x=clamp(410+joyX*(goal.right-goal.left)/2,goal.left+8,goal.right-8);cornerAim.y=clamp((goal.top+goal.bottom)/2+joyY*(goal.bottom-goal.top)/2,goal.top+8,goal.bottom-8);drawCorner();}knob.style.transform="translate("+joyX*25+"px,"+joyY*25+"px)";}
 joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e);});for(const n of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(n,()=>{joyX=joyY=0;knob.style.transform="";});
 window.addEventListener("blur",()=>{cornerHeld=null;});
 
