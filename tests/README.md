@@ -24,7 +24,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 |---|---|
 | `denetim.test.js` | Aşama 1 denetimindeki 18 kontrol |
 | `nisan.test.js` | Dokunma ve nişan eşlemesi: farklı oranlar, boşluklar, yoğun ekran, ikinci parmak, kesilen dokunuş |
-| `denge.test.js` | Sabit tohumlu gol, maç ve turnuva simülasyonu |
+| `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç, turnuva ve frikik |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
@@ -52,10 +52,10 @@ Hata düzelirse veya başka türlü bozulursa test kalır. Düzelten PR onu norm
 
 ## Denge modeli
 
-- Şut hesabı, kale ölçüleri, nişan ve güç sınırları doğrudan oyundan okunur.
-- Ana oyunda kalecinin yeri, salınımın rastgele bir anıdır. Bu, zamanlama yapmayan oyuncuyu temsil eder (K-007).
-- Robotun şutu ayrı yazılmış bir modeldir. `denge.test.js` onu gerçek maç akışıyla 240 şut boyunca karşılaştırır; oyun değişirse test kalır.
-- En avantajlı birleşim araması ızgara üzerinde bir örneklemdir. Bulduğu adayı bağımsız tohumla doğrular, ama bütün birleşimlerin kanıtı değildir.
+- Topun sapması, şut hesabı, kalecinin salınımı, kale ölçüleri, nişan ve güç sınırları doğrudan oyundan okunur.
+- Ana oyunda kalecinin yeri, salınımın rastgele bir anıdır. Bu, zamanlama yapmayan oyuncuyu temsil eder (K-007). Kaleciyi izleyip doğru anı bekleyen oyuncu ayrıca ölçülür.
+- Robotun şutu ve frikik ayrı yazılmış modellerdir. `denge.test.js` ikisini de gerçek akışla şut şut karşılaştırır (240 maç şutu, 60 frikik); oyun değişirse test kalır.
+- En avantajlı birleşim araması ızgara üzerinde bir örneklemdir. Kale ve güç sınırlarının tam uçlarını içerir. En iyi 400 aday 2.000, en iyi 25 aday 100.000 yeni şutla yeniden ölçülür, ama bütün birleşimlerin kanıtı değildir.
 
 ## Sınırlar
 
