@@ -4,7 +4,7 @@
 // Oranlar sabit tohumla üretilir ve her makinede aynıdır. Süreler makineye göre değişir.
 
 const {ac} = require("./lib/oyun");
-const {TOHUM, NOKTALAR, golOrani, macOranlari, enIyiBirlesim, sutHesabi} = require("./lib/denge");
+const {TOHUM, NOKTALAR, DAGILIM, golOrani, macOranlari, enIyiBirlesim, sinirlar, sutHesabi} = require("./lib/denge");
 
 const makeShot = sutHesabi();
 const yuzde = o => "%" + (o * 100).toFixed(1).replace(".", ",");
@@ -37,8 +37,12 @@ for (const [ad, n] of [["orta", {x: 410, y: 195}], ["kenar", {x: 530, y: 200}], 
   console.log(`| ${ad} (${n.x}, ${n.y}) | ${[m.galibiyet, m.beraberlik, m.maglubiyet, m.turnuva].map(yuzde).join(" | ")} |`);
 }
 
-const ana = enIyiBirlesim(makeShot), mac = enIyiBirlesim(makeShot, {kaleci: () => 410, turlar: 3});
-console.log(`\nEn avantajlı sabit birleşim — ana oyun: (${ana.x}, ${ana.y}) güç %${ana.guc}, ${yuzde(ana.oran)}; maç: (${mac.x}, ${mac.y}) güç %${mac.guc}, ${yuzde(mac.oran)}.\n`);
+const sinir = sinirlar();
+for (const [ad, dagilim] of [["Ana oyun", DAGILIM.ana], ["Maç", DAGILIM.mac]]) {
+  const e = enIyiBirlesim(makeShot, sinir, dagilim);
+  console.log(`\n${ad}: taranan ${e.denenen} birleşimin en avantajlısı (${e.x}, ${e.y}) güç %${e.guc}, ${yuzde(e.oran)} (bağımsız ${e.n} şutla doğrulandı).`);
+}
+console.log("\nTarama bir örneklemdir; bütün birleşimlerin kanıtı değildir.\n");
 
 console.log("### Çizim\n");
 console.log("| İş | Çağrı | Orta değer | %95 |\n|---|---:|---:|---:|");

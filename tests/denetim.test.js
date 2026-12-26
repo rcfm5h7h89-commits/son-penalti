@@ -4,8 +4,8 @@
 
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
-const {ac, macOyna} = require("./lib/oyun");
-const {bilinenHata, kosul} = require("./lib/bilinen");
+const {ac, macOyna, yonSec, asama} = require("./lib/oyun");
+const {bilinenHata} = require("./lib/bilinen");
 const {sirayla} = require("./lib/rastgele");
 
 const yeniKayit = ek => ({gold: 0, legacyGold: 0, owned: ["classic"], selected: "classic", ...ek});
@@ -37,7 +37,7 @@ test("Penaltı: 5 şutluk seri tamamlanır, ödül ve rekor kaydedilir", () => {
 test("Maç: galibiyet 30 altın verir ve görev sayacına işlenir", () => {
   const o = ac();
   o.tikla("openMatch");
-  macOyna(o, true);
+  macOyna(o, {oyuncuGol: true, robotGol: false});
   assert.equal(o.oyun.matchState.phase, "done");
   assert.equal(o.oyun.profile.gold, 30);
   assert.equal(o.oyun.profile.missionStats.match, 1);
@@ -48,7 +48,7 @@ test("Turnuva: üç turu kazanan 100 altın ve kupa alır", () => {
   o.tikla("openTournament");
   o.tikla("startTournament");
   for (let tur = 0; tur < 3; tur++) {
-    macOyna(o, true);
+    macOyna(o, {oyuncuGol: true, robotGol: false});
     if (tur < 2) o.tikla("restartMatch");
   }
   assert.equal(o.oyun.profile.gold, 100);
@@ -58,7 +58,7 @@ test("Turnuva: üç turu kazanan 100 altın ve kupa alır", () => {
 test("Turnuva: kaybeden elenir ve altın almaz", () => {
   const o = ac();
   o.tikla("startTournament");
-  macOyna(o, false);
+  macOyna(o, {oyuncuGol: false, robotGol: true});
   assert.equal(o.oyun.tournament, null);
   assert.equal(o.oyun.profile.gold, 0);
 });
@@ -110,74 +110,108 @@ test("Bozuk kayıt oyunu çökertmez", () => {
   assert.equal(o.oyun.state, "ready");
 });
 
-bilinenHata("P0-5", "tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
-  const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
-  o.oyun.updateProfile(p => ({...p, gold: 5}));
-  const k = JSON.parse(o.kaydedilen());
-  kosul(k.gold === 5, "kayıt yazılmadı");
-  assert.ok(k.owned.includes("gelecek-top") && k.gelecekAlan === 7, "silindi: " + JSON.stringify({owned: k.owned, gelecekAlan: k.gelecekAlan}));
+bilinenHata("P0-5", "tanınmayan ürün ve alan sonraki kayıtta korunur", {
+  kur: () => {
+    const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
+    o.oyun.updateProfile(p => ({...p, gold: 5}));
+    const k = JSON.parse(o.kaydedilen());
+    assert.equal(k.gold, 5);
+    return k;
+  },
+  hedef: k => ({
+    dogru: k.owned.includes("gelecek-top") && k.gelecekAlan === 7,
+    gorulen: `ürünler ${JSON.stringify(k.owned)}, gelecekAlan ${k.gelecekAlan}`
+  }),
+  beklenen: /^ürünler \["classic"\], gelecekAlan undefined$/
 });
 
 for (const [ad, dugme] of [["Görevler", "openMissions"], ["Turnuva", "openTournament"]]) {
-  bilinenHata("P1-5", `${ad} açıkken ok tuşu arkadaki nişanı değiştirmez`, () => {
-    const o = ac();
-    o.tikla(dugme);
-    const once = o.oyun.aim.x;
-    o.tus("ArrowLeft");
-    assert.ok(o.oyun.aim.x === once, `nişan ${once} → ${o.oyun.aim.x}`);
+  bilinenHata("P1-5", `${ad} açıkken ok tuşu arkadaki nişanı değiştirmez`, {
+    kur: () => {
+      const o = ac();
+      o.tikla(dugme);
+      assert.equal(o.oyun.state, "ready");
+      const once = o.oyun.aim.x;
+      o.tus("ArrowLeft");
+      return {once, sonra: o.oyun.aim.x};
+    },
+    hedef: ({once, sonra}) => ({dogru: sonra === once, gorulen: `nişan ${once} → ${sonra}`}),
+    beklenen: /^nişan 410 → 384$/
   });
 }
 
-bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", () => {
-  const o = ac();
-  o.tikla("openMissions");
-  kosul(o.el("openCorner").hidden, "korner menüde görünüyor");
-  const korner = [...o.w.document.querySelectorAll("#missionRows strong")].map(x => x.textContent).filter(x => /korner/i.test(x));
-  assert.ok(korner.length === 0, "erişilemeyen görev sayısı: " + korner.length);
+bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", {
+  kur: () => {
+    const o = ac();
+    assert.equal(o.el("openCorner").hidden, true);
+    o.tikla("openMissions");
+    const gorevler = [...o.w.document.querySelectorAll("#missionRows strong")].map(x => x.textContent);
+    assert.equal(gorevler.length, 15);
+    return gorevler.filter(x => /korner/i.test(x));
+  },
+  hedef: korner => ({dogru: korner.length === 0, gorulen: "erişilemeyen görev: " + korner.length}),
+  beklenen: /^erişilemeyen görev: 3$/
 });
 
-bilinenHata("P0-1", "ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {
-  const o = ac();
-  // Tuval object-fit:contain ile çiziliyor: görüntü küçülüp ortalanıyor.
-  o.kutu("field", 848, 440);
-  const olcek = Math.min(848 / 820, 440 / 510), solBosluk = (848 - 820 * olcek) / 2;
-  const p = o.oyun.pointOnField({clientX: solBosluk + 594 * olcek, clientY: 116 * olcek});
-  assert.ok(Math.hypot(p.x - 594, p.y - 116) <= 2, `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
+bilinenHata("P0-1", "ana sahada dokunulan yer ile nişan arası en fazla 2 px", {
+  kur: () => {
+    const o = ac();
+    // Tuval object-fit:contain ile çiziliyor: görüntü küçülüp ortalanıyor.
+    o.kutu("field", {genislik: 848, yukseklik: 440});
+    const olcek = Math.min(848 / 820, 440 / 510), bosluk = (848 - 820 * olcek) / 2;
+    o.dokun("field", bosluk + 594 * olcek, 116 * olcek);
+    return o.oyun.aim;
+  },
+  hedef: p => ({
+    dogru: Math.hypot(p.x - 594, p.y - 116) <= 2,
+    gorulen: `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`
+  }),
+  beklenen: /yerine \(564, 139\)$/
 });
 
-bilinenHata("P1-4", "robot topu dışarı atınca kurtarış yazmaz", () => {
-  const o = ac();
-  o.tikla("openMatch");
-  o.rastgele(sirayla(0.5));
-  o.tikla("matchKick");
-  o.ilerlet(1500);
-  o.rastgele(sirayla(0, 0.95, 0.1)); // sola atar, isabetsiz, kurtarma zarı tutar
-  o.w.document.querySelector('[data-match-direction="Sol"]').click();
-  o.ilerlet(900);
-  kosul(o.oyun.matchState.phase === "robotResult" && o.oyun.matchState.robotGoals === 0, "robot topu dışarı atmadı");
-  assert.ok(!/Kurtardın/.test(o.oyun.matchState.status), "yazan: " + o.oyun.matchState.status);
+bilinenHata("P1-4", "robot topu dışarı atınca kurtarış yazmaz", {
+  kur: () => {
+    const o = ac();
+    o.tikla("openMatch");
+    o.rastgele(sirayla(0.5));
+    o.tikla("matchKick");
+    asama(o, "defend");
+    o.rastgele(sirayla(0, 0.95, 0.1)); // sola atar, isabetsiz, kurtarma zarı tutar
+    yonSec(o, "Sol");
+    asama(o, "robotResult");
+    assert.equal(o.oyun.matchState.robotGoals, 0);
+    return o.oyun.matchState.status;
+  },
+  hedef: yazi => ({dogru: yazi === "Robotun şutu dışarı gitti!", gorulen: "yazan: " + yazi}),
+  beklenen: /^yazan: Kurtardın!$/
 });
 
-bilinenHata("P1-2", "frikik ilerlemesi, kare zamanı geriden gelse de eksiye düşmez", () => {
-  const o = ac({rafGecikmesi: 3000});
-  o.ilerlet(3100);
-  o.tikla("openFree");
-  o.tikla("freeKick");
-  o.kare();
-  const yazi = o.el("freeStatus").textContent;
-  kosul(/%/.test(yazi), "ilerleme yazısı yok: " + yazi);
-  assert.ok(!/%-/.test(yazi), "yazan: " + yazi);
+bilinenHata("P1-2", "frikik ilerlemesi, kare zamanı geriden gelse de eksiye düşmez", {
+  kur: () => {
+    const o = ac({rafGecikmesi: 3000});
+    o.ilerlet(3100);
+    o.tikla("openFree");
+    o.tikla("freeKick");
+    o.kare();
+    const [, yuzde] = o.el("freeStatus").textContent.match(/%(-?\d+)$/);
+    return Number(yuzde);
+  },
+  hedef: y => ({dogru: y >= 0 && y <= 100, gorulen: "ilerleme " + y}),
+  beklenen: /^ilerleme -\d+$/
 });
 
-bilinenHata("P1-3", "direkten dönen top direğin 5 px yakınına kadar gider", () => {
-  const o = ac();
-  o.rastgele(sirayla(0.5));
-  o.ilerlet(100);
-  o.oyun.aim.x = 226; // sol direk
-  o.oyun.aim.y = 200;
-  o.tikla("kick");
-  let enYakin = Infinity;
-  o.ilerlet(1200, () => { enYakin = Math.min(enYakin, Math.abs(o.cizim.sonKonum.x - 226)); });
-  kosul(o.oyun.results[0] === "post", "şut direğe gitmedi: " + o.oyun.results[0]);
-  assert.ok(enYakin <= 5, "en yakın uzaklık " + enYakin.toFixed(0) + " px");
+bilinenHata("P1-3", "direkten dönen top direğin 5 px yakınına kadar gider", {
+  kur: () => {
+    const o = ac();
+    o.rastgele(sirayla(0.5));
+    o.ilerlet(100);
+    o.oyun.target(226, 200); // sol direk
+    o.tikla("kick");
+    let enYakin = Infinity;
+    o.ilerlet(1200, () => { enYakin = Math.min(enYakin, Math.abs(o.cizim.sonKonum.x - 226)); });
+    assert.equal(o.oyun.results[0], "post");
+    return enYakin;
+  },
+  hedef: uzaklik => ({dogru: uzaklik <= 5, gorulen: `en yakın uzaklık ${uzaklik.toFixed(0)} px`}),
+  beklenen: /uzaklık (39|4\d) px$/
 });

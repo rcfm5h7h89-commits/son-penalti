@@ -11,28 +11,47 @@ npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
 
 Node.js 22.22.2 veya üstü gerekir.
 
+Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve 24 ile çalışır (`.github/workflows/testler.yml`).
+
 ## Dosyalar
 
 | Dosya | İçerik |
 |---|---|
 | `denetim.test.js` | Aşama 1 denetimindeki 18 kontrol |
-| `denge.test.js` | Sabit tohumlu gol ve maç simülasyonu |
-| `ek.test.js` | Diğer bulgular ve çizim çağrısı bütçesi |
+| `nisan.test.js` | Dokunma ve nişan eşlemesi: farklı oranlar, boşluklar, kaymış kutu, yoğun ekran |
+| `denge.test.js` | Sabit tohumlu gol, maç ve turnuva simülasyonu |
+| `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
+| `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
-| `lib/` | Oyunu açan düzenek, rastgele sayı üreteci, bilinen hata işareti |
+| `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı |
+
+## Sonucu okumak
+
+Çıktının sonundaki özet üç sayıyı ayrı verir:
+
+- **Normal geçen:** Doğru çalışan davranışlar.
+- **Bilinen hata:** Oyunda hâlâ duran ve denetimde numarası olan hatalar. Yeşil görünmesi düzeldiği anlamına gelmez.
+- **Beklenmeyen başarısız:** 0 olmalı.
 
 ## Bilinen hatalar
 
-Henüz düzeltilmemiş hatalar `bilinenHata(...)` ile yazılır. İçindeki kontrol **doğru** davranışı tarif eder.
+`bilinenHata(no, ad, {kur, hedef, beklenen})` üç parçadan oluşur:
 
-- Hata duruyorsa test geçer ve listede "BİLİNEN HATA" olarak görünür.
-- Hata düzelince test kalır. Düzelten PR onu normal `test(...)` hâline getirir.
-- Senaryo kurulamazsa test yine kalır; hata gizlenmez.
+- `kur` senaryoyu hazırlar. Burada çıkan her hata, doğrulama hatası dahil, testi düşürür.
+- `hedef` tek bir şeye bakar: doğru davranış var mı, ne görüldü?
+- `beklenen` bugünkü hatanın belirli belirtisidir.
 
-Yani yeşil sonuç "hata yok" demek değildir, "beklenmeyen bir değişiklik yok" demektir.
+Hata düzelirse veya başka türlü bozulursa test kalır. Düzelten PR onu normal `test(...)` hâline getirir. Yeni bir hata, denetim numarası ve incelemesi olmadan bilinen hata olarak eklenmez.
+
+## Denge modeli
+
+- Şut hesabı, kale ölçüleri, nişan ve güç sınırları doğrudan oyundan okunur.
+- Ana oyunda kalecinin yeri, salınımın rastgele bir anıdır. Bu, zamanlama yapmayan oyuncuyu temsil eder (K-007).
+- Robotun şutu ayrı yazılmış bir modeldir. `denge.test.js` onu gerçek maç akışıyla 240 şut boyunca karşılaştırır; oyun değişirse test kalır.
+- En avantajlı birleşim araması ızgara üzerinde bir örneklemdir. Bulduğu adayı bağımsız tohumla doğrular, ama bütün birleşimlerin kanıtı değildir.
 
 ## Sınırlar
 
-- Yerleşim, dokunmatik ekran, yazı tipi ve tarayıcı farkları burada ölçülmez.
+- jsdom gerçek yerleşim yapmaz. Nişan testleri yalnızca hesabı sınar; gerçek tarayıcı ve telefon kabul testleri ayrıca gerekir.
 - Çizim süreleri testi çalıştıran makinenin işlemcisine aittir; telefon FPS'i değildir.
 - `index.html`'deki ilk betiğin bellekteki kopyasına, test için iç değişkenleri açan bir satır eklenir.
