@@ -4,6 +4,8 @@
 
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const {ac, KAYIT} = require("./lib/oyun");
 
 const YEDEK = KAYIT + "-yedek", BOZUK = i => `${KAYIT}-bozuk-${i}`, ESKI_ALTIN = "son-penalti-altin";
@@ -158,35 +160,235 @@ test("Farklı bozuk kayıtlar birbirinin üstüne yazılmaz; ilk dördü hep dur
   assert.equal(o.oyun.profile.gold, 7);
 });
 
-// --- Yazılamayan depolama ---
-function yazmaEngeli(o, engelli) {
-  const asil = o.w.Storage.prototype.setItem;
-  o.w.Storage.prototype.setItem = function (k, v) {
-    if (engelli(k)) throw new o.w.DOMException("dolu", "QuotaExceededError");
-    return asil.call(this, k, v);
-  };
-}
-
-test("Bozuk kaydın kopyası alınamıyorsa üstüne yazılmaz, ilerleme yedekte sürer", () => {
-  const o = ac();
-  o.w.localStorage.setItem(KAYIT, KESIK);
-  yazmaEngeli(o, k => k.includes("-bozuk-"));
-  altinEkle(o, 5);
-  altinEkle(o, 5);
-  assert.equal(oku(o, KAYIT), KESIK, "tek kopyası olan ham veri silindi");
-  assert.equal(JSON.parse(oku(o, YEDEK)).gold, 10);
-  const sonra = yenidenAc(o);
-  assert.equal(sonra.oyun.profile.gold, 10);
-  assert.equal(oku(sonra, BOZUK(1)), KESIK);
+test("Boş metin ve null yazısı da bozuk sayılır: hamı saklanır; anahtar hiç yoksa saklanacak şey yoktur", () => {
+  for (const ham of ["", "null", "0", "false", '""']) {
+    const o = ac({kayit: ham});
+    altinEkle(o, 5);
+    assert.equal(oku(o, BOZUK(1)), ham, JSON.stringify(ham));
+    assert.equal(yenidenAc(o).oyun.profile.gold, 5);
+    const yedekli = ac({kayit: ham, depo: {[YEDEK]: JSON.stringify(DOLU)}});
+    assert.equal(yedekli.oyun.profile.gold, 420, JSON.stringify(ham));
+  }
+  const yeni = ac();
+  altinEkle(yeni, 5);
+  assert.equal(oku(yeni, BOZUK(1)), null);
 });
 
-test("Ana kayıt yazılırken alan biterse eski kayıt bozulmaz ve oturum sürer", () => {
-  const o = ac({kayit: DOLU});
-  yazmaEngeli(o, () => true);
+test("Bozuk yedek de üstüne yazılmadan önce saklanır", () => {
+  const kismi = JSON.stringify({...DOLU, gold: "9000"});
+  for (const ham of ["{", "", kismi]) {
+    const acilis = ac({kayit: DOLU, depo: {[YEDEK]: ham}});
+    assert.equal(oku(acilis, BOZUK(1)), ham);
+    assert.equal(oku(acilis, YEDEK), JSON.stringify(DOLU));
+  }
+  // Ana kayıt yokken bozuk yedek: ilk yazma onu korur
+  const o = ac({depo: {[YEDEK]: kismi}});
   altinEkle(o, 5);
-  assert.equal(oku(o, KAYIT), JSON.stringify(DOLU));
-  assert.equal(oku(o, YEDEK), JSON.stringify(DOLU));
+  assert.equal(oku(o, BOZUK(1)), kismi);
+  // İkisi de bozuk: ikisi de saklanır
+  const iki = ac({kayit: KESIK, depo: {[YEDEK]: "{"}});
+  altinEkle(iki, 5);
+  assert.deepEqual([oku(iki, BOZUK(1)), oku(iki, BOZUK(2))], [KESIK, "{"]);
+  // Yedek saklanamıyorsa üstüne yazılmaz, ana kayıt yine yazılır
+  const dar = ac({kayit: DOLU, depo: {[YEDEK]: "{"}, hazirla: w => yazmaEngeli(w, k => k.includes("-bozuk-"))});
+  altinEkle(dar, 5);
+  assert.deepEqual([oku(dar, YEDEK), JSON.parse(oku(dar, KAYIT)).gold], ["{", 425]);
+  assert.equal(dar.el("saveWarning").hidden, true);
+});
+
+// --- Yazılamayan depolama ---
+// engelli(anahtar) doğruysa yazma hata verir. Geri verilen işlev engeli kaldırır.
+function yazmaEngeli(w, engelli) {
+  const asil = w.Storage.prototype.setItem;
+  w.Storage.prototype.setItem = function (k, v) {
+    if (engelli(k)) throw new w.DOMException("dolu", "QuotaExceededError");
+    return asil.call(this, k, v);
+  };
+  return () => { w.Storage.prototype.setItem = asil; };
+}
+const uyari = o => !o.el("saveWarning").hidden;
+const altin = (o, anahtar) => JSON.parse(oku(o, anahtar)).gold;
+
+for (const [ad, ilk] of [["eski biçim, ilk açılış", DOLU], ["bu sürümün yazdığı", {...DOLU, version: 1}]]) {
+  test(`Yalnız ana yazım engelli (${ad}): iki ödül de yedekte sürer, yeniden açılışta geri gelir`, () => {
+    let o = ac({kayit: ilk});
+    yazmaEngeli(o.w, k => k === KAYIT);
+    altinEkle(o, 5);
+    altinEkle(o, 5);
+    assert.deepEqual([o.oyun.profile.gold, altin(o, KAYIT), altin(o, YEDEK)], [430, 420, 430]);
+    assert.equal(uyari(o), false, "ilerleme yedekte, uyarı gerekmez");
+    // Engel sürerken yeniden açılış: ne yedek ezilir ne ilerleme döner
+    let sonra = {[KAYIT]: oku(o, KAYIT), ...depo(o)};
+    for (let i = 1; i <= 2; i++) {
+      const {[KAYIT]: kayit, ...kalan} = sonra;
+      o = ac({kayit, depo: kalan, hazirla: w => yazmaEngeli(w, k => k === KAYIT)});
+      assert.equal(o.oyun.profile.gold, 425 + 5 * i);
+      altinEkle(o, 5);
+      sonra = depo(o);
+    }
+    assert.equal(altin(o, YEDEK), 440);
+    // Engel kalkınca açılış iki kopyayı eşitler
+    o = yenidenAc(o);
+    assert.deepEqual([o.oyun.profile.gold, altin(o, KAYIT), altin(o, YEDEK)], [440, 440, 440]);
+    assert.equal("replaces" in JSON.parse(oku(o, YEDEK)), false);
+    altinEkle(o, 1);
+    assert.equal(yenidenAc(o).oyun.profile.gold, 441);
+  });
+}
+
+test("Yalnız yedek yazımı engelli: ana kayıt geçerlidir, eski yedek ona karışmaz", () => {
+  let o = ac({kayit: DOLU});
+  yazmaEngeli(o.w, k => k === YEDEK);
+  altinEkle(o, 5);
+  altinEkle(o, 5);
+  assert.deepEqual([altin(o, KAYIT), altin(o, YEDEK), uyari(o)], [430, 420, false]);
+  o = yenidenAc(o);
+  assert.deepEqual([o.oyun.profile.gold, altin(o, YEDEK)], [430, 430]);
+});
+
+test("Önce ana, sonra yedek yazımı engellenir: en yeni başarılı yazım kazanır", () => {
+  const o = ac({kayit: DOLU});
+  let engelli = KAYIT;
+  yazmaEngeli(o.w, k => k === engelli);
+  altinEkle(o, 5);
+  engelli = YEDEK;
+  altinEkle(o, 5);
+  assert.deepEqual([altin(o, KAYIT), altin(o, YEDEK)], [430, 425]);
+  assert.equal(yenidenAc(o).oyun.profile.gold, 430);
+});
+
+for (const [ad, ham, baslangic] of [["okunamayan", KESIK, 0], ["tek alanı bozuk", JSON.stringify({...DOLU, missionGoals: "57"}), 420]]) {
+  test(`Bozuk kaydın (${ad}) kopyası alınamıyorsa üstüne yazılmaz, ilerleme yedekte sürer`, () => {
+    let o = ac();
+    o.w.localStorage.setItem(KAYIT, ham);
+    yazmaEngeli(o.w, k => k.includes("-bozuk-"));
+    altinEkle(o, 5);
+    altinEkle(o, 5);
+    assert.equal(o.oyun.profile.gold, baslangic + 10);
+    assert.equal(oku(o, KAYIT), ham, "tek kopyası olan ham veri silindi");
+    assert.equal(altin(o, YEDEK), baslangic + 10);
+    assert.equal(uyari(o), false);
+    o = yenidenAc(o);
+    assert.equal(o.oyun.profile.gold, baslangic + 10, "eski ana kaydın sağlam alanları yedeği ezdi");
+    assert.equal(oku(o, BOZUK(1)), ham);
+    altinEkle(o, 5);
+    assert.equal(altin(o, KAYIT), baslangic + 15);
+  });
+}
+
+test("Hiçbir yere yazılamıyorsa oyuncu uyarılır, ödüller oturumda birikir, engel kalkınca hepsi kaydedilir", () => {
+  const o = ac({kayit: DOLU});
+  const kaldir = yazmaEngeli(o.w, () => true);
+  assert.equal(uyari(o), false);
+  altinEkle(o, 5);
+  assert.equal(uyari(o), true);
+  assert.match(o.el("saveWarning").textContent, /Kayıt yapılamıyor/);
+  altinEkle(o, 5);
+  o.tikla("openShop");
+  assert.equal(o.el("gold").textContent, "430", "dükkân açılınca oturumdaki altın kaybolmamalı");
+  assert.deepEqual([oku(o, KAYIT), oku(o, YEDEK)], [JSON.stringify(DOLU), JSON.stringify(DOLU)]);
+  assert.equal(yenidenAc(o).oyun.profile.gold, 420, "uyarı doğru: kaydedilemeyen ilerleme kapanınca gider");
+  kaldir();
+  altinEkle(o, 5);
+  assert.equal(uyari(o), false);
+  assert.equal(yenidenAc(o).oyun.profile.gold, 435);
   assert.deepEqual(o.hatalar, []);
+});
+
+test("Yazma sessizce başarısız olursa başarı sayılmaz", () => {
+  const o = ac({kayit: DOLU});
+  o.w.Storage.prototype.setItem = () => {};
+  altinEkle(o, 5);
+  assert.deepEqual([uyari(o), o.oyun.profile.gold], [true, 425]);
+});
+
+test("Depolama tümüyle yasakken de uyarı çıkar ve altın birikir", () => {
+  for (const depoEngeli of ["yontem", "erisim"]) {
+    const o = ac({depoEngeli});
+    altinEkle(o, 5);
+    altinEkle(o, 5);
+    assert.deepEqual([uyari(o), o.oyun.profile.gold], [true, 10]);
+    assert.deepEqual(o.hatalar, []);
+  }
+});
+
+test("Kayıt uyarısı İngilizcede de çevrilir", async () => {
+  const o = ac({dil: "en-US", depoEngeli: "yontem"});
+  altinEkle(o, 5);
+  await new Promise(setImmediate);
+  assert.match(o.el("saveWarning").textContent, /^Can't save\./);
+});
+
+// --- Gelecek ve geçmiş sürümler ---
+test("Gelecek sürümün iç içe alanları gerçek oyun ve görev akışında korunur", () => {
+  const yuva = {g: 1, key: "free", target: 10, reward: 13, base: 0, rozet: {renk: "mavi"}};
+  let o = ac({kayit: {...DOLU, version: 3, missionStats: {free: 12, yeniMod: {deneme: 3}},
+    missionSlots: {5: yuva, 7: {g: 1, key: "free", target: 99, reward: 13, base: 0, ek: [1, 2]}, 40: {baskaBicim: true}, sezon: {ad: "kış"}}}});
+  const gor = () => { const k = JSON.parse(oku(o, KAYIT)); return [k.missionStats.yeniMod, k.missionSlots[7].ek, k.missionSlots[40], k.missionSlots.sezon, k.version]; };
+  const korunan = [{deneme: 3}, [1, 2], {baskaBicim: true}, {ad: "kış"}, 3];
+  // Penaltı golü, frikik görevi ödülü
+  o.oyun.target(560, 200);
+  o.rastgele(() => 0.7);
+  o.tikla("kick");
+  o.bekle("şut", () => o.oyun.state !== "flying");
+  assert.deepEqual(gor(), korunan);
+  o.tikla("openMissions");
+  o.w.document.querySelectorAll("#missionRows button")[5].click();
+  const k = JSON.parse(oku(o, KAYIT));
+  assert.equal(k.gold, 433, "görev ödülü alınmalı");
+  assert.deepEqual([k.missionSlots[5].g, k.missionSlots[5].rozet], [2, {renk: "mavi"}], "yeni görev gelir, yuvadaki tanınmayan alan kalır");
+  assert.deepEqual(gor(), korunan);
+  o = yenidenAc(o);
+  altinEkle(o, 1);
+  assert.deepEqual(gor(), korunan);
+  assert.equal(oku(o, BOZUK(1)), null);
+});
+
+// PR-9 öncesi sürümün gerçek okuma ve yazma işlevleri, bugünkü oyunun içine yerleştirilir.
+const ESKI_ISLEVLER = fs.readFileSync(path.join(__dirname, "ornek", "kayit-0eced81.js"), "utf8");
+function eskiSurum(kod, dosya) {
+  if (!dosya.startsWith("game-")) return kod;
+  const parca = (bas, son, yeni) => {
+    const i = kod.indexOf(bas), j = kod.indexOf(son, i);
+    assert.ok(i >= 0 && j > i, bas);
+    kod = kod.slice(0, i) + yeni + kod.slice(j);
+  };
+  parca("withSaveLock(matchCopies);", "\n", "");
+  parca("function readProfile(", "// Aynı anda yalnız bir sekme", "");
+  parca("function updateProfile(", "function addSeriesReward", ESKI_ISLEVLER + "\n");
+  return kod;
+}
+const surumDegistir = (o, ek) => { const {[KAYIT]: kayit, ...kalan} = depo(o); return ac({kayit, depo: kalan, ...ek}); };
+
+test("Geri dönüş: eski sürüm yeni kaydı açar; tekrar yeni sürüme geçince onun attıkları yedekten geri gelir", () => {
+  const yeniKayit = {...DOLU, version: 1, legacyGold: 0, owned: [...DOLU.owned, "gelecek-top"], ownedStadiums: [...DOLU.ownedStadiums, "gelecek-stat"], dil: "en"};
+  let o = ac({kayit: yeniKayit});
+  altinEkle(o, 1);
+  o = surumDegistir(o, {kodDegistir: eskiSurum});
+  for (const alan of ["selected", "ownedShirts", "selectedShirt", "missionGoals", "missionClaimed", "missionStats", "missionSlots"]) assert.deepEqual(duz(o.oyun.profile[alan]), DOLU[alan], alan);
+  assert.deepEqual([o.oyun.profile.gold, duz(o.oyun.profile.owned)], [421, DOLU.owned]);
+  // Eski sürümde oynanır: tanımadığı ürün ve alanlar ana kayıttan silinir
+  altinEkle(o, 100);
+  o.oyun.updateProfile(p => ({...p, gold: p.gold - 30, owned: [...p.owned, "red"], selected: "red"}));
+  const eski = JSON.parse(oku(o, KAYIT));
+  assert.deepEqual([eski.version, eski.dil, eski.owned.includes("gelecek-top")], [undefined, undefined, false]);
+  // Yeni sürüme dönüş: eski sürümdeki ilerleme geçerli, atılanlar yedekten
+  o = surumDegistir(o, {});
+  const p = o.oyun.profile;
+  assert.deepEqual([p.gold, p.selected, p.dil, p.version], [491, "red", "en", 1]);
+  assert.deepEqual([...p.owned].sort(), [...yeniKayit.owned, "red"].sort());
+  assert.ok(p.ownedStadiums.includes("gelecek-stat"));
+  assert.equal(oku(o, KAYIT), oku(o, YEDEK));
+  assert.deepEqual(o.hatalar, []);
+});
+
+test("Eski sürümün yazdığı kayıt, yedek ondan önce yalnız kalmış olsa da geçerlidir", () => {
+  let o = ac({kayit: DOLU});
+  yazmaEngeli(o.w, k => k === KAYIT);
+  altinEkle(o, 5);
+  o = surumDegistir(o, {kodDegistir: eskiSurum}); // eski sürüm yedeği bilmez, 420'den sürer
+  altinEkle(o, 50);
+  assert.equal(surumDegistir(o, {}).oyun.profile.gold, 470);
 });
 
 test("Başka sekmenin kazandığı altın ezilmez", () => {

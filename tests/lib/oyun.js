@@ -27,9 +27,10 @@ function betikler(html) {
   return [...html.matchAll(/<script[^>]*\bsrc="([^"?]+)[^"]*"[^>]*><\/script>/g)].map(m => m[1]);
 }
 
+// kodDegistir: oyun kodunu bellekte değiştirir. hazirla: oyun yüklenmeden önce pencereyle çalışır.
 // depoEngeli: "yontem" → getItem/setItem hata verir; "erisim" → localStorage'a dokunmak bile hata verir.
 // İkisi de oyun yüklenmeden önce uygulanır.
-function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, depoEngeli = null, dpr = 1} = {}) {
+function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   const hatalar = [];
   const konsol = new VirtualConsole();
@@ -123,10 +124,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     else Object.assign(w.Storage.prototype, {getItem: engel, setItem: engel});
   }
 
+  hazirla(w);
   w.Math.random = rastgele(tohum);
   const dosyalar = betikler(html);
   dosyalar.forEach((dosya, i) => {
-    const kod = fs.readFileSync(path.join(KOK, dosya), "utf8");
+    const kod = kodDegistir(fs.readFileSync(path.join(KOK, dosya), "utf8"), dosya);
     w.eval(i === 0 ? kod + KOPRU : kod);
   });
 
