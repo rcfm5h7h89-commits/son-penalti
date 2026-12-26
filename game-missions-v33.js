@@ -192,6 +192,20 @@ function ellipse(ctx,x,y,rx,ry,fill) {
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
 }
 
+// Ekrandaki noktayı (CSS pikseli) sahanın W×H mantıksal koordinatına çevirir.
+// Görüntü, object-fit:contain ile kenarlık ve dolgunun içindeki alana sığdırılıp ortalanır.
+// Tuvalin piksel çözünürlüğü ve devicePixelRatio bu hesaba girmez.
+// inside=false: nokta görüntünün dışındaki boş alanda.
+function fieldPoint(canvas,event) {
+  const rect=canvas.getBoundingClientRect(),css=getComputedStyle(canvas);
+  const edge=side=>(parseFloat(css["border"+side+"Width"])||0)+(parseFloat(css["padding"+side])||0);
+  const width=rect.width-edge("Left")-edge("Right"),height=rect.height-edge("Top")-edge("Bottom");
+  const scale=Math.min(width/W,height/H);
+  const x=(event.clientX-rect.left-edge("Left")-(width-W*scale)/2)/scale;
+  const y=(event.clientY-rect.top-edge("Top")-(height-H*scale)/2)/scale;
+  return {x,y,inside:x>=0&&x<=W&&y>=0&&y<=H};
+}
+
 const background=document.createElement("canvas");
 background.width=W;background.height=H;
 
@@ -924,26 +938,23 @@ get("restartMatch").addEventListener("click",()=>{
 });
 get("matchKick").addEventListener("click",fireMatch);
 matchDirections.forEach(button=>button.addEventListener("click",()=>defendMatch(button.dataset.matchDirection)));
-function matchPoint(event) {
-  const rect=matchField.getBoundingClientRect();
-  return {x:(event.clientX-rect.left)*W/rect.width,y:(event.clientY-rect.top)*H/rect.height};
-}
 matchField.addEventListener("pointerdown",event=>{
   if(!matchState||matchState.phase!=="player"||event.button!==0)return;
-  const p=matchPoint(event);
+  const p=fieldPoint(matchField,event);
+  if(!p.inside)return;
   matchGesture={id:event.pointerId,origin:p,swipe:p.y>342};
   if(!matchGesture.swipe)aimMatch(p.x,p.y);
   matchField.setPointerCapture(event.pointerId);
 });
 matchField.addEventListener("pointermove",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
-  const p=matchPoint(event);
+  const p=fieldPoint(matchField,event);
   if(matchGesture.swipe)aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
   else aimMatch(p.x,p.y);
 });
 matchField.addEventListener("pointerup",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
-  const p=matchPoint(event);
+  const p=fieldPoint(matchField,event);
   if(matchGesture.swipe&&matchGesture.origin.y-p.y>=42) {
     aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
     fireMatch();
@@ -1184,14 +1195,6 @@ arrows.forEach(button=>button.addEventListener("click",()=>{
 }));
 powerInput.addEventListener("input",()=>{power=Number(powerInput.value);syncControls();});
 
-function pointOnField(event) {
-  const rect=field.getBoundingClientRect();
-  const scale=Math.max(rect.width/W,rect.height/H);
-  const shownWidth=W*scale,shownHeight=H*scale;
-  const offsetX=(rect.width-shownWidth)/2,offsetY=(rect.height-shownHeight)/2;
-  return {x:(event.clientX-rect.left-offsetX)/scale,y:(event.clientY-rect.top-offsetY)/scale};
-}
-
 function swipeTarget(point) {
   const dx=point.x-gesture.origin.x,dy=gesture.origin.y-point.y;
   power=Math.round(clamp(48+dy*.19,20,100));
@@ -1200,20 +1203,21 @@ function swipeTarget(point) {
 
 field.addEventListener("pointerdown",event=>{
   if(state!=="ready"||event.button!==0||gesture) return;
-  const origin=pointOnField(event);
+  const origin=fieldPoint(field,event);
+  if(!origin.inside) return;
   gesture={id:event.pointerId,origin,swipe:origin.y>342};
   if(!gesture.swipe) target(origin.x,origin.y);
   field.setPointerCapture(event.pointerId);
 });
 field.addEventListener("pointermove",event=>{
   if(gesture?.id!==event.pointerId) return;
-  const point=pointOnField(event);
+  const point=fieldPoint(field,event);
   if(gesture.swipe) swipeTarget(point);
   else target(point.x,point.y);
 });
 field.addEventListener("pointerup",event=>{
   if(gesture?.id!==event.pointerId) return;
-  const point=pointOnField(event);
+  const point=fieldPoint(field,event);
   if(gesture.swipe&&gesture.origin.y-point.y>=42) {
     swipeTarget(point);
     fire();

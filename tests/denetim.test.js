@@ -1,6 +1,7 @@
 "use strict";
 
-// Aşama 1 denetimindeki 18 kontrol: 10'u geçiyor, 8'i bilinen hata.
+// Aşama 1 denetimindeki 18 kontrol. Denetimde 10'u geçiyor, 8'i bilinen hataydı;
+// düzelenler normal teste çevrilir.
 
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
@@ -153,20 +154,15 @@ bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", {
   beklenen: /^erişilemeyen görev: 3$/
 });
 
-bilinenHata("P0-1", "ana sahada dokunulan yer ile nişan arası en fazla 2 px", {
-  kur: () => {
-    const o = ac();
-    // Tuval object-fit:contain ile çiziliyor: görüntü küçülüp ortalanıyor.
-    o.kutu("field", {genislik: 848, yukseklik: 440});
-    const olcek = Math.min(848 / 820, 440 / 510), bosluk = (848 - 820 * olcek) / 2;
-    o.dokun("field", bosluk + 594 * olcek, 116 * olcek);
-    return o.oyun.aim;
-  },
-  hedef: p => ({
-    dogru: Math.hypot(p.x - 594, p.y - 116) <= 2,
-    gorulen: `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`
-  }),
-  beklenen: /yerine \(564, 139\)$/
+// P0-1, yol haritası PR-2'de düzeldi.
+test("Ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {
+  const o = ac();
+  // Tuval object-fit:contain ile çiziliyor: görüntü küçülüp ortalanıyor.
+  o.kutu("field", {genislik: 848, yukseklik: 440});
+  const olcek = Math.min(848 / 820, 440 / 510), bosluk = (848 - 820 * olcek) / 2;
+  o.dokun("field", bosluk + 594 * olcek, 116 * olcek);
+  const p = o.oyun.aim;
+  assert.ok(Math.hypot(p.x - 594, p.y - 116) <= 2, `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
 });
 
 bilinenHata("P1-4", "robot topu dışarı atınca kurtarış yazmaz", {

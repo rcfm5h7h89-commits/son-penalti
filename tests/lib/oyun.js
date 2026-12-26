@@ -131,6 +131,17 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   });
 
   const el = id => w.document.getElementById(id);
+  // İlk noktada basar, aradakilerden geçer, sonuncuda bırakır.
+  function surukle(id, noktalar) {
+    const gonder = (tur, [clientX, clientY]) => {
+      const olay = new w.MouseEvent(tur, {clientX, clientY, button: 0, bubbles: true, cancelable: true});
+      Object.defineProperty(olay, "pointerId", {value: 1});
+      el(id).dispatchEvent(olay);
+    };
+    gonder("pointerdown", noktalar[0]);
+    for (const n of noktalar.slice(1)) gonder("pointermove", n);
+    gonder("pointerup", noktalar.at(-1));
+  }
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi,
@@ -144,14 +155,9 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       el(id).getBoundingClientRect = () => ({left: sol, top: ust, width: genislik, height: yukseklik,
         right: sol + genislik, bottom: ust + yukseklik, x: sol, y: ust});
     },
-    // Gerçek pointerdown/pointerup olayları; oyunun iç işlev adlarına bağlı değildir.
-    dokun: (id, clientX, clientY) => {
-      for (const tur of ["pointerdown", "pointerup"]) {
-        const olay = new w.MouseEvent(tur, {clientX, clientY, button: 0, bubbles: true, cancelable: true});
-        Object.defineProperty(olay, "pointerId", {value: 1});
-        el(id).dispatchEvent(olay);
-      }
-    }
+    // Gerçek pointer olayları; oyunun iç işlev adlarına bağlı değildir.
+    dokun: (id, clientX, clientY) => surukle(id, [[clientX, clientY]]),
+    surukle
   };
 }
 

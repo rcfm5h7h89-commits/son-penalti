@@ -7,6 +7,10 @@ cd tests
 npm ci
 npm test        # işlev, denge ve çizim kontrolleri
 npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
+
+# gerçek tarayıcı motorunda nişan ölçümü (chromium, firefox veya webkit)
+npx playwright install chromium
+npm run tarayici -- chromium
 ```
 
 Node.js 22.22.2 veya üstü gerekir.
@@ -23,6 +27,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
+| `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te nişanı ekran görüntüsünden ölçer |
 | `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı |
 
 ## Sonucu okumak
@@ -52,6 +57,7 @@ Hata düzelirse veya başka türlü bozulursa test kalır. Düzelten PR onu norm
 
 ## Sınırlar
 
-- jsdom gerçek yerleşim yapmaz. Nişan testleri yalnızca hesabı sınar; gerçek tarayıcı ve telefon kabul testleri ayrıca gerekir.
+- jsdom gerçek yerleşim yapmaz. `nisan.test.js` yalnızca hesabı sınar.
+- `tarayici/nisan.js` gerçek motorları kullanır, ama telefon boyutları benzetimdir. Gerçek telefon testi ayrıca gerekir.
 - Çizim süreleri testi çalıştıran makinenin işlemcisine aittir; telefon FPS'i değildir.
 - `index.html`'deki ilk betiğin bellekteki kopyasına, test için iç değişkenleri açan bir satır eklenir.
