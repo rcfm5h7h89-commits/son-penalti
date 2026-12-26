@@ -6,10 +6,9 @@
 <meta name="theme-color" content="#0c1717">
 <meta name="description" content="Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.">
 <title>Son Penaltı</title>
-<link rel="stylesheet" href="style.css?v=kayit-20261226-1">
-<script defer src="game-missions-v33.js?v=kayit-20261226-2"></script>
-<script defer src="locale.js?v=2"></script>
-
+<link rel="stylesheet" href="style.css?v=dil-20261226-1">
+<script defer src="locale.js?v=dil-20261226-2"></script>
+<script defer src="game-missions-v33.js?v=dil-20261226-2"></script>
 </head>
 <body>
 <main class="page">
@@ -25,11 +24,12 @@
       
       <button class="match-open" id="openMissions" type="button">🎯 Görevler</button>
       <button class="shop-open" id="openShop" aria-haspopup="dialog"><span class="coin" aria-hidden="true"></span>Dükkân</button>
+      <button class="match-open" id="languageToggle" type="button"><span aria-hidden="true">🌐</span><span id="languageName" aria-hidden="true">EN</span></button>
     </div>
   </header>
   <div class="layout">
     <section class="pitch" aria-label="Penaltı sahası">
-      <div class="pitch-head"><strong id="counter">Şut 1 / 5</strong><span id="fieldStatus">Top sende</span></div>
+      <div class="pitch-head"><strong id="counter"></strong><span id="fieldStatus">Top sende</span></div>
       <div class="view">
         <canvas id="field" width="820" height="510" aria-label="Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin."></canvas>
         <div id="flash" class="flash" aria-hidden="true" hidden></div>

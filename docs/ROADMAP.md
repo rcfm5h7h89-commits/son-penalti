@@ -55,6 +55,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü.
 - [ ] Birkaç gerçek oyuncu denedi (K-007): gol oranları, "neden kaçtı" sorusu ve ödül kazanma deneyimi değerlendirildi. Denge o zamana kadar geçicidir (K-016).
 - [ ] Safari ve Firefox'ta denendi.
+- [ ] Spiker gerçek cihazda iki dilde dinlendi, İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
 - [ ] Poki Inspector'da denendi.
 - [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
 - [ ] Küçük resimler hazır.

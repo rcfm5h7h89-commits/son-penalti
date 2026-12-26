@@ -128,6 +128,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Görülen:** İngilizcede görünen 145 metnin 65'i Türkçe. Frikik, Turnuva, Görevler, Stadyum, Kutular, spiker düğmesi ve görevlerin tamamı bunlara dahil. "Maç" sözlükte olduğu hâlde düğmedeki metin "🤖 Maç" olduğu için çevrilmiyor. Rakip adı skorda "Lightning", durum yazısında "Şimşek" oluyor.
 - **Ayrıca:** Tuvale çizilen yazılar (ör. "KRİTİK SON ŞUT") ve spiker her dilde Türkçe.
 - **Kabul:** K-009'daki dil kuralları uygulanıyor. İngilizcede Türkçe metin sayısı 0 (oyunun adı hariç); eksik anahtar testte hata veriyor.
+- **Çözüm:** Yol haritası PR-10, K-018. Aynı iş P2-8'i de kapatıyor.
 
 #### P0-5 — Kayıtlı ilerleme kaybolabilir
 

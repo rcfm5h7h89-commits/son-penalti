@@ -149,3 +149,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
   - Tarayıcı verisi silinirse kayıt da yedek de gider.
   - Yalnızca yedeğe yazılabilmişken eski sürüme dönülürse o sürüm yedeği görmez ve son ana kayıttan sürer; aradaki ilerleme kaybolur.
   - Kaydedilemeyen ilerleme sürerken başka bir sekme kayıt yazarsa o sekmenin kaydı geçerlidir.
+
+## K-018 — Dil altyapısı
+
+- **Durum:** Koşullu kabul ([PR #14 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/14#issuecomment-8096531883), yol haritası PR-10). Dil kuralları K-009'dadır.
+- **Oyunun adı:** İngilizcede de "Son Penaltı" kalır.
+- **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
+- **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
+- **Sayfa taraması yok (P2-8):** Eski yöntem her metin değişikliğinde bütün sayfayı tarıyordu. Artık sabit metinler açılışta bir kez, diğerleri yazılırken çevrilir.
+- **Dil düğmesi:** Ana ekrandadır ve geçilecek dili gösterir (EN veya TR). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
+- **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
+- **Spiker:** Oyunun dilinde ses yoksa veya tarayıcı ses listesini henüz bildirmediyse susar; yanlış dildeki varsayılan ses kullanılmaz. Ses sonradan gelirse yalnızca sonraki anonslar söylenir. Dil değişince süren anons kesilir.
+- **Bitmemiş diller:** Kısmi İspanyolca, Almanca ve Fransızca sözlükler `locale-drafts.js` dosyasına taşındı. Oyun bu dosyayı yüklemez.
+- **Yayın kapısı:** Gerçek cihazda ses, ana dili İngilizce olan birinin metin kontrolü ve gerçek telefon denemesi `ROADMAP.md` içindeki yayın kapısındadır.
