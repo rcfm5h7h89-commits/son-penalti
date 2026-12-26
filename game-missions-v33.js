@@ -1,5 +1,7 @@
 "use strict";
 
+// Metinler Türkçe yazılır ve tr/setText ile gösterilir; İngilizcesi locale.js içindedir (K-018).
+const {tr,setText,translatePage}=window.gameText;
 const get = id => document.getElementById(id);
 const field = get("field");
 const c = field.getContext("2d");
@@ -60,120 +62,120 @@ const shirts = new Map([
 balls.set("box-emerald",{name:"Zümrüt Yıldızı",price:100,boxOnly:true,glow:"#e5fff0",base:"#16b98a",edge:"#075b55",patch:"#103f48",accent:"#fff4a1",pattern:"star"});
 shirts.set("box-royal",{name:"Kraliyet Forması",price:200,boxOnly:true,body:"#23134c",sleeves:"#492a88",stripe:"#f6cc59"});
 stadiums.set("box-aurora",{name:"Aurora Arenası",price:200,boxOnly:true,sky:"#12304e",skyEnd:"#39a69c",stand:"#254a69",crowd:"#182b48",turf:"#369c73",turfEnd:"#124b43"});
-balls.set("box-ball-0",{"name":"Safir Özel Top","price":100,"boxOnly":true,"glow":"#d8faff","base":"#2879dc","edge":"#263849","patch":"#17283b","accent":"#d8faff","pattern":"star"});
-shirts.set("box-shirt-0",{"name":"Safir Özel Forma","price":200,"boxOnly":true,"body":"#2879dc","sleeves":"#25304b","stripe":"#d8faff"});
-stadiums.set("box-stadium-0",{"name":"Safir Arenası","price":200,"boxOnly":true,"sky":"#2879dc","skyEnd":"#d8faff","stand":"#2879dc","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-1",{"name":"Lav Özel Top","price":100,"boxOnly":true,"glow":"#ffd26a","base":"#d83d34","edge":"#263849","patch":"#17283b","accent":"#ffd26a","pattern":"wave"});
-shirts.set("box-shirt-1",{"name":"Lav Özel Forma","price":200,"boxOnly":true,"body":"#d83d34","sleeves":"#25304b","stripe":"#ffd26a"});
-stadiums.set("box-stadium-1",{"name":"Lav Arenası","price":200,"boxOnly":true,"sky":"#d83d34","skyEnd":"#ffd26a","stand":"#d83d34","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-2",{"name":"Galaksi Özel Top","price":100,"boxOnly":true,"glow":"#e6b7ff","base":"#713db8","edge":"#263849","patch":"#17283b","accent":"#e6b7ff","pattern":"bolt"});
-shirts.set("box-shirt-2",{"name":"Galaksi Özel Forma","price":200,"boxOnly":true,"body":"#713db8","sleeves":"#25304b","stripe":"#e6b7ff"});
-stadiums.set("box-stadium-2",{"name":"Galaksi Arenası","price":200,"boxOnly":true,"sky":"#713db8","skyEnd":"#e6b7ff","stand":"#713db8","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-3",{"name":"Gümüş Özel Top","price":100,"boxOnly":true,"glow":"#ffffff","base":"#aabac9","edge":"#263849","patch":"#17283b","accent":"#ffffff","pattern":"crystal"});
-shirts.set("box-shirt-3",{"name":"Gümüş Özel Forma","price":200,"boxOnly":true,"body":"#aabac9","sleeves":"#25304b","stripe":"#ffffff"});
-stadiums.set("box-stadium-3",{"name":"Gümüş Arenası","price":200,"boxOnly":true,"sky":"#aabac9","skyEnd":"#ffffff","stand":"#aabac9","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-4",{"name":"Mercan Özel Top","price":100,"boxOnly":true,"glow":"#ffe3c4","base":"#f77d76","edge":"#263849","patch":"#17283b","accent":"#ffe3c4","pattern":"stripes"});
-shirts.set("box-shirt-4",{"name":"Mercan Özel Forma","price":200,"boxOnly":true,"body":"#f77d76","sleeves":"#25304b","stripe":"#ffe3c4"});
-stadiums.set("box-stadium-4",{"name":"Mercan Arenası","price":200,"boxOnly":true,"sky":"#f77d76","skyEnd":"#ffe3c4","stand":"#f77d76","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-5",{"name":"Okyanus Özel Top","price":100,"boxOnly":true,"glow":"#70f2e4","base":"#167d9a","edge":"#263849","patch":"#17283b","accent":"#70f2e4","pattern":"star"});
-shirts.set("box-shirt-5",{"name":"Okyanus Özel Forma","price":200,"boxOnly":true,"body":"#167d9a","sleeves":"#25304b","stripe":"#70f2e4"});
-stadiums.set("box-stadium-5",{"name":"Okyanus Arenası","price":200,"boxOnly":true,"sky":"#167d9a","skyEnd":"#70f2e4","stand":"#167d9a","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-6",{"name":"Gece Özel Top","price":100,"boxOnly":true,"glow":"#d6a9ff","base":"#263049","edge":"#263849","patch":"#17283b","accent":"#d6a9ff","pattern":"wave"});
-shirts.set("box-shirt-6",{"name":"Gece Özel Forma","price":200,"boxOnly":true,"body":"#263049","sleeves":"#25304b","stripe":"#d6a9ff"});
-stadiums.set("box-stadium-6",{"name":"Gece Arenası","price":200,"boxOnly":true,"sky":"#263049","skyEnd":"#d6a9ff","stand":"#263049","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-7",{"name":"Güneş Özel Top","price":100,"boxOnly":true,"glow":"#fff5aa","base":"#e9a51b","edge":"#263849","patch":"#17283b","accent":"#fff5aa","pattern":"bolt"});
-shirts.set("box-shirt-7",{"name":"Güneş Özel Forma","price":200,"boxOnly":true,"body":"#e9a51b","sleeves":"#25304b","stripe":"#fff5aa"});
-stadiums.set("box-stadium-7",{"name":"Güneş Arenası","price":200,"boxOnly":true,"sky":"#e9a51b","skyEnd":"#fff5aa","stand":"#e9a51b","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-8",{"name":"Orman Özel Top","price":100,"boxOnly":true,"glow":"#c5f68a","base":"#36794b","edge":"#263849","patch":"#17283b","accent":"#c5f68a","pattern":"crystal"});
-shirts.set("box-shirt-8",{"name":"Orman Özel Forma","price":200,"boxOnly":true,"body":"#36794b","sleeves":"#25304b","stripe":"#c5f68a"});
-stadiums.set("box-stadium-8",{"name":"Orman Arenası","price":200,"boxOnly":true,"sky":"#36794b","skyEnd":"#c5f68a","stand":"#36794b","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-9",{"name":"Buz Özel Top","price":100,"boxOnly":true,"glow":"#f6ffff","base":"#82c9ed","edge":"#263849","patch":"#17283b","accent":"#f6ffff","pattern":"stripes"});
-shirts.set("box-shirt-9",{"name":"Buz Özel Forma","price":200,"boxOnly":true,"body":"#82c9ed","sleeves":"#25304b","stripe":"#f6ffff"});
-stadiums.set("box-stadium-9",{"name":"Buz Arenası","price":200,"boxOnly":true,"sky":"#82c9ed","skyEnd":"#f6ffff","stand":"#82c9ed","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-10",{"name":"Volkan Özel Top","price":100,"boxOnly":true,"glow":"hsl(72,85%,82%)","base":"hsl(12,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(72,85%,82%)","pattern":"star"});
-shirts.set("box-shirt-10",{"name":"Volkan Özel Forma","price":200,"boxOnly":true,"body":"hsl(12,65%,48%)","sleeves":"#25304b","stripe":"hsl(72,85%,82%)"});
-stadiums.set("box-stadium-10",{"name":"Volkan Arenası","price":200,"boxOnly":true,"sky":"hsl(12,65%,48%)","skyEnd":"hsl(72,85%,82%)","stand":"hsl(12,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-11",{"name":"Kutup Özel Top","price":100,"boxOnly":true,"glow":"hsl(209,85%,82%)","base":"hsl(149,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(209,85%,82%)","pattern":"wave"});
-shirts.set("box-shirt-11",{"name":"Kutup Özel Forma","price":200,"boxOnly":true,"body":"hsl(149,65%,48%)","sleeves":"#25304b","stripe":"hsl(209,85%,82%)"});
-stadiums.set("box-stadium-11",{"name":"Kutup Arenası","price":200,"boxOnly":true,"sky":"hsl(149,65%,48%)","skyEnd":"hsl(209,85%,82%)","stand":"hsl(149,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-12",{"name":"Neon Özel Top","price":100,"boxOnly":true,"glow":"hsl(346,85%,82%)","base":"hsl(286,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(346,85%,82%)","pattern":"bolt"});
-shirts.set("box-shirt-12",{"name":"Neon Özel Forma","price":200,"boxOnly":true,"body":"hsl(286,65%,48%)","sleeves":"#25304b","stripe":"hsl(346,85%,82%)"});
-stadiums.set("box-stadium-12",{"name":"Neon Arenası","price":200,"boxOnly":true,"sky":"hsl(286,65%,48%)","skyEnd":"hsl(346,85%,82%)","stand":"hsl(286,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-13",{"name":"Elmas Özel Top","price":100,"boxOnly":true,"glow":"hsl(123,85%,82%)","base":"hsl(63,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(123,85%,82%)","pattern":"crystal"});
-shirts.set("box-shirt-13",{"name":"Elmas Özel Forma","price":200,"boxOnly":true,"body":"hsl(63,65%,48%)","sleeves":"#25304b","stripe":"hsl(123,85%,82%)"});
-stadiums.set("box-stadium-13",{"name":"Elmas Arenası","price":200,"boxOnly":true,"sky":"hsl(63,65%,48%)","skyEnd":"hsl(123,85%,82%)","stand":"hsl(63,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-14",{"name":"Yakut Özel Top","price":100,"boxOnly":true,"glow":"hsl(260,85%,82%)","base":"hsl(200,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(260,85%,82%)","pattern":"stripes"});
-shirts.set("box-shirt-14",{"name":"Yakut Özel Forma","price":200,"boxOnly":true,"body":"hsl(200,65%,48%)","sleeves":"#25304b","stripe":"hsl(260,85%,82%)"});
-stadiums.set("box-stadium-14",{"name":"Yakut Arenası","price":200,"boxOnly":true,"sky":"hsl(200,65%,48%)","skyEnd":"hsl(260,85%,82%)","stand":"hsl(200,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-15",{"name":"Ametist Özel Top","price":100,"boxOnly":true,"glow":"hsl(37,85%,82%)","base":"hsl(337,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(37,85%,82%)","pattern":"orbit"});
-shirts.set("box-shirt-15",{"name":"Ametist Özel Forma","price":200,"boxOnly":true,"body":"hsl(337,65%,48%)","sleeves":"#25304b","stripe":"hsl(37,85%,82%)"});
-stadiums.set("box-stadium-15",{"name":"Ametist Arenası","price":200,"boxOnly":true,"sky":"hsl(337,65%,48%)","skyEnd":"hsl(37,85%,82%)","stand":"hsl(337,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-16",{"name":"Fırtına Özel Top","price":100,"boxOnly":true,"glow":"hsl(174,85%,82%)","base":"hsl(114,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(174,85%,82%)","pattern":"rainbow"});
-shirts.set("box-shirt-16",{"name":"Fırtına Özel Forma","price":200,"boxOnly":true,"body":"hsl(114,65%,48%)","sleeves":"#25304b","stripe":"hsl(174,85%,82%)"});
-stadiums.set("box-stadium-16",{"name":"Fırtına Arenası","price":200,"boxOnly":true,"sky":"hsl(114,65%,48%)","skyEnd":"hsl(174,85%,82%)","stand":"hsl(114,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-17",{"name":"Çöl Özel Top","price":100,"boxOnly":true,"glow":"hsl(311,85%,82%)","base":"hsl(251,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(311,85%,82%)","pattern":"star"});
-shirts.set("box-shirt-17",{"name":"Çöl Özel Forma","price":200,"boxOnly":true,"body":"hsl(251,65%,48%)","sleeves":"#25304b","stripe":"hsl(311,85%,82%)"});
-stadiums.set("box-stadium-17",{"name":"Çöl Arenası","price":200,"boxOnly":true,"sky":"hsl(251,65%,48%)","skyEnd":"hsl(311,85%,82%)","stand":"hsl(251,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-18",{"name":"Şafak Özel Top","price":100,"boxOnly":true,"glow":"hsl(88,85%,82%)","base":"hsl(28,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(88,85%,82%)","pattern":"wave"});
-shirts.set("box-shirt-18",{"name":"Şafak Özel Forma","price":200,"boxOnly":true,"body":"hsl(28,65%,48%)","sleeves":"#25304b","stripe":"hsl(88,85%,82%)"});
-stadiums.set("box-stadium-18",{"name":"Şafak Arenası","price":200,"boxOnly":true,"sky":"hsl(28,65%,48%)","skyEnd":"hsl(88,85%,82%)","stand":"hsl(28,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-19",{"name":"Ay Özel Top","price":100,"boxOnly":true,"glow":"hsl(225,85%,82%)","base":"hsl(165,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(225,85%,82%)","pattern":"bolt"});
-shirts.set("box-shirt-19",{"name":"Ay Özel Forma","price":200,"boxOnly":true,"body":"hsl(165,65%,48%)","sleeves":"#25304b","stripe":"hsl(225,85%,82%)"});
-stadiums.set("box-stadium-19",{"name":"Ay Arenası","price":200,"boxOnly":true,"sky":"hsl(165,65%,48%)","skyEnd":"hsl(225,85%,82%)","stand":"hsl(165,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-20",{"name":"Mars Özel Top","price":100,"boxOnly":true,"glow":"hsl(2,85%,82%)","base":"hsl(302,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(2,85%,82%)","pattern":"crystal"});
-shirts.set("box-shirt-20",{"name":"Mars Özel Forma","price":200,"boxOnly":true,"body":"hsl(302,65%,48%)","sleeves":"#25304b","stripe":"hsl(2,85%,82%)"});
-stadiums.set("box-stadium-20",{"name":"Mars Arenası","price":200,"boxOnly":true,"sky":"hsl(302,65%,48%)","skyEnd":"hsl(2,85%,82%)","stand":"hsl(302,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-21",{"name":"Venüs Özel Top","price":100,"boxOnly":true,"glow":"hsl(139,85%,82%)","base":"hsl(79,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(139,85%,82%)","pattern":"stripes"});
-shirts.set("box-shirt-21",{"name":"Venüs Özel Forma","price":200,"boxOnly":true,"body":"hsl(79,65%,48%)","sleeves":"#25304b","stripe":"hsl(139,85%,82%)"});
-stadiums.set("box-stadium-21",{"name":"Venüs Arenası","price":200,"boxOnly":true,"sky":"hsl(79,65%,48%)","skyEnd":"hsl(139,85%,82%)","stand":"hsl(79,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-22",{"name":"Satürn Özel Top","price":100,"boxOnly":true,"glow":"hsl(276,85%,82%)","base":"hsl(216,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(276,85%,82%)","pattern":"orbit"});
-shirts.set("box-shirt-22",{"name":"Satürn Özel Forma","price":200,"boxOnly":true,"body":"hsl(216,65%,48%)","sleeves":"#25304b","stripe":"hsl(276,85%,82%)"});
-stadiums.set("box-stadium-22",{"name":"Satürn Arenası","price":200,"boxOnly":true,"sky":"hsl(216,65%,48%)","skyEnd":"hsl(276,85%,82%)","stand":"hsl(216,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-23",{"name":"Bulut Özel Top","price":100,"boxOnly":true,"glow":"hsl(53,85%,82%)","base":"hsl(353,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(53,85%,82%)","pattern":"rainbow"});
-shirts.set("box-shirt-23",{"name":"Bulut Özel Forma","price":200,"boxOnly":true,"body":"hsl(353,65%,48%)","sleeves":"#25304b","stripe":"hsl(53,85%,82%)"});
-stadiums.set("box-stadium-23",{"name":"Bulut Arenası","price":200,"boxOnly":true,"sky":"hsl(353,65%,48%)","skyEnd":"hsl(53,85%,82%)","stand":"hsl(353,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-24",{"name":"Çelik Özel Top","price":100,"boxOnly":true,"glow":"hsl(190,85%,82%)","base":"hsl(130,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(190,85%,82%)","pattern":"star"});
-shirts.set("box-shirt-24",{"name":"Çelik Özel Forma","price":200,"boxOnly":true,"body":"hsl(130,65%,48%)","sleeves":"#25304b","stripe":"hsl(190,85%,82%)"});
-stadiums.set("box-stadium-24",{"name":"Çelik Arenası","price":200,"boxOnly":true,"sky":"hsl(130,65%,48%)","skyEnd":"hsl(190,85%,82%)","stand":"hsl(130,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-25",{"name":"Bronz Özel Top","price":100,"boxOnly":true,"glow":"hsl(327,85%,82%)","base":"hsl(267,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(327,85%,82%)","pattern":"wave"});
-shirts.set("box-shirt-25",{"name":"Bronz Özel Forma","price":200,"boxOnly":true,"body":"hsl(267,65%,48%)","sleeves":"#25304b","stripe":"hsl(327,85%,82%)"});
-stadiums.set("box-stadium-25",{"name":"Bronz Arenası","price":200,"boxOnly":true,"sky":"hsl(267,65%,48%)","skyEnd":"hsl(327,85%,82%)","stand":"hsl(267,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-26",{"name":"İnci Özel Top","price":100,"boxOnly":true,"glow":"hsl(104,85%,82%)","base":"hsl(44,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(104,85%,82%)","pattern":"bolt"});
-shirts.set("box-shirt-26",{"name":"İnci Özel Forma","price":200,"boxOnly":true,"body":"hsl(44,65%,48%)","sleeves":"#25304b","stripe":"hsl(104,85%,82%)"});
-stadiums.set("box-stadium-26",{"name":"İnci Arenası","price":200,"boxOnly":true,"sky":"hsl(44,65%,48%)","skyEnd":"hsl(104,85%,82%)","stand":"hsl(44,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-27",{"name":"Zeytin Özel Top","price":100,"boxOnly":true,"glow":"hsl(241,85%,82%)","base":"hsl(181,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(241,85%,82%)","pattern":"crystal"});
-shirts.set("box-shirt-27",{"name":"Zeytin Özel Forma","price":200,"boxOnly":true,"body":"hsl(181,65%,48%)","sleeves":"#25304b","stripe":"hsl(241,85%,82%)"});
-stadiums.set("box-stadium-27",{"name":"Zeytin Arenası","price":200,"boxOnly":true,"sky":"hsl(181,65%,48%)","skyEnd":"hsl(241,85%,82%)","stand":"hsl(181,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-28",{"name":"Limon Özel Top","price":100,"boxOnly":true,"glow":"hsl(18,85%,82%)","base":"hsl(318,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(18,85%,82%)","pattern":"stripes"});
-shirts.set("box-shirt-28",{"name":"Limon Özel Forma","price":200,"boxOnly":true,"body":"hsl(318,65%,48%)","sleeves":"#25304b","stripe":"hsl(18,85%,82%)"});
-stadiums.set("box-stadium-28",{"name":"Limon Arenası","price":200,"boxOnly":true,"sky":"hsl(318,65%,48%)","skyEnd":"hsl(18,85%,82%)","stand":"hsl(318,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-29",{"name":"Lavanta Özel Top","price":100,"boxOnly":true,"glow":"hsl(155,85%,82%)","base":"hsl(95,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(155,85%,82%)","pattern":"orbit"});
-shirts.set("box-shirt-29",{"name":"Lavanta Özel Forma","price":200,"boxOnly":true,"body":"hsl(95,65%,48%)","sleeves":"#25304b","stripe":"hsl(155,85%,82%)"});
-stadiums.set("box-stadium-29",{"name":"Lavanta Arenası","price":200,"boxOnly":true,"sky":"hsl(95,65%,48%)","skyEnd":"hsl(155,85%,82%)","stand":"hsl(95,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-30",{"name":"Kobalt Özel Top","price":100,"boxOnly":true,"glow":"hsl(292,85%,82%)","base":"hsl(232,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(292,85%,82%)","pattern":"rainbow"});
-shirts.set("box-shirt-30",{"name":"Kobalt Özel Forma","price":200,"boxOnly":true,"body":"hsl(232,65%,48%)","sleeves":"#25304b","stripe":"hsl(292,85%,82%)"});
-stadiums.set("box-stadium-30",{"name":"Kobalt Arenası","price":200,"boxOnly":true,"sky":"hsl(232,65%,48%)","skyEnd":"hsl(292,85%,82%)","stand":"hsl(232,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-31",{"name":"Turmalin Özel Top","price":100,"boxOnly":true,"glow":"hsl(69,85%,82%)","base":"hsl(9,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(69,85%,82%)","pattern":"star"});
-shirts.set("box-shirt-31",{"name":"Turmalin Özel Forma","price":200,"boxOnly":true,"body":"hsl(9,65%,48%)","sleeves":"#25304b","stripe":"hsl(69,85%,82%)"});
-stadiums.set("box-stadium-31",{"name":"Turmalin Arenası","price":200,"boxOnly":true,"sky":"hsl(9,65%,48%)","skyEnd":"hsl(69,85%,82%)","stand":"hsl(9,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
-balls.set("box-ball-32",{"name":"Kuzey Özel Top","price":100,"boxOnly":true,"glow":"hsl(206,85%,82%)","base":"hsl(146,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(206,85%,82%)","pattern":"wave"});
-shirts.set("box-shirt-32",{"name":"Kuzey Özel Forma","price":200,"boxOnly":true,"body":"hsl(146,65%,48%)","sleeves":"#25304b","stripe":"hsl(206,85%,82%)"});
-stadiums.set("box-stadium-32",{"name":"Kuzey Arenası","price":200,"boxOnly":true,"sky":"hsl(146,65%,48%)","skyEnd":"hsl(206,85%,82%)","stand":"hsl(146,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-0",{"name":["{0} Özel Top","Safir"],"price":100,"boxOnly":true,"glow":"#d8faff","base":"#2879dc","edge":"#263849","patch":"#17283b","accent":"#d8faff","pattern":"star"});
+shirts.set("box-shirt-0",{"name":["{0} Özel Forma","Safir"],"price":200,"boxOnly":true,"body":"#2879dc","sleeves":"#25304b","stripe":"#d8faff"});
+stadiums.set("box-stadium-0",{"name":["{0} Arenası","Safir"],"price":200,"boxOnly":true,"sky":"#2879dc","skyEnd":"#d8faff","stand":"#2879dc","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-1",{"name":["{0} Özel Top","Lav"],"price":100,"boxOnly":true,"glow":"#ffd26a","base":"#d83d34","edge":"#263849","patch":"#17283b","accent":"#ffd26a","pattern":"wave"});
+shirts.set("box-shirt-1",{"name":["{0} Özel Forma","Lav"],"price":200,"boxOnly":true,"body":"#d83d34","sleeves":"#25304b","stripe":"#ffd26a"});
+stadiums.set("box-stadium-1",{"name":["{0} Arenası","Lav"],"price":200,"boxOnly":true,"sky":"#d83d34","skyEnd":"#ffd26a","stand":"#d83d34","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-2",{"name":["{0} Özel Top","Galaksi"],"price":100,"boxOnly":true,"glow":"#e6b7ff","base":"#713db8","edge":"#263849","patch":"#17283b","accent":"#e6b7ff","pattern":"bolt"});
+shirts.set("box-shirt-2",{"name":["{0} Özel Forma","Galaksi"],"price":200,"boxOnly":true,"body":"#713db8","sleeves":"#25304b","stripe":"#e6b7ff"});
+stadiums.set("box-stadium-2",{"name":["{0} Arenası","Galaksi"],"price":200,"boxOnly":true,"sky":"#713db8","skyEnd":"#e6b7ff","stand":"#713db8","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-3",{"name":["{0} Özel Top","Gümüş"],"price":100,"boxOnly":true,"glow":"#ffffff","base":"#aabac9","edge":"#263849","patch":"#17283b","accent":"#ffffff","pattern":"crystal"});
+shirts.set("box-shirt-3",{"name":["{0} Özel Forma","Gümüş"],"price":200,"boxOnly":true,"body":"#aabac9","sleeves":"#25304b","stripe":"#ffffff"});
+stadiums.set("box-stadium-3",{"name":["{0} Arenası","Gümüş"],"price":200,"boxOnly":true,"sky":"#aabac9","skyEnd":"#ffffff","stand":"#aabac9","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-4",{"name":["{0} Özel Top","Mercan"],"price":100,"boxOnly":true,"glow":"#ffe3c4","base":"#f77d76","edge":"#263849","patch":"#17283b","accent":"#ffe3c4","pattern":"stripes"});
+shirts.set("box-shirt-4",{"name":["{0} Özel Forma","Mercan"],"price":200,"boxOnly":true,"body":"#f77d76","sleeves":"#25304b","stripe":"#ffe3c4"});
+stadiums.set("box-stadium-4",{"name":["{0} Arenası","Mercan"],"price":200,"boxOnly":true,"sky":"#f77d76","skyEnd":"#ffe3c4","stand":"#f77d76","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-5",{"name":["{0} Özel Top","Okyanus"],"price":100,"boxOnly":true,"glow":"#70f2e4","base":"#167d9a","edge":"#263849","patch":"#17283b","accent":"#70f2e4","pattern":"star"});
+shirts.set("box-shirt-5",{"name":["{0} Özel Forma","Okyanus"],"price":200,"boxOnly":true,"body":"#167d9a","sleeves":"#25304b","stripe":"#70f2e4"});
+stadiums.set("box-stadium-5",{"name":["{0} Arenası","Okyanus"],"price":200,"boxOnly":true,"sky":"#167d9a","skyEnd":"#70f2e4","stand":"#167d9a","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-6",{"name":["{0} Özel Top","Gece"],"price":100,"boxOnly":true,"glow":"#d6a9ff","base":"#263049","edge":"#263849","patch":"#17283b","accent":"#d6a9ff","pattern":"wave"});
+shirts.set("box-shirt-6",{"name":["{0} Özel Forma","Gece"],"price":200,"boxOnly":true,"body":"#263049","sleeves":"#25304b","stripe":"#d6a9ff"});
+stadiums.set("box-stadium-6",{"name":["{0} Arenası","Gece"],"price":200,"boxOnly":true,"sky":"#263049","skyEnd":"#d6a9ff","stand":"#263049","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-7",{"name":["{0} Özel Top","Güneş"],"price":100,"boxOnly":true,"glow":"#fff5aa","base":"#e9a51b","edge":"#263849","patch":"#17283b","accent":"#fff5aa","pattern":"bolt"});
+shirts.set("box-shirt-7",{"name":["{0} Özel Forma","Güneş"],"price":200,"boxOnly":true,"body":"#e9a51b","sleeves":"#25304b","stripe":"#fff5aa"});
+stadiums.set("box-stadium-7",{"name":["{0} Arenası","Güneş"],"price":200,"boxOnly":true,"sky":"#e9a51b","skyEnd":"#fff5aa","stand":"#e9a51b","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-8",{"name":["{0} Özel Top","Orman"],"price":100,"boxOnly":true,"glow":"#c5f68a","base":"#36794b","edge":"#263849","patch":"#17283b","accent":"#c5f68a","pattern":"crystal"});
+shirts.set("box-shirt-8",{"name":["{0} Özel Forma","Orman"],"price":200,"boxOnly":true,"body":"#36794b","sleeves":"#25304b","stripe":"#c5f68a"});
+stadiums.set("box-stadium-8",{"name":["{0} Arenası","Orman"],"price":200,"boxOnly":true,"sky":"#36794b","skyEnd":"#c5f68a","stand":"#36794b","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-9",{"name":["{0} Özel Top","Buz"],"price":100,"boxOnly":true,"glow":"#f6ffff","base":"#82c9ed","edge":"#263849","patch":"#17283b","accent":"#f6ffff","pattern":"stripes"});
+shirts.set("box-shirt-9",{"name":["{0} Özel Forma","Buz"],"price":200,"boxOnly":true,"body":"#82c9ed","sleeves":"#25304b","stripe":"#f6ffff"});
+stadiums.set("box-stadium-9",{"name":["{0} Arenası","Buz"],"price":200,"boxOnly":true,"sky":"#82c9ed","skyEnd":"#f6ffff","stand":"#82c9ed","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-10",{"name":["{0} Özel Top","Volkan"],"price":100,"boxOnly":true,"glow":"hsl(72,85%,82%)","base":"hsl(12,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(72,85%,82%)","pattern":"star"});
+shirts.set("box-shirt-10",{"name":["{0} Özel Forma","Volkan"],"price":200,"boxOnly":true,"body":"hsl(12,65%,48%)","sleeves":"#25304b","stripe":"hsl(72,85%,82%)"});
+stadiums.set("box-stadium-10",{"name":["{0} Arenası","Volkan"],"price":200,"boxOnly":true,"sky":"hsl(12,65%,48%)","skyEnd":"hsl(72,85%,82%)","stand":"hsl(12,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-11",{"name":["{0} Özel Top","Kutup"],"price":100,"boxOnly":true,"glow":"hsl(209,85%,82%)","base":"hsl(149,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(209,85%,82%)","pattern":"wave"});
+shirts.set("box-shirt-11",{"name":["{0} Özel Forma","Kutup"],"price":200,"boxOnly":true,"body":"hsl(149,65%,48%)","sleeves":"#25304b","stripe":"hsl(209,85%,82%)"});
+stadiums.set("box-stadium-11",{"name":["{0} Arenası","Kutup"],"price":200,"boxOnly":true,"sky":"hsl(149,65%,48%)","skyEnd":"hsl(209,85%,82%)","stand":"hsl(149,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-12",{"name":["{0} Özel Top","Neon"],"price":100,"boxOnly":true,"glow":"hsl(346,85%,82%)","base":"hsl(286,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(346,85%,82%)","pattern":"bolt"});
+shirts.set("box-shirt-12",{"name":["{0} Özel Forma","Neon"],"price":200,"boxOnly":true,"body":"hsl(286,65%,48%)","sleeves":"#25304b","stripe":"hsl(346,85%,82%)"});
+stadiums.set("box-stadium-12",{"name":["{0} Arenası","Neon"],"price":200,"boxOnly":true,"sky":"hsl(286,65%,48%)","skyEnd":"hsl(346,85%,82%)","stand":"hsl(286,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-13",{"name":["{0} Özel Top","Elmas"],"price":100,"boxOnly":true,"glow":"hsl(123,85%,82%)","base":"hsl(63,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(123,85%,82%)","pattern":"crystal"});
+shirts.set("box-shirt-13",{"name":["{0} Özel Forma","Elmas"],"price":200,"boxOnly":true,"body":"hsl(63,65%,48%)","sleeves":"#25304b","stripe":"hsl(123,85%,82%)"});
+stadiums.set("box-stadium-13",{"name":["{0} Arenası","Elmas"],"price":200,"boxOnly":true,"sky":"hsl(63,65%,48%)","skyEnd":"hsl(123,85%,82%)","stand":"hsl(63,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-14",{"name":["{0} Özel Top","Yakut"],"price":100,"boxOnly":true,"glow":"hsl(260,85%,82%)","base":"hsl(200,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(260,85%,82%)","pattern":"stripes"});
+shirts.set("box-shirt-14",{"name":["{0} Özel Forma","Yakut"],"price":200,"boxOnly":true,"body":"hsl(200,65%,48%)","sleeves":"#25304b","stripe":"hsl(260,85%,82%)"});
+stadiums.set("box-stadium-14",{"name":["{0} Arenası","Yakut"],"price":200,"boxOnly":true,"sky":"hsl(200,65%,48%)","skyEnd":"hsl(260,85%,82%)","stand":"hsl(200,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-15",{"name":["{0} Özel Top","Ametist"],"price":100,"boxOnly":true,"glow":"hsl(37,85%,82%)","base":"hsl(337,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(37,85%,82%)","pattern":"orbit"});
+shirts.set("box-shirt-15",{"name":["{0} Özel Forma","Ametist"],"price":200,"boxOnly":true,"body":"hsl(337,65%,48%)","sleeves":"#25304b","stripe":"hsl(37,85%,82%)"});
+stadiums.set("box-stadium-15",{"name":["{0} Arenası","Ametist"],"price":200,"boxOnly":true,"sky":"hsl(337,65%,48%)","skyEnd":"hsl(37,85%,82%)","stand":"hsl(337,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-16",{"name":["{0} Özel Top","Fırtına"],"price":100,"boxOnly":true,"glow":"hsl(174,85%,82%)","base":"hsl(114,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(174,85%,82%)","pattern":"rainbow"});
+shirts.set("box-shirt-16",{"name":["{0} Özel Forma","Fırtına"],"price":200,"boxOnly":true,"body":"hsl(114,65%,48%)","sleeves":"#25304b","stripe":"hsl(174,85%,82%)"});
+stadiums.set("box-stadium-16",{"name":["{0} Arenası","Fırtına"],"price":200,"boxOnly":true,"sky":"hsl(114,65%,48%)","skyEnd":"hsl(174,85%,82%)","stand":"hsl(114,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-17",{"name":["{0} Özel Top","Çöl"],"price":100,"boxOnly":true,"glow":"hsl(311,85%,82%)","base":"hsl(251,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(311,85%,82%)","pattern":"star"});
+shirts.set("box-shirt-17",{"name":["{0} Özel Forma","Çöl"],"price":200,"boxOnly":true,"body":"hsl(251,65%,48%)","sleeves":"#25304b","stripe":"hsl(311,85%,82%)"});
+stadiums.set("box-stadium-17",{"name":["{0} Arenası","Çöl"],"price":200,"boxOnly":true,"sky":"hsl(251,65%,48%)","skyEnd":"hsl(311,85%,82%)","stand":"hsl(251,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-18",{"name":["{0} Özel Top","Şafak"],"price":100,"boxOnly":true,"glow":"hsl(88,85%,82%)","base":"hsl(28,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(88,85%,82%)","pattern":"wave"});
+shirts.set("box-shirt-18",{"name":["{0} Özel Forma","Şafak"],"price":200,"boxOnly":true,"body":"hsl(28,65%,48%)","sleeves":"#25304b","stripe":"hsl(88,85%,82%)"});
+stadiums.set("box-stadium-18",{"name":["{0} Arenası","Şafak"],"price":200,"boxOnly":true,"sky":"hsl(28,65%,48%)","skyEnd":"hsl(88,85%,82%)","stand":"hsl(28,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-19",{"name":["{0} Özel Top","Ay"],"price":100,"boxOnly":true,"glow":"hsl(225,85%,82%)","base":"hsl(165,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(225,85%,82%)","pattern":"bolt"});
+shirts.set("box-shirt-19",{"name":["{0} Özel Forma","Ay"],"price":200,"boxOnly":true,"body":"hsl(165,65%,48%)","sleeves":"#25304b","stripe":"hsl(225,85%,82%)"});
+stadiums.set("box-stadium-19",{"name":["{0} Arenası","Ay"],"price":200,"boxOnly":true,"sky":"hsl(165,65%,48%)","skyEnd":"hsl(225,85%,82%)","stand":"hsl(165,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-20",{"name":["{0} Özel Top","Mars"],"price":100,"boxOnly":true,"glow":"hsl(2,85%,82%)","base":"hsl(302,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(2,85%,82%)","pattern":"crystal"});
+shirts.set("box-shirt-20",{"name":["{0} Özel Forma","Mars"],"price":200,"boxOnly":true,"body":"hsl(302,65%,48%)","sleeves":"#25304b","stripe":"hsl(2,85%,82%)"});
+stadiums.set("box-stadium-20",{"name":["{0} Arenası","Mars"],"price":200,"boxOnly":true,"sky":"hsl(302,65%,48%)","skyEnd":"hsl(2,85%,82%)","stand":"hsl(302,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-21",{"name":["{0} Özel Top","Venüs"],"price":100,"boxOnly":true,"glow":"hsl(139,85%,82%)","base":"hsl(79,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(139,85%,82%)","pattern":"stripes"});
+shirts.set("box-shirt-21",{"name":["{0} Özel Forma","Venüs"],"price":200,"boxOnly":true,"body":"hsl(79,65%,48%)","sleeves":"#25304b","stripe":"hsl(139,85%,82%)"});
+stadiums.set("box-stadium-21",{"name":["{0} Arenası","Venüs"],"price":200,"boxOnly":true,"sky":"hsl(79,65%,48%)","skyEnd":"hsl(139,85%,82%)","stand":"hsl(79,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-22",{"name":["{0} Özel Top","Satürn"],"price":100,"boxOnly":true,"glow":"hsl(276,85%,82%)","base":"hsl(216,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(276,85%,82%)","pattern":"orbit"});
+shirts.set("box-shirt-22",{"name":["{0} Özel Forma","Satürn"],"price":200,"boxOnly":true,"body":"hsl(216,65%,48%)","sleeves":"#25304b","stripe":"hsl(276,85%,82%)"});
+stadiums.set("box-stadium-22",{"name":["{0} Arenası","Satürn"],"price":200,"boxOnly":true,"sky":"hsl(216,65%,48%)","skyEnd":"hsl(276,85%,82%)","stand":"hsl(216,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-23",{"name":["{0} Özel Top","Bulut"],"price":100,"boxOnly":true,"glow":"hsl(53,85%,82%)","base":"hsl(353,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(53,85%,82%)","pattern":"rainbow"});
+shirts.set("box-shirt-23",{"name":["{0} Özel Forma","Bulut"],"price":200,"boxOnly":true,"body":"hsl(353,65%,48%)","sleeves":"#25304b","stripe":"hsl(53,85%,82%)"});
+stadiums.set("box-stadium-23",{"name":["{0} Arenası","Bulut"],"price":200,"boxOnly":true,"sky":"hsl(353,65%,48%)","skyEnd":"hsl(53,85%,82%)","stand":"hsl(353,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-24",{"name":["{0} Özel Top","Çelik"],"price":100,"boxOnly":true,"glow":"hsl(190,85%,82%)","base":"hsl(130,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(190,85%,82%)","pattern":"star"});
+shirts.set("box-shirt-24",{"name":["{0} Özel Forma","Çelik"],"price":200,"boxOnly":true,"body":"hsl(130,65%,48%)","sleeves":"#25304b","stripe":"hsl(190,85%,82%)"});
+stadiums.set("box-stadium-24",{"name":["{0} Arenası","Çelik"],"price":200,"boxOnly":true,"sky":"hsl(130,65%,48%)","skyEnd":"hsl(190,85%,82%)","stand":"hsl(130,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-25",{"name":["{0} Özel Top","Bronz"],"price":100,"boxOnly":true,"glow":"hsl(327,85%,82%)","base":"hsl(267,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(327,85%,82%)","pattern":"wave"});
+shirts.set("box-shirt-25",{"name":["{0} Özel Forma","Bronz"],"price":200,"boxOnly":true,"body":"hsl(267,65%,48%)","sleeves":"#25304b","stripe":"hsl(327,85%,82%)"});
+stadiums.set("box-stadium-25",{"name":["{0} Arenası","Bronz"],"price":200,"boxOnly":true,"sky":"hsl(267,65%,48%)","skyEnd":"hsl(327,85%,82%)","stand":"hsl(267,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-26",{"name":["{0} Özel Top","İnci"],"price":100,"boxOnly":true,"glow":"hsl(104,85%,82%)","base":"hsl(44,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(104,85%,82%)","pattern":"bolt"});
+shirts.set("box-shirt-26",{"name":["{0} Özel Forma","İnci"],"price":200,"boxOnly":true,"body":"hsl(44,65%,48%)","sleeves":"#25304b","stripe":"hsl(104,85%,82%)"});
+stadiums.set("box-stadium-26",{"name":["{0} Arenası","İnci"],"price":200,"boxOnly":true,"sky":"hsl(44,65%,48%)","skyEnd":"hsl(104,85%,82%)","stand":"hsl(44,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-27",{"name":["{0} Özel Top","Zeytin"],"price":100,"boxOnly":true,"glow":"hsl(241,85%,82%)","base":"hsl(181,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(241,85%,82%)","pattern":"crystal"});
+shirts.set("box-shirt-27",{"name":["{0} Özel Forma","Zeytin"],"price":200,"boxOnly":true,"body":"hsl(181,65%,48%)","sleeves":"#25304b","stripe":"hsl(241,85%,82%)"});
+stadiums.set("box-stadium-27",{"name":["{0} Arenası","Zeytin"],"price":200,"boxOnly":true,"sky":"hsl(181,65%,48%)","skyEnd":"hsl(241,85%,82%)","stand":"hsl(181,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-28",{"name":["{0} Özel Top","Limon"],"price":100,"boxOnly":true,"glow":"hsl(18,85%,82%)","base":"hsl(318,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(18,85%,82%)","pattern":"stripes"});
+shirts.set("box-shirt-28",{"name":["{0} Özel Forma","Limon"],"price":200,"boxOnly":true,"body":"hsl(318,65%,48%)","sleeves":"#25304b","stripe":"hsl(18,85%,82%)"});
+stadiums.set("box-stadium-28",{"name":["{0} Arenası","Limon"],"price":200,"boxOnly":true,"sky":"hsl(318,65%,48%)","skyEnd":"hsl(18,85%,82%)","stand":"hsl(318,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-29",{"name":["{0} Özel Top","Lavanta"],"price":100,"boxOnly":true,"glow":"hsl(155,85%,82%)","base":"hsl(95,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(155,85%,82%)","pattern":"orbit"});
+shirts.set("box-shirt-29",{"name":["{0} Özel Forma","Lavanta"],"price":200,"boxOnly":true,"body":"hsl(95,65%,48%)","sleeves":"#25304b","stripe":"hsl(155,85%,82%)"});
+stadiums.set("box-stadium-29",{"name":["{0} Arenası","Lavanta"],"price":200,"boxOnly":true,"sky":"hsl(95,65%,48%)","skyEnd":"hsl(155,85%,82%)","stand":"hsl(95,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-30",{"name":["{0} Özel Top","Kobalt"],"price":100,"boxOnly":true,"glow":"hsl(292,85%,82%)","base":"hsl(232,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(292,85%,82%)","pattern":"rainbow"});
+shirts.set("box-shirt-30",{"name":["{0} Özel Forma","Kobalt"],"price":200,"boxOnly":true,"body":"hsl(232,65%,48%)","sleeves":"#25304b","stripe":"hsl(292,85%,82%)"});
+stadiums.set("box-stadium-30",{"name":["{0} Arenası","Kobalt"],"price":200,"boxOnly":true,"sky":"hsl(232,65%,48%)","skyEnd":"hsl(292,85%,82%)","stand":"hsl(232,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-31",{"name":["{0} Özel Top","Turmalin"],"price":100,"boxOnly":true,"glow":"hsl(69,85%,82%)","base":"hsl(9,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(69,85%,82%)","pattern":"star"});
+shirts.set("box-shirt-31",{"name":["{0} Özel Forma","Turmalin"],"price":200,"boxOnly":true,"body":"hsl(9,65%,48%)","sleeves":"#25304b","stripe":"hsl(69,85%,82%)"});
+stadiums.set("box-stadium-31",{"name":["{0} Arenası","Turmalin"],"price":200,"boxOnly":true,"sky":"hsl(9,65%,48%)","skyEnd":"hsl(69,85%,82%)","stand":"hsl(9,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
+balls.set("box-ball-32",{"name":["{0} Özel Top","Kuzey"],"price":100,"boxOnly":true,"glow":"hsl(206,85%,82%)","base":"hsl(146,65%,48%)","edge":"#263849","patch":"#17283b","accent":"hsl(206,85%,82%)","pattern":"wave"});
+shirts.set("box-shirt-32",{"name":["{0} Özel Forma","Kuzey"],"price":200,"boxOnly":true,"body":"hsl(146,65%,48%)","sleeves":"#25304b","stripe":"hsl(206,85%,82%)"});
+stadiums.set("box-stadium-32",{"name":["{0} Arenası","Kuzey"],"price":200,"boxOnly":true,"sky":"hsl(146,65%,48%)","skyEnd":"hsl(206,85%,82%)","stand":"hsl(146,65%,48%)","crowd":"#192b39","turf":"#368a59","turfEnd":"#153e2a"});
 for(let i=33;i<99;i++){
  const themes=["Atlas","Nova","Meteor","Prizma","Kanyon","Kozmos","Okyanus","Kristal","Şimşek","Ufuk","Ekinoks"];
- const name=themes[(i-33)%11]+" "+(1+Math.floor((i-33)/11));
+ const theme=themes[(i-33)%11],no=1+Math.floor((i-33)/11);
  const hue=(i*137.508)%360;
  const c="hsl("+hue+", "+(55+i%30)+"%, "+(35+i%25)+"%)",a="hsl("+((hue+65)%360)+", 85%, 82%)";
- balls.set("box-ball-"+i,{name:name+" Top",price:100,boxOnly:true,glow:a,base:c,edge:"#263849",patch:"#17283b",accent:a,pattern:["star","wave","bolt","crystal","stripes","orbit","rainbow"][i%7]});
- shirts.set("box-shirt-"+i,{name:name+" Forma",price:200,boxOnly:true,body:c,sleeves:a,stripe:"#25304b"});
- stadiums.set("box-stadium-"+i,{name:name+" Arenası",price:200,boxOnly:true,sky:c,skyEnd:a,stand:c,crowd:"#192b39",turf:"#368a59",turfEnd:"#153e2a"});
+ balls.set("box-ball-"+i,{name:["{0} {1} Top",theme,no],price:100,boxOnly:true,glow:a,base:c,edge:"#263849",patch:"#17283b",accent:a,pattern:["star","wave","bolt","crystal","stripes","orbit","rainbow"][i%7]});
+ shirts.set("box-shirt-"+i,{name:["{0} {1} Forma",theme,no],price:200,boxOnly:true,body:c,sleeves:a,stripe:"#25304b"});
+ stadiums.set("box-stadium-"+i,{name:["{0} {1} Arenası",theme,no],price:200,boxOnly:true,sky:c,skyEnd:a,stand:c,crowd:"#192b39",turf:"#368a59",turfEnd:"#153e2a"});
 }
 function ensureExtraModel(kind,i,auto=false){
  const map=kind==="ball"?balls:kind==="shirt"?shirts:stadiums,id=(auto?"box-auto-":"box-")+kind+"-"+i;
  if(map.has(id))return id;
  const hue=(i*137.508)%360,c="hsl("+hue+", 70%, "+(35+i%25)+"%)",a="hsl("+((hue+65)%360)+", 85%, 82%)";
- const name="Özel Seri "+(i+(auto?1:2));
- map.set(id,kind==="ball"?{name:name+" Top",price:100,boxOnly:true,glow:a,base:c,edge:"#263849",patch:"#17283b",accent:a,pattern:["star","wave","bolt","crystal","stripes","orbit","rainbow"][i%7]}:kind==="shirt"?{name:name+" Forma",price:200,boxOnly:true,body:c,sleeves:a,stripe:"#25304b"}:{name:name+" Arenası",price:200,boxOnly:true,sky:c,skyEnd:a,stand:c,crowd:"#192b39",turf:"#368a59",turfEnd:"#153e2a"});
+ const no=i+(auto?1:2);
+ map.set(id,kind==="ball"?{name:["Özel Seri {0} Top",no],price:100,boxOnly:true,glow:a,base:c,edge:"#263849",patch:"#17283b",accent:a,pattern:["star","wave","bolt","crystal","stripes","orbit","rainbow"][i%7]}:kind==="shirt"?{name:["Özel Seri {0} Forma",no],price:200,boxOnly:true,body:c,sleeves:a,stripe:"#25304b"}:{name:["Özel Seri {0} Arenası",no],price:200,boxOnly:true,sky:c,skyEnd:a,stand:c,crowd:"#192b39",turf:"#368a59",turfEnd:"#153e2a"});
  return id;
 }
 function restoreExtraModels(saved){
@@ -733,15 +735,15 @@ function chooseItem(item,id,ownedKey,selectedKey) {
   updateProfile(current=>{
     if(current[selectedKey]===id) return current;
     if(current[ownedKey].includes(id)) {
-      shopNote.textContent=item.name+" seçildi.";
+      setText(shopNote,["{0} seçildi.",item.name]);
       return {...current,[selectedKey]:id};
     }
     if(item.boxOnly)return current;
     if(current.gold<item.price) {
-      shopNote.textContent="Bu ürün için "+(item.price-current.gold)+" altın daha gerekiyor.";
+      setText(shopNote,["Bu ürün için {0} altın daha gerekiyor.",item.price-current.gold]);
       return current;
     }
-    shopNote.textContent=item.name+" alındı ve seçildi!";
+    setText(shopNote,["{0} alındı ve seçildi!",item.name]);
     return {...current,gold:current.gold-item.price,[ownedKey]:[...current[ownedKey],id],[selectedKey]:id};
   });
 }
@@ -813,13 +815,12 @@ function makeShopCards(items,ownedKey,selectedKey,drawPreview) {
     const ensurePreview=()=>{if(!previewReady){drawPreview(preview.getContext("2d"),skin);previewReady=true;}};
     if(!skin.boxOnly)ensurePreview();
     const title=document.createElement("h3");
-    title.textContent=skin.name;
     const price=document.createElement("p");
     const button=document.createElement("button");
     button.type="button";
     button.addEventListener("click",()=>chooseItem(skin,id,ownedKey,selectedKey));
     card.append(preview,title,price,button);
-    return {id,card,price,button,skin,ownedKey,selectedKey,ensurePreview};
+    return {id,card,title,price,button,skin,ownedKey,selectedKey,ensurePreview};
   });
 }
 
@@ -834,7 +835,7 @@ function renderShop() {
   get("shopGold").textContent=profile.gold;
   starterShirt.disabled=profile.selectedShirt===null;
   if(category==="boxes"){renderBoxes();return;}
-  for(const {id,card,price,button,skin,ownedKey,selectedKey,ensurePreview} of shopCards[category]) {
+  for(const {id,card,title,price,button,skin,ownedKey,selectedKey,ensurePreview} of shopCards[category]) {
     const owned=profile[ownedKey].includes(id);
     card.hidden=!!skin.boxOnly&&!owned;
     card.style.display=card.hidden?'none':'';
@@ -843,10 +844,11 @@ function renderShop() {
     const selected=profile[selectedKey]===id;
     const affordable=profile.gold>=skin.price;
     card.dataset.selected=selected;
-    price.textContent=skin.price===0?"Ücretsiz":owned?"Sahipsin":skin.price+" altın";
-    const action=selected?"Seçili":owned?"Kullan":affordable?"Satın al":"Altın eksik";
+    title.textContent=tr(skin.name);
+    price.textContent=skin.price===0?tr("Ücretsiz"):owned?tr("Sahipsin"):tr("{0} altın",skin.price);
+    const action=tr(selected?"Seçili":owned?"Kullan":affordable?"Satın al":"Altın eksik");
     button.textContent=action;
-    button.setAttribute("aria-label",skin.name+" · "+action);
+    button.setAttribute("aria-label",tr(skin.name)+" · "+action);
     if(document.activeElement===button&&(selected||(!owned&&!affordable))) {
       card.focus({preventScroll:true});
     }
@@ -867,8 +869,8 @@ function startTournament(){
 function updateTournamentUI(){
  const banner=get("tournamentBanner");
  banner.hidden=!tournament;
- if(tournament) banner.textContent="🏆 "+tournamentStages[tournament.stage]+" · "+tournament.wins+"/3 galibiyet";
- get("matchReward").textContent=tournament?"🏆 Turnuva şampiyonluğu: 100 altın":"Kazanan: 30 altın · Beraberlik: 10 altın";
+ if(tournament) banner.textContent=tr("🏆 {0} · {1}/3 galibiyet",tournamentStages[tournament.stage],tournament.wins);
+ get("matchReward").textContent=tr(tournament?"🏆 Turnuva şampiyonluğu: 100 altın":"Kazanan: 30 altın · Beraberlik: 10 altın");
 }
 
 const matchLog=get("matchLog");
@@ -930,26 +932,26 @@ function renderMatch() {
   if(!matchState) return;
   updateTournamentUI();
   const s=matchState;
-  get("robotName").textContent=s.robotName;
+  get("robotName").textContent=tr(s.robotName);
   get("matchPlayerScore").textContent=s.playerGoals;
   get("matchRobotScore").textContent=s.robotGoals;
-  get("matchRound").textContent=s.phase==="done"?"Maç tamamlandı":"Penaltı "+(s.round+1)+" / 3";
+  get("matchRound").textContent=s.phase==="done"?tr("Maç tamamlandı"):tr("Penaltı {0} / 3",s.round+1);
   matchLog.replaceChildren();
   s.log.forEach(entry=>{
     const line=document.createElement("p");
     const who=document.createElement("span");
     const result=document.createElement("strong");
-    who.textContent=entry.who+" · "+entry.direction;
-    result.textContent=entry.goal?"GOL":"KAÇTI";
+    who.textContent=tr(entry.who)+" · "+tr(entry.direction);
+    result.textContent=tr(entry.goal?"GOL":"KAÇTI");
     result.className=entry.goal?"goal-text":"miss-text";
     line.append(who,result);matchLog.append(line);
   });
   matchLog.scrollTop=matchLog.scrollHeight;
-  get("matchStatus").textContent=s.status;
+  get("matchStatus").textContent=tr(s.status);
   get("matchDirections").hidden=s.phase!=="defend";
   get("matchKick").hidden=s.phase!=="player";
   get("restartMatch").hidden=s.phase!=="done";
-  get("restartMatch").textContent=tournamentOutcome==="advanced"?(tournament.stage===0?"Yarı Finale Geçiş →":"Finale Geçiş →"):tournamentOutcome==="draw"?"Turu tekrar oyna":tournamentOutcome==="champion"?"🏆 Yeni Turnuvaya Geçiş":"Tekrar oyna";
+  get("restartMatch").textContent=tr(tournamentOutcome==="advanced"?(tournament.stage===0?"Yarı Finale Geçiş →":"Finale Geçiş →"):tournamentOutcome==="draw"?"Turu tekrar oyna":tournamentOutcome==="champion"?"🏆 Yeni Turnuvaya Geçiş":"Tekrar oyna");
   matchDirections.forEach(button=>button.disabled=s.phase!=="defend");
   if(!matchAnimation)renderMatchField();
 }
@@ -964,12 +966,12 @@ function startMatch() {
   if(!matchDialog.open)matchDialog.showModal();
   renderMatch();
   // Respect the shared commentator preference across all modes.
-  commentary(tournament?"Turnuvada "+tournamentStages[tournament.stage]+" başlıyor!":"Maç başlıyor! Üç penaltılık heyecan dolu mücadele!");
+  if(tournament)commentary("Turnuvada {0} başlıyor!",tournamentStages[tournament.stage]);else commentary("Maç başlıyor! Üç penaltılık heyecan dolu mücadele!");
 }
 function finishMatch() {
   const s=matchState;
   if(!s||s.phase==="done")return;
-  let reward=0,message=s.robotName+" kazandı. Bir dahaki sefere!";
+  let reward=0,message=["{0} kazandı. Bir dahaki sefere!",s.robotName];
   if(s.playerGoals>s.robotGoals){reward=30;message="Maçı kazandın! 30 altın senin!";}
   else if(s.playerGoals===s.robotGoals){reward=10;message="Berabere! 10 altın kazandın.";}
   s.phase="done";s.status=message;
@@ -986,7 +988,7 @@ function finishMatch() {
         tournamentOutcome="champion";
       } else {
         tournamentOutcome="advanced";
-        s.status="🏆 Turu kazandın! "+tournamentStages[tournament.stage+1]+" için aşağıdaki düğmeye bas.";
+        s.status=["🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.",tournamentStages[tournament.stage+1]];
       }
     }else if(s.playerGoals===s.robotGoals){
       s.status="Berabere! Aynı turu tekrar oyna.";
@@ -1025,7 +1027,7 @@ function fireMatch() {
     renderMatch();
     matchLater(()=>{
       s.phase="defend";s.keeperZone="Orta";
-      s.status=s.robotName+" şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.";
+      s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
       renderMatch();
     },350);
   },shot.duration*1000,shot.height,matchPower,shot.outcome==="post");
@@ -1040,7 +1042,7 @@ function defendMatch(direction) {
   const scored=onTarget&&!saved;
   commentary(scored?"Gol! Robot gol attı!":saved?"Harika kurtarış!":"Robotun şutu dışarı gitti!");
   const end={x:zoneX[s.robotShotZone],y:onTarget?190:goal.top-30};
-  s.phase="robotFlight";s.status=s.robotName+" şut çekiyor…";
+  s.phase="robotFlight";s.status=["{0} şut çekiyor…",s.robotName];
   renderMatch();
   animateMatch("robot",end,zoneX[direction],()=>{
     if(matchState!==s)return;
@@ -1053,7 +1055,7 @@ function defendMatch(direction) {
       s.round++;
       if(s.round===3){finishMatch();return;}
       s.phase="player";s.aim={x:410,y:195};s.keeperZone="Orta";
-      s.status=(s.round+1)+". penaltını kullan! Kaleye nişan al.";
+      s.status=["{0}. penaltını kullan! Kaleye nişan al.",s.round+1];
       renderMatch();
     },950);
   },mix(.9,.44,(68-20)/80)*1000,200,68);
@@ -1116,7 +1118,7 @@ function showCategory(next) {
  }
  shopItems.replaceChildren(...(shopCards[category]||[]).map(({card})=>card));
   shopItems.scrollTop=0;
-  shopNote.textContent=showStadiums?"Satın aldığın stadyum oyun sahasında hemen kullanılır.":showShirts?"Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Aldığın top hemen oyuna girer.";
+  setText(shopNote,showStadiums?"Satın aldığın stadyum oyun sahasında hemen kullanılır.":showShirts?"Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Aldığın top hemen oyuna girer.");
   renderShop();
 }
 
@@ -1126,7 +1128,7 @@ get("showShirts").addEventListener("click",()=>showCategory("shirts"));
 get("showStadiums").addEventListener("click",()=>showCategory("stadiums"));
 starterShirt.addEventListener("click",()=>{
   updateProfile(current=>({...current,selectedShirt:null}));
-  shopNote.textContent="Kaleci ilk formasını giydi.";
+  setText(shopNote,"Kaleci ilk formasını giydi.");
   get("showShirts").focus({preventScroll:true});
 });
 
@@ -1150,24 +1152,24 @@ function syncControls() {
   arrows.forEach(button=>button.disabled=!ready);
   powerInput.disabled=!ready;
   powerInput.value=power;
-  get("powerText").textContent="%"+power;
+  get("powerText").textContent=tr("%{0}",power);
   const column=aim.x<358?"Sol":aim.x>462?"Sağ":"Orta";
   const height=aim.y<168?" üst":aim.y>226?" alt":"";
-  get("direction").textContent=column+height;
+  get("direction").textContent=tr(column+height);
   kick.disabled=state==="flying";
-  kick.firstChild.textContent=state==="done"?"Yeniden oyna ":state==="scored"?"Sıradaki şut ":state==="flying"?"Top havada ":"Şut çek ";
+  kick.firstChild.textContent=tr(state==="done"?"Yeniden oyna":state==="scored"?"Sıradaki şut":state==="flying"?"Top havada":"Şut çek")+" ";
 }
 
 function renderBoard() {
   const goals=results.filter(result=>result==="goal").length;
   get("goals").textContent=goals;
   get("best").textContent=best;
-  get("counter").textContent="Şut "+(state==="ready"||state==="flying"?results.length+1:results.length)+" / "+maxShots;
+  get("counter").textContent=tr("Şut {0} / {1}",state==="ready"||state==="flying"?results.length+1:results.length,maxShots);
   const slots=Array.from({length:maxShots},(_,i)=>{
     const li=document.createElement("li"), result=results[i];
     li.className=result==="goal"?"goal":result?"miss":i===results.length?"current":"";
     li.textContent=result==="goal"?"✓":result?"×":i+1;
-    li.setAttribute("aria-label",(i+1)+". şut"+(result?result==="goal"?", gol":result==="save"?", kurtarış":", dışarı":", bekliyor"));
+    li.setAttribute("aria-label",tr(result?result==="goal"?"{0}. şut, gol":result==="save"?"{0}. şut, kurtarış":"{0}. şut, dışarı":"{0}. şut, bekliyor",i+1));
     return li;
   });
   get("attempts").replaceChildren(...slots);
@@ -1182,8 +1184,8 @@ function target(x,y) {
 function prepare() {
   state="ready";shot=null;gesture=null;aim={x:410,y:195};power=68;
   get("flash").hidden=true;
-  get("fieldStatus").textContent="Top sende";
-  get("result").textContent="";
+  setText(get("fieldStatus"),"Top sende");
+  setText(get("result"));
   renderBoard();
 }
 
@@ -1273,7 +1275,7 @@ function fire() {
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
   if(results.length===4)commentary("Kritik son şut! Herkes nefesini tuttu!");
-  get("fieldStatus").textContent=results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi";
+  setText(get("fieldStatus"),results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi");
   syncControls();
 }
 
@@ -1294,10 +1296,11 @@ function settle() {
   if(rewarded) addSeriesReward();
   const flash=get("flash");
   flash.dataset.outcome=outcome;
-  flash.textContent=caption;flash.hidden=false;
-  get("fieldStatus").textContent=state==="done"?(rewarded?"+"+seriesReward+" altın":"Seri bitti"):caption;
-  const summary=state==="done"?" Seri tamamlandı. "+goals+" / "+maxShots+" gol.":"";
-  get("result").textContent=caption+summary+(rewarded?" "+seriesReward+" altın kazandın!":"");
+  setText(flash,caption);flash.hidden=false;
+  setText(get("fieldStatus"),state==="done"?(rewarded?["+{0} altın",seriesReward]:"Seri bitti"):caption);
+  const summary=state==="done"?[["Seri tamamlandı. {0} / {1} gol.",goals,maxShots]]:[];
+  if(rewarded) summary.push(["{0} altın kazandın!",seriesReward]);
+  setText(get("result"),caption,...summary);
   renderBoard();
 }
 
@@ -1332,7 +1335,7 @@ function draw() {
     c.save();c.fillStyle="rgba(105,20,5,.12)";c.fillRect(0,0,W,H);
     c.strokeStyle="#ffb84e";c.lineWidth=9;c.strokeRect(6,6,W-12,H-12);
     c.font="bold 29px system-ui";c.fillStyle="#fff3b3";c.textAlign="center";
-    c.fillText("🔥 KRİTİK SON ŞUT",W/2,50);c.restore();
+    c.fillText(tr("🔥 KRİTİK SON ŞUT"),W/2,50);c.restore();
   }
   const travel=shot?clamp((clock-shot.begin)/shot.duration,0,1):0;
   const dive=shot?smooth(clamp((travel-.12)/.88,0,1)):0;
@@ -1533,8 +1536,8 @@ function drawFree(progress=null,freeShot=null){
 }
 
 function freeStatus(message){
- get("freeScore").textContent="Gol: "+freeGoals+" / "+freeShots+" · Kalan: "+(5-freeShots);
- get("freeStatus").textContent=message;
+ get("freeScore").textContent=tr("Gol: {0} / {1} · Kalan: {2}",freeGoals,freeShots,5-freeShots);
+ get("freeStatus").textContent=tr(message);
 }
 function startFree(){
  if(freeAnimation!==null){cancelAnimationFrame(freeAnimation);freeAnimation=null;}
@@ -1544,10 +1547,10 @@ function startFree(){
  freeStatus("Barajın yanından veya üzerinden nişan al.");
  // Open the dialog before rendering; rendering errors must never prevent opening.
  if(!freeDialog.open)freeDialog.showModal();
- try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent="Frikik açıldı. Şut çekmeyi deneyebilirsin.";}
+ try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);
-get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent="%"+freePower;});
+get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent=tr("%{0}",freePower);});
 freeCanvas.addEventListener("pointerdown",e=>{
  if(freeBusy||freeShots>=5)return;
  const p=fieldPoint(freeCanvas,e);
@@ -1579,7 +1582,7 @@ get("freeKick").addEventListener("click",()=>{
  function animate(now){
    if(!freeDialog.open){freeAnimation=null;return;}
    const progress=Math.min(1,(now-start)/duration);
-   get("freeStatus").textContent="⚽ Şut hareket ediyor · %"+Math.round(progress*100);
+   get("freeStatus").textContent=tr("⚽ Şut hareket ediyor · %{0}",Math.round(progress*100));
    drawFree(progress,shot);
    if(progress<1){freeAnimation=requestAnimationFrame(animate);return;}
    freeAnimation=null;
@@ -1587,10 +1590,10 @@ get("freeKick").addEventListener("click",()=>{
    freeStatus(wallBlocked?"🧱 Top baraja çarptı!":postHit?"🥅 Direkten döndü!":scored?"⚽ GOL!":saved?"🧤 Kaleci kurtardı!":"Şut dışarı gitti!");
    commentary(wallBlocked?"Top barajdan döndü!":postHit?"Top direkten döndü!":scored?"Gooooool!":saved?"Kaleciden kurtarış!":"Şut dışarı çıktı!");
    const outcome=get("freeOutcome");
-   outcome.textContent=wallBlocked?"🧱 BARAJ!":postHit?"🥅 DİREK!":scored?"⚽ GOOOL!":saved?"🧤 KURTARIŞ!":"❌ DIŞARI!";
+   outcome.textContent=tr(wallBlocked?"🧱 BARAJ!":postHit?"🥅 DİREK!":scored?"⚽ GOOOL!":saved?"🧤 KURTARIŞ!":"❌ DIŞARI!");
    outcome.hidden=false;
    // Keep the result on screen for a full 2.5 seconds, repainting every frame.
-   const resultText=wallBlocked?"BARAJ!":postHit?"DİREK!":scored?"GOOOL!":saved?"KURTARIŞ!":"DIŞARI!";
+   const resultText=tr(wallBlocked?"BARAJ!":postHit?"DİREK!":scored?"GOOOL!":saved?"KURTARIŞ!":"DIŞARI!");
    function paintResult(){
      fc.save();
      fc.font="900 62px system-ui, sans-serif";
@@ -1618,7 +1621,7 @@ get("freeKick").addEventListener("click",()=>{
    }
    freeAnimation=requestAnimationFrame(holdResult);
    if(freeShots===5){
-     get("freeStatus").textContent+=" Seri bitti! "+freeGoals+" gol attın.";
+     get("freeStatus").textContent+=" "+tr("Seri bitti! {0} gol attın.",freeGoals);
    }
  }
  freeAnimation=requestAnimationFrame(animate);
@@ -1626,21 +1629,20 @@ get("freeKick").addEventListener("click",()=>{
 get("freeRestart").addEventListener("click",()=>{freeDialog.close();startFree();});
 
 
-// Turkish match commentary. Prefer a locally available masculine voice when provided
+// Match commentary in the selected language. Prefer a locally available masculine voice when provided
 // by the browser/operating system; browser speech voices have no reliable gender API.
 let commentaryOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}catch{return false;}})();
 let commentatorVoice=null;
 function chooseCommentatorVoice(){
  if(!("speechSynthesis" in window))return null;
- const voices=speechSynthesis.getVoices();
- const turkish=voices.filter(v=>/^tr([-_]|$)/i.test(v.lang));
- // Web Speech has no standard gender field; prioritize explicitly male-named Turkish voices.
- const maleHints=/(?:^|[^a-zğüşıöç])(male|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz)(?:$|[^a-zğüşıöç])/i;
- const femaleHints=/(?:^|[^a-zğüşıöç])(female|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara)(?:$|[^a-zğüşıöç])/i;
- const preferred=turkish.find(v=>maleHints.test(v.name)&&!femaleHints.test(v.name))
-  ||voices.find(v=>maleHints.test(v.name)&&/^tr/i.test(v.lang))
-  ||turkish.find(v=>!femaleHints.test(v.name))
-  ||turkish[0]||null;
+ const spokenHere=new RegExp("^"+window.gameText.language+"([-_]|$)","i");
+ const voices=speechSynthesis.getVoices().filter(v=>spokenHere.test(v.lang));
+ // Web Speech has no standard gender field; prioritize explicitly male-named voices.
+ const maleHints=/(?:^|[^a-zğüşıöç])(male|daniel|david|mark|george|james|ryan|guy|alex|fred|arthur|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz)(?:$|[^a-zğüşıöç])/i;
+ const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara)(?:$|[^a-zğüşıöç])/i;
+ const preferred=voices.find(v=>maleHints.test(v.name)&&!femaleHints.test(v.name))
+  ||voices.find(v=>!femaleHints.test(v.name))
+  ||voices[0]||null;
  commentatorVoice=preferred;
  return preferred;
 }
@@ -1648,10 +1650,13 @@ if("speechSynthesis" in window){
  chooseCommentatorVoice();
  speechSynthesis.addEventListener?.("voiceschanged",chooseCommentatorVoice);
 }
-function commentary(message){
+function commentary(message,...args){
  if(!commentaryOn)return;
  if(!("speechSynthesis" in window))return;
  try{
+  // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
+  const selectedVoice=chooseCommentatorVoice();
+  if(!selectedVoice)return;
   // Android may silently discard speech immediately following cancel().
   // Resume a paused synthesizer and avoid cancelling on every goal.
   if(speechSynthesis.paused)speechSynthesis.resume();
@@ -1662,9 +1667,9 @@ function commentary(message){
   const missLines=["Ah, ne büyük fırsat! Top dışarıda.","Top tribünlere selam vermeye gitti!"];
   const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
   const spoken=isGoalShout?(/robot/i.test(message)?"Robot vuruyor! Ve gol!":pick(goalLines)):/kurtar/i.test(message)?pick(saveLines):/dışarı|ıskala/i.test(message)?pick(missLines):message;
-  const speech=new SpeechSynthesisUtterance(spoken);
-  speech.lang="tr-TR";
-  const selectedVoice=chooseCommentatorVoice();if(selectedVoice)speech.voice=selectedVoice;
+  const speech=new SpeechSynthesisUtterance(tr(spoken,...args));
+  speech.lang=selectedVoice.lang;
+  speech.voice=selectedVoice;
   // Slightly slower, lower-pitched delivery than the old high-pitched voice.
   speech.rate=isGoalShout?1.06:1.17;speech.pitch=isGoalShout?.85:.58;speech.volume=1;
   speech.onerror=event=>console.warn("Spiker seslendirme hatası:",event.error);
@@ -1674,7 +1679,7 @@ function commentary(message){
 function syncCommentaryButtons(){
  for(const id of ["commentaryToggle","matchCommentaryToggle"]){
   const button=get(id);
-  button.textContent=commentaryOn?"🔊 Spiker Açık":"🔇 Spiker Kapalı";
+  button.textContent=tr(commentaryOn?"🔊 Spiker Açık":"🔇 Spiker Kapalı");
   button.setAttribute("aria-pressed",String(commentaryOn));
  }
 }
@@ -1697,8 +1702,8 @@ let cornerPhase="ready",cornerFrame=null,cornerCross=null,cornerAction=null;
 let cornerHeld=null;
 const cornerHead=get("cornerHead"),cornerVolley=get("cornerVolley"),cornerKick=get("cornerKick");
 function cornerStatus(message){
- get("cornerScore").textContent="Gol: "+cornerGoals+" / "+cornerShots+" · Kalan: "+(5-cornerShots);
- get("cornerStatus").textContent=message;
+ get("cornerScore").textContent=tr("Gol: {0} / {1} · Kalan: {2}",cornerGoals,cornerShots,5-cornerShots);
+ get("cornerStatus").textContent=tr(message);
 }
 function cornerButtons(){
  cornerKick.disabled=cornerPhase!=="ready";
@@ -1780,7 +1785,7 @@ function drawCorner(now=performance.now()){
  cc.save();cc.font="900 24px system-ui";cc.textAlign="center";cc.lineWidth=5;
  cc.strokeStyle="#0c2025";cc.fillStyle="#faffb3";
  cc.strokeText("OYUNCU",attacker.x,attacker.y+55);
- cc.fillText("OYUNCU",attacker.x,attacker.y+55);cc.restore();
+ cc.fillText(tr("OYUNCU"),attacker.x,attacker.y+55);cc.restore();
  let bx=cornerOrigin.x,by=cornerOrigin.y,r=12;
  if(flight){
   const t=clamp((now-cornerCross.begin)/cornerCross.duration,0,1);
@@ -1802,10 +1807,10 @@ function drawCorner(now=performance.now()){
  drawBall(cc,bx,by,r,now/75,balls.get(profile.selected)||balls.get("classic"));
  cc.restore();
  if(cornerShots===4&&cornerPhase!=="done"){
-  cc.save();cc.fillStyle="#fff0a8";cc.font="bold 26px system-ui";cc.textAlign="center";cc.fillText("🔥 KRİTİK SON KORNER",410,50);cc.restore();
+  cc.save();cc.fillStyle="#fff0a8";cc.font="bold 26px system-ui";cc.textAlign="center";cc.fillText(tr("🔥 KRİTİK SON KORNER"),410,50);cc.restore();
  }
  if(cornerPhase==="result"||cornerPhase==="done"){
-  const label=cornerAction?.label||"";
+  const label=tr(cornerAction?.label||"");
   cc.save();cc.font="900 53px system-ui";cc.textAlign="center";cc.lineWidth=8;cc.strokeStyle="#12221d";cc.fillStyle="#fff5a1";cc.strokeText(label,410,260);cc.fillText(label,410,260);cc.restore();
  }
 }
@@ -1822,7 +1827,7 @@ get("openCorner").addEventListener("click",startCorner);
 get("cornerRestart").addEventListener("click",()=>{cornerDialog.close();startCorner();});
 cornerDialog.addEventListener("close",()=>{if(cornerDialog.open)return;stopCornerFrame();cornerPhase="ready";cornerHeld=null;});
 get("cornerPower").addEventListener("input",event=>{
- cornerPower=Number(event.target.value);get("cornerPowerText").textContent="%"+cornerPower;
+ cornerPower=Number(event.target.value);get("cornerPowerText").textContent=tr("%{0}",cornerPower);
 });
 cornerCanvas.addEventListener("pointerdown",event=>{
  if(cornerPhase!=="ready")return;
@@ -1860,8 +1865,9 @@ function finishCorner(scored,message){
  const endOfSeries=cornerShots>=5;
  const cornerReward=endOfSeries&&cornerGoals>=4?20:0;
  if(cornerReward)updateProfile(current=>({...current,gold:current.gold+cornerReward}));
- cornerStatus(message+(endOfSeries?(cornerReward?" Seri tamamlandı! +20 altın kazandın!":" Seri tamamlandı!"):""));
- get("cornerOutcome").textContent=cornerReward?"🏆 4+ gol! +20 ALTIN":(cornerAction?.label||message);
+ cornerStatus(message);
+ if(endOfSeries)get("cornerStatus").textContent+=" "+tr(cornerReward?"Seri tamamlandı! +20 altın kazandın!":"Seri tamamlandı!");
+ get("cornerOutcome").textContent=tr(cornerReward?"🏆 4+ gol! +20 ALTIN":(cornerAction?.label||message));
  get("cornerOutcome").hidden=false;
  cornerPhase=endOfSeries?"done":"result";cornerButtons();drawCorner();
  const currentShots=cornerShots;
@@ -1896,7 +1902,7 @@ function cornerFinish(type){
   if(cornerAction.t<1){cornerFrame=requestAnimationFrame(strikeFrame);return;}
   cornerFrame=null;
   cornerAction.label=!contact?"❌ ISKALADI!":post?"🥅 DİREK!":saved?"🧤 KURTARIŞ!":scored?"⚽ GOOOL!":"❌ DIŞARI!";
-  commentary(!contact?"Oyuncu topu ıskaladı!":post?"Top direkten döndü!":saved?"Kaleci kurtardı!":scored?"Harika bir "+(type==="header"?"kafa golü!":"vole golü!"):"Şut dışarı gitti!");
+  commentary(!contact?"Oyuncu topu ıskaladı!":post?"Top direkten döndü!":saved?"Kaleci kurtardı!":scored?(type==="header"?"Harika bir kafa golü!":"Harika bir vole golü!"):"Şut dışarı gitti!");
   finishCorner(scored,cornerAction.label);
  }
  cornerFrame=requestAnimationFrame(strikeFrame);
@@ -1907,7 +1913,7 @@ for(const [button,type] of [[cornerHead,"header"],[cornerVolley,"volley"]]){
 }
 const joy=document.createElement("div");
 joy.style.cssText="width:86px;height:86px;border-radius:50%;background:#344d55;border:2px solid #a8c4ca;position:relative;touch-action:none;flex-shrink:0";
-joy.setAttribute("aria-label","Topun gideceği yön joystick");
+joy.setAttribute("aria-label","Topun gideceği yön joystick");translatePage(joy);
 const knob=document.createElement("div");knob.style.cssText="position:absolute;left:25px;top:25px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none";joy.append(knob);
 const actions=cornerHead.parentElement;actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="8px";actions.style.flexWrap="wrap";actions.style.justifyContent="center";actions.style.visibility="visible";actions.prepend(joy);cornerHead.style.flex="1 1 90px";cornerVolley.style.flex="1 1 90px";
 let joyX=0,joyY=0;
@@ -1919,7 +1925,7 @@ function recordMission(key){updateProfile(current=>({...current,missionStats:{..
 const missionDialog=document.createElement('dialog');
 missionDialog.style.cssText='background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px;padding:20px;width:min(420px,85vw);max-height:80vh;overflow:auto';
 missionDialog.innerHTML='<h2>🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows"></div><button id="closeMissions" style="margin-top:16px;width:100%">Kapat</button>';
-document.body.append(missionDialog);
+document.body.append(missionDialog);translatePage(missionDialog);
 function renderMissions(){
  const rows=get('missionRows');if(!rows)return;
  rows.replaceChildren();
@@ -1931,11 +1937,11 @@ function renderMissions(){
   const currentSlot=p=>p.missionSlots?.[slot]||((p.missionClaimed||[]).includes(originalId)?{...replacement(p,1,originalKey),base:0}:{g:0,key:originalKey,target:originalTarget,reward:originalReward,base:0});
   const active=currentSlot(profile),{key,target,reward}=active,id=active.g?'slot-'+slot+'-'+active.g:originalId;
   const progress=p=>Math.max(0,total(p,key)-active.base);
-  const label=key==='main'?'Ana oyunda '+target+' gol at':key==='free'?'Frikikte '+target+' gol at':key==='corner'?'Kornerde '+target+' gol at':key==='match'?target+' maç kazan':target+' turnuva kazan';
+  const label=tr({main:'Ana oyunda {0} gol at',free:'Frikikte {0} gol at',corner:'Kornerde {0} gol at',match:'{0} maç kazan',cup:'{0} turnuva kazan'}[key],target);
   const count=Math.min(target,progress(profile)),claimed=(profile.missionClaimed||[]).includes(id);
   const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #52776a';
-  row.innerHTML='<strong>'+label+'</strong><div style="margin:6px 0">'+count+' / '+target+' · 🪙 '+reward+' altın</div><progress style="width:100%;accent-color:#47c981" max="'+target+'" value="'+count+'"></progress>';
-  const btn=document.createElement('button');btn.textContent=claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor';btn.disabled=claimed||count<target;btn.style.cssText='margin-top:8px;width:100%';
+  row.innerHTML='<strong>'+label+'</strong><div style="margin:6px 0">'+count+' / '+target+' · 🪙 '+tr('{0} altın',reward)+'</div><progress style="width:100%;accent-color:#47c981" max="'+target+'" value="'+count+'"></progress>';
+  const btn=document.createElement('button');btn.textContent=tr(claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor');btn.disabled=claimed||count<target;btn.style.cssText='margin-top:8px;width:100%';
   btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:{...current.missionSlots?.[slot],...replacement(current,active.g+1,key)}}};});
   if(!claimed&&count>=target){
  row.style.cssText+=';background:#174c32;border:1px solid #4ade80;border-radius:12px;padding:12px;margin:6px 0;cursor:pointer';
@@ -1949,7 +1955,7 @@ get('closeMissions').onclick=()=>missionDialog.close();
 
 function showBoxReward(items){
  const dialog=document.createElement("dialog");
- dialog.setAttribute("aria-label","Yeni ürün");
+ dialog.id="boxReward";dialog.setAttribute("aria-label",tr("Yeni ürün"));
  Object.assign(dialog.style,{position:"fixed",inset:"0",margin:"0",width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",border:"0",padding:"0",background:"rgba(0,0,0,.36)",color:"#fff",boxSizing:"border-box"});
  const panel=document.createElement("div");
  Object.assign(panel.style,{display:"flex",height:"100%",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"14px",textAlign:"center"});
@@ -1957,10 +1963,10 @@ function showBoxReward(items){
  let index=0;
  function draw(){
  const [key,id,map,preview]=items[index],skin=map.get(id);
- const title=document.createElement("h2");title.textContent=key==="owned"?"Yeni Top":key==="ownedShirts"?"Yeni Forma":"Yeni Stadyum";
+ const title=document.createElement("h2");title.textContent=tr(key==="owned"?"Yeni Top":key==="ownedShirts"?"Yeni Forma":"Yeni Stadyum");
  const canvas=document.createElement("canvas");canvas.width=304;canvas.height=256;canvas.style.width="min(70vw, 56vh, 304px)";canvas.style.height="auto";const ctx=canvas.getContext("2d");ctx.scale(2,2);preview(ctx,skin);
- const name=document.createElement("p");name.textContent=skin.name;
- const button=document.createElement("button");button.type="button";button.textContent=index+1<items.length?"Devam etmek için dokun":"Oyuna dönmek için dokun";
+ const name=document.createElement("p");name.textContent=tr(skin.name);
+ const button=document.createElement("button");button.type="button";button.textContent=tr(index+1<items.length?"Devam etmek için dokun":"Oyuna dönmek için dokun");
  Object.assign(button.style,{background:"transparent",border:"0",color:"#fff",padding:"12px",fontSize:"16px"});
  panel.replaceChildren(title,canvas,name,button);
  }
@@ -1981,12 +1987,25 @@ function renderBoxes(){
  };
  const items=nextSet(profile);
  const card=document.createElement("article");card.className="shop-card";
- const title=document.createElement("h3");title.textContent=box.name;card.append(title);
- const info=document.createElement("p");info.textContent=box.cost===200?"👕 Forma + 🏟️ Stadyum":"⚽ Özel top";card.append(info);
- const remaining=document.createElement("p");remaining.textContent="Yeni modeller sırayla açılır";card.append(remaining);
+ const title=document.createElement("h3");title.textContent=tr(box.name);card.append(title);
+ const info=document.createElement("p");info.textContent=tr(box.cost===200?"👕 Forma + 🏟️ Stadyum":"⚽ Özel top");card.append(info);
+ const remaining=document.createElement("p");remaining.textContent=tr("Yeni modeller sırayla açılır");card.append(remaining);
 
- const b=document.createElement("button");b.type="button";b.textContent=!items?"Tüm modeller sende":box.cost+" altın · Kutuyu al";b.disabled=!items||profile.gold<box.cost;
- b.onclick=()=>updateProfile(p=>{const set=nextSet(p);if(!set||set.map(x=>x[1]).join()!==items.map(x=>x[1]).join()||p.gold<box.cost)return p;const next={...p,gold:p.gold-box.cost};for(const [key,id] of set)next[key]=[...new Set([...p[key],id])];shopNote.textContent="Koleksiyonuna eklendi: "+set.map(([key,id,map])=>map.get(id).name).join(" + ");const added=set.filter(([key,id])=>!p[key].includes(id));if(added.length)queueMicrotask(()=>showBoxReward(added));return next;});
+ const b=document.createElement("button");b.type="button";b.textContent=!items?tr("Tüm modeller sende"):tr("{0} altın · Kutuyu al",box.cost);b.disabled=!items||profile.gold<box.cost;
+ b.onclick=()=>updateProfile(p=>{const set=nextSet(p);if(!set||set.map(x=>x[1]).join()!==items.map(x=>x[1]).join()||p.gold<box.cost)return p;const next={...p,gold:p.gold-box.cost};for(const [key,id] of set)next[key]=[...new Set([...p[key],id])];setText(shopNote,"Koleksiyonuna eklendi:",[set.length>1?"{0} + {1}":"{0}",...set.map(([key,id,map])=>map.get(id).name)]);const added=set.filter(([key,id])=>!p[key].includes(id));if(added.length)queueMicrotask(()=>showBoxReward(added));return next;});
  card.append(b);shopItems.append(card);
  }
 }
+
+// Dil düğmesi ana ekrandadır. Pencereler açılırken yeniden yazılır; burada ana ekran ve sabit parçalar yenilenir.
+function renderLanguage(){
+ get("freePowerText").textContent=tr("%{0}",freePower);
+ get("cornerPowerText").textContent=tr("%{0}",cornerPower);
+ renderBoard();renderShop();renderMissions();syncCommentaryButtons();draw();
+}
+get("languageToggle").addEventListener("click",()=>{
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ window.gameText.setLanguage(window.gameText.language==="tr"?"en":"tr");
+ renderLanguage();
+});
+renderLanguage();
