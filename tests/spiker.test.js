@@ -22,7 +22,7 @@ function sut(o, sonuc) {
   o.tikla("kick");
   assert.equal(o.oyun.state, "flying");
 }
-const temiz = o => { assert.equal(o.ustuste(), 0, "süren konuşmanın üstüne anons verildi"); assert.deepEqual(o.hatalar, []); };
+const temiz = o => { assert.equal(o.ustuste(), 0, "süren konuşmanın üstüne anons verildi"); assert.equal(o.erken(), 0, "cancel() ardından 150 ms beklenmedi"); assert.deepEqual(o.hatalar, []); };
 
 test("Ana oyunda her sonuç doğru anonsla, top varınca söylenir", () => {
   for (const sonuc of Object.keys(SUT)) {
@@ -263,18 +263,138 @@ test("Dil etiketi motora tr-TR biçiminde gider; ses seçimi kalın ve doğal ol
   assert.equal(sec(tr("Yelda"))[1], "Yelda");
 });
 
-test("İlk şutta konuşma izni bir kez, dokunma anında açılır; spiker kapalıyken hiç açılmaz", () => {
-  const o = ac({spiker: SESLER});
+test("Zamanlayıcı geç çalışırsa eski olay konuşmaz: bekleyen anons, yeniden deneme ve maç sonucu", () => {
+  // Bekleyen anons: motor boşalmayı beklerken sekme durur, zamanlayıcı saniyeler sonra ve motor boşken çalışır
+  for (const [durma, soylenir] of [[600, true], [1400, true], [1700, false], [30000, false]]) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 4000, sus: 700}});
+    o.tikla("openMatch");
+    o.ilerlet(300);
+    o.oyun.matchState.aim = {x: 565, y: 200};
+    o.rastgele(sirayla(0.5));
+    o.tikla("matchKick");
+    asama(o, "playerResult");
+    const n = o.sesler.length;
+    assert.equal(n, 1, "motor hâlâ boşalıyor olmalı");
+    o.kare(durma);
+    assert.equal(o.sesler.length, n + Number(soylenir), `${durma} ms`);
+    o.ilerlet(1000);
+    assert.equal(o.sesler.length, n + Number(soylenir));
+    temiz(o);
+  }
+  // Yeniden deneme de olayın ilk son tarihine bağlıdır
+  for (const [durma, soylenir] of [[500, true], [1700, false]]) {
+    const o = ac({spiker: SESLER, sesMotoru: {kayip: [0]}});
+    sut(o, "gol"); varan(o);
+    assert.equal(o.sesler.length, 1);
+    o.kare(durma);
+    assert.equal(o.sesler.length, soylenir ? 2 : 1, `yeniden deneme, ${durma} ms`);
+    o.ilerlet(3000);
+    assert.equal(o.sesler.length, soylenir ? 2 : 1);
+    temiz(o);
+  }
+  // Maçın sonucu kendi sınırlı penceresinde: 3 saniyeden sonra söylenmez
+  for (const [durma, soylenir] of [[2700, true], [3300, false]]) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 2000}});
+    o.tikla("openMatch");
+    macOyna(o, {oyuncuGol: true, robotGol: false});
+    const n = o.sesler.length;
+    o.kare(durma); // son şutun anonsu bu arada biter
+    o.kare(60); o.kare(60);
+    assert.equal(o.sesler.length, n + Number(soylenir), `maç sonucu, ${durma} ms`);
+    temiz(o);
+  }
+});
+
+test("Son şutun anonsu ve onu bekleyen maç sonucu birlikte iptal olur: kapatma, dil, mod ve yeni maç", () => {
+  const iptaller = {
+    kapatma: o => o.tikla("matchCommentaryToggle"),
+    dil: o => o.tikla("languageToggle"),
+    mod: o => o.tikla("closeMatch"),
+    "yeni maç": o => o.tikla("restartMatch"),
+    "yeni maç ve şut": o => { o.tikla("restartMatch"); o.tikla("matchKick"); }
+  };
+  for (const [ad, iptal] of Object.entries(iptaller)) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 2000}});
+    o.tikla("openMatch");
+    macOyna(o, {oyuncuGol: true, robotGol: false});
+    const son = o.sesler.at(-1);
+    assert.ok(son.bitti === undefined && son.kesildi === undefined, "son şutun anonsu sürüyor olmalı");
+    iptal(o);
+    assert.ok(son.kesildi !== undefined, ad);
+    o.ilerlet(8000);
+    assert.ok(!metinler(o).some(m => /^Maçı kazandın|^You have won/.test(m)), `${ad}: ${metinler(o).join(" | ")}`);
+    temiz(o);
+  }
+});
+
+// --- Konuşma izni: iPhone'un varsayılan modeli (izinGerekli), gerçek cihazda doğrulanmadı ---
+test("İzin ilk şutta, dokunma anında ve motor boşken bir kez denenir; spiker kapalıyken hiç denenmez", () => {
+  const o = ac({spiker: SESLER, sesMotoru: {izinGerekli: true}});
   assert.equal(o.konusmaIzni(), 0);
   sut(o, "gol");
   assert.equal(o.konusmaIzni(), 1);
-  varan(o);
+  varan(o); o.ilerlet(300);
+  assert.ok(o.sesler[0].basladi !== undefined, "sonuç anonsu izin sayesinde başlamalı");
   sut(o, "gol");
-  assert.equal(o.konusmaIzni(), 1);
+  assert.equal(o.konusmaIzni(), 1, "açılmış izin yeniden denenmez");
+  temiz(o);
   const k = ac({spiker: SESLER});
   k.tikla("commentaryToggle");
   sut(k, "gol");
   assert.equal(k.konusmaIzni(), 0);
+});
+
+test("Açılmayan izin açılmış sayılmaz: sonraki şutta yeniden denenir", () => {
+  const o = ac({spiker: SESLER, sesMotoru: {izinGerekli: true, izinHatasi: 2}});
+  o.w.console.warn = () => {}; // reddedilen anons konsola yazılır
+  for (const [sutNo, izin] of [[1, 1], [2, 2], [3, 3]]) {
+    sut(o, "gol"); varan(o); o.ilerlet(300);
+    assert.equal(o.konusmaIzni(), izin);
+    assert.equal(o.sesler.at(-1).engellendi ?? false, sutNo < 3, `şut ${sutNo}`);
+    o.ilerlet(3000);
+  }
+  sut(o, "gol"); varan(o); o.ilerlet(300);
+  assert.equal(o.konusmaIzni(), 3);
+  assert.equal(o.sesler.length, 4, "reddedilen anons yinelenmez");
+  temiz(o);
+});
+
+test("Maç açılış anonsu sırasında ilk şut: meşgul motora ve cancel() ardına sessiz çağrı gitmez", () => {
+  for (const bekleme of [0, 20, 300]) for (const sus of [0, 120]) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 4000, sus, yutma: 100, izinGerekli: true}});
+    o.tikla("openMatch");
+    if (bekleme) o.ilerlet(bekleme);
+    o.oyun.matchState.aim = {x: 565, y: 200};
+    o.rastgele(sirayla(0.5));
+    o.tikla("matchKick");
+    assert.equal(o.konusmaIzni(), 0, `${bekleme} ms`);
+    assert.ok(o.sesler[0].kesildi !== undefined);
+    asama(o, "playerResult"); o.ilerlet(300);
+    assert.equal(o.sesler.length, 2);
+    assert.ok(o.sesler[1].basladi !== undefined, "sonuç söylenmeli");
+    temiz(o);
+  }
+});
+
+test("Ses listesi boş veya geç gelirse izin yine ilk şutta denenir, sonuç liste gelince söylenir", () => {
+  const cihaz = [], o = ac({spiker: cihaz, sesMotoru: {izinGerekli: true}});
+  o.tikla("openMatch");
+  assert.equal(o.konusmaIzni(), 0);
+  o.oyun.matchState.aim = {x: 565, y: 200};
+  o.rastgele(sirayla(0.5));
+  o.tikla("matchKick");
+  assert.equal(o.konusmaIzni(), 1);
+  cihaz.push(...SESLER); // top havadayken gelir
+  o.seslerDegisti();
+  asama(o, "playerResult"); o.ilerlet(300);
+  assert.equal(o.sesler.length, 1);
+  assert.ok(o.sesler[0].basladi !== undefined);
+  // Liste hiç gelmezse susar, hata vermez ve sonraki şutlarda izin yeniden istenmez
+  const bos = ac({spiker: [], sesMotoru: {izinGerekli: true}});
+  for (let i = 0; i < 3; i++) { sut(bos, "gol"); varan(bos); bos.ilerlet(300); }
+  assert.equal(bos.sesler.length, 0);
+  assert.equal(bos.konusmaIzni(), 1);
+  temiz(o); temiz(bos);
 });
 
 test("Aynı sonuç art arda aynı cümleyle söylenmez; coşkulu anlar daha hızlı ve canlıdır", () => {

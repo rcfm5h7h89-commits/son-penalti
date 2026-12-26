@@ -1339,8 +1339,7 @@ function fire() {
   const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
-  newShotCommentary();
-  if(results.length===4)commentary("lastShot");
+  newShotCommentary(results.length===4?"lastShot":null);
   setText(get("fieldStatus"),results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi");
   syncControls();
 }
@@ -1637,8 +1636,7 @@ freeCanvas.addEventListener("pointerdown",e=>{
 get("freeKick").addEventListener("click",()=>{
  if(freeBusy||freeShots>=5)return;
  freeBusy=true;get("freeKick").disabled=true;
- newShotCommentary();
- if(freeShots===4)commentary("lastFreeKick");
+ newShotCommentary(freeShots===4?"lastFreeKick":null);
  get("freeOutcome").hidden=true;
  const x=freeAim.x+(Math.random()-.5)*(105-freePower)*1.05;
  const y=freeAim.y+(Math.random()-.5)*(105-freePower)*.72;
@@ -1714,8 +1712,9 @@ const commentaryLines={
 const calmVoice={rate:1.05,pitch:.85},excitedVoice={rate:1.15,pitch:.95};
 const excitingEvents=new Set(["goal","header","volley","ownSave","champion","advanced","matchWon"]);
 const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() çağrısını sessizce yutabiliyor
- lateLimit=1500,       // ms: bundan geç kalan anons artık söylenmez
+ lateLimit=1500,       // ms: olaydan bu kadar sonra anons ve yeniden denemesi artık başlatılmaz
  followLimit=2500,     // ms: maç sonucu, son şutun anonsunu en çok bu kadar bekler
+ followLate=3000,      // ms: maç sonucu için son tarih
  startCheck=450;       // ms: bu sürede başlamayan ve motorda görünmeyen anons bir kez daha denenir
 let commentaryOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}catch{return false;}})();
 // commentaryTurn: her yeni olay, dil, mod veya kapatma artırır; eski sıradaki bekleyen işler kendiliğinden geçersiz olur.
@@ -1739,15 +1738,23 @@ function hushCommentary(){
  cancelledAt=performance.now();
  try{synth.cancel();}catch(error){console.warn("Spiker:",error);}
 }
-// Yeni şut önceki anonsu geçersiz kılar. iPhone'da ilk konuşma dokunma anında başlamalı; sonuç anonsu topun
-// varışından sonra geldiği için ilk şutta sessiz bir konuşma izni açar.
-function newShotCommentary(){
+// Yeni şut önceki anonsu geçersiz kılar; "son şut" gibi bir anonsu varsa söyler.
+// iPhone konuşmaya ancak dokunma anında başlarsa izin verebilir, sonuç anonsu ise topun varışından sonra gelir. Bu yüzden
+// motor boşken şutta sessiz bir konuşma denenir. İzin ancak bir konuşma gerçekten başlayınca açılmış sayılır; olmazsa sonraki şutta yeniden denenir.
+function newShotCommentary(event=null){
  hushCommentary();
- if(!commentaryOn||!synth||commentaryUnlocked)return;
- commentaryUnlocked=true;
- try{const silent=new SpeechSynthesisUtterance("");silent.volume=0;synth.speak(silent);}catch(error){console.warn("Spiker:",error);}
+ if(event)commentary(event);
+ if(!commentaryOn||!synth||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
+ attemptSpeech(()=>{
+  const silent=currentSpeech=new SpeechSynthesisUtterance("");
+  silent.volume=0;silent.lang=window.gameText.language;
+  silent.onstart=silent.onend=()=>{commentaryUnlocked=true;};
+  synth.speak(silent);
+ });
 }
-function speakLine(event,args,turn,retry){
+// deadline: olayın mutlak son tarihi. Zamanlayıcı geç çalışsa da (arka plandaki sekme) eski olay konuşmaz.
+function speakLine(event,args,turn,deadline,retry){
+ if(turn!==commentaryTurn||performance.now()>deadline)return;
  // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
  const voice=chooseCommentatorVoice();
  if(!voice)return;
@@ -1759,26 +1766,23 @@ function speakLine(event,args,turn,retry){
  speech.lang=voice.lang.replace("_","-");speech.voice=voice;speech.volume=1;
  Object.assign(speech,excitingEvents.has(event)?excitedVoice:calmVoice);
  let seen=false;
- speech.onstart=speech.onend=()=>{seen=true;};
+ speech.onstart=speech.onend=()=>{seen=commentaryUnlocked=true;};
  speech.onerror=({error}={})=>{seen=true;if(!["interrupted","canceled"].includes(error))console.warn("Spiker seslendirme hatası:",error);};
  if(synth.paused)synth.resume();
  synth.speak(speech);
- if(navigator.userActivation?.isActive)commentaryUnlocked=true;
- if(!retry)commentaryTimer=setTimeout(()=>{if(turn===commentaryTurn&&!seen&&!commentaryBusy())attemptSpeech(()=>speakLine(event,args,turn,true));},startCheck);
+ if(!retry)commentaryTimer=setTimeout(()=>{if(!seen&&!commentaryBusy())attemptSpeech(()=>speakLine(event,args,turn,deadline,true));},startCheck);
 }
 const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
 // follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.
 function commentary(event,{args=[],follow=false}={}){
  if(!commentaryOn||!synth)return;
  if(follow){commentaryTurn++;clearTimeout(commentaryTimer);}else hushCommentary();
- const turn=commentaryTurn;
- let since=performance.now();
+ const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
  const attempt=()=>{
-  if(turn!==commentaryTurn)return;
   const now=performance.now(),gap=cancelledAt+cancelGap-now;
-  if(!commentaryBusy()&&gap<=0){attemptSpeech(()=>speakLine(event,args,turn,false));return;}
-  if(follow&&now-since>=followLimit){follow=false;since=now;cancelledAt=now;synth.cancel();}
-  else if(!follow&&now-since>=lateLimit)return;
+  if(turn!==commentaryTurn||now>deadline)return;
+  if(!commentaryBusy()&&gap<=0){attemptSpeech(()=>speakLine(event,args,turn,deadline,false));return;}
+  if(follow&&now-born>=followLimit){follow=false;cancelledAt=now;attemptSpeech(()=>synth.cancel());}
   commentaryTimer=setTimeout(attempt,Math.max(50,gap));
  };
  attempt();
@@ -1948,8 +1952,7 @@ cornerCanvas.addEventListener("pointerdown",event=>{
 cornerKick.addEventListener("click",()=>{
  if(cornerPhase!=="ready")return;
  attacker.x=410;attacker.y=327;cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
- newShotCommentary();
- if(cornerShots===4)commentary("lastCorner");
+ newShotCommentary(cornerShots===4?"lastCorner":null);
  cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna bir kez bas.");
  cornerCross={begin:performance.now(),duration:mix(4200,3500,(cornerPower-20)/80)};
  function crossFrame(now){

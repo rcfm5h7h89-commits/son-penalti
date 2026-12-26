@@ -124,9 +124,12 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   // sesMotoru tarayıcının konuşma kuyruğunu taklit eder (speaking, pending, start, end, error, cancel):
   // sure: bir anonsun süresi; basla: konuşma başlayana kadar geçen süre; sus: cancel() sonrası motorun boşalma süresi;
   // yutma: cancel() ardından bu süre içinde gelen speak() sessizce kaybolur (Android); kayip: kaybolacak anonsların sırası.
-  const {sure = 1500, basla = 40, sus = 0, yutma = 0, kayip = []} = sesMotoru;
+  // izinGerekli: dokunma anında başlayan bir konuşma olana kadar ötekiler reddedilir (iPhone'un varsayılan modeli, cihazda
+  // doğrulanmadı); izinHatasi: dokunmada bile reddedilecek ilk çağrı sayısı.
+  const {sure = 1500, basla = 40, sus = 0, yutma = 0, kayip = [], izinGerekli = false} = sesMotoru;
+  let {izinHatasi = 0} = sesMotoru, hareket = false, acik = !izinGerekli;
   const sesler = [], sesDinleyen = [];
-  let susturma = 0, izin = 0, ustuste = 0;
+  let susturma = 0, izin = 0, ustuste = 0, erken = 0;
   if (spiker) {
     w.localStorage.setItem("son-penalti-spiker", "on");
     w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
@@ -163,10 +166,13 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
         for (const is of kesilen) { is.kayit.kesildi = simdi; is.s.onerror?.({error: "interrupted"}); }
       },
       speak(s) {
-        if (!s.text) { izin++; return; } // iPhone'da konuşma iznini açan sessiz çağrı
-        const kayit = {zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name, hiz: s.rate, ton: s.pitch};
         if (this.speaking || this.pending) ustuste++;
-        sesler.push(kayit);
+        if (simdi - iptal < 150) erken++;
+        const kayit = {zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name, hiz: s.rate, ton: s.pitch};
+        if (s.text) sesler.push(kayit); else izin++; // metinsiz çağrı yalnızca konuşma iznini açar
+        if (!acik && hareket && izinHatasi-- <= 0) acik = true;
+        if (!acik) { kayit.engellendi = true; w.setTimeout(() => s.onerror?.({error: "not-allowed"}), 0); return; }
+        if (!s.text) { w.setTimeout(() => { s.onstart?.({}); s.onend?.({}); }, 0); return; }
         if (simdi - iptal < yutma || kayip.includes(sesler.length - 1)) { kayit.kayboldu = true; return; }
         kuyruk.push({s, kayit});
         siradaki();
@@ -208,8 +214,8 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi,
-    susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, seslerDegisti: () => sesDinleyen.forEach(f => f()),
-    tikla: id => el(id).click(),
+    susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, erken: () => erken, seslerDegisti: () => sesDinleyen.forEach(f => f()),
+    tikla: id => { hareket = true; try { el(id).click(); } finally { hareket = false; } },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },
     kaydedilen: () => w.localStorage.getItem(KAYIT),
