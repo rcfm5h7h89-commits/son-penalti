@@ -105,6 +105,7 @@ test("Son şut anonsu sürerken sonuç gelir: güncel sonuç söylenir", () => {
   o.ilerlet(300);
   assert.match(o.sesler.at(-1).metin, SOZ.gol);
   assert.ok(o.sesler.at(-2).kesildi !== undefined);
+  assert.deepEqual(o.sesler.filter(s => s.kayboldu), [], "cancel() ardından bekleme olmalı (Android)");
   temiz(o);
 });
 
@@ -184,6 +185,15 @@ test("Mod değişince eski anons kesilir; ana oyunun sonucu başka modda söylen
     o.ilerlet(5000);
     temiz(o);
   }
+  // Frikik kapanınca süren anons kesilir
+  const f = ac({spiker: SESLER, sesMotoru: {sure: 4000}});
+  f.tikla("openFree");
+  f.tikla("freeKick");
+  f.bekle("frikik", () => !f.el("freeOutcome").hidden);
+  f.ilerlet(200);
+  f.el("freeDialog").close();
+  assert.ok(f.sesler.at(-1).kesildi !== undefined);
+  temiz(f);
   // Maç penceresi kapanınca süren ve bekleyen anons biter
   const m = ac({spiker: SESLER, sesMotoru: {sure: 4000}});
   m.tikla("openMatch");

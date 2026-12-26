@@ -113,7 +113,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Kayan parçalar:** Yalnızca uzun listeler kendi içinde kayar: dükkân ürünleri, görevler ve maç günlüğü.
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
-- **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
+- **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlüğün üst sınırı K-021'dedir, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
 
 ## K-016 — Kaleci ve şut dengesi
@@ -162,7 +162,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
 - **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
 - **Sayfa taraması yok (P2-8):** Eski yöntem her metin değişikliğinde bütün sayfayı tarıyordu. Artık sabit metinler açılışta bir kez, diğerleri yazılırken çevrilir.
-- **Dil düğmesi:** Ana ekrandadır ve geçilecek dili gösterir (EN veya TR). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
+- **Dil düğmesi:** Ana ekrandadır. İki dil de yazar, seçili olan parlaktır (K-022; önceki hâli yalnızca geçilecek dili gösteriyordu). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
 - **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
 - **Spiker:** Oyunun dilinde ses yoksa veya tarayıcı ses listesini henüz bildirmediyse susar; yanlış dildeki varsayılan ses kullanılmaz. Ses sonradan gelirse yalnızca sonraki anonslar söylenir. Dil değişince süren anons kesilir.
 - **Kayıt ve denge ile birlikte:** Kayıt uyarısı ve her modun şut sonuçları iki dilde sınanır. Dil, şut havadayken veya kayıt sekme kilidini beklerken değişse de sonuç aynı kalır ve ödül bir kez yazılır (`tests/birlesik.test.js`).
@@ -192,3 +192,34 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **İlk görevler geçmişi sayar:** Diğer ilk görevler gibi bu üçü de eski galibiyetleri sayar. Çok galibiyeti olan oyuncuda hemen bitmiş görünebilir ve bir defalığına en çok 110 altın verir; aynı kimlikle yeniden alınamaz (`tests/gorev.test.js`). Kayıtta duran, sonradan gelmiş korner görevleri ise dönüştükleri andan sonra sayar.
 - **Korner menüye dönerse:** `playableMission` ve görev sırasındaki kural kaldırılır; bu ayrı bir karardır.
 - **İnsan denemesi:** 2, 5 ve 8 galibiyetin ne kadar sürdüğü gerçek oyuncularla değerlendirilir (`ROADMAP.md`).
+
+## K-021 — Çizim maliyeti ve çözünürlük
+
+- **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), sınır için [son karar](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8100840590), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
+- **Stadyum:** Yalnızca seçilen stadyum değişince veya daha yüksek çözünürlük gerekince çizilir. Gol, altın ve alışveriş onu yeniden çizmez.
+- **Pencere açıkken:** Arkadaki sahanın sürekli çizimi sıfırdır. Şutun hesabı ve ödülü sürer; pencere kapanınca ilk kare günceldir.
+- **Tek istisna:** Pencere açıkken ekran döner veya boyut değişirse arkadaki tuval bir kez yeniden çizilir. Boyutu değişen tuval silinir; çizilmezse arkada boş alan görünürdü.
+- **Pencere açılırken:** Maç ve frikik sahası açılış anında doğru çözünürlüğe geçer. Boyut gözlemcisi olmayan tarayıcıda da böyledir.
+- **Çözünürlük:** Tuval, ekranda kapladığı alana ve ekran yoğunluğuna uyar. En az 820×510, en çok 1,5 katıdır (1230×765). Onda birlik adımlarla değişir.
+- **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
+- **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
+- **Neden 1,5×:** Akıcılık, küçük netlik kaybından önceliklidir. Yatay telefonda WebKit'in penaltı karesi p95'i 2×'te 32 ms, 1,5×'te 19 ms çıktı. Dik telefonda görüntü iki sınırda da aynıdır.
+- **Bedel:** 1,5× tuvalde 2,25 kat piksel boyanır; yatayda ve büyük ekranda 2×'ten biraz daha az nettir. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
+- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta üç sınırda da penaltı karesi p95 en çok 3 ms. WebKit'te 1× 8–10 ms, 1,5× 13–21 ms, 2× telefon yatayda 23–32 ms. Eski çözünürlük bile 8 ms bütçesinin sınırında, 1,5× onu aşıyor. Ekran çevirince WebKit'te yarım saniyeye varan ara üç sınırda da var; ayrı izlenir. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
+- **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
+- **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). 1,5× yetmezse sınır 1×'e iner ve çizim hızlandırılır. 2×'e dönüş, bütçe gerçek cihazda doğrulanırsa ayrı bir karardır.
+- **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.
+
+## K-022 — Spiker
+
+- **Durum:** Öneri ([#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12).
+- **Okunuş:** Ses motoruna "Gol!" ve "Goal!" gider. Uzatılmış "GOOOL" yalnızca ekranda kalır. Coşkuyu kısa cümle, hız ve ton verir; ton 0,85–0,95 arasındadır, çünkü daha düşüğü sesi robotlaştırıyor.
+- **Tek merkez:** Bütün anonslar `commentary()` üzerinden geçer. Aynı anda en çok bir konuşma olur, hiçbir anons kuyruğa girmez. Yeni şut, yeni sonuç, dil, mod ve kapatma süren anonsu keser, bekleyeni siler. Tek istisna: maçın sonucu, son şutun anonsunu en çok 2,5 saniye bekler.
+- **Zaman (P1-9):** Sonuç, top varıp ekranda kesinleşince söylenir. Ana oyunun havadaki şutu başka bir mod açıkken biterse sonucu söylenmez.
+- **Android:** `cancel()` ardından gelen konuşma sessizce kaybolabildiği için araya 150 ms girer. Motorda hiç görünmeyen anons bir kez yeniden denenir. 1,5 saniyeden geç kalan anons söylenmez.
+- **iPhone:** Konuşma izni ilk şutta, dokunma anında sessiz bir çağrıyla açılır; sonuç anonsu dokunmadan sonra geldiği için gerekir. Gerçek cihazda doğrulanmadı.
+- **Dil:** Metin de ses de seçili dildedir. Cihazın `tr_TR` biçimindeki etiketi motora `tr-TR` olarak gider. Bildirilen ters dilin üç olası kaynağı kapatıldı: yalnızca hedef dili gösteren düğme, kuyrukta kalan eski dil anonsları ve etiketin biçimi. Hangisinin yol açtığı gerçek cihazda doğrulanmadı.
+- **Ses seçimi:** Önce kalın, sonra daha doğal adlı ses ("natural", "neural", "Google" gibi) seçilir. Uygun ses yoksa spiker susar (K-018).
+- **Oyundan bağımsız:** Cümleler sırayla değişir, oyunun zarını kullanmaz. Spiker açıkken de kapalıyken de fizik, skor, ödül ve kayıt aynıdır.
+- **Sınır:** Sesin doğallığı cihazdaki ses motoruna bağlıdır. Kaydedilmiş gerçek ses veya dış ses hizmeti ürün sahibinin ayrı kararını ister.
+- **Yayın kapısı:** Android, iPhone ve masaüstünde telaffuz, dil ve akış dinlenir (`ROADMAP.md`).

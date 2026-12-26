@@ -72,13 +72,5 @@ bilinenHata("P1-7", "turnuva penceresi kapanınca ilerleme silinmez", {
   beklenen: /^turnuva silindi$/
 });
 
-bilinenHata("P1-10", "gol atılınca stadyum yeniden çizilmez", {
-  kur: () => {
-    const o = ac();
-    o.cizim.toplam = 0;
-    o.oyun.updateProfile(p => ({...p, missionGoals: (p.missionGoals || 0) + 1}));
-    return o.cizim.toplam;
-  },
-  hedef: n => ({dogru: n < 1000, gorulen: n + " çizim çağrısı"}),
-  beklenen: /^9\d{3} çizim çağrısı$/
-});
+// P1-9, yol haritası PR-12'de düzeldi: spiker.test.js.
+// P1-10, yol haritası PR-8'de düzeldi: cizim.test.js.
