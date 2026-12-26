@@ -145,8 +145,8 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 | P2-2 | `style.css` içinde 58 `!important` ve aynı 740 px kuralının 18 tekrarı var; yeni kural eklemek önceki düzeltmeyi bozabiliyor. | `style.css` |
 | P2-3 | `chatgpt-app/server.mjs` eski `game.js`'i gömüyor, güncel `v33` etiketini ise olduğu gibi bırakıyor. İki sürüm aynı sayfada kalıyor. Çalıştırılarak denenmedi. | `chatgpt-app/server.mjs` |
 | P2-4 | Güç %32'den %33'e geçerken top 30 px birden yükseliyor. | 1052 |
-| P2-5 | Frikikte sonuç aynı anda hem tuvalde hem üst katmanda yazıyor. | 1330–1445 |
-| P2-6 | Frikikte top havadayken güç kaydırıcısı açık; oynatılırsa topun yolu değişiyor. | 1390 civarı |
+| P2-5 | Frikikte sonuç aynı anda hem tuvalde hem üst katmanda yazıyor. | 1410–1432 |
+| P2-6 | Frikikte top havadayken güç kaydırıcısı açık; oynatılırsa topun yolu değişiyor. | 1292, 1370 |
 | P2-7 | Pencere açıkken arkadaki saha her karede çizilmeye devam ediyor. | 1167 |
 | P2-8 | Türkçe dışında her metin değişikliğinde bütün sayfa (811 düğüm) taranıyor; frikikte bu her karede oluyor. | `locale.js` 51 |
 | P2-9 | Altı mod düğmesi aynı ağırlıkta; ilk kez oynayan için yönlendirme yok. Maçta skor günlüğü kısa ekranda kesiliyor. | `index.html`, `style.css` |
