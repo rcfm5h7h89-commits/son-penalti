@@ -68,8 +68,8 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
       if (d.nodeType !== 3 || !d.nodeValue.trim()) continue;
       const aralik = document.createRange();
       aralik.selectNodeContents(d);
-      const r = aralik.getBoundingClientRect(), k = el.getBoundingClientRect();
-      if (r.width && (!icinde(r) || (stil.display !== "inline" && (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 3 || r.bottom > k.bottom + 3)))) {
+      const r = aralik.getBoundingClientRect(), k = el.getBoundingClientRect(), pay = 2 + parseFloat(stil.fontSize) * 0.25; // sık satır aralığı kesilme sayılmaz
+      if (r.width && (!icinde(r) || (stil.display !== "inline" && (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - pay || r.bottom > k.bottom + pay)))) {
         sorun.push(`yazı kesiliyor: "${d.nodeValue.trim().slice(0, 24)}" (${kisa(r)})`);
       }
     }
@@ -185,7 +185,13 @@ oturum(MOTOR, async ({tarayici, ac}) => {
       await kontrol(sayfa, e, "dükkân " + bolum.slice(5), {kap: "#shop", kayan: [".shop-grid"], resim: bolum === "#showBalls",
         gerekli: ["#shop .shop-close", ".shop-categories button", ...(bolum === "#showShirts" ? ["#starterShirt"] : [])]});
     }
-    await bas(sayfa, "#shop .shop-close");
+    // Kutu açılışı: gerçek akış, en büyük kutu
+    await sayfa.evaluate(() => { updateProfile(p => ({...p, gold: 500})); });
+    await sayfa.evaluate(() => { [...document.querySelectorAll(".shop-card button")].at(-1).click(); });
+    await bekle(sayfa, () => document.querySelector('dialog[aria-label="Yeni ürün"][open]'));
+    await kontrol(sayfa, e, "kutudan çıkan ürün", {kap: 'dialog[aria-label="Yeni ürün"]', gerekli: ['dialog[aria-label="Yeni ürün"] button'], resim: false});
+    await bas(sayfa, 'dialog[aria-label="Yeni ürün"] button');
+    await bas(sayfa, 'dialog[aria-label="Yeni ürün"] button');
     await bas(sayfa, "#openMissions");
     await kontrol(sayfa, e, "görevler", {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
     await bas(sayfa, "#closeMissions");

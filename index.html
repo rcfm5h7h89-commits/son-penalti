@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c1717">
 <meta name="description" content="Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.">
 <title>Son Penaltı</title>
-<link rel="stylesheet" href="style.css?v=visual-refine-61">
-<script defer src="game-missions-v33.js?v=nisan-20261226-1"></script>
+<link rel="stylesheet" href="style.css?v=yerlesim-20261226-1">
+<script defer src="game-missions-v33.js?v=yerlesim-20261226-1"></script>
 <script defer src="locale.js?v=1"></script>
 
 </head>
@@ -30,8 +30,8 @@
   <div class="layout">
     <section class="pitch" aria-label="Penaltı sahası">
       <div class="pitch-head"><strong id="counter">Şut 1 / 5</strong><span id="fieldStatus">Top sende</span></div>
-      <div class="view" style="display:block!important;position:relative!important;height:clamp(220px,52vw,440px)!important;min-height:220px!important;overflow:hidden!important;">
-        <canvas style="display:block!important;position:relative!important;width:100%!important;height:100%!important;min-height:220px!important;object-fit:contain!important;" id="field" width="820" height="510" aria-label="Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin."></canvas>
+      <div class="view">
+        <canvas id="field" width="820" height="510" aria-label="Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin."></canvas>
         <div id="flash" class="flash" aria-hidden="true" hidden></div>
       </div>
       <div class="pitch-foot">Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek.</div>
@@ -72,15 +72,19 @@
  <div class="corner-actions"><button type="button" id="cornerHead" class="match-kick" disabled>⚽ Kafa</button><button type="button" id="cornerVolley" class="match-kick" disabled>🔥 Vole</button></div>
  <button type="button" id="cornerRestart" class="reset">↻ Yeniden Oyna</button>
 </dialog>
-<dialog id="freeDialog" class="match-dialog" aria-labelledby="freeTitle">
+<dialog id="freeDialog" class="match-dialog play" aria-labelledby="freeTitle">
+ <div class="play-top">
  <div class="match-head"><div><p class="match-kicker">YENİ MOD</p><h2 id="freeTitle">🎯 Frikik Modu</h2></div><form method="dialog"><button class="shop-close" aria-label="Frikiği kapat">×</button></form></div>
  <p id="freeScore" class="match-round">Gol: 0 / 0 · Kalan: 5</p>
- <div class="free-field-wrap"><canvas id="freeField" width="820" height="510" aria-label="Frikik sahası, kaleye dokunarak nişan al"></canvas><div id="freeOutcome" class="free-outcome" aria-live="polite" hidden></div></div>
+ </div>
+ <div class="play-field"><canvas id="freeField" width="820" height="510" aria-label="Frikik sahası, kaleye dokunarak nişan al"></canvas><div id="freeOutcome" class="free-outcome" aria-live="polite" hidden></div></div>
+ <div class="play-side">
  <p id="freeStatus" class="match-status" role="status">Barajın yanından veya üzerinden nişan al.</p>
  <label class="free-power" for="freePower">Şut gücü <output id="freePowerText">%68</output></label>
  <input id="freePower" type="range" min="20" max="100" value="68">
  <button type="button" id="freeKick" class="match-kick">⚽ Frikik Çek</button>
  <button type="button" id="freeRestart" class="reset">↻ Yeniden Oyna</button>
+ </div>
 </dialog>
 <dialog id="shop" class="shop" aria-labelledby="shopTitle">
   <div class="shop-head">
@@ -101,7 +105,8 @@
     <button type="button" id="starterShirt" hidden>İlk formaya dön</button>
   </div>
 </dialog>
-<dialog id="matchDialog" class="match-dialog" aria-labelledby="matchTitle">
+<dialog id="matchDialog" class="match-dialog play" aria-labelledby="matchTitle">
+  <div class="play-top">
   <div class="match-head">
     <div><p class="match-kicker">ÖZEL MOD</p><h2 id="matchTitle">Robotla Penaltı Maçı</h2></div>
     <button type="button" class="shop-close" id="closeMatch" aria-label="Maçı kapat">×</button>
@@ -114,7 +119,9 @@
   </div>
   <p class="match-round" id="tournamentBanner" hidden></p>
   <p class="match-round" id="matchRound">3 penaltılık karşılaşma</p>
-  <canvas id="matchField" width="820" height="510" aria-label="Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç."></canvas>
+  </div>
+  <div class="play-field"><canvas id="matchField" width="820" height="510" aria-label="Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç."></canvas></div>
+  <div class="play-side">
   <p class="match-status" id="matchStatus">İlk penaltını kullanmak için kaleye nişan al.</p>
   <div class="match-directions" id="matchDirections">
     <button type="button" data-match-direction="Sol">← Sol</button>
@@ -124,6 +131,7 @@
   <button type="button" class="match-kick" id="matchKick">Şut çek ⚽</button>
   <div class="match-log" id="matchLog" aria-live="polite">Maç başlamak üzere!</div>
   <div class="match-bottom"><p id="matchReward">Kazanan: 30 altın · Beraberlik: 10 altın</p><button type="button" id="restartMatch" hidden>Tekrar oyna</button></div>
+  </div>
 </dialog>
 <dialog id="tournamentDialog" class="shop" aria-labelledby="tournamentTitle">
  <div class="shop-head"><div><h2 id="tournamentTitle">🏆 Turnuva Modu</h2><p>Çeyrek final → Yarı final → Final</p></div><form method="dialog"><button class="shop-close" aria-label="Kapat">×</button></form></div>
