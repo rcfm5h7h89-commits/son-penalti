@@ -228,6 +228,7 @@ h1{font-size:1em}
 @media(min-aspect-ratio:11/10) and (max-height:500px){
   .page{--rest:84px}
   .pitch-foot,.reward-rule,.play .match-kicker{display:none}
+  .match-directions button{font-size:14px}
   .shop-categories button,.shop-footer button,.shop-close{min-height:36px}
 }
 @media(min-aspect-ratio:11/10) and (min-height:501px){
