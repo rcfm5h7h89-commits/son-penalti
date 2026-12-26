@@ -157,7 +157,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-018 — Dil altyapısı
 
-- **Durum:** Koşullu kabul ([PR #14 ikinci incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/14#issuecomment-8096991054), yol haritası PR-10). Son inceleme bekleniyor. Dil kuralları K-009'dadır.
+- **Durum:** Kabul ([PR #14 son incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/14#issuecomment-8098085071), yol haritası PR-10). Dil kuralları K-009'dadır.
 - **Oyunun adı:** İngilizcede de "Son Penaltı" kalır.
 - **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
 - **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
