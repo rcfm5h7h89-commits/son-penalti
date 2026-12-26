@@ -60,22 +60,6 @@ for (const [ad, is, sinir] of [["Penaltı", "draw", 400], ["Frikik", "drawFree",
   });
 }
 
-bilinenHata("P0-4", "İngilizcede düğmelerde Türkçe metin kalmaz", {
-  kur: async () => {
-    const o = ac({dil: "en-US"});
-    assert.equal(o.w.document.documentElement.lang, "en");
-    for (const id of ["openMissions", "openMatch", "openFree", "openTournament", "openShop"]) o.tikla(id);
-    await new Promise(setImmediate); // çeviri, sayfa değişikliğinden sonra çalışıyor
-    const turkce = /[çğışöüÇĞİŞÖÜ]|\b(altın|kazan|Turnuva|Frikik|Gol|Kalan|Stadyum|Kutular|Kapat|Devam|Spiker)\b/;
-    const dugmeler = [...o.w.document.querySelectorAll("button")]
-      .filter(b => !b.closest("#cornerDialog, [hidden], .shop-card")).map(b => b.textContent.trim());
-    assert.ok(dugmeler.includes("Shoot ⚽"), "çeviri hiç çalışmadı");
-    return [...new Set(dugmeler.filter(m => turkce.test(m)))];
-  },
-  hedef: kalan => ({dogru: kalan.length === 0, gorulen: `${kalan.length} düğme: ${kalan.slice(0, 5).join(" | ")}`}),
-  beklenen: /^11 düğme: .*Frikik \| .*Turnuva \| .*Maç \| .*Görevler$/
-});
-
 bilinenHata("P0-5", "bozuk kaydın ham hâli sonraki kayıtta silinmez", {
   kur: () => {
     const bozuk = '{"gold":420,"owned":["classic","blue"';

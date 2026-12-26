@@ -95,7 +95,7 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
   return {sorun, enKucukDugme, plan};
 }
 
-const MODLAR = ["#commentaryToggle", "#openFree", "#openTournament", "#openMatch", "#openMissions", "#openShop"];
+const MODLAR = ["#commentaryToggle", "#openFree", "#openTournament", "#openMatch", "#openMissions", "#openShop", "#languageToggle"];
 
 oturum(MOTOR, async ({tarayici, ac}) => {
   const satirlar = [], hatalar = [], planlar = [], hata = h => hatalar.push(h);
@@ -132,7 +132,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#kick");
     await bekle(sayfa, () => state === "done");
     // Sonuç satırının en uzun hâli
-    if (!ek) await sayfa.evaluate(() => { get("result").textContent = "Kaleci kurtardı! Seri tamamlandı. 4 / 5 gol. 10 altın kazandın!"; });
+    await sayfa.evaluate(() => setText(get("result"), "Kaleci kurtardı!", ["Seri tamamlandı. {0} / {1} gol.", 4, 5], ["{0} altın kazandın!", 10]));
     await kontrol(sayfa, e, "ana, seri bitti" + ek, ANA);
   }
   async function macPenceresi(sayfa, e, ek = "") {
@@ -161,54 +161,46 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#freeDialog .shop-close");
   }
 
-  for (const e of [...EKRANLAR, ...EK]) {
-    const {baglam, sayfa} = await ac(e, {hata});
-    await anaOyun(sayfa, e);
-    await macPenceresi(sayfa, e);
-    await frikik(sayfa, e);
+  // İki dil de bütün hâlleriyle denenir; ek boyutlardan yalnızca en darı İngilizce de açılır.
+  const turlar = [...EKRANLAR, ...EK].flatMap(e => [[e, "tr-TR", ""], ...(e.zorunlu || e.width === 320 ? [[e, "en-US", " (en)"]] : [])]);
+  for (const [e, dil, ek] of turlar) {
+    const {baglam, sayfa} = await ac(e, {dil, hata});
+    await anaOyun(sayfa, e, ek);
+    await macPenceresi(sayfa, e, ek);
+    await frikik(sayfa, e, ek);
 
     await bas(sayfa, "#openTournament");
-    await kontrol(sayfa, e, "turnuva girişi", {kap: "#tournamentDialog", gerekli: ["#tournamentDialog .shop-close", "#startTournament"], resim: false});
+    await kontrol(sayfa, e, "turnuva girişi" + ek, {kap: "#tournamentDialog", gerekli: ["#tournamentDialog .shop-close", "#startTournament"], resim: false});
     await bas(sayfa, "#startTournament");
     await sayfa.evaluate(() => {
       Object.assign(matchState, {robotName: "Kaptan Bot", round: 2, playerGoals: 3, phase: "defend",
         log: Array.from({length: 5}, (_, i) => ({who: i % 2 ? "Kaptan Bot" : "Sen", direction: "Orta", goal: true}))});
       renderMatch();
     });
-    await kontrol(sayfa, e, "turnuva, kurtarış sırası", {...MAC, gerekli: ["#closeMatch", ".match-directions button"], resim: false});
+    await kontrol(sayfa, e, "turnuva, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", ".match-directions button"], resim: false});
     await bas(sayfa, ".match-directions button");
     await bekle(sayfa, () => matchState.phase === "done");
-    await kontrol(sayfa, e, "turnuva, tur kazanıldı", {...MAC, gerekli: ["#closeMatch", "#restartMatch"]});
+    await kontrol(sayfa, e, "turnuva, tur kazanıldı" + ek, {...MAC, gerekli: ["#closeMatch", "#restartMatch"]});
     await bas(sayfa, "#closeMatch");
 
     await bas(sayfa, "#openShop");
     for (const bolum of ["#showBalls", "#showShirts", "#showStadiums", "#showBoxes"]) {
       await bas(sayfa, bolum);
-      await kontrol(sayfa, e, "dükkân " + bolum.slice(5), {kap: "#shop", kayan: [".shop-grid"], resim: bolum === "#showBalls",
+      await kontrol(sayfa, e, "dükkân " + bolum.slice(5) + ek, {kap: "#shop", kayan: [".shop-grid"], resim: bolum === "#showBalls",
         gerekli: ["#shop .shop-close", ".shop-categories button", ...(bolum === "#showShirts" ? ["#starterShirt"] : [])]});
     }
     // Kutu açılışı: gerçek akış, en büyük kutu
     await sayfa.evaluate(() => { updateProfile(p => ({...p, gold: 500})); });
     await bekle(sayfa, () => !get("shopItems").lastElementChild.querySelector("button").disabled);
     await sayfa.evaluate(() => { get("shopItems").lastElementChild.querySelector("button").click(); });
-    await bekle(sayfa, () => document.querySelector('dialog[aria-label="Yeni ürün"][open]'));
-    await kontrol(sayfa, e, "kutudan çıkan ürün", {kap: 'dialog[aria-label="Yeni ürün"]', gerekli: ['dialog[aria-label="Yeni ürün"] button'], resim: false});
-    await bas(sayfa, 'dialog[aria-label="Yeni ürün"] button');
-    await bas(sayfa, 'dialog[aria-label="Yeni ürün"] button');
+    await bekle(sayfa, () => document.querySelector("#boxReward[open]"));
+    await kontrol(sayfa, e, "kutudan çıkan ürün" + ek, {kap: "#boxReward", gerekli: ["#boxReward button"], resim: false});
+    await bas(sayfa, "#boxReward button");
+    await bas(sayfa, "#boxReward button");
     await bas(sayfa, "#openMissions");
-    await kontrol(sayfa, e, "görevler", {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
+    await kontrol(sayfa, e, "görevler" + ek, {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
     await bas(sayfa, "#closeMissions");
     await baglam.close();
-
-    // Daha uzun çeviriler de sığmalı
-    if (e.zorunlu && e.width !== 1031) for (const dil of ["en-US", "de-DE"]) {
-      const c = await ac(e, {dil, hata});
-      const ek = ` (${dil.slice(0, 2)})`;
-      await anaOyun(c.sayfa, e, ek);
-      await macPenceresi(c.sayfa, e, ek);
-      await frikik(c.sayfa, e, ek);
-      await c.baglam.close();
-    }
   }
 
   // Telefon çevrilince oyun kaldığı yerden sürer ve nişan yeni yerleşimde de doğrudur.

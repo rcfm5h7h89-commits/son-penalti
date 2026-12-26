@@ -77,7 +77,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   }
 
   // Tuval
-  const cizim = {toplam: 0, cagrilar: {}, sonKonum: null};
+  const cizim = {toplam: 0, cagrilar: {}, sonKonum: null, yazilar: new Set()};
   w.HTMLCanvasElement.prototype.getContext = function () {
     if (this.__vekil) return this.__vekil;
     this.__tuval = createCanvas(this.width, this.height);
@@ -90,6 +90,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
           cizim.toplam++;
           cizim.cagrilar[k] = (cizim.cagrilar[k] || 0) + 1;
           if (k === "translate") cizim.sonKonum = {x: a[0], y: a[1]};
+          if (k === "fillText") cizim.yazilar.add(String(a[0]));
           return v.apply(t, a.map(x => x?.__tuval ?? x));
         };
       },
@@ -108,13 +109,13 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   };
   w.Element.prototype.setPointerCapture = () => {};
 
-  // Sessiz spiker: ne zaman ne söylediği kaydedilir.
+  // Sessiz spiker: ne zaman ne söylediği kaydedilir. spiker bir liste ise cihazdaki seslerdir.
   const sesler = [];
   if (spiker) {
     w.localStorage.setItem("son-penalti-spiker", "on");
     w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-    w.speechSynthesis = {paused: false, getVoices: () => [], addEventListener() {}, cancel() {}, resume() {},
-      speak(s) { sesler.push({zaman: simdi, metin: s.text}); }};
+    w.speechSynthesis = {paused: false, getVoices: () => Array.isArray(spiker) ? spiker : [], addEventListener() {}, cancel() {}, resume() {},
+      speak(s) { sesler.push({zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name}); }};
   }
 
   if (depoEngeli) {
@@ -125,9 +126,9 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
 
   w.Math.random = rastgele(tohum);
   const dosyalar = betikler(html);
-  dosyalar.forEach((dosya, i) => {
+  dosyalar.forEach(dosya => {
     const kod = fs.readFileSync(path.join(KOK, dosya), "utf8");
-    w.eval(i === 0 ? kod + KOPRU : kod);
+    w.eval(kod.includes("function makeShot(") ? kod + KOPRU : kod);
   });
 
   const el = id => w.document.getElementById(id);

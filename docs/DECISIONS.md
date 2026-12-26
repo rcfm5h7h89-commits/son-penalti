@@ -115,3 +115,14 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
+
+## K-018 — Dil altyapısı
+
+- **Durum:** Öneri, incelemede (yol haritası PR-10). Dil kuralları K-009'dadır.
+- **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
+- **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
+- **Sayfa taraması yok (P2-8):** Eski yöntem her metin değişikliğinde bütün sayfayı tarıyordu. Artık sabit metinler açılışta bir kez, diğerleri yazılırken çevrilir.
+- **Dil düğmesi:** Ana ekrandadır ve geçilecek dili gösterir (EN veya TR). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
+- **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
+- **Spiker:** Oyunun dilinde ses yoksa susar. Tarayıcı ses listesini henüz bildirmediyse dil etiketiyle konuşur; bu durumda sesi tarayıcı seçer.
+- **Bitmemiş diller:** Kısmi İspanyolca, Almanca ve Fransızca sözlükler `locale-drafts.js` dosyasına taşındı. Oyun bu dosyayı yüklemez.
