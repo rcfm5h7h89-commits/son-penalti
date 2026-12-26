@@ -10,9 +10,10 @@ const {oturum, ikiKare, ekranAdi, bitir} = require("./ortak");
 
 const MOTOR = process.argv[2] || "chromium";
 const DIK = {ad: "telefon dik", width: 390, height: 844, dpr: 3, dokunma: true}, YATAY = {ad: "telefon yatay", width: 844, height: 390, dpr: 3, dokunma: true};
-// Yoğunluğu 1 olan aynı telefonlarda tuval 820×510 kalır: çözünürlüğün bedelini karşılaştırmak için.
-const tek = e => ({...e, ad: e.ad + ", eski çözünürlük", dpr: 1});
-const EKRANLAR = [tek(DIK), DIK, tek(YATAY), YATAY, {ad: "büyük ekran", width: 1920, height: 1080}];
+const BUYUK = {ad: "büyük ekran", width: 1920, height: 1080};
+// Aynı ekranda yalnızca çözünürlük sınırı (maxDetail) değiştirilerek bedeli karşılaştırılır. 1 = eski çözünürlük.
+const SINIR = /const maxDetail=2;/;
+const sinirla = sinir => sinir === 2 ? undefined : kod => { if (!SINIR.test(kod)) throw new Error("maxDetail bulunamadı"); return kod.replace(SINIR, `const maxDetail=${sinir};`); };
 const MB = 1024 * 1024;
 const ms = s => s.toFixed(1).replace(".", ",") + " ms";
 const ozet = liste => { const s = [...liste].sort((a, b) => a - b); return `${ms(s[s.length >> 1])} | ${ms(s[Math.min(s.length - 1, Math.floor(s.length * 0.95))])} | ${ms(s.at(-1))}`; };
@@ -20,9 +21,9 @@ const ozet = liste => { const s = [...liste].sort((a, b) => a - b); return `${ms
 oturum(MOTOR, async ({ac}) => {
   const satirlar = [`## Çizim ölçümü: ${MOTOR}`, "", "Ekran kartı olmayan CI sunucusu. Telefon ölçümü değildir.", "", "| Ekran | İş | Orta | %95 | En uzun |", "|---|---|---:|---:|---:|"], hatalar = [], hata = h => hatalar.push(h);
 
-  for (const e of EKRANLAR) {
-    const {baglam, sayfa} = await ac(e, {hata});
-    const yaz = (is, liste) => satirlar.push(`| ${ekranAdi(e)} | ${is} | ${ozet(liste)} |`);
+  for (const [e, sinir] of [DIK, YATAY, BUYUK].flatMap(e => [1, 1.5, 2].map(s => [e, s]))) {
+    const {baglam, sayfa} = await ac(e, {hata, kodDegistir: sinirla(sinir)});
+    const yaz = (is, liste) => satirlar.push(`| ${ekranAdi(e)}, sınır ${sinir}× | ${is} | ${ozet(liste)} |`);
     // Her ölçüm bir piksel okuyarak bekleyen çizimi bitirir
     const olculen = await sayfa.evaluate(() => {
       const olc = (is, ctx, n) => Array.from({length: n + 3}, (_, i) => { const t = performance.now(); is(i); ctx.getImageData(0, 0, 1, 1); return performance.now() - t; }).slice(3);
@@ -52,8 +53,8 @@ oturum(MOTOR, async ({ac}) => {
   }
 
   // Yön değiştirme: iki yönün de stadyumu hazır değilken ve hazırken
-  for (const [ad, ilkEkran] of [["telefon, eski çözünürlük", tek(DIK)], ["telefon @3x", DIK]]) {
-    const {baglam, sayfa} = await ac(ilkEkran, {hata});
+  for (const [ad, sinir] of [1, 1.5, 2].map(s => [`telefon @3x, sınır ${s}×`, s])) {
+    const {baglam, sayfa} = await ac(DIK, {hata, kodDegistir: sinirla(sinir)});
     const cevir = async (e, n) => {
       await sayfa.evaluate(() => {
         window.__kare = {son: performance.now(), enUzun: 0, calis: true};
