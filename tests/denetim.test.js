@@ -122,21 +122,6 @@ test("Tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
   assert.equal(k.gelecekAlan, 7);
 });
 
-for (const [ad, dugme] of [["Görevler", "openMissions"], ["Turnuva", "openTournament"]]) {
-  bilinenHata("P1-5", `${ad} açıkken ok tuşu arkadaki nişanı değiştirmez`, {
-    kur: () => {
-      const o = ac();
-      o.tikla(dugme);
-      assert.equal(o.oyun.state, "ready");
-      const once = o.oyun.aim.x;
-      o.tus("ArrowLeft");
-      return {once, sonra: o.oyun.aim.x};
-    },
-    hedef: ({once, sonra}) => ({dogru: sonra === once, gorulen: `nişan ${once} → ${sonra}`}),
-    beklenen: /^nişan 410 → 384$/
-  });
-}
-
 bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", {
   kur: () => {
     const o = ac();
@@ -161,36 +146,7 @@ test("Ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {
   assert.ok(Math.hypot(p.x - 594, p.y - 116) <= 2, `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
 });
 
-bilinenHata("P1-4", "robot topu dışarı atınca kurtarış yazmaz", {
-  kur: () => {
-    const o = ac();
-    o.tikla("openMatch");
-    o.rastgele(sirayla(0.5));
-    o.tikla("matchKick");
-    asama(o, "defend");
-    o.rastgele(sirayla(0, 0.95, 0.1)); // sola atar, isabetsiz, kurtarma zarı tutar
-    yonSec(o, "Sol");
-    asama(o, "robotResult");
-    assert.equal(o.oyun.matchState.robotGoals, 0);
-    return o.oyun.matchState.status;
-  },
-  hedef: yazi => ({dogru: yazi === "Robotun şutu dışarı gitti!", gorulen: "yazan: " + yazi}),
-  beklenen: /^yazan: Kurtardın!$/
-});
-
-bilinenHata("P1-2", "frikik ilerlemesi, kare zamanı geriden gelse de eksiye düşmez", {
-  kur: () => {
-    const o = ac({rafGecikmesi: 3000});
-    o.ilerlet(3100);
-    o.tikla("openFree");
-    o.tikla("freeKick");
-    o.kare();
-    const [, yuzde] = o.el("freeStatus").textContent.match(/%(-?\d+)$/);
-    return Number(yuzde);
-  },
-  hedef: y => ({dogru: y >= 0 && y <= 100, gorulen: "ilerleme " + y}),
-  beklenen: /^ilerleme -\d+$/
-});
+// P1-2, P1-4 ve P1-5, yol haritası PR-3'te düzeldi: pencere.test.js.
 
 // P1-3, yol haritası PR-5'te düzeldi. Diğer direkler ve modlar: denge.test.js.
 test("Direkten dönen top direğin 5 px yakınına kadar gider", () => {

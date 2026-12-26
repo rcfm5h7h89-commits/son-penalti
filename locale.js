@@ -79,7 +79,6 @@ const en={
  "⚽ Top kaleye gidiyor...":"⚽ Ball on its way to goal...","⚽ Şut hareket ediyor · %{0}":"⚽ Shot in motion · {0}%",
  "🧱 Top baraja çarptı!":"🧱 The ball hit the wall!","🥅 Direkten döndü!":"🥅 Off the post!","⚽ GOL!":"⚽ GOAL!","🧤 Kaleci kurtardı!":"🧤 Keeper saved it!",
  "🧱 BARAJ!":"🧱 WALL!","🥅 DİREK!":"🥅 POST!","⚽ GOOOL!":"⚽ GOOOAL!","🧤 KURTARIŞ!":"🧤 SAVED!","❌ DIŞARI!":"❌ MISSED!",
- "BARAJ!":"WALL!","DİREK!":"POST!","GOOOL!":"GOOOAL!","KURTARIŞ!":"SAVED!","DIŞARI!":"MISSED!",
  "Seri bitti! {0} gol attın.":"Series finished! Goals: {0}.",
 
  // Korner (menüde gizli)

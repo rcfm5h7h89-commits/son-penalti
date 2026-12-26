@@ -182,7 +182,13 @@ h1{font-size:1em}
 .match-dialog{width:min(510px,calc(100% - 8px));max-width:none;max-height:calc(var(--h) - 8px);padding:8px}
 .match-dialog .shop-close{min-height:36px}
 .match-head h2{font-size:clamp(16px,min(5vw,3.6vh),24px)}
-#closeMissions{position:sticky;bottom:0}
+/* Görevler: başlık ve kapatma düğmesi sabit, yalnızca liste kayar */
+.missions{width:min(420px,calc(100% - 16px));max-width:none;max-height:min(calc(var(--h) - 16px),760px);padding:clamp(10px,2.6vmin,20px);overflow:hidden;background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px}
+.missions[open]{display:flex;flex-direction:column;gap:clamp(6px,1.7vh,12px)}
+.missions>*{flex:none;margin:0}
+.missions h2{font-size:clamp(20px,5vmin,28px)}
+#missionRows{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+#missionRows:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 
 /* Maç ve frikik: .play-top, .play-field, .play-side */
 .play{width:min(620px,calc(100% - 8px))}
