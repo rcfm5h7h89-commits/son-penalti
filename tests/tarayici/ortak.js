@@ -35,10 +35,15 @@ async function oturum(motor, is) {
   await new Promise(r => sunucu.listen(0, "127.0.0.1", r));
   const tarayici = await playwright[motor].launch();
   try {
-    return await is({tarayici, ac: async (e, {dil = "tr-TR", hata}) => {
+    return await is({tarayici, ac: async (e, {dil = "tr-TR", hata, kodDegistir}) => {
       const baglam = await tarayici.newContext({viewport: {width: e.width, height: e.height}, deviceScaleFactor: e.dpr ?? 1, hasTouch: !!e.dokunma, locale: dil});
       const sayfa = await baglam.newPage();
       sayfa.on("pageerror", h => hata(`${e.ad}: sayfa hatası: ${h.message}`));
+      // Oyun kodunu yalnızca bu sayfaya giderken değiştirir; depodaki dosya aynı kalır.
+      if (kodDegistir) await sayfa.route(/game-[^/]*\.js/, async yol => {
+        const yanit = await yol.fetch();
+        await yol.fulfill({response: yanit, body: kodDegistir(await yanit.text())});
+      });
       await sayfa.goto(`http://127.0.0.1:${sunucu.address().port}/`);
       await ikiKare(sayfa);
       return {baglam, sayfa};

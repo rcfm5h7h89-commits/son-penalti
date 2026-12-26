@@ -18,7 +18,7 @@ const KARE = 1000 / 60;
 // Oyunun üst düzey değişkenleri dışarıdan görünmez. Bu satır yalnızca bellekteki
 // kopyanın sonuna eklenir; depodaki dosya değişmez.
 const KOPRU = `
-;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,keeperAt,keeperRules,ballPath,buildStadium,renderMatchField,draw,drawFree,updateProfile,renderShop,target,
+;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
 get state(){return state},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
@@ -79,12 +79,20 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
 
   // Tuval
   const cizim = {toplam: 0, cagrilar: {}, sonKonum: null, konumlar: [], yaylar: [], yazilar: new Set()};
+  // Oyun tuvalin çözünürlüğünü değiştirince arkadaki gerçek tuval de değişir.
+  for (const [ad, ilk] of [["width", 300], ["height", 150]]) Object.defineProperty(w.HTMLCanvasElement.prototype, ad, {
+    configurable: true,
+    get() { return Number(this.getAttribute(ad) ?? ilk); },
+    set(v) { this.setAttribute(ad, v); if (this.__tuval) this.__tuval[ad] = v; }
+  });
   w.HTMLCanvasElement.prototype.getContext = function () {
     if (this.__vekil) return this.__vekil;
+    const tuval = this;
     this.__tuval = createCanvas(this.width, this.height);
     const ctx = this.__tuval.getContext("2d");
     this.__vekil = new Proxy(ctx, {
       get(t, k) {
+        if (k === "canvas") return tuval;
         const v = t[k];
         if (typeof v !== "function") return v;
         return (...a) => {
@@ -129,6 +137,10 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     else Object.assign(w.Storage.prototype, {getItem: engel, setItem: engel});
   }
 
+  // Boyut değişimini oyuna bildiren gözlemci; boyutla(...) tetikler.
+  const gozlenen = [];
+  w.ResizeObserver = class { constructor(f) { this.f = f; } observe(target) { gozlenen.push([target, this.f]); } };
+
   hazirla(w);
   w.Math.random = rastgele(tohum);
   const dosyalar = betikler(html);
@@ -163,6 +175,12 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     kutu: (id, {sol = 0, ust = 0, genislik, yukseklik}) => {
       el(id).getBoundingClientRect = () => ({left: sol, top: ust, width: genislik, height: yukseklik,
         right: sol + genislik, bottom: ust + yukseklik, x: sol, y: ust});
+    },
+    // Tuvalin sayfadaki boyutunu veya ekranın yoğunluğunu değiştirir ve tarayıcı gibi oyuna bildirir.
+    boyutla(id, genislik, yukseklik, yogunluk) {
+      if (yogunluk) Object.defineProperty(w, "devicePixelRatio", {value: yogunluk, configurable: true});
+      this.kutu(id, {genislik, yukseklik});
+      for (const [t, f] of gozlenen) if (t === el(id)) f([{target: t}]);
     },
     // Gerçek pointer olayları; oyunun iç işlev adlarına bağlı değildir.
     dokun: (id, clientX, clientY) => surukle(id, [[clientX, clientY]]),

@@ -12,6 +12,7 @@ npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
 npx playwright install chromium
 npm run tarayici -- chromium
 npm run yerlesim -- chromium
+npm run cizim -- chromium
 ```
 
 Node.js 22.22.2 veya üstü gerekir.
@@ -28,6 +29,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `birlesik.test.js` | Dil, kayıt ve denge birlikte: iki dilde kayıt uyarısı ve şut sonuçları, dil değişirken tek ödül |
 | `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
 | `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç, turnuva ve frikik |
+| `cizim.test.js` | Stadyumun ne zaman çizildiği, pencere arkasında çizimin durması, tuval çözünürlüğü |
 | `gorev.test.js` | Menüde olmayan mod için görev yok; eski korner görevlerinin kayıpsız dönüşümü |
 | `pencere.test.js` | Pencere açıkken klavye, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
@@ -35,7 +37,8 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `rapor.js` | Ölçüm tabloları |
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te nişanı ekran görüntüsünden ölçer |
 | `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, telefonu çevirme |
-| `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı |
+| `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
+| `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı, ölçüm için çözünürlük sınırı |
 
 ## Sonucu okumak
 

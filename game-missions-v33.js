@@ -198,19 +198,64 @@ function ellipse(ctx,x,y,rx,ry,fill) {
 // Görüntü, object-fit:contain ile kenarlık ve dolgunun içindeki alana sığdırılıp ortalanır.
 // Tuvalin piksel çözünürlüğü ve devicePixelRatio bu hesaba girmez.
 // inside=false: nokta görüntünün dışındaki boş alanda. Tuval görünmüyorsa null döner.
-function fieldPoint(canvas,event) {
+// Tuvaldeki görüntünün sayfadaki yeri (CSS pikseli). Tuval kapalı bir penceredeyse null.
+function fieldBox(canvas) {
   const rect=canvas.getBoundingClientRect(),css=getComputedStyle(canvas);
   const edge=side=>(parseFloat(css["border"+side+"Width"])||0)+(parseFloat(css["padding"+side])||0);
   const width=rect.width-edge("Left")-edge("Right"),height=rect.height-edge("Top")-edge("Bottom");
   if(!(width>0&&height>0))return null;
   const scale=Math.min(width/W,height/H);
-  const x=(event.clientX-rect.left-edge("Left")-(width-W*scale)/2)/scale;
-  const y=(event.clientY-rect.top-edge("Top")-(height-H*scale)/2)/scale;
+  return {left:rect.left+edge("Left")+(width-W*scale)/2,top:rect.top+edge("Top")+(height-H*scale)/2,scale};
+}
+function fieldPoint(canvas,event) {
+  const box=fieldBox(canvas);
+  if(!box)return null;
+  const x=(event.clientX-box.left)/box.scale,y=(event.clientY-box.top)/box.scale;
   return {x,y,inside:x>=0&&x<=W&&y>=0&&y<=H};
 }
 
+// Çözünürlük (K-021). Tuvalin pikseli ekrandaki boyutuna ve yoğunluğuna uyar: en az 820×510,
+// en çok 1,5 katı (1230×765). Daha yüksek sınır ancak gerçek telefon ölçümünden sonra açılır.
+// Bütün çizimler 820×510 koordinatlarıyla sürer; ölçeği tuvalin dönüşümü taşır.
+// Onda birlik adımlarda iki kenar da tam sayı çıkar ve pencere her piksel oynadığında tuval yenilenmez.
+const maxDetail=1.5;
+const fields=new Map(); // tuval → {ctx, redraw, detail}
+const detailOf=ctx=>fields.get(ctx.canvas)?.detail??1;
+function neededDetail(canvas) {
+  const box=fieldBox(canvas);
+  return box?clamp(Math.ceil(box.scale*(devicePixelRatio||1)*10-.01)/10,1,maxDetail):null;
+}
+function fitField(canvas) {
+  const shown=fields.get(canvas),detail=neededDetail(canvas);
+  if(!detail||detail===shown.detail)return;
+  shown.detail=detail;
+  canvas.width=Math.round(W*detail);canvas.height=Math.round(H*detail); // tuvali siler
+  shown.ctx.setTransform(detail,0,0,detail,0,0);
+  updateStadium(detail);
+  shown.redraw();
+}
+const fieldSizes="ResizeObserver" in window?new ResizeObserver(list=>list.forEach(entry=>fitField(entry.target))):null;
+function watchField(canvas,ctx,redraw) {
+  fields.set(canvas,{ctx,redraw,detail:1});
+  fitField(canvas);
+  fieldSizes?.observe(canvas);
+}
+// Pencere başka yoğunluktaki bir ekrana taşınınca tuvalin boyutu değişmeyebilir.
+window.addEventListener("resize",()=>{for(const canvas of fields.keys())fitField(canvas);});
+
 const background=document.createElement("canvas");
 background.width=W;background.height=H;
+// Stadyum yalnızca seçim değişince veya daha yüksek çözünürlük gerekince çizilir (P1-10).
+let builtStadium=null,stadiumDetail=1;
+function updateStadium(detail=1) {
+  if(builtStadium===activeStadium&&detail<=stadiumDetail)return;
+  stadiumDetail=Math.max(stadiumDetail,detail);
+  background.width=Math.round(W*stadiumDetail);background.height=Math.round(H*stadiumDetail);
+  background.getContext("2d").setTransform(stadiumDetail,0,0,stadiumDetail,0,0);
+  buildStadium();
+  builtStadium=activeStadium;
+}
+const pageCovered=()=>!!document.querySelector("dialog[open]");
 
 function buildStadium() {
   const g=background.getContext("2d");
@@ -504,7 +549,7 @@ function drawBall(ctx,x,y,r,spin,skin) {
   base.addColorStop(1,skin.edge);
   ctx.save();
   ctx.shadowColor="#ffffff55";
-  ctx.shadowBlur=Math.min(9,r*.4);
+  ctx.shadowBlur=Math.min(9,r*.4)*detailOf(ctx); // gölge dönüşümle büyümez
   ellipse(ctx,0,0,r,r,base);
   ctx.restore();
   if(skin.pattern) {
@@ -538,7 +583,6 @@ function drawBall(ctx,x,y,r,spin,skin) {
   ctx.restore();
 }
 
-buildStadium();
 function loadBest() {
   try {return clamp(Number(localStorage.getItem("son-penalti-rekor"))||0,0,maxShots);}
   catch {return 0;}
@@ -695,7 +739,7 @@ let profile=readProfile(initialProfile);
 withSaveLock(matchCopies);
 let category="balls";
 activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
-buildStadium();
+updateStadium(neededDetail(field)??1);
 
 function readProfile(fallback) {
   if(unsavedOver!==null&&unsavedOver===storedNow()) return profile;
@@ -736,7 +780,7 @@ function updateProfile(change) {
     const current=readProfile(profile);
     profile=change(current);
     activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
-    buildStadium();
+    updateStadium();
     if(profile!==current) persist(profile);
     renderShop();
     if(typeof renderMissions==='function')renderMissions();
@@ -917,7 +961,7 @@ function renderMatchField() {
   const s=matchState,anim=matchAnimation;
   const travel=anim?clamp((performance.now()-anim.start)/anim.duration,0,1):0;
   const dive=anim?smooth(clamp((travel-.12)/.88,0,1)):0;
-  mc.drawImage(background,0,0);
+  mc.drawImage(background,0,0,W,H);
   const keeperEnd=anim?.keeperEnd??410;
   const keeperX=anim?mix(410,keeperEnd,dive):410;
   const keeperY=anim?mix(241,anim.diveHeight+15,dive):241;
@@ -981,6 +1025,7 @@ function startMatch() {
     aim:{x:410,y:195},keeperZone:"Orta",robotShotZone:"Orta",
     status:"Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek."};
   if(!matchDialog.open)matchDialog.showModal();
+  fitField(matchField); // ilk kare de doğru çözünürlükte; gözlemcisi olmayan tarayıcıda tek yol budur
   renderMatch();
   // Respect the shared commentator preference across all modes.
   if(tournament)commentary("Turnuvada {0} başlıyor!",tournamentStages[tournament.stage]);else commentary("Maç başlıyor! Üç penaltılık heyecan dolu mücadele!");
@@ -1336,7 +1381,7 @@ function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,diveHeight,k
   drawBall(ctx,ball.x,ball.y,ball.size,travel*13,skin);
 }
 function draw() {
-  c.drawImage(background,0,0);
+  c.drawImage(background,0,0,W,H);
   // Subtle broadcast-style light glints; drawn at low opacity.
   c.save();
   c.globalAlpha=.12+.035*Math.sin(clock*1.7);
@@ -1378,7 +1423,7 @@ function draw() {
 function frame(time) {
   clock=time/1000;
   if(state==="flying"&&clock-shot.begin>=shot.duration) settle();
-  draw();
+  if(!pageCovered()) draw(); // pencere açıkken şut sürer, arkadaki saha çizilmez (P2-7)
   requestAnimationFrame(frame);
 }
 
@@ -1444,6 +1489,8 @@ window.addEventListener("keydown",event=>{
 
 prepare();
 showCategory("balls");
+watchField(field,c,draw);
+watchField(matchField,mc,renderMatchField);
 requestAnimationFrame(frame);
 
 
@@ -1451,6 +1498,7 @@ requestAnimationFrame(frame);
 const freeDialog=get("freeDialog"),freeCanvas=get("freeField"),fc=freeCanvas.getContext("2d");
 let freeShots=0,freeGoals=0,freeAim={x:410,y:185},freePower=68,freeBusy=false;
 let freeAnimation=null;
+let freeView=[]; // son çizilen kare; boyut değişince aynısı yeniden çizilir
 function drawFreeWallPlayer(ctx,x,ground,index,jumping=false){
   // Same detailed footballer proportions and white kit as the corner header.
   ctx.save();
@@ -1495,8 +1543,9 @@ function drawFreeWallPlayer(ctx,x,ground,index,jumping=false){
   ctx.restore();
 }
 function drawFree(progress=null,freeShot=null){
+  freeView=[progress,freeShot];
   fc.clearRect(0,0,W,H);
-  fc.drawImage(background,0,0);
+  fc.drawImage(background,0,0,W,H);
   const moving=progress!==null&&freeShot!==null;
   const travel=moving?clamp(progress,0,1):0;
   if(moving&&freeShot.wallBlocked){
@@ -1552,6 +1601,8 @@ function drawFree(progress=null,freeShot=null){
   }
 }
 
+watchField(freeCanvas,fc,()=>drawFree(...freeView));
+
 function freeStatus(message){
  get("freeScore").textContent=tr("Gol: {0} / {1} · Kalan: {2}",freeGoals,freeShots,5-freeShots);
  get("freeStatus").textContent=tr(message);
@@ -1564,6 +1615,7 @@ function startFree(){
  freeStatus("Barajın yanından veya üzerinden nişan al.");
  // Open the dialog before rendering; rendering errors must never prevent opening.
  if(!freeDialog.open)freeDialog.showModal();
+ fitField(freeCanvas);
  try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);
@@ -1776,7 +1828,7 @@ function drawCorner(now=performance.now()){
  const followX=mix(cornerOrigin.x,410,cameraT)+Math.sin(Math.PI*cameraT)*95; const followY=mix(cornerOrigin.y,284,cameraT)-Math.sin(Math.PI*cameraT)*(80+cornerPower*.3); const wide=smooth(clamp((cameraT-.55)/.3,0,1)); const cameraX=mix(clamp(followX,350,470),410,wide),cameraY=mix(clamp(followY,220,290),255,wide);
  cc.fillStyle="#193d29";cc.fillRect(0,0,W,H);
  cc.translate(W/2,H/2);cc.scale(cameraZoom,cameraZoom);cc.translate(-cameraX,-cameraY);
- cc.drawImage(background,0,0);
+ cc.drawImage(background,0,0,W,H);
  cc.save();cc.strokeStyle="#fff";cc.lineWidth=3;cc.beginPath();cc.moveTo(70,365);cc.lineTo(70,445);cc.lineTo(220,445);cc.moveTo(70,403);cc.arc(70,445,42,-Math.PI/2,0);cc.stroke();cc.fillStyle="#f4d34b";cc.fillRect(67,385,4,60);polygon(cc,[[71,385],[98,395],[71,405]],"#e84949");cc.restore();
  const flight=cornerPhase==="cross"&&cornerCross;
  const strike=cornerPhase==="strike"&&cornerAction;
