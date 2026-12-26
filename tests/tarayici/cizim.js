@@ -10,7 +10,9 @@ const {oturum, ikiKare, ekranAdi, bitir} = require("./ortak");
 
 const MOTOR = process.argv[2] || "chromium";
 const DIK = {ad: "telefon dik", width: 390, height: 844, dpr: 3, dokunma: true}, YATAY = {ad: "telefon yatay", width: 844, height: 390, dpr: 3, dokunma: true};
-const EKRANLAR = [DIK, YATAY, {ad: "büyük ekran", width: 1920, height: 1080}];
+// Yoğunluğu 1 olan aynı telefonlarda tuval 820×510 kalır: çözünürlüğün bedelini karşılaştırmak için.
+const tek = e => ({...e, ad: e.ad + ", eski çözünürlük", dpr: 1});
+const EKRANLAR = [tek(DIK), DIK, tek(YATAY), YATAY, {ad: "büyük ekran", width: 1920, height: 1080}];
 const MB = 1024 * 1024;
 const ms = s => s.toFixed(1).replace(".", ",") + " ms";
 const ozet = liste => { const s = [...liste].sort((a, b) => a - b); return `${ms(s[s.length >> 1])} | ${ms(s[Math.min(s.length - 1, Math.floor(s.length * 0.95))])} | ${ms(s.at(-1))}`; };
@@ -50,8 +52,8 @@ oturum(MOTOR, async ({ac}) => {
   }
 
   // Yön değiştirme: iki yönün de stadyumu hazır değilken ve hazırken
-  {
-    const {baglam, sayfa} = await ac(DIK, {hata});
+  for (const [ad, ilkEkran] of [["telefon, eski çözünürlük", tek(DIK)], ["telefon @3x", DIK]]) {
+    const {baglam, sayfa} = await ac(ilkEkran, {hata});
     const cevir = async (e, n) => {
       await sayfa.evaluate(() => {
         window.__kare = {son: performance.now(), enUzun: 0, calis: true};
@@ -65,7 +67,7 @@ oturum(MOTOR, async ({ac}) => {
     };
     const ilk = [await cevir(YATAY)], sonra = [];
     for (let i = 0; i < 12; i++) sonra.push(await cevir(i % 2 ? YATAY : DIK));
-    satirlar.push(`| telefon | İlk çevirmede kareler arası en uzun ara | ${ozet(ilk)} |`, `| telefon | Sonraki 12 çevirmede kareler arası en uzun ara | ${ozet(sonra)} |`);
+    satirlar.push(`| ${ad} | İlk çevirmede kareler arası en uzun ara | ${ozet(ilk)} |`, `| ${ad} | Sonraki 12 çevirmede kareler arası en uzun ara | ${ozet(sonra)} |`);
     await baglam.close();
   }
 
