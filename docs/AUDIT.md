@@ -4,17 +4,19 @@
 - **Tarih:** 26 Aralık 2026
 - **İlgili görev:** #1
 - **Kapsam:** Yalnızca inceleme. Bu dalda oyun kodu değişmedi.
+- **Durum:** ChatGPT'nin 26 Aralık incelemesine göre güncellendi (`DECISIONS.md`)
 
 ## 1. Özet
 
-Oyun açılıyor ve menüdeki bütün modlar baştan sona oynanıyor. Poki başvurusundan önce kapanması gereken dört P0 sorunu var:
+Oyun açılıyor ve menüdeki bütün modlar baştan sona oynanıyor. Yayından önce kapanması gereken beş P0 sorunu var:
 
 1. **Nişan parmağın altına gelmiyor.** Ana oyunda ve maçta dokunulan nokta ile nişan işareti farklı yerlerde çıkıyor.
 2. **Köşeye atılan şut kesin gol oluyor.** Maçta varsayılan güçle köşeye atılan şut hiç kurtarılmıyor, bu yüzden maç ve turnuva kaybedilmiyor.
 3. **Oyun Poki'nin çerçevesine sığmıyor.** 1031 px genişlikte sahanın altı ekran dışında kalıyor ve sayfa kayıyor.
 4. **Türkçe dışındaki oyuncu yarı Türkçe bir oyun görüyor.** İngilizcede görünen 145 metnin 65'i Türkçe kalıyor.
+5. **Kayıtlı ilerleme kaybolabilir.** Bozuk bir kayıt bütün ilerlemeyi sıfırlıyor, tanınmayan ürünler ise ilk kayıtta siliniyor.
 
-Çizim hızı sorun değil: bir kare, ekran kartı olmadan yaklaşık 1–2 ms sürüyor. Grafik motorunu değiştirmek için ölçüme dayanan bir neden bulmadım (bkz. `DECISIONS.md`, K-002).
+Çizim, sunucu ölçümünde hızlı: bir kare ekran kartı olmadan yaklaşık 1–2 ms sürüyor. Bu, gerçek cihazdaki FPS'in kanıtı değildir. Canvas 2D ile devam kararı bu yüzden geçicidir (`DECISIONS.md`, K-002).
 
 ## 2. Nasıl test edildi
 
@@ -100,7 +102,15 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Ölçülen (20.000 şut/hücre):** Maçta varsayılan %68 güçle, köşeye yakın denenen altı noktanın hepsinde (x = 250, 260 ve 560–575; y = 195) şut üç turda da **%100 gol**. Robotun gol olasılığı ise %62.
 - **Sonuç:** Oyuncu her penaltıyı atabildiği için maç kaybedilmiyor. Turnuvadaki 100 altın risksiz kazanılıyor ve dükkân ekonomisi anlamını yitiriyor.
 - **Ana oyunda:** Kaleci köşenin tersine kaydığında aynı şey oluyor. %93 güçle doğru anı bekleyen oyuncu 60.000 simüle seride her zaman 5/5 yaptı.
-- **Kabul:** Bölüm 5'teki hedef aralıklar simülasyonda tutmalı; hiçbir nokta ve güç birleşimi %90'ı geçmemeli.
+- **Maç sonucuna etkisi** (200.000 maç, güç %68, kurtarış yönü rastgele; %95 güven payı en fazla ±0,3 puan):
+
+| Hep aynı noktaya atan oyuncu | Galibiyet | Beraberlik | Mağlubiyet | Turnuva şampiyonluğu |
+|---|---:|---:|---:|---:|
+| Orta (410, 195) | %27,9 | %31,5 | %40,6 | %6,8 |
+| Kenar (530, 200) | %12,5 | %24,3 | %63,3 | %0,4 |
+| Köşe (565, 195) | %75,8 | %24,2 | %0,0 | %100 |
+
+- **Kabul:** Bölüm 5'teki hedefler ve K-007 ölçütleri. En avantajlı sabit hedef ve güç birleşimi, tanımlı kaleci ve zamanlama dağılımında %90'ı aşmıyor. Kalenin gerçekten boş kaldığı tek bir an için yapay rastgele kaçırma eklenmiyor.
 
 #### P0-3 — Ekran çerçeveye sığmıyor
 
@@ -115,13 +125,22 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Yer:** `locale.js`; sözlük tam metin eşleştiriyor.
 - **Görülen:** İngilizcede görünen 145 metnin 65'i Türkçe. Frikik, Turnuva, Görevler, Stadyum, Kutular, spiker düğmesi ve görevlerin tamamı bunlara dahil. "Maç" sözlükte olduğu hâlde düğmedeki metin "🤖 Maç" olduğu için çevrilmiyor. Rakip adı skorda "Lightning", durum yazısında "Şimşek" oluyor.
 - **Ayrıca:** Tuvale çizilen yazılar (ör. "KRİTİK SON ŞUT") ve spiker her dilde Türkçe.
-- **Kabul:** İngilizcede Türkçe metin sayısı 0 (oyunun adı hariç); eksik anahtar testte hata veriyor.
+- **Kabul:** K-009'daki dil kuralları uygulanıyor. İngilizcede Türkçe metin sayısı 0 (oyunun adı hariç); eksik anahtar testte hata veriyor.
+
+#### P0-5 — Kayıtlı ilerleme kaybolabilir
+
+- **Yer:** `readProfile` (543), `updateProfile` (564).
+- **Neden:** Kayıtta sürüm numarası ve yedek yok. Okuma sırasında tanınmayan ürün ve alanlar atılıyor, ilk yazmada kalıcı olarak siliniyor.
+- **Görülen (test):** Bozuk JSON ile açılan oyunda altın 0'dan başlıyor. Kayda eklenen örnek ürün ve alan, ilk altın değişiminde silindi.
+- **Risk:** Eski bir sürüme geri dönüldüğünde yeni sürümde kazanılan ürünler silinebilir.
+- **Kabul:** Sürümlü kayıt ve yedek anahtar var; bozuk kayıt yedekten dönüyor; tanınmayan alanlar korunuyor; eski kayıtların hepsi kayıpsız açılıyor.
+- **Not:** İlk sürümde P1-15 idi. Veri kaybı riski nedeniyle ChatGPT incelemesinde P0'a alındı.
 
 ### P1
 
 | No | Sorun | Yer | Kanıt | Kabul kriteri |
 |---|---|---|---|---|
-| P1-1 | Korner gizli, ama 3 görev korner golü istiyor. Biten görevlerin yerine gelen yeni görevler de korner olabiliyor ve o yuva kalıcı olarak kilitleniyor. | 1739, 1755 civarı | Test ve ekran | Menüde olmayan mod için görev üretilmiyor; eski sayaçlar kayıtta duruyor. |
+| P1-1 | Korner gizli, ama 3 görev korner golü istiyor. Biten görevlerin yerine gelen yeni görevler de korner olabiliyor ve o yuva kalıcı olarak kilitleniyor. | 1739, 1755 civarı | Test ve ekran | K-004 kuralları: menüde olmayan mod için görev üretilmiyor; sayaç ve ödül kaybı ya da çift ödül yok. |
 | P1-2 | Frikik iki ayrı saat kullanıyor: başlangıç `performance.now()`, ilerleme `requestAnimationFrame` damgası. Bulut tarayıcıda durum yazısı "%-493" gösterdi ve top bir süre yerinde kaldı. Gerçek cihazda bu kadar fark çıkıp çıkmadığı bilinmiyor. | 1398, 1402 | Ekran | İlerleme her zaman 0–100 arasında; tek saat kullanılıyor. |
 | P1-3 | Direkten dönen top direğe varmadan sekiyor. Sol direkte sekme x=266'da, direk x=226'da. | 1157 | Test | Sekme direğin en fazla 5 px yakınında. |
 | P1-4 | Robot topu dışarı attığında oyuncu doğru köşeyi seçmişse "Kurtardın!" yazabiliyor. | 886 | Test | Sonuç yazısı topun gittiği yerle aynı. |
@@ -135,7 +154,6 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 | P1-12 | Vuruş, ağ, düdük ve tribün sesi yok. Tek ses, kapalı gelen tarayıcı spikeri. | 1472 | Kod | Temel sesler ve tek bir ses düğmesi var. |
 | P1-13 | Penaltıda oyuncu görünmüyor, ağ gole tepki vermiyor, top gelişte olduğu yerde donuyor. | `draw` | Ekran | Koşu, vuruş, ağ dalgalanması ve topun düşüşü var. |
 | P1-14 | Tuval 820×510 sabit; büyük veya yoğun ekranda bulanık büyütülüyor. | `index.html` 34 | Kod, ekran | Çözünürlük ekrana göre seçiliyor (en fazla 2×). |
-| P1-15 | Kayıtta sürüm numarası yok. Tanınmayan ürün ve alanlar ilk kayıtta siliniyor; bozuk JSON bütün ilerlemeyi sıfırlıyor. | 543 | Test | Sürümlü kayıt, yedek anahtar, tanınmayan alanlar korunuyor. |
 
 ### P2
 
@@ -154,7 +172,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 
 ## 5. Fizik ölçümleri
 
-Penaltı modunda gol oranı; kalecinin yeri rastgele, hücre başına 40.000 şut:
+Penaltı modunda gol oranı; kalecinin yeri rastgele, hücre başına 40.000 şut (%95 güven payı en fazla ±0,5 puan). Bu ilk ölçümde rastgele sayı tohumu sabitlenmedi; PR-1'deki test sabit tohumla çalışacak.
 
 | Hedef | Güç %33 | Güç %68 | Güç %93 | Güç %100 |
 |---|---:|---:|---:|---:|
@@ -168,7 +186,7 @@ Penaltı modunda gol oranı; kalecinin yeri rastgele, hücre başına 40.000 şu
 - Kaleci yanlış tahminde sola daha sık atladığı için sağ taraf hep 3–4 puan avantajlı.
 - %93 güç köşelerde her zaman en iyi seçim; güç ile isabet arasında bir seçim yok.
 
-**Önerdiğim hedefler:** orta %35–50, kenar %55–70, üst köşe %65–80; güçlü şutta artan sapma. Kesin sayılar ChatGPT incelemesine açıktır.
+**Kabul edilen başlangıç hedefleri (K-007), normal zorluk:** orta %35–50, kenar %55–70, üst köşe %65–80. Sağ ve sol taraf eşit olmalı.
 
 ## 6. Performans ölçümleri
 
@@ -188,9 +206,9 @@ Penaltı modunda gol oranı; kalecinin yeri rastgele, hücre başına 40.000 şu
 
 **Geçenler:** hatasız açılış ve gizli korner; 5 şutluk seri, ödül ve rekor; maç galibiyeti; turnuva şampiyonluğu; turnuvadan elenme; 5 şutluk frikik; dükkân alışverişi ve yeniden açılış; kutu ve kaydı; görev ödülünün bir kez alınması; bozuk kayıtta çökmeme.
 
-**Kalanlar:** P0-1, P1-1, P1-2, P1-3, P1-4, P1-5 (iki pencere için ayrı kontrol) ve P1-15.
+**Kalanlar:** P0-1, P1-1, P1-2, P1-3, P1-4, P1-5 (iki pencere için ayrı kontrol) ve P0-5.
 
-Test düzeneği bu PR'da yok. İnceleme alanını küçük tutmak için ilk uygulama PR'ı olarak ayrı gelecek (`ROADMAP.md`, PR-1).
+Test düzeneği bu PR'da yok. Bu yüzden 10 geçen / 8 kalan sonucu şimdilik yalnızca benim beyanımdır; incelemede bağımsız olarak yeniden çalıştırılmadı. PR-1 aynı sonucu yeniden üretilebilir kodla doğrulamalı.
 
 ## 8. Poki uyumluluğu
 
@@ -209,7 +227,7 @@ Test düzeneği bu PR'da yok. İnceleme alanını küçük tutmak için ilk uygu
 | Küçük resimler | Yok |
 | Özgünlük | Kod ve çizimler oyuna ait görünüyor. Ülke formalarının adı ve bayrağı var; federasyon arması yok. |
 
-Kaynaklar: [gereksinimler](https://sdk.poki.com/new-requirements), [kalite ilkeleri](https://sdk.poki.com/poki-quality-guidelines), [kolay erişim rehberi](https://developers.poki.com/guide/easy-access), [SDK belgesi](https://sdk.poki.com/sdk-documentation.html). Sayfaların kayıtlı kopyaları okundu; başvurudan önce canlı hâlleri yeniden kontrol edilmeli.
+Kaynaklar: [gereksinimler](https://sdk.poki.com/new-requirements), [kalite ilkeleri](https://sdk.poki.com/poki-quality-guidelines), [kolay erişim rehberi](https://developers.poki.com/guide/easy-access), [SDK belgesi](https://sdk.poki.com/sdk-documentation.html). Sayfaların kayıtlı kopyaları okundu; canlı hâlleri yayın kapısında yeniden kontrol edilecek (K-012).
 
 ## 9. Benzer oyunlardan çıkan ilkeler
 
