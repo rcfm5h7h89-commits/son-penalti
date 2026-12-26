@@ -2,13 +2,14 @@
 
 // Sabit tohumlu denge simülasyonu.
 //
-// Gerçek olan: şut hesabı (makeShot), kale ölçüleri, nişan ve güç sınırları oyundan okunur.
+// Gerçek olan: topun sapması (scatter), şut hesabı (makeShot), kalecinin salınımı, kale ölçüleri,
+// nişan ve güç sınırları oyunun kendisidir.
 // Model olan:
-//   - Ana oyunda kalecinin yeri: keeperAt'in salınımı (410 ± 67 px), şut anı salınımda düzgün dağılır.
-//     Yani "zamanlama yapmayan oyuncu". K-007'deki temsilî dağılım budur.
+//   - Ana oyunda şut anı, salınımda düzgün dağılır. Yani "zamanlama yapmayan oyuncu"; K-007'deki
+//     temsilî dağılım budur. Zamanlayan oyuncu ayrıca ölçülür (zamanliGolOrani).
 //   - Maçta kaleci hep ortadan başlar; bu gerçek davranıştır (fireMatch).
-//   - Robotun şutu: robotSutu, defendMatch'in kurallarını ve rastgele sayı sırasını izler.
-//     denge.test.js bunu gerçek maç akışıyla şut şut karşılaştırır; oyun değişirse test düşer.
+//   - Robotun şutu (robotSutu) ve frikik (frikikGol), oyundaki kuralları ve rastgele sayı sırasını izler.
+//     denge.test.js ikisini de gerçek akışla şut şut karşılaştırır; oyun değişirse test düşer.
 //   - Oyuncunun kurtarış yönü rastgele kabul edilir.
 
 const {ac} = require("./oyun");
@@ -19,6 +20,8 @@ const DOGRULAMA_TOHUMU = 987654321; // taramadan bağımsız ikinci örneklem
 const YONLER = ["Sol", "Orta", "Sağ"];
 const NOKTALAR = {
   "orta": {x: 410, y: 195},
+  "sol kenar": {x: 290, y: 200},
+  "sağ kenar": {x: 530, y: 200},
   "sol alt": {x: 260, y: 265},
   "sağ alt": {x: 560, y: 265},
   "sol üst": {x: 260, y: 140},
@@ -27,7 +30,7 @@ const NOKTALAR = {
 // Noktalar kale ortasına (410) göre simetriktir: 260 ↔ 560.
 
 // Şut hesabının kural değiştirdiği güçler ve komşuları; aralardaki değerler 5'er adımla.
-const GUC_ESIKLERI = [32, 33, 34, 92, 93, 94];
+const GUC_ESIKLERI = [32, 33, 34, 67, 68, 69, 92, 93, 94];
 
 // Oranın %95 güven payı (yüzde puan). Oran 0 veya 1 iken üst sınır yaklaşık 3/n'dir.
 function pay(oran, n) {
@@ -35,18 +38,36 @@ function pay(oran, n) {
   return 196 * Math.sqrt(oran * (1 - oran) / n);
 }
 
+// Oyunun kendi işlevleri. Math.random yerine verilen üreteç kullanılır.
+function sutHesabi() {
+  const o = ac(), {scatter, makeShot, keeperAt} = o.oyun;
+  return {
+    keeperAt, makeShot, kurallar: o.oyun.keeperRules, sapma: o.oyun.scatterRadius,
+    // Oyundaki sıra: önce sapma (2 sayı), sonra kaleci (1 sayı).
+    sut(nokta, guc, kaleci, tur, r) {
+      o.rastgele(r);
+      return makeShot(scatter(nokta, guc), guc, kaleci, tur, r());
+    }
+  };
+}
+
+const PERIYOT = 2 * Math.PI / 2.4; // keeperAt'in salınım süresi, saniye
 const DAGILIM = {
-  ana: {kaleci: r => 410 + Math.sin(r() * 2 * Math.PI) * 67, turlar: 5},
-  mac: {kaleci: () => 410, turlar: 3}
+  ana: {ad: "ana oyunda", kaleci: (r, h) => h.keeperAt(r() * PERIYOT), turlar: 5},
+  mac: {ad: "maçta", kaleci: () => 410, turlar: 3}
 };
 
-function golOrani(makeShot, nokta, guc, {n = 40000, tohum = TOHUM, kaleci = DAGILIM.ana.kaleci, turlar = 5} = {}) {
+function golOrani(h, nokta, guc, {n = 40000, tohum = TOHUM, kaleci = DAGILIM.ana.kaleci, turlar = 5} = {}) {
   const r = rastgele(tohum);
   let gol = 0;
-  for (let i = 0; i < n; i++) {
-    if (makeShot(nokta, guc, kaleci(r), i % turlar, r(), true).outcome === "goal") gol++;
-  }
+  for (let i = 0; i < n; i++) if (h.sut(nokta, guc, kaleci(r, h), i % turlar, r).outcome === "goal") gol++;
   return {oran: gol / n, pay: pay(gol / n, n), n};
+}
+
+// Kaleci en soldayken sağa atan oyuncu; en iyi andan en fazla ±hata saniye sapar.
+function zamanliGolOrani(h, nokta, guc, hata, {n = 40000, tohum = TOHUM} = {}) {
+  const enSol = 0.75 * PERIYOT;
+  return golOrani(h, nokta, guc, {n, tohum, kaleci: r => h.keeperAt(enSol + (r() * 2 - 1) * hata)});
 }
 
 // Nişanın gidebildiği en uç noktalar ve gücün sınırları, oyunun kendisinden.
@@ -59,25 +80,29 @@ function sinirlar() {
   return {sol, ust, sag: o.oyun.aim.x, alt: o.oyun.aim.y, gucEnAz: Number(guc.min), gucEnCok: Number(guc.max), goal: {...o.oyun.goal}};
 }
 
+// İki ucu da içeren dizi; son adım kısa kalsa bile tam sınır değeri eklenir.
+function aralik(bas, son, adim) {
+  const d = [];
+  for (let v = bas; v < son; v += adim) d.push(v);
+  return [...d, son];
+}
+
 // Oyuncunun en çok işine yarayan sabit nokta ve gücü arar.
 // Bu bir örneklem taramasıdır (ızgara üzerinde); bütün birleşimlerin kanıtı değildir.
-// İlk aşama kaba adayları seçer, ikinci aşama onları bağımsız ve büyük örneklemle doğrular.
-function enIyiBirlesim(makeShot, sinir, dagilim, {adimX = 8, adimY = 2, n = 120, aday = 5, nDogrulama = 100000} = {}) {
-  const gucler = new Set(GUC_ESIKLERI);
-  for (let g = sinir.gucEnAz; g <= sinir.gucEnCok; g += 5) gucler.add(g);
-  gucler.add(sinir.gucEnCok);
-  let enler = [], denenen = 0;
-  for (let x = sinir.sol; x <= sinir.sag; x += adimX) for (let y = sinir.ust; y <= sinir.alt; y += adimY) for (const guc of gucler) {
-    denenen++;
-    const {oran} = golOrani(makeShot, {x, y}, guc, {n, ...dagilim});
-    if (enler.length < aday || oran > enler.at(-1).oran) {
-      enler.push({x, y, guc, oran});
-      enler = enler.sort((a, b) => b.oran - a.oran).slice(0, aday);
-    }
+// Kaba tarama aday seçer; adaylar her aşamada yeni tohumla ve daha çok şutla yeniden ölçülür.
+// Böylece sınıra yakın görünen birleşimler şansla geçmiş veya elenmiş olmaz.
+function enIyiBirlesim(h, sinir, dagilim, {adimX = 8, adimY = 3, n = 100} = {}) {
+  const gucler = [...new Set([...aralik(sinir.gucEnAz, sinir.gucEnCok, 5), ...GUC_ESIKLERI])];
+  let adaylar = [];
+  for (const x of aralik(sinir.sol, sinir.sag, adimX)) for (const y of aralik(sinir.ust, sinir.alt, adimY)) for (const guc of gucler) {
+    adaylar.push({x, y, guc, oran: golOrani(h, {x, y}, guc, {n, ...dagilim}).oran});
   }
-  const dogrulanan = enler.map(({x, y, guc}) => ({x, y, guc,
-    ...golOrani(makeShot, {x, y}, guc, {n: nDogrulama, tohum: DOGRULAMA_TOHUMU, ...dagilim})}));
-  return {...dogrulanan.sort((a, b) => b.oran - a.oran)[0], denenen};
+  const denenen = adaylar.length;
+  [[400, 2000], [25, 100000]].forEach(([kac, n2], i) => {
+    adaylar = adaylar.sort((a, b) => b.oran - a.oran).slice(0, kac)
+      .map(({x, y, guc}) => ({x, y, guc, ...golOrani(h, {x, y}, guc, {n: n2, tohum: DOGRULAMA_TOHUMU + i, ...dagilim})}));
+  });
+  return {...adaylar.sort((a, b) => b.oran - a.oran)[0], denenen};
 }
 
 // defendMatch ile aynı kurallar ve aynı rastgele sayı sırası.
@@ -88,20 +113,23 @@ function robotSutu(r, yon) {
   return isabet && !kurtaris;
 }
 
-function macModeli(makeShot, nokta, guc, r, yonler) {
+// sutlar: oyundaki günlük gibi sırayla sen, robot, sen… (true = gol)
+function macModeli(h, nokta, guc, r, yonler) {
   let sen = 0, robot = 0;
+  const sutlar = [];
   for (let tur = 0; tur < 3; tur++) {
-    if (makeShot(nokta, guc, 410, tur, r(), true).outcome === "goal") sen++;
-    if (robotSutu(r, yonler[tur])) robot++;
+    const gol = h.sut(nokta, guc, 410, tur, r).outcome === "goal", yedim = robotSutu(r, yonler[tur]);
+    sen += gol; robot += yedim;
+    sutlar.push(gol, yedim);
   }
-  return {sen, robot};
+  return {sen, robot, sutlar};
 }
 
-function macOranlari(makeShot, nokta, guc, {n = 200000, tohum = TOHUM} = {}) {
+function macOranlari(h, nokta, guc, {n = 200000, tohum = TOHUM} = {}) {
   const r = rastgele(tohum), yon = rastgele(tohum + 1);
   let galibiyet = 0, beraberlik = 0;
   for (let i = 0; i < n; i++) {
-    const s = macModeli(makeShot, nokta, guc, r, [0, 1, 2].map(() => YONLER[Math.floor(yon() * 3)]));
+    const s = macModeli(h, nokta, guc, r, [0, 1, 2].map(() => YONLER[Math.floor(yon() * 3)]));
     if (s.sen > s.robot) galibiyet++;
     else if (s.sen === s.robot) beraberlik++;
   }
@@ -113,5 +141,35 @@ function macOranlari(makeShot, nokta, guc, {n = 200000, tohum = TOHUM} = {}) {
 // Bir turu geçme olasılığı g + b·g + b²·g + … = g / (1 − b).
 const turnuvaOlasiligi = (g, b) => (g / (1 - b)) ** 3;
 
-module.exports = {TOHUM, YONLER, NOKTALAR, DAGILIM, golOrani, sinirlar, enIyiBirlesim, robotSutu, macModeli, macOranlari,
-  turnuvaOlasiligi, pay, sutHesabi: () => ac().oyun.makeShot};
+// Tur tur oynanan turnuva. Beraberlik en fazla enFazlaTekrar kez tekrarlanır, sonra hata verir.
+function turnuvaOyna(h, nokta, guc, r, yon, enFazlaTekrar = 200) {
+  for (let tur = 0; tur < 3; tur++) {
+    for (let tekrar = 0; ; tekrar++) {
+      if (tekrar === enFazlaTekrar) throw new Error(`tur ${tur + 1} ${enFazlaTekrar} beraberlikte bitmedi`);
+      const s = macModeli(h, nokta, guc, r, [0, 1, 2].map(() => YONLER[Math.floor(yon() * 3)]));
+      if (s.sen < s.robot) return false;
+      if (s.sen > s.robot) break;
+    }
+  }
+  return true;
+}
+
+// freeKick düğmesiyle aynı kurallar ve aynı rastgele sayı sırası.
+function frikikGol(h, goal, nokta, guc, sut, r) {
+  const x = nokta.x + (r() - 0.5) * (105 - guc) * 1.05, y = nokta.y + (r() - 0.5) * (105 - guc) * 0.72;
+  const baraj = y > 225 && x > 322 && x < 488;
+  const kurtardi = h.makeShot({x, y}, Math.min(93, Math.max(33, guc)), 410, sut, r()).outcome === "save";
+  const direk = !baraj && y >= goal.top - 10 && y <= goal.bottom + 8 &&
+    (Math.abs(x - goal.left) < 13 || Math.abs(x - goal.right) < 13 || Math.abs(y - goal.top) < 11);
+  r(); // barajdan sekme yönü
+  return x > goal.left + 12 && x < goal.right - 12 && y > goal.top + 10 && y < goal.bottom - 10 && !baraj && !kurtardi && !direk;
+}
+function frikikOrani(h, goal, nokta, guc, {n = 40000, tohum = TOHUM} = {}) {
+  const r = rastgele(tohum);
+  let gol = 0;
+  for (let i = 0; i < n; i++) if (frikikGol(h, goal, nokta, guc, i % 5, r)) gol++;
+  return {oran: gol / n, pay: pay(gol / n, n), n};
+}
+
+module.exports = {TOHUM, YONLER, NOKTALAR, DAGILIM, aralik, golOrani, zamanliGolOrani, sinirlar, enIyiBirlesim, robotSutu, macModeli, macOranlari,
+  turnuvaOlasiligi, turnuvaOyna, frikikGol, frikikOrani, pay, sutHesabi};

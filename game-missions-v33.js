@@ -768,22 +768,20 @@ function renderMatchField() {
   mc.drawImage(background,0,0);
   const keeperEnd=anim?.keeperEnd??410;
   const keeperX=anim?mix(410,keeperEnd,dive):410;
-  const keeperY=anim?mix(241,anim.keeperHeight+15,dive):241;
+  const keeperY=anim?mix(241,anim.diveHeight+15,dive):241;
   const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
   drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
   if(s.phase==="player"&&!anim){
     mc.strokeStyle="#e2ff69";mc.lineWidth=2;
-    mc.beginPath();mc.arc(s.aim.x,s.aim.y,13,0,Math.PI*2);mc.stroke();
+    mc.beginPath();mc.arc(s.aim.x,s.aim.y,13+scatterRadius(Number(powerInput.value)),0,Math.PI*2);mc.stroke();
   }
-  const end=anim?.end??spot;
-  const bx=mix(spot.x,end.x,travel);
-  const by=mix(spot.y,end.y,travel)-Math.sin(Math.PI*travel)*(anim?.power??power)/4;
-  ellipse(mc,bx,mix(spot.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
-  drawBall(mc,bx,by,mix(22,7,travel),travel*13,balls.get(profile.selected));
+  const ball=anim?ballPath(anim.end,travel,anim.power,anim.post):{...spot,t:0,size:22};
+  ellipse(mc,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
+  drawBall(mc,ball.x,ball.y,ball.size,travel*13,balls.get(profile.selected));
 }
-function animateMatch(kind,end,keeperEnd,done,duration=650,keeperHeight=200,shotPower=68) {
+function animateMatch(kind,end,keeperEnd,done,duration=650,diveHeight=200,shotPower=68,post=false) {
   clearMatchTimer();
-  const animation={kind,end,keeperEnd,keeperHeight,power:shotPower,start:performance.now(),duration};
+  const animation={kind,end,keeperEnd,diveHeight,post,power:shotPower,start:performance.now(),duration};
   matchAnimation=animation;
 
   function tick(){
@@ -877,7 +875,7 @@ function fireMatch() {
   const s=matchState;
   if(!s||s.phase!=="player")return;
   const matchPower=Number(powerInput.value);
-  const shot=makeShot(s.aim,matchPower,410,s.round,Math.random(),true);
+  const shot=makeShot(scatter(s.aim,matchPower),matchPower,410,s.round,Math.random());
   const scored=shot.outcome==="goal";
   // Start speech from the actual tap/click: mobile browsers may block delayed speech.
   commentary(scored?"Gol!":shot.outcome==="save"?"Kaleciden müthiş kurtarış!":"Top dışarı çıktı!");
@@ -896,7 +894,7 @@ function fireMatch() {
       s.status=s.robotName+" şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.";
       renderMatch();
     },350);
-  },shot.duration*1000,shot.height,matchPower);
+  },shot.duration*1000,shot.height,matchPower,shot.outcome==="post");
 }
 function defendMatch(direction) {
   const s=matchState;
@@ -1060,31 +1058,80 @@ function reset() {
   prepare();
 }
 
-const keeperAt=t=>410+Math.sin(t*2.4)*67;
+// Şut ve kaleci dengesi (K-016). Ana oyun, maç ve frikik aynı kuralları kullanır;
+// değer değişirse tests/denge.test.js hedef oranları yeniden denetler.
+const keeperRules={
+  sway:46,                      // ana oyunda ortadan sağa ve sola salınım (px)
+  read:.26,readPerRound:.045,   // topun yönünü okuma olasılığı, her şutta artar
+  reach:150,reachPerRound:4,    // %68 güçte uzanabildiği ortalama yatay uzaklık
+  reachPerPower:.6,             // güç arttıkça kalecinin süresi ve uzanması azalır
+  reachVariation:40,            // okuduğu şutta uzanma, zamanlamasına göre ± bu kadar değişir
+  highCost:.5,lowCost:.2,       // köşe yükseklikleri uzanmayı kısaltır
+  stay:.32,                     // okuyamadığında ortada kalma payı; kalan yarı sağ, yarı sol
+  guess:.46,guessVariation:30,  // tahminle atladığında uzanmasının ne kadarını kullandığı
+  handsX:39,handsY:34           // elleriyle kapattığı alanın yarısı
+};
+const keeperAt=t=>410+Math.sin(t*2.4)*keeperRules.sway;
+const keeperHeight=y=>clamp(y,154,246);
 
-function makeShot(aim,power,keeper,round,random,keeperBoost=false) {
-  const ends={x:aim.x,y:aim.y};
-  if(power<33) ends.y+=90-(power-20)*5;
+// Güçlü şutun bedeli: %68'in üstünde top, nişanın çevresindeki bu yarıçapta bir yere gider.
+// Nişan halkası aynı ölçüde büyür, yani oyuncu topun düşebileceği alanı şuttan önce görür.
+const scatterRadius=power=>Math.max(0,power-68)*.5;
+function scatter(aim,power) {
+  const radius=scatterRadius(power)*Math.sqrt(Math.random()),angle=Math.random()*Math.PI*2;
+  return {x:aim.x+radius*Math.cos(angle),y:aim.y+radius*Math.sin(angle)};
+}
+
+// random: 0–1 arası tek sayı. Önce kalecinin okuyup okumadığını, aynı sayının kalanı da
+// uzanmasını veya tahminini belirler; böylece aynı girdiler her zaman aynı sonucu verir.
+function makeShot(target,power,keeper,round,random) {
+  const k=keeperRules,ends={x:target.x,y:target.y};
+  if(power<33) ends.y+=(33-power)*5;
   if(power>93) ends.y-=(power-93)*3.6;
   const inside=ends.x>=goal.left+8&&ends.x<=goal.right-8&&ends.y>=goal.top+8&&ends.y<=goal.bottom-6;
-  const reads=random<(keeperBoost?.40:.34)+round*.045;
-  const reach=(keeperBoost?147:139)-power*.72+round*4;
-  const lateral=ends.x-keeper;
-  const guess=random<.78?-reach:reach;
-  const stride=reads?clamp(lateral,-reach,reach):guess;
+  const reach=k.reach-(power-68)*k.reachPerPower+round*k.reachPerRound;
+  const reads=k.read+round*k.readPerRound;
+  let stride=0;
+  if(random<reads) {
+    const stretch=reach+(random/reads*2-1)*k.reachVariation-
+      Math.max(0,163-ends.y)*k.highCost-Math.max(0,ends.y-239)*k.lowCost;
+    stride=clamp(ends.x-keeper,-stretch,stretch);
+  } else {
+    const rest=(random-reads)/(1-reads);
+    if(rest>=k.stay) {
+      const half=(rest-k.stay)/(1-k.stay)*2,side=half<1?-1:1;
+      stride=side*(reach*k.guess+(half%1*2-1)*k.guessVariation);
+    }
+  }
   const dive=clamp(keeper+stride,goal.left+25,goal.right-25);
   const lean=clamp((dive-keeper)/92,-1,1);
-  const height=clamp(ends.y,163,239);
-  const saved=inside&&Math.abs(ends.x-dive)<(keeperBoost?39:35)&&Math.abs(ends.y-height)<33;
+  const height=keeperHeight(ends.y);
+  const saved=inside&&Math.abs(ends.x-dive)<k.handsX&&Math.abs(ends.y-height)<k.handsY;
   const postHit=ends.y>=goal.top-11&&ends.y<=goal.bottom+8&&
     (Math.abs(ends.x-goal.left)<12||Math.abs(ends.x-goal.right)<12||Math.abs(ends.y-goal.top)<10);
   const outcome=postHit?"post":inside?saved?"save":"goal":"miss";
-  return {ends,keeper,dive,height,lean,outcome,duration:mix(.9,.44,(power-20)/80)};
+  const flight=mix(.9,.44,(power-20)/80);
+  return {ends,keeper,dive,height,lean,outcome,duration:postHit?flight/postMoment:flight};
+}
+
+// Topun ekrandaki yolu. Direkten dönen top uçuşun postMoment anında direğe değer, sonra sahaya seker.
+const postMoment=.78;
+function ballPath(end,travel,power,post=false) {
+  const t=post?Math.min(1,travel/postMoment):travel,hit={x:end.x,y:end.y};
+  if(post) {
+    const side=[goal.left,goal.right].find(x=>Math.abs(end.x-x)<=13);
+    if(side!==undefined) hit.x=clamp(end.x,side-4,side+4);
+    else hit.y=clamp(end.y,goal.top-4,goal.top+4);
+  }
+  const back=post?clamp((travel-postMoment)/(1-postMoment),0,1):0;
+  return {t,size:mix(22,7,t)+back*4,
+    x:mix(spot.x,hit.x,t)+(hit.x<410?95:-95)*back,
+    y:mix(spot.y,hit.y,t)-Math.sin(Math.PI*t)*(power/4)+105*back*back};
 }
 
 function fire() {
   if(state!=="ready") return;
-  const live=makeShot(aim,power,keeperAt(clock),results.length,Math.random(),true);
+  const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
   if(results.length===4)commentary("Kritik son şut! Herkes nefesini tuttu!");
@@ -1116,21 +1163,19 @@ function settle() {
   renderBoard();
 }
 
-function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,keeperHeight,keeperLean,shotPower,skin,time){
+function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,diveHeight,keeperLean,shotPower,skin,time,post=false){
   const dive=smooth(clamp((travel-.12)/.88,0,1));
-  drawKeeper(mix(keeperStart,keeperEnd,dive),mix(241,keeperHeight+15,dive),keeperLean*dive*.98,time,ctx);
-  const bx=mix(origin.x,end.x,travel);
-  const by=mix(origin.y,end.y,travel)-Math.sin(Math.PI*travel)*(shotPower/4);
-  ellipse(ctx,bx,mix(origin.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
+  drawKeeper(mix(keeperStart,keeperEnd,dive),mix(241,diveHeight+15,dive),keeperLean*dive*.98,time,ctx);
+  const ball=ballPath(end,travel,shotPower,post);
+  ellipse(ctx,ball.x,mix(origin.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
   // Soft ball trail adds motion without affecting trajectory or scoring.
   if(travel>.04&&travel<.96){
+    const trail=ballPath(end,Math.max(0,travel-.055),shotPower,post);
     ctx.save();ctx.globalAlpha=.15*(1-travel*.6);
-    const tx=mix(origin.x,end.x,Math.max(0,travel-.055));
-    const ty=mix(origin.y,end.y,Math.max(0,travel-.055))-Math.sin(Math.PI*Math.max(0,travel-.055))*(shotPower/4);
-    ellipse(ctx,tx,ty,mix(18,6,travel),mix(18,6,travel),"#f0fff2");
+    ellipse(ctx,trail.x,trail.y,mix(18,6,ball.t),mix(18,6,ball.t),"#f0fff2");
     ctx.restore();
   }
-  drawBall(ctx,bx,by,mix(22,7,travel),travel*13,skin);
+  drawBall(ctx,ball.x,ball.y,ball.size,travel*13,skin);
 }
 function draw() {
   c.drawImage(background,0,0);
@@ -1162,19 +1207,13 @@ function draw() {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
     }
     c.strokeStyle="#e2ff69";c.lineWidth=2;
-    c.beginPath();c.arc(aim.x,aim.y,12+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
+    c.beginPath();c.arc(aim.x,aim.y,12+scatterRadius(power)+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
     polygon(c,[[aim.x-6,aim.y],[aim.x+6,aim.y]],null,"#f7ffaf");
     polygon(c,[[aim.x,aim.y-6],[aim.x,aim.y+6]],null,"#f7ffaf");
   }
-  const end=shot?.ends??spot;
-  const bounce=shot?.outcome==="post"&&travel>.78;
-  const bounceT=clamp((travel-.78)/.22,0,1);
-  const impactX=mix(spot.x,end.x,.78),impactY=mix(spot.y,end.y,.78)-Math.sin(Math.PI*.78)*(power/4);
-  const bx=bounce?impactX+(end.x<410?95:-95)*bounceT:mix(spot.x,end.x,travel);
-  const lift=Math.sin(Math.PI*travel)*(power/4);
-  const by=bounce?impactY+105*bounceT*bounceT:mix(spot.y,end.y,travel)-lift;
-  ellipse(c,bx,mix(spot.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
-  drawBall(c,bx,by,mix(22,7,travel),travel*13,shot?.skin??balls.get(profile.selected));
+  const ball=shot?ballPath(shot.ends,travel,power,shot.outcome==="post"):{...spot,t:0,size:22};
+  ellipse(c,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
+  drawBall(c,ball.x,ball.y,ball.size,travel*13,shot?.skin??balls.get(profile.selected));
 }
 
 function frame(time) {
@@ -1323,16 +1362,11 @@ function drawFree(progress=null,freeShot=null){
       }
       fc.restore();
     }
-  }else if(moving&&freeShot.postHit&&travel>.78){
-    const hitX=mix(spot.x,freeShot.x,.78),hitY=mix(spot.y,freeShot.y,.78)-Math.sin(Math.PI*.78)*(freePower/4);
-    const t=clamp((travel-.78)/.22,0,1);
-    drawKeeper(freeShot.keeperX,clamp(freeShot.y,163,239)+15,0,performance.now()/1000,fc);
-    drawBall(fc,hitX+(freeShot.x<410?95:-95)*t,hitY+105*t*t,9+t*4,travel*13,balls.get(profile.selected)||balls.get("classic"));
   }else{
     drawShotActors(fc,travel,spot,moving?{x:freeShot.x,y:freeShot.y}:spot,
-      410,moving?freeShot.keeperX:410,moving?clamp(freeShot.y,163,239):241,
+      410,moving?freeShot.keeperX:410,moving?keeperHeight(freeShot.y):241,
       moving?(freeShot.keeperX<410?-1.05:1.05):0,
-      freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000);
+      freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000,moving&&freeShot.postHit);
   }
   // The wall is closer to the camera than the keeper: render it in front,
   // so the goalkeeper's boots never appear on a defender's head.
@@ -1393,7 +1427,7 @@ get("freeKick").addEventListener("click",()=>{
  // Frikik kalecisi: slightly better at reading the shot, but still beatable.
  // React to the incoming ball's actual direction, not a random prediction.
  // The keeper starts in the centre and dives toward the shot as it approaches.
- const keeperShot=makeShot({x,y},clamp(freePower,33,93),410,freeShots,Math.random(),true);
+ const keeperShot=makeShot({x,y},clamp(freePower,33,93),410,freeShots,Math.random());
  const keeperX=keeperShot.dive;
  const saved=keeperShot.outcome==="save";
  const goalIn=x>goal.left+12&&x<goal.right-12&&y>goal.top+10&&y<goal.bottom-10;
@@ -1401,11 +1435,12 @@ get("freeKick").addEventListener("click",()=>{
    (Math.abs(x-goal.left)<13||Math.abs(x-goal.right)<13||Math.abs(y-goal.top)<11);
  const scored=goalIn&&!wallBlocked&&!saved&&!postHit;
  const shot={x,y,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
+ const duration=mix(.9,.44,(freePower-20)/80)*1000/(postHit?postMoment:1);
  const start=performance.now();
  freeStatus("⚽ Top kaleye gidiyor...");
  function animate(now){
    if(!freeDialog.open){freeAnimation=null;return;}
-   const progress=Math.min(1,(now-start)/(mix(.9,.44,(freePower-20)/80)*1000));
+   const progress=Math.min(1,(now-start)/duration);
    get("freeStatus").textContent="⚽ Şut hareket ediyor · %"+Math.round(progress*100);
    drawFree(progress,shot);
    if(progress<1){freeAnimation=requestAnimationFrame(animate);return;}
@@ -1709,7 +1744,7 @@ function cornerFinish(type){
  const y=cornerAim.y+(type==="header"?-9:12)+(Math.random()-.5)*spread*.65;
  const post=contact&&y>=goal.top-10&&y<=goal.bottom+8&&(Math.abs(x-goal.left)<12||Math.abs(x-goal.right)<12||Math.abs(y-goal.top)<10);
  const inside=contact&&x>goal.left+8&&x<goal.right-8&&y>goal.top+8&&y<goal.bottom-8;
- const keeperShot=makeShot({x,y},68,410,cornerShots,Math.random(),true);
+ const keeperShot=makeShot({x,y},68,410,cornerShots,Math.random());
  const keeperX=keeperShot.dive;
  const saved=inside&&!post&&keeperShot.outcome==="save";
  const scored=inside&&!post&&!saved;

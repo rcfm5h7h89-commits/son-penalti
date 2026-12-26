@@ -110,6 +110,8 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 | Kenar (530, 200) | %12,5 | %24,3 | %63,3 | %0,4 |
 | Köşe (565, 195) | %75,8 | %24,2 | %0,0 | %100 |
 
+- **Sonradan bulunan iki şerit (PR-1 testleri):** Kaleci y=163–239 dışına uzanamadığı için topun vardığı y=126–130 ve y=272–279 şeritlerinde, denenen beş sütun ve altı güçte gol oranı %100. Komşu satırlarda (131 ve 271) %90'ın altında. Kalenin üstüne nişan alıp %25 güçle atılan şut da üst şeride düşüyor; örnek nişan (242, 64).
+- **Frikikte de var (PR-5 ölçümü):** %93 ve %100 güçle köşelere atılan frikik hep gol; varsayılan %68 güçte aynı köşeler %73–75.
 - **Kabul:** Bölüm 5'teki hedefler ve K-007 ölçütleri. En avantajlı sabit hedef ve güç birleşimi, tanımlı kaleci ve zamanlama dağılımında %90'ı aşmıyor. Kalenin gerçekten boş kaldığı tek bir an için yapay rastgele kaçırma eklenmiyor.
 
 #### P0-3 — Ekran çerçeveye sığmıyor

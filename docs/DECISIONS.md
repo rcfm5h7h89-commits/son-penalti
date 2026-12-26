@@ -115,3 +115,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
+
+## K-016 — Kaleci ve şut dengesi
+
+- **Durum:** Öneri (yol haritası PR-5)
+- **Tek kural seti:** Ana oyun, maç ve frikik aynı `makeShot` hesabını ve `keeperRules` değerlerini kullanır. Oranlar oyundaki işlevlerle ölçülür; değer değişirse `tests/denge.test.js` K-007 hedeflerini yeniden denetler.
+- **Kaleci:** Şutu okursa topa uzanır; ne kadar uzanacağı zamanlamasına göre değişir. Okuyamazsa ortada kalır veya eşit olasılıkla sağa ya da sola atlar. Üst köşeye uzanmak daha zordur. Ortadan başlayan kaleci kalenin her noktasına bazen yetişebilir.
+- **Güç ile isabet:** Güçlü şutta kalecinin süresi azalır. Bedeli, %68'in üstünde topun nişandan sapabilmesidir; sapma güçle artar, en çok 16 birimdir. Nişan halkası aynı ölçüde büyür, yani oyuncu topun düşebileceği alanı şuttan önce görür. %68 ve altında sapma yoktur.
+- **Beceri korunur:** Halka kalenin içindeyse top dışarı veya direğe gitmez. Kaleci yetişemeyecek kadar uzaktaysa şut her zaman goldür; oraya rastgele kaçırma eklenmedi (K-007).
+- **Kalecinin salınımı:** Ana oyunda 67'den 46 birime indi. Kaleci en uçtayken ters köşe artık kesin gol değil, ama doğru anı beklemek hâlâ belirgin kazanç sağlar.
+- **Zayıf güç:** %33'ün altında top nişandan her puan için 5 birim aşağı düşer; %32 → %33 arasındaki sıçrama kalktı.
+- **Direk:** Top direğe değdikten sonra sahaya seker. Ana oyun, maç ve frikik aynı yolu (`ballPath`) kullanır.
+- **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
+- **Eksik:** K-007'de istenen insan denemeleri yapılmadı. Oranlar simülasyondur.
