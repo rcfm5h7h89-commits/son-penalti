@@ -63,6 +63,17 @@ bilinenHata("P0-4", "İngilizcede düğmelerde Türkçe metin kalmaz", async () 
   assert.ok(kalan.size === 0, kalan.size + " düğme: " + [...kalan].slice(0, 6).join(" | "));
 });
 
+bilinenHata("P0-5", "bozuk kaydın ham hâli sonraki kayıtta silinmez", () => {
+  const bozuk = '{"gold":420,"owned":["classic","blue"';
+  const o = ac({kayit: bozuk});
+  kosul(o.oyun.profile.gold === 0, "bozuk kayıt güvenli başlangıca düşmedi");
+  o.oyun.updateProfile(p => ({...p, gold: 5}));
+  const depo = o.w.localStorage;
+  const degerler = Array.from({length: depo.length}, (_, i) => depo.getItem(depo.key(i)));
+  kosul(degerler.some(d => d.includes('"gold":5')), "yeni kayıt yazılmadı");
+  assert.ok(degerler.some(d => d.includes(bozuk) || d.includes(JSON.stringify(bozuk))), "ham veri silindi, üzerine yeni kayıt yazıldı");
+});
+
 bilinenHata("P1-7", "turnuva penceresi kapanınca ilerleme silinmez", () => {
   const o = ac();
   o.tikla("startTournament");
