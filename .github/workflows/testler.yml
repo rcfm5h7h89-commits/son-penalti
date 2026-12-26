@@ -42,9 +42,9 @@ jobs:
         run: test -z "$(git status --porcelain)"
 
   tarayici:
-    name: Nişan (${{ matrix.motor }})
+    name: Tarayıcı (${{ matrix.motor }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -66,10 +66,13 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.motor }}
       - name: Gerçek tarayıcıda nişanı ölç
         run: npm run tarayici -- ${{ matrix.motor }}
+      - name: Gerçek tarayıcıda yerleşimi denetle
+        if: ${{ !cancelled() }}
+        run: npm run yerlesim -- ${{ matrix.motor }}
       - name: Ekran görüntülerini sakla
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: nisan-${{ matrix.motor }}
+          name: ekranlar-${{ matrix.motor }}
           path: tests/tarayici/cikti/
           retention-days: 14

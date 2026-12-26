@@ -1,0 +1,236 @@
+"use strict";
+
+// Gerçek tarayıcı motorunda yerleşim kontrolü: npm run yerlesim -- chromium|firefox|webkit
+//
+// Her ekranda oyunun bütün hâlleri açılır. Hiçbir şey görünür alana kaydırılmaz.
+// Bakılanlar: sayfa kaymıyor; saha, kale ve top görünüyor; gerekli düğmeler ekranda, üstü örtülmemiş
+// ve basılabilir; yazılar kesilmiyor; denetimler üst üste binmiyor.
+
+const path = require("node:path");
+const {EKRANLAR, RESIMLER, oturum, goruntuYeri, ikiKare, ekranAdi, bitir} = require("./ortak");
+
+const MOTOR = process.argv[2] || "chromium";
+// Zorunlu boyutlara ek olarak: adres çubuğu açık telefonlar, çok küçük telefon, tablet, büyük ekran.
+const EK = [
+  {ad: "telefon dik, çubuklu", width: 390, height: 664, dpr: 3, dokunma: true},
+  {ad: "küçük telefon dik, çubuklu", width: 360, height: 560, dpr: 2, dokunma: true},
+  {ad: "telefon yatay, çubuklu", width: 750, height: 340, dpr: 3, dokunma: true},
+  {ad: "eski telefon dik", width: 320, height: 568, dpr: 2, dokunma: true},
+  {ad: "tablet dik", width: 768, height: 1024, dpr: 2, dokunma: true},
+  {ad: "büyük ekran", width: 1920, height: 1080}
+];
+const EN_KUCUK_DUGME = 24; // px, WCAG 2.2 alt sınırı
+const NOKTALAR = {kale: [[226, 116], [594, 116], [226, 285], [594, 285]], top: [[388, 435], [432, 435], [410, 457]]};
+
+// Tarayıcının içinde çalışır; sorunları metin olarak döndürür.
+function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
+  const sorun = [], G = innerWidth, Y = innerHeight, kok = document.scrollingElement;
+  if (kok.scrollHeight > Y) sorun.push(`sayfa ${kok.scrollHeight - Y} px dikey taşıyor`);
+  if (kok.scrollWidth > G) sorun.push(`sayfa ${kok.scrollWidth - G} px yatay taşıyor`);
+  scrollTo(0, 9999);
+  if (scrollY || scrollX) sorun.push(`sayfa kaydı (${scrollX}, ${scrollY})`);
+  scrollTo(0, 0);
+
+  const icinde = r => r.left >= -0.5 && r.top >= -0.5 && r.right <= G + 0.5 && r.bottom <= Y + 0.5;
+  const kisa = r => `${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)}`;
+  const gorunur = el => el.checkVisibility() && el.getBoundingClientRect().width > 1;
+  const serbest = el => kayan.some(s => el.closest(s)); // kendi içinde kayan listeler
+  const ana = document.querySelector(kap);
+
+  // Gerekli denetimler
+  const kutular = [];
+  for (const secici of gerekli) {
+    const uyanlar = [...document.querySelectorAll(secici)].filter(gorunur);
+    if (!uyanlar.length) sorun.push(`${secici} görünmüyor`);
+    for (const el of uyanlar) {
+      const r = el.getBoundingClientRect();
+      const ad = el.id ? "#" + el.id : `${secici} "${el.textContent.trim().slice(0, 12)}"`;
+      if (!icinde(r)) { sorun.push(`${ad} ekran dışında (${kisa(r)})`); continue; }
+      if (r.height < enKucuk || r.width < enKucuk) sorun.push(`${ad} çok küçük (${Math.round(r.width)}×${Math.round(r.height)})`);
+      const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (ust !== el && !el.contains(ust)) sorun.push(`${ad} örtülü (${ust?.id || ust?.className || ust?.tagName})`);
+      kutular.push([ad, r]);
+    }
+  }
+  kutular.forEach(([a, r], i) => kutular.slice(i + 1).forEach(([b, s]) => {
+    const en = Math.min(r.right, s.right) - Math.max(r.left, s.left), boy = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
+    if (en > 1 && boy > 1) sorun.push(`${a} ile ${b} üst üste`);
+  }));
+
+  // Kesilen yazılar ve taşan kutular
+  for (const el of [ana, ...ana.querySelectorAll("*")]) {
+    if (!gorunur(el) || serbest(el) || el.tagName === "CANVAS") continue;
+    const stil = getComputedStyle(el);
+    if (stil.overflowY !== "visible" && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+      sorun.push(`${el.id ? "#" + el.id : el.className || el.tagName} içeriği sığmıyor (${el.scrollWidth}×${el.scrollHeight} / ${el.clientWidth}×${el.clientHeight})`);
+    }
+    for (const d of el.childNodes) {
+      if (d.nodeType !== 3 || !d.nodeValue.trim()) continue;
+      const aralik = document.createRange();
+      aralik.selectNodeContents(d);
+      const r = aralik.getBoundingClientRect(), k = el.getBoundingClientRect();
+      if (r.width && (!icinde(r) || (stil.display !== "inline" && (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 3 || r.bottom > k.bottom + 3)))) {
+        sorun.push(`yazı kesiliyor: "${d.nodeValue.trim().slice(0, 24)}" (${kisa(r)})`);
+      }
+    }
+  }
+
+  // Kale ve top, sahanın üstünde ve örtülmeden
+  let enKucukDugme = Infinity;
+  for (const [, r] of kutular) enKucukDugme = Math.min(enKucukDugme, r.height);
+  for (const [ad, x, y, tuval] of noktalar) {
+    const ust = document.elementFromPoint(x, y);
+    if (!(x >= 0 && y >= 0 && x <= G && y <= Y)) sorun.push(`${ad} ekran dışında (${Math.round(x)}, ${Math.round(y)})`);
+    else if (ust !== document.querySelector(tuval)) sorun.push(`${ad} örtülü (${ust?.id || ust?.className || ust?.tagName})`);
+  }
+
+  // Hata ayıklama için kaba yerleşim
+  const plan = [...ana.querySelectorAll("*")].filter(el => gorunur(el) && !serbest(el)).map(el => {
+    const r = el.getBoundingClientRect();
+    const yazi = [...el.childNodes].filter(d => d.nodeType === 3).map(d => d.nodeValue.trim()).join(" ").slice(0, 40);
+    return [el.id || el.className || el.tagName, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), yazi, parseFloat(getComputedStyle(el).fontSize)];
+  });
+  return {sorun, enKucukDugme, plan};
+}
+
+const MODLAR = ["#commentaryToggle", "#openFree", "#openTournament", "#openMatch", "#openMissions", "#openShop"];
+
+oturum(MOTOR, async ({tarayici, ac}) => {
+  const satirlar = [], hatalar = [], planlar = [], hata = h => hatalar.push(h);
+
+  async function kontrol(sayfa, e, ad, {kap, gerekli, tuval = null, kayan = ["#matchLog"], resim = true}) {
+    await ikiKare(sayfa);
+    let genislik = null, noktalar = [];
+    if (tuval) {
+      const k = await goruntuYeri(sayfa.locator(tuval));
+      genislik = k.olcek * 820;
+      noktalar = Object.entries(NOKTALAR).flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
+    }
+    const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, noktalar});
+    for (const s of new Set(sorun)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: ${s}`);
+    satirlar.push(`| ${ekranAdi(e)} | ${ad} | ${genislik ? Math.round(genislik) + " px" : "—"} | ${Number.isFinite(enKucukDugme) ? Math.round(enKucukDugme) + " px" : "—"} | ${sorun.length ? "KALDI" : "geçti"} |`);
+    planlar.push(JSON.stringify({ekran: [e.width, e.height], ad, plan}));
+    if (resim) await sayfa.screenshot({path: path.join(RESIMLER, `yerlesim-${MOTOR}-${e.width}x${e.height}-${ad.replace(/[^\p{L}\d]+/gu, "-")}.png`)});
+  }
+  const bekle = (sayfa, kosul) => sayfa.waitForFunction(kosul, null, {timeout: 8000});
+  // Kaydırarak yardım etmeyen basış: düğme ekranda değilse yukarıdaki kontrol zaten kalmıştır, akış yine sürer.
+  const bas = (sayfa, secici) => sayfa.evaluate(s => [...document.querySelectorAll(s)].find(el => el.checkVisibility()).click(), secici);
+
+  const ANA = {kap: ".page", tuval: "#field", gerekli: [...MODLAR, ".aim button", "#power", "#kick"]};
+  const MAC = {kap: "#matchDialog", tuval: "#matchField"};
+  const FRIKIK = {kap: "#freeDialog", tuval: "#freeField"};
+
+  async function anaOyun(sayfa, e, ek = "") {
+    await kontrol(sayfa, e, "ana oyun" + ek, ANA);
+    await bas(sayfa, "#kick");
+    await bekle(sayfa, () => state === "scored");
+    await kontrol(sayfa, e, "ana, şuttan sonra" + ek, {...ANA, resim: false});
+    await bas(sayfa, "#kick");
+    await sayfa.evaluate(() => { results = ["goal", "goal", "goal", "goal"]; });
+    await bas(sayfa, "#kick");
+    await bekle(sayfa, () => state === "done");
+    // Sonuç satırının en uzun hâli
+    if (!ek) await sayfa.evaluate(() => { get("result").textContent = "Kaleci kurtardı! Seri tamamlandı. 4 / 5 gol. 10 altın kazandın!"; });
+    await kontrol(sayfa, e, "ana, seri bitti" + ek, ANA);
+  }
+  async function macPenceresi(sayfa, e, ek = "") {
+    await bas(sayfa, "#openMatch");
+    await sayfa.evaluate(() => { matchState.robotName = "Kaptan Bot"; renderMatch(); });
+    await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchCommentaryToggle", "#matchKick"]});
+    await bas(sayfa, "#matchKick");
+    await bekle(sayfa, () => matchState.phase === "defend");
+    await kontrol(sayfa, e, "maç, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", ".match-directions button"]});
+    await sayfa.evaluate(() => {
+      matchState.round = 2;
+      matchState.log = Array.from({length: 5}, (_, i) => ({who: i % 2 ? "Kaptan Bot" : "Sen", direction: "Sağ", goal: false}));
+    });
+    await bas(sayfa, ".match-directions button");
+    await bekle(sayfa, () => matchState.phase === "done");
+    await kontrol(sayfa, e, "maç bitti" + ek, {...MAC, gerekli: ["#closeMatch", "#restartMatch"]});
+    await bas(sayfa, "#closeMatch");
+  }
+  async function frikik(sayfa, e, ek = "") {
+    await bas(sayfa, "#openFree");
+    await kontrol(sayfa, e, "frikik" + ek, {...FRIKIK, gerekli: ["#freeDialog .shop-close", "#freePower", "#freeKick", "#freeRestart"]});
+    await sayfa.evaluate(() => { freeShots = 4; });
+    await bas(sayfa, "#freeKick");
+    await bekle(sayfa, () => freeShots === 5);
+    await kontrol(sayfa, e, "frikik, seri bitti" + ek, {...FRIKIK, gerekli: ["#freeDialog .shop-close", "#freeRestart"]});
+    await bas(sayfa, "#freeDialog .shop-close");
+  }
+
+  for (const e of [...EKRANLAR, ...EK]) {
+    const {baglam, sayfa} = await ac(e, {hata});
+    await anaOyun(sayfa, e);
+    await macPenceresi(sayfa, e);
+    await frikik(sayfa, e);
+
+    await bas(sayfa, "#openTournament");
+    await kontrol(sayfa, e, "turnuva girişi", {kap: "#tournamentDialog", gerekli: ["#tournamentDialog .shop-close", "#startTournament"], resim: false});
+    await bas(sayfa, "#startTournament");
+    await sayfa.evaluate(() => {
+      Object.assign(matchState, {robotName: "Kaptan Bot", round: 2, playerGoals: 3, phase: "defend",
+        log: Array.from({length: 5}, (_, i) => ({who: i % 2 ? "Kaptan Bot" : "Sen", direction: "Orta", goal: true}))});
+      renderMatch();
+    });
+    await kontrol(sayfa, e, "turnuva, kurtarış sırası", {...MAC, gerekli: ["#closeMatch", ".match-directions button"], resim: false});
+    await bas(sayfa, ".match-directions button");
+    await bekle(sayfa, () => matchState.phase === "done");
+    await kontrol(sayfa, e, "turnuva, tur kazanıldı", {...MAC, gerekli: ["#closeMatch", "#restartMatch"]});
+    await bas(sayfa, "#closeMatch");
+
+    await bas(sayfa, "#openShop");
+    for (const bolum of ["#showBalls", "#showShirts", "#showStadiums", "#showBoxes"]) {
+      await bas(sayfa, bolum);
+      await kontrol(sayfa, e, "dükkân " + bolum.slice(5), {kap: "#shop", kayan: [".shop-grid"], resim: bolum === "#showBalls",
+        gerekli: ["#shop .shop-close", ".shop-categories button", ...(bolum === "#showShirts" ? ["#starterShirt"] : [])]});
+    }
+    await bas(sayfa, "#shop .shop-close");
+    await bas(sayfa, "#openMissions");
+    await kontrol(sayfa, e, "görevler", {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
+    await bas(sayfa, "#closeMissions");
+    await baglam.close();
+
+    // Daha uzun çeviriler de sığmalı
+    if (e.zorunlu && e.width !== 1031) for (const dil of ["en-US", "de-DE"]) {
+      const c = await ac(e, {dil, hata});
+      const ek = ` (${dil.slice(0, 2)})`;
+      await anaOyun(c.sayfa, e, ek);
+      await macPenceresi(c.sayfa, e, ek);
+      await frikik(c.sayfa, e, ek);
+      await c.baglam.close();
+    }
+  }
+
+  // Telefon çevrilince oyun kaldığı yerden sürer ve nişan yeni yerleşimde de doğrudur.
+  for (const [saha, ayar, nisan] of [["ana", ANA, () => aim], ["maç", {...MAC, gerekli: ["#matchKick"]}, () => matchState.aim]]) {
+    const dik = EKRANLAR.find(e => e.width === 390), yatay = EKRANLAR.find(e => e.width === 844);
+    const {baglam, sayfa} = await ac(dik, {hata});
+    await bas(sayfa, "#kick");
+    await bekle(sayfa, () => state === "scored");
+    await bas(sayfa, "#kick");
+    if (saha === "maç") await bas(sayfa, "#openMatch");
+    const oku = () => sayfa.evaluate(`JSON.stringify([results, state, (${nisan})()])`);
+    const dokun = async ([x, y]) => {
+      const k = await goruntuYeri(sayfa.locator(ayar.tuval));
+      await sayfa.touchscreen.tap(k.sol + x * k.olcek, k.ust + y * k.olcek);
+      const n = await sayfa.evaluate(nisan);
+      const fark = Math.hypot(n.x - x, n.y - y) * k.olcek;
+      if (!(fark <= 2)) hata(`çevirme, ${saha}: nişan ${fark.toFixed(1)} px uzakta`);
+    };
+    await dokun([300, 150]);
+    for (const e of [yatay, dik]) {
+      const once = await oku();
+      await sayfa.setViewportSize({width: e.width, height: e.height});
+      await ikiKare(sayfa);
+      if (await oku() !== once) hata(`çevirme, ${saha}: oyun durumu değişti`);
+      await kontrol(sayfa, e, `${saha}, telefon çevrildi`, {...ayar, resim: false});
+      await dokun([540, 170]);
+      await dokun([300, 150]);
+    }
+    await baglam.close();
+  }
+
+  console.log("::group::Yerleşim planları\n" + planlar.join("\n") + "\n::endgroup::");
+  bitir([`### Yerleşim, gerçek tarayıcı motoru: ${MOTOR} ${tarayici.version()}`, "", "| Ekran | Durum | Saha genişliği | En kısa düğme | Sonuç |", "|---|---|---:|---:|---|", ...satirlar], hatalar);
+}).catch(h => { console.error(h); process.exit(1); });
