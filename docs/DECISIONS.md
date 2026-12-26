@@ -180,6 +180,19 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Frikik gücü:** Her şut kendi gücünü taşır. Kaydırıcı top havadayken de açık kalır, ama yalnızca sonraki şutu etkiler.
 - **Değişmeyenler:** Gol olasılıkları, zar sırası, ödüller ve kayıt.
 
+## K-020 — Korner görevlerinin dönüşümü
+
+- **Durum:** Kabul ([PR #18 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/18#issuecomment-8099216027), yol haritası PR-4). Ölçütler K-004'tedir.
+- **Karşılık:** Korner görevi, ödülü aynı kalan bir "maç kazan" görevine döner. Hedef, ödülün yedide biridir (aşağı yuvarlanır, en az 1). İlk üç görev böylece 2, 5 ve 8 galibiyet olur; ödüller 15, 35 ve 60 altın kalır ve var olan 3 ve 10 galibiyetlik görevlerle çakışmaz.
+- **Neden frikik değil:** Aynı sayıda frikik golü isteyen görevler zaten var. Oyuncu aynı işi iki kez görür ve iki ödül alırdı.
+- **Yarım kalan ilerleme:** Atılmış korner golleri hedefi aynı oranda azaltır; kalan hedef yukarı yuvarlanır.
+- **Bitmiş ama alınmamış görev (K-004'ün tek istisnası):** Yalnızca ödülü alınabilsin diye korner adıyla görünür. Ödül alınınca yerine oynanabilir bir görev gelir.
+- **Kimlikler değişmez:** İlk görevler `corner-10`, `corner-30`, `corner-50` kimliğiyle kalır. Eskiden alınmış ödül yeniden alınamaz; eski sürüme dönülürse orada da alınmış görünür.
+- **Kayıt:** Ayrı bir geçiş adımı yoktur. Dönüşüm okurken hesaplanır, ilk yazmada kalıcı olur. Korner sayacı silinmez.
+- **İlk görevler geçmişi sayar:** Diğer ilk görevler gibi bu üçü de eski galibiyetleri sayar. Çok galibiyeti olan oyuncuda hemen bitmiş görünebilir ve bir defalığına en çok 110 altın verir; aynı kimlikle yeniden alınamaz (`tests/gorev.test.js`). Kayıtta duran, sonradan gelmiş korner görevleri ise dönüştükleri andan sonra sayar.
+- **Korner menüye dönerse:** `playableMission` ve görev sırasındaki kural kaldırılır; bu ayrı bir karardır.
+- **İnsan denemesi:** 2, 5 ve 8 galibiyetin ne kadar sürdüğü gerçek oyuncularla değerlendirilir (`ROADMAP.md`).
+
 ## K-021 — Çizim maliyeti ve çözünürlük
 
 - **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
@@ -191,7 +204,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
 - **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
 - **Bedel:** 2× tuvalde dört kat piksel boyanır. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
-- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta 1×, 1,5× ve 2× penaltı karesi en çok 2 ms civarında. WebKit'te p95 sırayla 10, 17–19 ve 16–28 ms; 8 ms bütçesini 1× bile aşıyor. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
+- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta üç sınırda da penaltı karesi p95 en çok 3 ms. WebKit'te 1× 8–10 ms, 1,5× 13–19 ms, 2× telefon dikte 13–16 ms, yatayda 23–28 ms; eski çözünürlük bile 8 ms bütçesinin sınırında. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
 - **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
 - **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa `maxDetail` 1,5'e, yetmezse 1'e iner.
 - **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.
