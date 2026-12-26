@@ -33,7 +33,9 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
 
   const icinde = r => r.left >= -0.5 && r.top >= -0.5 && r.right <= G + 0.5 && r.bottom <= Y + 0.5;
   const kisa = r => `${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)}`;
-  const gorunur = el => el.checkVisibility() && el.getBoundingClientRect().width > 1;
+  // Yalnızca ekran okuyucuya bırakılan başlık (clip-path) görünür sayılmaz.
+  const gizli = el => { for (let k = el; k; k = k.parentElement) if (getComputedStyle(k).clipPath === "inset(50%)") return true; return false; };
+  const gorunur = el => el.checkVisibility() && el.getBoundingClientRect().width > 1 && !gizli(el);
   const serbest = el => kayan.some(s => el.closest(s)); // kendi içinde kayan listeler
   const ana = document.querySelector(kap);
 
@@ -187,7 +189,8 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     }
     // Kutu açılışı: gerçek akış, en büyük kutu
     await sayfa.evaluate(() => { updateProfile(p => ({...p, gold: 500})); });
-    await sayfa.evaluate(() => { [...document.querySelectorAll(".shop-card button")].at(-1).click(); });
+    await bekle(sayfa, () => !get("shopItems").lastElementChild.querySelector("button").disabled);
+    await sayfa.evaluate(() => { get("shopItems").lastElementChild.querySelector("button").click(); });
     await bekle(sayfa, () => document.querySelector('dialog[aria-label="Yeni ürün"][open]'));
     await kontrol(sayfa, e, "kutudan çıkan ürün", {kap: 'dialog[aria-label="Yeni ürün"]', gerekli: ['dialog[aria-label="Yeni ürün"] button'], resim: false});
     await bas(sayfa, 'dialog[aria-label="Yeni ürün"] button');

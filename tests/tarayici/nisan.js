@@ -21,7 +21,7 @@ const SAHALAR = [
 
 // Beklenen yerin çevresindeki karenin "sarılığı" (yeşil − mavi). Nişan halkası sarıdır.
 async function sarilik(sayfa, x, y, olcek) {
-  const yari = Math.max(24, 45 * olcek);
+  const yari = Math.max(12, 34 * olcek); // halka sığar, gezinen kaleci girmez
   const kare = {x: Math.floor(x - yari), y: Math.floor(y - yari), width: Math.ceil(2 * yari), height: Math.ceil(2 * yari)};
   const resim = await loadImage(await sayfa.screenshot({clip: kare}));
   const c = createCanvas(resim.width, resim.height).getContext("2d");
