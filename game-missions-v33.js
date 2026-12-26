@@ -1481,9 +1481,9 @@ function commentary(message,...args){
  if(!commentaryOn)return;
  if(!("speechSynthesis" in window))return;
  try{
-  // Bu dilde ses yoksa susar. Liste boşsa tarayıcı sesleri henüz bildirmemiştir; dil etiketiyle denenir.
+  // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
   const selectedVoice=chooseCommentatorVoice();
-  if(!selectedVoice&&speechSynthesis.getVoices().length)return;
+  if(!selectedVoice)return;
   // Android may silently discard speech immediately following cancel().
   // Resume a paused synthesizer and avoid cancelling on every goal.
   if(speechSynthesis.paused)speechSynthesis.resume();
@@ -1495,8 +1495,8 @@ function commentary(message,...args){
   const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
   const spoken=isGoalShout?(/robot/i.test(message)?"Robot vuruyor! Ve gol!":pick(goalLines)):/kurtar/i.test(message)?pick(saveLines):/dışarı|ıskala/i.test(message)?pick(missLines):message;
   const speech=new SpeechSynthesisUtterance(tr(spoken,...args));
-  speech.lang=selectedVoice?.lang||tr("tr-TR");
-  if(selectedVoice)speech.voice=selectedVoice;
+  speech.lang=selectedVoice.lang;
+  speech.voice=selectedVoice;
   // Slightly slower, lower-pitched delivery than the old high-pitched voice.
   speech.rate=isGoalShout?1.06:1.17;speech.pitch=isGoalShout?.85:.58;speech.volume=1;
   speech.onerror=event=>console.warn("Spiker seslendirme hatası:",event.error);

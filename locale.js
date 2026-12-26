@@ -99,7 +99,6 @@ const en={
  "Ödül alındı ✓":"Reward collected ✓","Ödülü almak için dokun":"Tap to collect the reward","Devam ediyor":"In progress",
 
  // Spiker
- "tr-TR":"en-US",
  "Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor.":"Welcome to the penalty shootout! A great contest awaits us.",
  "Maç spikeri hazır!":"Your match commentator is ready!","Turnuva spikeri hazır!":"Your cup commentator is ready!",
  "Kritik son şut! Herkes nefesini tuttu!":"The crucial last shot! Everyone is holding their breath!","Frikikte kritik son şut!":"The crucial last free kick!","Son korner! Kritik an!":"Last corner! A crucial moment!",

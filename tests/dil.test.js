@@ -116,22 +116,46 @@ test("Türkçede hiçbir İngilizce metin görünmez", async () => {
 });
 
 // --- Oyun sırasında dil değiştirme ---
-test("Dil seri ortasında değişince her metin değişir, oyun kaldığı yerden sürer, geri dönünce aynıdır", () => {
-  const kayit = {gold: 45, owned: ["classic", "tiger"], selected: "tiger", missionGoals: 12};
-  const o = ac({kayit, tohum: 3}), ing = ac({dil: "en-US", kayit, tohum: 3});
-  for (const p of [o, ing]) for (let i = 0; i < 5; i++) {
-    p.tikla("kick");
-    p.bekle("şut", () => p.oyun.state !== "flying");
-    if (i < 4) p.tikla("kick");
+// Aynı tohumla üç oyun: biri dil değiştirir, biri baştan İngilizce, biri hep Türkçe kalır.
+const KAYITLI = {gold: 45, owned: ["classic", "tiger"], selected: "tiger", missionGoals: 12};
+const durum = o => JSON.stringify([o.oyun.state, o.oyun.results, o.oyun.aim, o.el("power").value, o.oyun.profile, o.el("best").textContent]);
+// Ekrandaki her şey İngilizceye geçer, oyunun durumu değişmez; geri dönünce ekran da aynıdır.
+function gidipGel(o, ing, an) {
+  const metin = sayfaMetinleri(o), once = durum(o);
+  o.tikla("languageToggle");
+  assert.deepEqual(sayfaMetinleri(o), sayfaMetinleri(ing), an + ": baştan İngilizce açılanla aynı olmalı");
+  assert.equal(durum(o), once, an);
+  o.tikla("languageToggle");
+  assert.deepEqual(sayfaMetinleri(o), metin, an);
+  assert.equal(durum(o), once, an);
+}
+test("Dil serinin her anında değişebilir: nişan alırken, top havadayken, şuttan ve seriden sonra", () => {
+  const ayar = {kayit: KAYITLI, tohum: 3};
+  const o = ac(ayar), ing = ac({...ayar, dil: "en-US"}), tr = ac(ayar), hepsi = [o, ing, tr];
+  const anlar = [];
+  for (let sut = 1; sut <= 5; sut++) {
+    for (const p of hepsi) {
+      p.oyun.target(sut % 2 ? 560 : 300, 190);
+      p.el("power").value = "80";
+      p.el("power").dispatchEvent(new p.w.Event("input"));
+    }
+    assert.equal(o.oyun.state, "ready");
+    gidipGel(o, ing, `${sut}. şuttan önce`);
+    for (const p of hepsi) { p.tikla("kick"); p.ilerlet(150); }
+    assert.equal(o.oyun.state, "flying");
+    gidipGel(o, ing, `${sut}. şut havadayken`);
+    anlar.push("ready", "flying");
+    for (const p of hepsi) p.bekle("şut", () => p.oyun.state !== "flying");
+    assert.equal(o.oyun.state, sut < 5 ? "scored" : "done");
+    anlar.push(o.oyun.state);
+    gidipGel(o, ing, `${sut}. şuttan sonra`);
+    assert.equal(durum(o), durum(tr), "dil değiştirmeden oynanan seriyle aynı olmalı");
+    if (sut < 5) for (const p of hepsi) p.tikla("kick");
   }
-  const once = sayfaMetinleri(o), sonuc = o.oyun.results.join();
-  o.tikla("languageToggle");
-  assert.deepEqual(sayfaMetinleri(o), sayfaMetinleri(ing), "sonradan geçilen İngilizce, baştan İngilizce açılanla aynı olmalı");
-  assert.equal(o.oyun.results.join(), sonuc);
-  assert.equal(o.oyun.state, "done");
-  assert.equal(o.oyun.profile.selected, "tiger");
-  o.tikla("languageToggle");
-  assert.deepEqual(sayfaMetinleri(o), once);
+  assert.deepEqual([...new Set(anlar)], ["ready", "flying", "scored", "done"]);
+  assert.equal(o.oyun.results.length, 5);
+  assert.equal(o.kaydedilen(), tr.kaydedilen(), "ödül bir kez yazılmalı");
+  assert.deepEqual(o.hatalar, []);
 });
 
 test("P2-8: metin değişince sayfa taranmaz", () => {
@@ -152,8 +176,8 @@ for (const [dil, sesler, beklenen] of [
   ["tr-TR", SESLER, ["tr-TR", "Yelda"]],
   ["en-US", [SESLER[0]], null],
   ["tr-TR", [SESLER[1]], null],
-  ["en-US", [], ["en-US", undefined]],
-  ["tr-TR", [], ["tr-TR", undefined]]
+  ["en-US", [], null],
+  ["tr-TR", [], null]
 ]) {
   test(`Spiker, oyun ${dil}, cihazdaki sesler ${sesler.map(s => s.lang).join(" ") || "bildirilmemiş"}: ${beklenen ? "konuşur" : "susar"}`, () => {
     const o = ac({dil, spiker: sesler});
@@ -163,3 +187,38 @@ for (const [dil, sesler, beklenen] of [
     assert.deepEqual(o.hatalar, []);
   });
 }
+
+test("Sesler sonradan gelirse yalnız sonraki anonslar söylenir, kaçanlar birikmez", () => {
+  for (const [dil, dogru, yanlis] of [["tr-TR", SESLER[0], SESLER[1]], ["en-US", SESLER[1], SESLER[0]]]) {
+    const cihaz = [], o = ac({dil, spiker: cihaz});
+    const anons = () => { o.tikla("openMatch"); o.tikla("closeMatch"); };
+    anons();
+    assert.equal(o.sesler.length, 0, "liste boşken susmalı");
+    cihaz.push(yanlis);
+    o.seslerDegisti();
+    anons();
+    assert.equal(o.sesler.length, 0, "yalnız yanlış dilde ses varken susmalı");
+    cihaz.push(dogru);
+    o.seslerDegisti();
+    assert.equal(o.sesler.length, 0, "kaçan anons sonradan söylenmemeli");
+    anons();
+    assert.deepEqual(o.sesler.map(s => [s.dil, s.ses]), [[dogru.lang, dogru.name]]);
+  }
+});
+
+test("Dil değişince süren anons kesilir, sonraki anons yeni dildedir", () => {
+  const o = ac({dil: "tr-TR", spiker: SESLER});
+  o.tikla("openMatch");
+  o.tikla("closeMatch");
+  const once = o.susturma();
+  o.tikla("languageToggle");
+  assert.equal(o.susturma(), once + 1);
+  assert.equal(o.sesler.length, 1, "kesilen anons yeniden söylenmez");
+  o.tikla("openMatch");
+  assert.deepEqual(o.sesler.map(s => s.dil), ["tr-TR", "en-GB"]);
+  // Yeni dilde ses yoksa eski dilin sesi kullanılmaz
+  const tek = ac({dil: "tr-TR", spiker: [SESLER[0]]});
+  tek.tikla("languageToggle");
+  tek.tikla("openMatch");
+  assert.equal(tek.sesler.length, 0);
+});

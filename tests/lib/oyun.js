@@ -109,12 +109,15 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   };
   w.Element.prototype.setPointerCapture = () => {};
 
-  // Sessiz spiker: ne zaman ne söylediği kaydedilir. spiker bir liste ise cihazdaki seslerdir.
-  const sesler = [];
+  // Sessiz spiker: ne zaman ne söylediği kaydedilir. spiker bir liste ise cihazdaki seslerdir;
+  // liste test sırasında değişebilir (seslerDegisti tarayıcının voiceschanged olayını yollar).
+  const sesler = [], sesDinleyen = [];
+  let susturma = 0;
   if (spiker) {
     w.localStorage.setItem("son-penalti-spiker", "on");
     w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-    w.speechSynthesis = {paused: false, getVoices: () => Array.isArray(spiker) ? spiker : [], addEventListener() {}, cancel() {}, resume() {},
+    w.speechSynthesis = {paused: false, getVoices: () => Array.isArray(spiker) ? spiker : [{name: "Türkçe", lang: "tr-TR"}, {name: "English", lang: "en-US"}],
+      addEventListener(ad, f) { if (ad === "voiceschanged") sesDinleyen.push(f); }, cancel() { susturma++; }, resume() {},
       speak(s) { sesler.push({zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name}); }};
   }
 
@@ -147,6 +150,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi,
+    susturma: () => susturma, seslerDegisti: () => sesDinleyen.forEach(f => f()),
     tikla: id => el(id).click(),
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },

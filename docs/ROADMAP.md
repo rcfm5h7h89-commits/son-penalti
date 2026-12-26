@@ -54,6 +54,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Bütün P0'lar kapalı, otomatik testler geçiyor.
 - [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü.
 - [ ] Safari ve Firefox'ta denendi.
+- [ ] Spiker gerçek cihazda iki dilde dinlendi, İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
 - [ ] Poki Inspector'da denendi.
 - [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
 - [ ] Küçük resimler hazır.
