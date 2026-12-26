@@ -55,6 +55,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü.
 - [ ] Birkaç gerçek oyuncu denedi (K-007): gol oranları, "neden kaçtı" sorusu ve ödül kazanma deneyimi değerlendirildi. Denge o zamana kadar geçicidir (K-016).
 - [ ] Safari ve Firefox'ta denendi.
+- [ ] Kayıt gerçek telefonda ve Poki çerçevesinde denendi (K-017): kapatıp açınca kalıcılık, aynı anda iki sekme, depolama engeli ve uyarısı.
 - [ ] Poki Inspector'da denendi.
 - [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
 - [ ] Küçük resimler hazır.

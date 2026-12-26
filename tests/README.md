@@ -24,6 +24,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 |---|---|
 | `denetim.test.js` | Aşama 1 denetimindeki 18 kontrol |
 | `nisan.test.js` | Dokunma ve nişan eşlemesi: farklı oranlar, boşluklar, yoğun ekran, ikinci parmak, kesilen dokunuş |
+| `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
 | `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç, turnuva ve frikik |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |

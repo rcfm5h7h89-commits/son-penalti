@@ -549,31 +549,167 @@ const matchDialog=get("matchDialog");
 const shopNote=get("shopNote");
 const shopItems=get("shopItems");
 const starterShirt=get("starterShirt");
-const initialProfile={gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
+
+const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
+
+// Kayıt (K-017). Ana anahtar değişmedi, bu yüzden eski sürümler de aynı kaydı okuyabilir.
+// Her başarılı yazma bir öncekilerden büyük bir sıra numarası alır: ana kayıtta "saveRevision",
+// yedekte ise profili saran zarfın "revision" alanı. İki kopyadan numarası büyük olan yenidir.
+// Okunamayan veya alanı bozuk bir kaydın üstüne, ham hâli "-bozuk-" anahtarlarından birine kopyalanmadan yazılmaz (K-013).
+const saveVersion=1;
+const backupKey=profileKey+"-yedek";
+const damagedKeys=[1,2,3,4,5].map(i=>profileKey+"-bozuk-"+i);
+const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const isCount=v=>Number.isSafeInteger(v)&&v>=0;
+const isIdList=v=>Array.isArray(v)&&v.every(id=>typeof id==="string");
+// Bu sürümün kullandığı sayaçlar ve görev yuvaları denetlenir; tanımadıklarına karışılmaz.
+const isStat=([k,v])=>!["free","corner","match","cup"].includes(k)||isCount(v);
+const isSlot=([k,v])=>!(k in missionList)||isObject(v)&&typeof v.key==="string"&&["g","target","reward","base"].every(f=>isCount(v[f]));
+const saveFields={
+  gold:isCount,legacyGold:isCount,owned:isIdList,ownedShirts:isIdList,ownedStadiums:isIdList,
+  missionGoals:isCount,missionClaimed:Array.isArray,
+  missionStats:v=>isObject(v)&&Object.entries(v).every(isStat),
+  missionSlots:v=>isObject(v)&&Object.entries(v).every(isSlot)
+};
+// Bozuk bir alanın sağlam kalan öğeleri; hiçbiri yoksa undefined, yani başlangıç değeri.
+function soundPart(field,value) {
+  if(Array.isArray(value)&&saveFields[field]===isIdList) return value.filter(id=>typeof id==="string");
+  if(isObject(value)) return Object.fromEntries(Object.entries(value).filter(field==="missionStats"?isStat:isSlot));
+}
+
+// Numarası olmayan ana kaydı (eski sürümün yazdığı) tanımak için.
+function fingerprint(text) {
+  let h=2166136261;
+  for(let i=0;i<text.length;i++) h=Math.imul(h^text.charCodeAt(i),16777619);
+  return text.length+"-"+(h>>>0).toString(36);
+}
+
+// null: anahtar hiç yok. data null: okunamıyor (boş metin ve "null" da bozuktur).
+// bad: türü yanlış alanlar; eksik alan hata sayılmaz, eski kayıtlarda olmayabilir.
+function readSave(key) {
+  const raw=localStorage.getItem(key);
+  if(raw===null) return null;
+  let parsed=null;
+  try {parsed=JSON.parse(raw);} catch {}
+  let data=null,revision,replaces;
+  if(key===backupKey) {if(isObject(parsed?.profile)) ({profile:data,revision,replaces}=parsed);}
+  else if(isObject(parsed)) ({saveRevision:revision,...data}=parsed);
+  const bad=data?Object.keys(saveFields).filter(f=>data[f]!==undefined&&!saveFields[f](data[f])):[];
+  return {raw,data,revision:isCount(revision)?revision:undefined,replaces,bad,ok:!!data&&bad.length===0};
+}
+
+// Yazdığını geri okuyarak doğrular.
+function store(key,raw) {
+  try {
+    if(localStorage.getItem(key)!==raw) localStorage.setItem(key,raw);
+    return localStorage.getItem(key)===raw;
+  } catch {return false;}
+}
+
+// Ham veriyi ilk boş yere koyar; aynısı zaten duruyorsa dokunmaz. Beş yer de doluysa en sonuncusu değişir.
+function keepDamaged(raw) {
+  try {return store(damagedKeys.find(k=>[null,raw].includes(localStorage.getItem(k)))??damagedKeys.at(-1),raw);} catch {return false;}
+}
+const replaceable=save=>!save||save.ok||keepDamaged(save.raw);
+
+// Yedek, duran ana kayıttan daha mı yeni? Ana kayıtta numara yoksa onu bu sürüm yazmamıştır; o zaman
+// yedek yalnızca tam bu ana kaydın yerine yazılmışsa yenidir. Aksi hâlde ana kaydı sonradan eski bir sürüm yazmıştır.
+function backupIsNewer(main,copy) {
+  if(main.revision===undefined) return copy.replaces===fingerprint(main.raw);
+  return (copy.revision??0)>main.revision;
+}
+
+// En yeni sağlam içerik:
+// 1. Ana kayıt okunamıyorsa, yoksa veya yedek daha yeniyse yedek.
+// 2. Sağlam ana kayıt. Onu eski bir sürüm yazmışsa, o sürümün attığı ürün ve alanlar yedekten geri gelir.
+// 3. Ana kaydın bazı alanları bozuksa o alanlar yedekten, yedek yoksa kendi sağlam öğelerinden.
+function loadSave() {
+  const main=readSave(profileKey),copy=readSave(backupKey),backup=copy?.ok?copy.data:null;
+  if(main&&!main.ok) keepDamaged(main.raw);
+  if(!main?.data||backup&&backupIsNewer(main,copy)) return backup;
+  const data={...main.data};
+  if(main.ok&&main.revision===undefined&&backup&&copy.revision!==undefined) {
+    const lists=["owned","ownedShirts","ownedStadiums"].map(f=>[f,[...new Set([...(data[f]??[]),...(backup[f]??[])])]]);
+    return {...backup,...data,...Object.fromEntries(lists)};
+  }
+  for(const f of main.bad) data[f]=backup?.[f]??soundPart(f,data[f]);
+  return data;
+}
+
+// İki yerden en az birine yazıldıysa true.
+function writeSave(data) {
+  let saved=false;
+  try {
+    const main=readSave(profileKey),copy=readSave(backupKey);
+    const revision=Math.max(main?.revision??0,copy?.revision??0)+1;
+    saved=replaceable(main)&&store(profileKey,JSON.stringify({...data,saveRevision:revision}));
+    const replaces=saved||!main?undefined:fingerprint(main.raw);
+    return replaceable(copy)&&store(backupKey,JSON.stringify({revision,replaces,profile:data}))||saved;
+  } catch {return saved;}
+}
+
+// Açılışta iki kopya eşitlenir. Yedeği olmayan eski oyuncular da böylece korunmaya başlar.
+function matchCopies() {
+  try {
+    const main=readSave(profileKey);
+    if(!main?.ok) return;
+    const data=loadSave();
+    if(JSON.stringify(data)!==JSON.stringify(main.data)) writeSave(data);
+    else if(replaceable(readSave(backupKey))) store(backupKey,JSON.stringify({revision:main.revision,profile:data}));
+  } catch {}
+}
+
+// Hiçbir yere yazılamayan ilerleme oturum boyunca bellekte sürer ve oyuncu uyarılır.
+// O arada depo değişirse (başka sekme yazdıysa) depodaki kayıt geçerlidir.
+let unsavedOver=null;
+function storedNow() {
+  try {return [profileKey,backupKey].map(key=>localStorage.getItem(key)).join("\n");} catch {return "";}
+}
+function persist(data) {
+  const saved=writeSave(data);
+  unsavedOver=saved?null:storedNow();
+  get("saveWarning").hidden=saved;
+}
+
+const initialProfile={version:saveVersion,gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
 let profile=readProfile(initialProfile);
+withSaveLock(matchCopies);
 let category="balls";
 activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
 buildStadium();
 
 function readProfile(fallback) {
+  if(unsavedOver!==null&&unsavedOver===storedNow()) return profile;
   try {
     const oldGold=Number(localStorage.getItem(goldKey));
-    const legacyGold=Number.isSafeInteger(oldGold)&&oldGold>=0?oldGold:0;
-    const saved=JSON.parse(localStorage.getItem(profileKey));
+    const legacyGold=isCount(oldGold)?oldGold:0;
+    const saved=loadSave();
     if(!saved) return {...fallback,gold:Math.max(fallback.gold,legacyGold),legacyGold};
     restoreExtraModels(saved);
-    const owned=Array.isArray(saved.owned)?saved.owned.filter(id=>balls.has(id)):[];
-    if(!owned.includes("classic")) owned.unshift("classic");
-    const selected=owned.includes(saved.selected)?saved.selected:"classic";
-    const ownedShirts=Array.isArray(saved.ownedShirts)?saved.ownedShirts.filter(id=>shirts.has(id)):[];
-    const selectedShirt=ownedShirts.includes(saved.selectedShirt)?saved.selectedShirt:null;
-    const gold=Number.isSafeInteger(saved.gold)&&saved.gold>=0?saved.gold:0;
-    const imported=Number.isSafeInteger(saved.legacyGold)?saved.legacyGold:legacyGold;
-    const ownedStadiums=Array.isArray(saved.ownedStadiums)?saved.ownedStadiums.filter(id=>stadiums.has(id)):["classic"];
-    if(!ownedStadiums.includes("classic"))ownedStadiums.unshift("classic");
-    const selectedStadium=ownedStadiums.includes(saved.selectedStadium)?saved.selectedStadium:"classic";
-    return {gold:gold+Math.max(0,legacyGold-imported),legacyGold,owned,selected,ownedShirts,selectedShirt,ownedStadiums,selectedStadium,missionGoals:Number.isSafeInteger(saved.missionGoals)?Math.max(0,saved.missionGoals):0,missionClaimed:Array.isArray(saved.missionClaimed)?saved.missionClaimed:[],missionStats:saved.missionStats&&typeof saved.missionStats==='object'?saved.missionStats:{},missionSlots:saved.missionSlots&&typeof saved.missionSlots==='object'?saved.missionSlots:{}};
+    // Bu sürümün tanımadığı ürünler listede kalır, yalnızca seçilemez.
+    const list=(ids,first)=>[...new Set([...first,...(ids??[])])];
+    const owned=list(saved.owned,["classic"]),ownedShirts=list(saved.ownedShirts,[]),ownedStadiums=list(saved.ownedStadiums,["classic"]);
+    const pick=(id,ids,map,none)=>ids.includes(id)&&map.has(id)?id:none;
+    return {...saved,
+      version:Math.max(saveVersion,isCount(saved.version)?saved.version:0),
+      gold:(saved.gold??0)+Math.max(0,legacyGold-(saved.legacyGold??legacyGold)),legacyGold,
+      owned,selected:pick(saved.selected,owned,balls,"classic"),
+      ownedShirts,selectedShirt:pick(saved.selectedShirt,ownedShirts,shirts,null),
+      ownedStadiums,selectedStadium:pick(saved.selectedStadium,ownedStadiums,stadiums,"classic"),
+      missionGoals:saved.missionGoals??0,missionClaimed:saved.missionClaimed??[],
+      missionStats:saved.missionStats??{},missionSlots:saved.missionSlots??{}};
   } catch {return fallback;}
+}
+
+// Aynı anda yalnız bir sekme okuyup yazar.
+function withSaveLock(work) {
+  if(!navigator.locks) {work();return;}
+  let started=false;
+  navigator.locks.request(goldKey,()=>{started=true;work();}).catch(error=>{
+    // Kilit alınamadıysa iş kilitsiz yapılır. İş başlayıp kendisi hata verdiyse tekrarlanmaz, yoksa ödül iki kez yazılırdı.
+    if(started) throw error;
+    work();
+  });
 }
 
 function updateProfile(change) {
@@ -582,14 +718,11 @@ function updateProfile(change) {
     profile=change(current);
     activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
     buildStadium();
-    if(profile!==current) {
-      try {localStorage.setItem(profileKey,JSON.stringify(profile));} catch {}
-    }
+    if(profile!==current) persist(profile);
     renderShop();
     if(typeof renderMissions==='function')renderMissions();
   };
-  if(navigator.locks) navigator.locks.request(goldKey,update).catch(update);
-  else update();
+  withSaveLock(update);
 }
 
 function addSeriesReward() {
@@ -1003,7 +1136,7 @@ get("openShop").addEventListener("click",()=>{
   shop.showModal();
 });
 window.addEventListener("storage",event=>{
-  if(event.key===profileKey||event.key===goldKey||event.key===null) {
+  if([profileKey,backupKey,goldKey,null].includes(event.key)) {
     profile=readProfile(event.key===null?initialProfile:profile);
     renderShop();
   }
@@ -1782,7 +1915,6 @@ function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r
 joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e);});for(const n of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(n,()=>{joyX=joyY=0;knob.style.transform="";});
 window.addEventListener("blur",()=>{cornerHeld=null;});
 
-const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
 const missionDialog=document.createElement('dialog');
 missionDialog.style.cssText='background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px;padding:20px;width:min(420px,85vw);max-height:80vh;overflow:auto';
@@ -1804,7 +1936,7 @@ function renderMissions(){
   const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #52776a';
   row.innerHTML='<strong>'+label+'</strong><div style="margin:6px 0">'+count+' / '+target+' · 🪙 '+reward+' altın</div><progress style="width:100%;accent-color:#47c981" max="'+target+'" value="'+count+'"></progress>';
   const btn=document.createElement('button');btn.textContent=claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor';btn.disabled=claimed||count<target;btn.style.cssText='margin-top:8px;width:100%';
-  btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:replacement(current,active.g+1,key)}};});
+  btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:{...current.missionSlots?.[slot],...replacement(current,active.g+1,key)}}};});
   if(!claimed&&count>=target){
  row.style.cssText+=';background:#174c32;border:1px solid #4ade80;border-radius:12px;padding:12px;margin:6px 0;cursor:pointer';
  row.addEventListener('click',e=>{if(e.target!==btn&&!btn.disabled)btn.click();});

@@ -137,6 +137,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Risk:** Eski bir sürüme geri dönüldüğünde yeni sürümde kazanılan ürünler silinebilir.
 - **Kabul:** Sürümlü kayıt ve yedek anahtar var; tanınmayan alanlar korunuyor; eski kayıtların hepsi kayıpsız açılıyor. Bozuk kayıtta K-013 geçerli: ham veri saklanıyor, geçerli yedek varsa ondan dönülüyor, yoksa oyun güvenli başlangıçla açılıyor.
 - **Not:** İlk sürümde P1-15 idi. Veri kaybı riski nedeniyle ChatGPT incelemesinde P0'a alındı.
+- **Çözüm:** Yol haritası PR-9, K-017. Ölçümler `tests/kayit.test.js` içindedir.
 
 ### P1
 
