@@ -112,7 +112,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     for (const s of new Set(sorun)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: ${s}`);
     satirlar.push(`| ${ekranAdi(e)} | ${ad} | ${genislik ? Math.round(genislik) + " px" : "—"} | ${Number.isFinite(enKucukDugme) ? Math.round(enKucukDugme) + " px" : "—"} | ${sorun.length ? "KALDI" : "geçti"} |`);
     planlar.push(JSON.stringify({ekran: [e.width, e.height], ad, plan}));
-    if (resim) await sayfa.screenshot({path: path.join(RESIMLER, `yerlesim-${MOTOR}-${e.width}x${e.height}-${ad.replace(/[^\p{L}\d]+/gu, "-")}.png`)});
+    if (resim && e.zorunlu) await sayfa.screenshot({path: path.join(RESIMLER, `yerlesim-${MOTOR}-${e.width}x${e.height}-${ad.replace(/[^\p{L}\d]+/gu, "-")}.png`)});
   }
   const bekle = (sayfa, kosul) => sayfa.waitForFunction(kosul, null, {timeout: 8000});
   // Kaydırarak yardım etmeyen basış: düğme ekranda değilse yukarıdaki kontrol zaten kalmıştır, akış yine sürer.

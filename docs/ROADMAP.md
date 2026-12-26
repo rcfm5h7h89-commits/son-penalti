@@ -20,7 +20,7 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 |---:|---|---|---|---|
 | 1 | PR-1 | Test altyapısı: oyunu değiştirmeden çalıştıran işlev, denge ve çizim testleri | — | Tek komutla ve sabit tohumla çalışıyor; denetimdeki 10 geçen / 8 kalan sonucu yeniden üretiyor, fark varsa açıklanıyor; oyun dosyaları değişmiyor |
 | 2 | PR-2 | Dokunma ve nişan eşlemesi, ana oyun ve maç için tek işlev | P0-1 | Tüm boyutlarda fark ≤ 2 px |
-| 3 | PR-6 | Çerçeveye sığan yerleşim: yatay 16:9 ve dikey telefon | P0-3, P1-14, P2-2, P2-9 | 640×360, 836×470, 1031×580, 360×640, 390×844 ve 844×390'da kaydırma yok; PR-2 testleri geçmeye devam ediyor |
+| 3 | PR-6 | Çerçeveye sığan yerleşim: yatay 16:9 ve dikey telefon | P0-3, P2-2, P2-9'un maç günlüğü kısmı | 640×360, 836×470, 1031×580, 360×640, 390×844 ve 844×390'da kaydırma yok; PR-2 testleri geçmeye devam ediyor |
 | 4 | PR-5 | Kaleci dengesi, güç-isabet dengesi, direk sekmesi | P0-2, P1-3, P2-4 | K-007 ölçütlerinin tamamı |
 | 5 | PR-9 | Sürümlü ve yedekli kayıt | P0-5 | Eski kayıtların hepsi kayıpsız açılıyor; tanınmayan alanlar korunuyor; bozuk kayıtta K-013 ölçütleri |
 | 6 | PR-10 | Dil altyapısı, eksiksiz Türkçe ve İngilizce | P0-4, P2-8 | K-009 ölçütlerinin tamamı |
@@ -31,8 +31,8 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 |---|---|---|---|---|
 | PR-3 | Pencere, klavye ve sonuç yazısı hataları | P1-2, P1-4, P1-5, P1-6, P2-5, P2-6 | PR-1 | İlgili testlerin hepsi geçiyor |
 | PR-4 | Korner görevlerinin yerine oynanabilir görevler | P1-1 | PR-9 | K-004 ölçütlerinin tamamı |
-| PR-7 | Akış: tek hareketle şut, otomatik sıradaki şut, maçta güç, turnuvaya devam | P1-7, P1-8, P1-11 | PR-2, PR-5, PR-6 | Şutlar arasında ek tık yok; turnuva kapatılınca kaybolmuyor |
-| PR-8 | Stadyumu yalnızca değişince çizme, arka plan çizimini durdurma | P1-10, P2-7 | PR-1 | Golde stadyum çağrısı 0; pencere açıkken arka plan çizimi 0 |
+| PR-7 | Akış: tek hareketle şut, otomatik sıradaki şut, maçta güç, turnuvaya devam, ilk oyunda yönlendirme | P1-7, P1-8, P1-11, P2-9'un kalanı | PR-2, PR-5, PR-6 | Şutlar arasında ek tık yok; turnuva kapatılınca kaybolmuyor |
+| PR-8 | Stadyumu yalnızca değişince çizme, arka plan çizimini durdurma, tuval çözünürlüğü (öneri, K-015) | P1-10, P2-7, P1-14 | PR-1, PR-6 | Golde stadyum çağrısı 0; pencere açıkken arka plan çizimi 0; çözünürlük ekrana göre, en fazla 2× |
 | PR-11 | Şutör, vuruş, ağ ve top animasyonu | P1-13 | PR-5, PR-8 | Vuruştan sonuca kesintisiz akış; şutun sonucu animasyondan etkilenmiyor |
 | PR-12 | Özgün ses efektleri, tek ses düğmesi, spiker zamanlaması | P1-9, P1-12 | PR-10 | Bütün ses tek yerden kapanıyor; sonuç sesi topun varışından sonra |
 | PR-13 | Eski dosyaların temizliği ve `chatgpt-app` düzeltmesi | P2-1, P2-3 | PR-1 | K-008 ölçütlerinin tamamı |

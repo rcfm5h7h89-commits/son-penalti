@@ -157,7 +157,7 @@ h1{font-size:1em}
 .panel{flex:1 0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px);min-width:0;padding:clamp(7px,1.6vh,16px) clamp(8px,2.4vw,16px);overflow-y:auto}
 .panel>*{flex:none}
 .score{gap:8px}
-.score>div{display:flex;align-items:baseline;gap:6px}
+.score>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .score h2,.settings h2,.settings label,.settings output{font-size:13px}
 .score strong{font-size:clamp(24px,4.6vh,40px)}
 .score .record strong,.score .balance strong{font-size:clamp(17px,2.8vh,25px)}
@@ -248,4 +248,5 @@ h1{font-size:1em}
   .match-scoreboard{gap:4px}
   .play .match-open{min-height:28px}
   .play .match-status{min-height:3.7em}
+  .play-top,.play-side{gap:5px}
 }
