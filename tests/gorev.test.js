@@ -150,3 +150,77 @@ test("Kayıtta bitmiş korner görevi olduğu gibi kalır ve ödülü bir kez al
   assert.equal(o.oyun.profile.gold, 67);
   assert.notEqual(o.oyun.profile.missionSlots[8].key, "corner");
 });
+
+// --- 110 altın: sekiz galibiyeti olan oyuncu (K-020) ---
+const SEKIZ = yeni({gold: 7, missionStats: {match: 8}});
+const UCU = [8, 9, 10];
+
+test("Sekiz galibiyetli oyuncu 15 + 35 + 60 = 110 altını bir kez alır; yeniden açılışta yinelenmez", () => {
+  let o = ac({kayit: SEKIZ});
+  assert.deepEqual(UCU.map(y => satirlar(o)[y]), [[2, 15], [5, 35], [8, 60]].map(([hedef, odul]) => ({ad: `${hedef} maç kazan`, sayi: hedef, hedef, odul, alinabilir: true})));
+  // Ödülü almadan açıp kapatmak bir şey vermez
+  o = yenidenAc(yenidenAc(o));
+  assert.equal(o.oyun.profile.gold, 7);
+  let beklenen = 7;
+  for (const [i, yuva] of UCU.entries()) {
+    al(o, yuva);
+    beklenen += [15, 35, 60][i];
+    assert.equal(o.oyun.profile.gold, beklenen);
+    // Her ödülden sonra yeniden açılış: alınan geri gelmez, alınmayan kaybolmaz
+    o = yenidenAc(o);
+    assert.deepEqual(UCU.map(y => satirlar(o)[y].alinabilir), UCU.map((_, j) => j > i));
+    al(o, yuva);
+    assert.equal(o.oyun.profile.gold, beklenen);
+  }
+  assert.equal(beklenen, 117);
+  assert.deepEqual([...o.oyun.profile.missionClaimed], ["corner-10", "corner-30", "corner-50"]);
+  // Ana kayıt silinse de yedekten dönen oyuncu ödülü yeniden alamaz
+  const yedekten = ac({depo: {[YEDEK]: o.w.localStorage.getItem(YEDEK)}});
+  assert.equal(yedekten.oyun.profile.gold, 117);
+  assert.ok(UCU.every(y => !satirlar(yedekten)[y].alinabilir));
+  assert.deepEqual(o.hatalar, []);
+});
+
+// Aynı depoyu ve aynı kilidi paylaşan sekmeler. Kilit işleri sıraya koyar, birak() sırayla çalıştırır.
+function sekmeler(sayi, kayitli) {
+  const depo = new Map([[KAYIT, JSON.stringify(kayitli)]]), sira = [];
+  const hazirla = w => {
+    Object.assign(w.Storage.prototype, {getItem: k => depo.get(k) ?? null, setItem: (k, v) => { depo.set(k, String(v)); }, removeItem: k => { depo.delete(k); }});
+    Object.defineProperty(w.navigator, "locks", {value: {request: (ad, is) => new Promise((tamam, hata) => {
+      sira.push(() => { try { tamam(is()); } catch (e) { hata(e); } });
+    })}});
+  };
+  const birak = () => { while (sira.length) sira.shift()(); };
+  const liste = Array.from({length: sayi}, () => ac({hazirla}));
+  birak();
+  return {liste, birak, bekleyen: () => sira.length, altin: () => JSON.parse(depo.get(KAYIT)).gold, yeniSekme: () => { const o = ac({hazirla}); birak(); return o; }};
+}
+
+test("İki sekme kilit beklerken aynı ödüllere basar: 110 altın toplamda bir kez yazılır", () => {
+  const s = sekmeler(2, SEKIZ), [a, b] = s.liste;
+  for (const yuva of UCU) { al(a, yuva); al(b, yuva); al(a, yuva); }
+  assert.equal(s.bekleyen(), 9, "bütün istekler kilitte beklemeli");
+  assert.equal(s.altin(), 7);
+  s.birak();
+  assert.equal(s.altin(), 117);
+  // Öteki sekmenin ekranı eskiyse bile basmak yeni ödül vermez; yeni açılan sekme de veremez
+  const c = s.yeniSekme();
+  for (const o of [a, b, c]) for (const yuva of UCU) al(o, yuva);
+  s.birak();
+  assert.equal(s.altin(), 117);
+  assert.ok([a, b, c].every(o => o.oyun.profile.gold === 117 && UCU.every(y => !satirlar(o)[y].alinabilir)));
+  assert.deepEqual([...a.hatalar, ...b.hatalar, ...c.hatalar], []);
+});
+
+test("Kilit beklerken dil değişir ve pencere yeniden açılır: 110 altın bir kez yazılır", () => {
+  const s = sekmeler(1, SEKIZ), [o] = s.liste;
+  o.tikla("openMissions");
+  for (const yuva of UCU) al(o, yuva);
+  o.tikla("closeMissions");
+  o.tikla("languageToggle");
+  o.tikla("openMissions");
+  for (const yuva of UCU) al(o, yuva);
+  s.birak();
+  assert.equal(s.altin(), 117);
+  assert.equal(s.yeniSekme().oyun.profile.gold, 117);
+});
