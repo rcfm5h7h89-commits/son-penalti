@@ -204,7 +204,18 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#boxReward button");
     await bas(sayfa, "#boxReward button");
     await bas(sayfa, "#openMissions");
+    // Pencere ilk görevden açılır (P1-6); ok tuşu listeyi kaydırır, arkadaki nişanı değiştirmez (P1-5)
+    await ikiKare(sayfa);
+    const gorev = await sayfa.evaluate(() => {
+      const d = document.querySelector("dialog[open]"), ilk = d.querySelector("#missionRows strong").getBoundingClientRect();
+      return {kayma: d.scrollTop, tasma: d.scrollHeight - d.clientHeight, ilkGorunur: ilk.top >= d.getBoundingClientRect().top && ilk.bottom <= d.querySelector("#closeMissions").getBoundingClientRect().top, nisan: JSON.stringify(aim)};
+    });
+    if (gorev.kayma !== 0 || !gorev.ilkGorunur) hata(`${e.ad} ${e.width}×${e.height}: görevler ilk görevden açılmadı (kayma ${gorev.kayma})`);
     await kontrol(sayfa, e, "görevler" + ek, {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
+    await sayfa.keyboard.press("ArrowDown");
+    if (gorev.tasma > 0) await sayfa.waitForFunction(() => document.querySelector("dialog[open]").scrollTop > 0, null, {timeout: 3000})
+      .catch(() => hata(`${e.ad} ${e.width}×${e.height}: ok tuşu görevleri kaydırmadı`));
+    if (await sayfa.evaluate(() => JSON.stringify(aim)) !== gorev.nisan) hata(`${e.ad} ${e.width}×${e.height}: görevler açıkken nişan değişti`);
     await bas(sayfa, "#closeMissions");
     await baglam.close();
   }

@@ -1014,7 +1014,7 @@ function fireMatch() {
   const shot=makeShot(scatter(s.aim,matchPower),matchPower,410,s.round,Math.random());
   const scored=shot.outcome==="goal";
   // Start speech from the actual tap/click: mobile browsers may block delayed speech.
-  commentary(scored?"Gol!":shot.outcome==="save"?"Kaleciden müthiş kurtarış!":"Top dışarı çıktı!");
+  commentary(scored?"Gol!":shot.outcome==="save"?"Kaleciden müthiş kurtarış!":shot.outcome==="post"?"Top direkten döndü!":"Top dışarı çıktı!");
   const direction=s.aim.x<350?"Sol":s.aim.x>470?"Sağ":"Orta";
   s.phase="playerFlight";s.status="Top kaleye gidiyor…";
   renderMatch();
@@ -1023,7 +1023,7 @@ function fireMatch() {
     s.playerGoals+=Number(scored);
     s.log.push({who:"Sen",direction,goal:scored});
     s.phase="playerResult";
-    s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":"Şut dışarı gitti!";
+    s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
     renderMatch();
     matchLater(()=>{
       s.phase="defend";s.keeperZone="Orta";
@@ -1038,7 +1038,7 @@ function defendMatch(direction) {
   s.keeperZone=direction;
   s.robotShotZone=matchZones[Math.floor(Math.random()*3)];
   const onTarget=Math.random()<0.88;
-  const saved=direction===s.robotShotZone&&Math.random()<0.88;
+  const saved=direction===s.robotShotZone&&Math.random()<0.88&&onTarget;
   const scored=onTarget&&!saved;
   commentary(scored?"Gol! Robot gol attı!":saved?"Harika kurtarış!":"Robotun şutu dışarı gitti!");
   const end={x:zoneX[s.robotShotZone],y:onTarget?190:goal.top-30};
@@ -1414,7 +1414,7 @@ for(const name of ["pointercancel","lostpointercapture"]) {
 
 const vectors={ArrowLeft:[-26,0],ArrowRight:[26,0],ArrowUp:[0,-19],ArrowDown:[0,19]};
 window.addEventListener("keydown",event=>{
-  if(shop.open||matchDialog.open||get("cornerDialog").open||get("freeDialog").open||event.altKey||event.metaKey||event.ctrlKey) return;
+  if(document.querySelector("dialog[open]")||event.altKey||event.metaKey||event.ctrlKey) return;
   if(Object.hasOwn(vectors,event.key)&&state==="ready"&&event.target!==powerInput) {
     event.preventDefault();
     const [dx,dy]=vectors[event.key];
@@ -1486,10 +1486,10 @@ function drawFree(progress=null,freeShot=null){
     // Follow the original shot until the wall, then bounce down and sideways.
     const hitAt=.57;
     const hitX=mix(spot.x,freeShot.x,hitAt);
-    const hitY=mix(spot.y,freeShot.y,hitAt)-Math.sin(Math.PI*hitAt)*(freePower/4);
+    const hitY=mix(spot.y,freeShot.y,hitAt)-Math.sin(Math.PI*hitAt)*(freeShot.power/4);
     const after=clamp((travel-hitAt)/(1-hitAt),0,1);
     const bx=travel<hitAt?mix(spot.x,freeShot.x,travel):hitX+freeShot.bounceDirection*115*after;
-    const by=travel<hitAt?mix(spot.y,freeShot.y,travel)-Math.sin(Math.PI*travel)*(freePower/4):hitY-35*Math.sin(Math.PI*after)+175*after*after;
+    const by=travel<hitAt?mix(spot.y,freeShot.y,travel)-Math.sin(Math.PI*travel)*(freeShot.power/4):hitY-35*Math.sin(Math.PI*after)+175*after*after;
     drawKeeper(410,241,0,performance.now()/1000,fc);
     const skin=balls.get(profile.selected)||balls.get("classic");
     const size=travel<hitAt?mix(22,13,travel/hitAt):mix(13,16,after);
@@ -1508,7 +1508,7 @@ function drawFree(progress=null,freeShot=null){
     drawShotActors(fc,travel,spot,moving?{x:freeShot.x,y:freeShot.y}:spot,
       410,moving?freeShot.keeperX:410,moving?keeperHeight(freeShot.y):241,
       moving?(freeShot.keeperX<410?-1.05:1.05):0,
-      freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000,moving&&freeShot.postHit);
+      moving?freeShot.power:freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000,moving&&freeShot.postHit);
   }
   // The wall is closer to the camera than the keeper: render it in front,
   // so the goalkeeper's boots never appear on a defender's head.
@@ -1575,13 +1575,13 @@ get("freeKick").addEventListener("click",()=>{
  const goalIn=x>goal.left+12&&x<goal.right-12&&y>goal.top+10&&y<goal.bottom-10;
  const postHit=!wallBlocked&&hitsFrame(x,y);
  const scored=goalIn&&!wallBlocked&&!saved&&!postHit;
- const shot={x,y,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
+ const shot={x,y,power:freePower,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
  const duration=mix(.9,.44,(freePower-20)/80)*1000/(postHit?postMoment:1);
  const start=performance.now();
  freeStatus("⚽ Top kaleye gidiyor...");
- function animate(now){
+ function animate(){
    if(!freeDialog.open){freeAnimation=null;return;}
-   const progress=Math.min(1,(now-start)/duration);
+   const progress=clamp((performance.now()-start)/duration,0,1);
    get("freeStatus").textContent=tr("⚽ Şut hareket ediyor · %{0}",Math.round(progress*100));
    drawFree(progress,shot);
    if(progress<1){freeAnimation=requestAnimationFrame(animate);return;}
@@ -1592,26 +1592,11 @@ get("freeKick").addEventListener("click",()=>{
    const outcome=get("freeOutcome");
    outcome.textContent=tr(wallBlocked?"🧱 BARAJ!":postHit?"🥅 DİREK!":scored?"⚽ GOOOL!":saved?"🧤 KURTARIŞ!":"❌ DIŞARI!");
    outcome.hidden=false;
-   // Keep the result on screen for a full 2.5 seconds, repainting every frame.
-   const resultText=tr(wallBlocked?"BARAJ!":postHit?"DİREK!":scored?"GOOOL!":saved?"KURTARIŞ!":"DIŞARI!");
-   function paintResult(){
-     fc.save();
-     fc.font="900 62px system-ui, sans-serif";
-     fc.textAlign="center";fc.textBaseline="middle";
-     const labelWidth=Math.min(750,fc.measureText(resultText).width+70);
-     fc.fillStyle="rgba(6,22,25,.94)";
-     fc.fillRect(410-labelWidth/2,190,labelWidth,105);
-     fc.strokeStyle="#ffeb55";fc.lineWidth=5;
-     fc.strokeRect(410-labelWidth/2,190,labelWidth,105);
-     fc.fillStyle="#ffffff";fc.fillText(resultText,410,244);
-     fc.restore();
-   }
-   paintResult();
+   // Sonuç 2,5 saniye ekranda kalır; yalnızca sahanın üstündeki kutuda yazar.
    const resultShownAt=performance.now();
    function holdResult(){
      if(!freeDialog.open){freeAnimation=null;return;}
      drawFree(1,shot);
-     paintResult();
      if(performance.now()-resultShownAt<2500){
        freeAnimation=requestAnimationFrame(holdResult);
      }else{
@@ -1924,10 +1909,12 @@ window.addEventListener("blur",()=>{cornerHeld=null;});
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
 const missionDialog=document.createElement('dialog');
 missionDialog.style.cssText='background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px;padding:20px;width:min(420px,85vw);max-height:80vh;overflow:auto';
-missionDialog.innerHTML='<h2>🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows"></div><button id="closeMissions" style="margin-top:16px;width:100%">Kapat</button>';
+missionDialog.innerHTML='<h2 id="missionTitle" tabindex="-1">🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows"></div><button id="closeMissions" style="margin-top:16px;width:100%">Kapat</button>';
+missionDialog.setAttribute('aria-labelledby','missionTitle');
 document.body.append(missionDialog);translatePage(missionDialog);
 function renderMissions(){
  const rows=get('missionRows');if(!rows)return;
+ const focused=rows.contains(document.activeElement);
  rows.replaceChildren();
  for(const [slot,entry] of missionList.entries()){
   const main=entry.length===2,originalKey=main?'main':entry[0],originalTarget=main?entry[0]:entry[1],originalReward=main?entry[1]:entry[2],originalId=main?originalTarget:originalKey+'-'+originalTarget;
@@ -1949,8 +1936,11 @@ function renderMissions(){
  }
  row.append(btn);rows.append(row);
  }
+ if(focused)focusMissions(); // basılan düğme yenilendi; klavye pencerede kalsın
 }
-get('openMissions').onclick=()=>{renderMissions();missionDialog.showModal();};
+// Odak başlıkta durur. Tarayıcı onu "Kapat" düğmesine verirse pencere en altından açılır (P1-6).
+function focusMissions(){get('missionTitle').focus({preventScroll:true});}
+get('openMissions').onclick=()=>{renderMissions();missionDialog.showModal();focusMissions();missionDialog.scrollTop=0;};
 get('closeMissions').onclick=()=>missionDialog.close();
 
 function showBoxReward(items){
