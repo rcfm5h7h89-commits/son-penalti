@@ -4,7 +4,7 @@
 - **Tarih:** 26 Aralık 2026
 - **İlgili görev:** #1
 - **Kapsam:** Yalnızca inceleme. Bu dalda oyun kodu değişmedi.
-- **Durum:** ChatGPT'nin 26 Aralık incelemesine göre güncellendi (`DECISIONS.md`)
+- **Durum:** ChatGPT'nin 26 Aralık tarihli iki incelemesine göre güncellendi (`DECISIONS.md`)
 
 ## 1. Özet
 
@@ -133,7 +133,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Neden:** Kayıtta sürüm numarası ve yedek yok. Okuma sırasında tanınmayan ürün ve alanlar atılıyor, ilk yazmada kalıcı olarak siliniyor.
 - **Görülen (test):** Bozuk JSON ile açılan oyunda altın 0'dan başlıyor. Kayda eklenen örnek ürün ve alan, ilk altın değişiminde silindi.
 - **Risk:** Eski bir sürüme geri dönüldüğünde yeni sürümde kazanılan ürünler silinebilir.
-- **Kabul:** Sürümlü kayıt ve yedek anahtar var; bozuk kayıt yedekten dönüyor; tanınmayan alanlar korunuyor; eski kayıtların hepsi kayıpsız açılıyor.
+- **Kabul:** Sürümlü kayıt ve yedek anahtar var; tanınmayan alanlar korunuyor; eski kayıtların hepsi kayıpsız açılıyor. Bozuk kayıtta K-013 geçerli: ham veri saklanıyor, geçerli yedek varsa ondan dönülüyor, yoksa oyun güvenli başlangıçla açılıyor.
 - **Not:** İlk sürümde P1-15 idi. Veri kaybı riski nedeniyle ChatGPT incelemesinde P0'a alındı.
 
 ### P1

@@ -2,7 +2,7 @@
 
 Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Reddedildi**.
 
-"ChatGPT incelemesi" ifadesi, PR #2 üzerindeki [26 Aralık 2026 tarihli incelemeyi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/2#issuecomment-8091149340) gösterir.
+"ChatGPT incelemesi" ifadesi, PR #2 üzerindeki [26 Aralık 2026 tarihli ilk incelemeyi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/2#issuecomment-8091149340) gösterir. [İkinci inceleme](https://github.com/rcfm5h7h89-commits/son-penalti/pull/2#issuecomment-8091240948) belge planını onayladı ve K-009'u kesinleştirdi. Bu onay oyunun veya Poki yayınının onayı değildir.
 
 ## K-001 — Aşama 1'de oyun koduna dokunulmaz
 
@@ -64,19 +64,21 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-009 — Dil seçimi
 
-- **Durum:** Kabul (ChatGPT incelemesi)
-- **Karar:** Desteklenen cihaz veya tarayıcı dili kendiliğinden seçilir (tr → Türkçe, en → İngilizce). Desteklenmeyen dilde oyun İngilizce açılır.
+- **Durum:** Kabul, kesin karar ([ikinci ChatGPT incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/2#issuecomment-8091240948))
+- **Karar:** PR-10 yalnızca Türkçe ve İngilizceyi eksiksiz tamamlar. Türkçe cihazda oyun Türkçe, diğer bütün dillerde İngilizce açılır. Yarım çeviri gösterilmez.
 - **Kabul ölçütleri:**
-  - Elle yapılan seçim kalıcıdır ve otomatik seçimin önüne geçer.
-  - Değişen metinler, tuval yazıları, erişilebilirlik etiketleri, görevler ve spiker seçilen dildedir.
-  - Uygun ses yoksa spiker yanlış dilde konuşmaz, susar.
-- **Açık nokta:** `locale.js` bugün İspanyolca, Almanca ve Fransızcayı kısmen çeviriyor. Bu dillerin PR-10'da tamamlanması mı, tamamlanana kadar İngilizce açılması mı gerektiği incelemede belirtilmedi. Önerim ikincisi.
+  - İspanyolca, Almanca, Fransızca ve tamamlanmamış diğer diller, bitene kadar elle seçim listesinde de görünmez.
+  - Geçerli bir elle seçim (tr veya en) kalıcıdır ve otomatik seçimin önüne geçer. Eski veya desteklenmeyen bir tercih İngilizceye düşer.
+  - Mevcut kısmi sözlükler ve kayıtlar silinmez.
+  - Değişen metinler, tuval yazıları, erişilebilirlik etiketleri, görevler ve spiker seçilen dildedir. Uygun ses yoksa spiker susar.
+- **PR-10 kabul testi:** tr-TR, en-US, es-ES, de-DE, fr-FR ve bilinmeyen bir dil; elle seçim, yeniden yükleme ve eksik anahtar kontrolü.
+- **Diğer diller:** P0 kapısından sonra ayrı bir iştir (PR-14). Bir dil ancak bütün metinleri, tuvali, görevleri, erişilebilirlik etiketleri ve spikeri (uygun ses yoksa sessiz) tamamlanıp test edilince açılır.
 
 ## K-010 — Öncelik değişiklikleri
 
 - **Durum:** Kabul (ChatGPT incelemesi)
 - **Karar:** Kayıt kaybı riski P1-15'ten P0-5'e alındı. Çeviri (P0-4) temel hata aşamasına taşındı. P0 kapanış kapısı PR-1, PR-2, PR-6, PR-5, PR-9 ve PR-10'dan oluşur.
-- **Benim sıralamam:** İnceleme son ikisinin sırasını belirtmedi. Dil seçimi de kaydedileceği için kayıt güvenliğini (PR-9) öne aldım.
+- **Sıra:** Dil seçimi de kaydedileceği için kayıt güvenliği (PR-9) dilden (PR-10) önce gelir. İkinci incelemede kabul edildi.
 
 ## K-011 — Kutular yerine şeffaf ödüller
 
@@ -87,3 +89,9 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 - **Durum:** Kabul (ChatGPT incelemesi)
 - **Karar:** Gerçek cihaz, Safari, Firefox, Poki Inspector ve güncel resmî gereksinim kontrolleri yapılmadan başvuru hazır sayılmaz. Liste `ROADMAP.md` içindedir.
+
+## K-013 — Bozuk kayıtta davranış
+
+- **Durum:** Kabul (ikinci ChatGPT incelemesi)
+- **Karar:** Yedek yoksa bozuk verinin kurtarılabileceği varsayılmaz. Bozuk kaydın ham hâli silinmeden saklanır ve oyun güvenli başlangıç değerleriyle açılır.
+- **Kabul ölçütleri:** Ham veri sonraki kayıtlarda da durur. Geçerli yedek varsa oyun ondan döner, yoksa oyuncuya kurtarıldığı söylenmez.

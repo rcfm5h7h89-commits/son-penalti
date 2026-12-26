@@ -1,6 +1,6 @@
 # Son Penaltı 2.0 — Yol haritası
 
-Bu plan `AUDIT.md` bulgularına ve `DECISIONS.md` kararlarına dayanır. ChatGPT'nin 26 Aralık 2026 incelemesine göre güncellendi.
+Bu plan `AUDIT.md` bulgularına ve `DECISIONS.md` kararlarına dayanır. ChatGPT'nin 26 Aralık 2026 tarihli iki incelemesine göre güncellendi.
 
 > **Numaralar hakkında:** Buradaki PR-1, PR-2 gibi adlar yol haritasının iş kodlarıdır, GitHub'daki PR numaraları değildir. Örneğin bu belgeyi getiren PR GitHub'da #2'dir, ama yol haritasındaki PR-2 nişan düzeltmesidir.
 
@@ -22,8 +22,8 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 | 2 | PR-2 | Dokunma ve nişan eşlemesi, ana oyun ve maç için tek işlev | P0-1 | Tüm boyutlarda fark ≤ 2 px |
 | 3 | PR-6 | Çerçeveye sığan yerleşim: yatay 16:9 ve dikey telefon | P0-3, P1-14, P2-2, P2-9 | 640×360, 836×470, 1031×580, 360×640, 390×844 ve 844×390'da kaydırma yok; PR-2 testleri geçmeye devam ediyor |
 | 4 | PR-5 | Kaleci dengesi, güç-isabet dengesi, direk sekmesi | P0-2, P1-3, P2-4 | K-007 ölçütlerinin tamamı |
-| 5 | PR-9 | Sürümlü ve yedekli kayıt | P0-5 | Eski kayıtların hepsi kayıpsız açılıyor; bozuk kayıt yedekten dönüyor; tanınmayan alanlar korunuyor |
-| 6 | PR-10 | Dil altyapısı ve eksiksiz çeviri | P0-4, P2-8 | K-009 ölçütlerinin tamamı |
+| 5 | PR-9 | Sürümlü ve yedekli kayıt | P0-5 | Eski kayıtların hepsi kayıpsız açılıyor; tanınmayan alanlar korunuyor; bozuk kayıtta K-013 ölçütleri |
+| 6 | PR-10 | Dil altyapısı, eksiksiz Türkçe ve İngilizce | P0-4, P2-8 | K-009 ölçütlerinin tamamı |
 
 ## Aşama 3 — Akış, sağlamlık ve sunum
 
@@ -36,6 +36,7 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 | PR-11 | Şutör, vuruş, ağ ve top animasyonu | P1-13 | PR-5, PR-8 | Vuruştan sonuca kesintisiz akış; şutun sonucu animasyondan etkilenmiyor |
 | PR-12 | Özgün ses efektleri, tek ses düğmesi, spiker zamanlaması | P1-9, P1-12 | PR-10 | Bütün ses tek yerden kapanıyor; sonuç sesi topun varışından sonra |
 | PR-13 | Eski dosyaların temizliği ve `chatgpt-app` düzeltmesi | P2-1, P2-3 | PR-1 | K-008 ölçütlerinin tamamı |
+| PR-14 | İspanyolca, Almanca ve Fransızca; her dil ayrı tamamlanıp açılır | — | PR-10, P0 kapısı | K-009'daki "Diğer diller" ölçütleri |
 
 ## Aşama 4 — Büyüme ve Poki hazırlığı
 
@@ -54,7 +55,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü.
 - [ ] Safari ve Firefox'ta denendi.
 - [ ] Poki Inspector'da denendi.
-- [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu.
+- [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
 - [ ] Küçük resimler hazır.
 - [ ] Ürün sahibi ve ailesi başvuruyu onayladı.
 
