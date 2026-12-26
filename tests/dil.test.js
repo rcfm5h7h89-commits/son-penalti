@@ -15,8 +15,8 @@ const {en} = ac().w.gameText.dictionaries;
 const HARF = /\p{L}/u, TURKCE = /[çğışöüÇĞİŞÖÜ]/;
 // İngilizcede de Türkçe harfle yazılanlar: oyunun adı, ülke adı ve dil düğmesi
 const SERBEST = /Son Penaltı|Türkiye|Türkçeye geç/g;
-const secili = o => [o.w.gameText.language, o.w.document.documentElement.lang, o.el("languageName").textContent];
-const TR = ["tr", "tr", "EN"], EN = ["en", "en", "TR"];
+const secili = o => [o.w.gameText.language, o.w.document.documentElement.lang, o.el("languageToggle").getAttribute("aria-label")];
+const TR = ["tr", "tr", "Switch to English"], EN = ["en", "en", "Türkçeye geç"];
 
 for (const [cihaz, beklenen] of [["tr-TR", TR], ["tr", TR], ["TR-tr", TR], ["en-US", EN], ["es-ES", EN], ["de-DE", EN], ["fr-FR", EN], ["trv-TW", EN], ["xx", EN], ["", EN]]) {
   test(`Cihaz dili ${cihaz || "bilinmiyor"}: oyun ${beklenen[0]} açılır`, () => {
@@ -63,9 +63,8 @@ test("Depolama engelliyken dil oturum boyunca değişir", () => {
 test("Koddaki her Türkçe metnin çevirisi var, kullanılmayan çeviri yok", () => {
   const kod = fs.readFileSync(path.join(KOK, "game-missions-v33.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
-  // Oyuncuya olduğu gibi gösterilmeyenler: konsol iletileri, birleştirilen yön ekleri ve
-  // commentary() içinde başka cümleye dönüşen olay adları
-  const haric = [/^Frikik çizimi:$|^Spiker/, /^ (üst|alt)$/, /^<h2 /, /^Kaleciden (müthiş )?kurtarış!$|^Harika kurtarış!$|dışarı çıktı!$|^Gol! Robot gol attı!$|topu ıskaladı!$|^Harika bir (kafa|vole) golü!$/];
+  // Oyuncuya olduğu gibi gösterilmeyenler: konsol iletileri ve birleştirilen yön ekleri
+  const haric = [/^Frikik çizimi:$|^Spiker/, /^ (üst|alt)$/, /^<h2 /];
   const eksik = [...kod.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1] ?? m[2])
     .filter(m => TURKCE.test(m) && !Object.hasOwn(en, m) && !haric.some(h => h.test(m)));
   assert.deepEqual([...new Set(eksik)], []);
@@ -91,6 +90,12 @@ test("Bütün ürün adları, sonradan üretilenler dahil, İngilizceye çevrili
   assert.deepEqual([...o.w.gameText.missing], []);
 });
 
+// Ses motoru uzatılmış yazıyı ("GOOOL") bozuk okur; gol doğal yazımla söylenir (K-022)
+function dogalOkunus(spiker, gol) {
+  assert.ok(spiker.size > 30, `${spiker.size} farklı anons`);
+  assert.deepEqual([...spiker].filter(m => /(\p{L})\1\1/iu.test(m) || m.length > 70), []);
+  assert.ok([...spiker].filter(m => gol.test(m)).length >= 4);
+}
 const SESLER = [{name: "Yelda", lang: "tr-TR"}, {name: "Samantha", lang: "en-US"}, {name: "Daniel", lang: "en-GB"}];
 test("İngilizcede bütün ekranlar, sonuçlar, tuval yazıları ve spiker İngilizce", async t => {
   const o = ac({dil: "en-US", spiker: SESLER});
@@ -105,6 +110,8 @@ test("İngilizcede bütün ekranlar, sonuçlar, tuval yazıları ve spiker İngi
   assert.deepEqual(hepsi.filter(m => TURKCE.test(m.replace(SERBEST, "")) || (Object.hasOwn(en, m) && !ayni.has(m))), []);
   assert.deepEqual([...o.w.gameText.missing], []);
   assert.deepEqual(o.hatalar, []);
+  dogalOkunus(g.spiker, /\bgoal!/i);
+  assert.equal(o.ustuste(), 0);
 });
 
 test("Türkçede hiçbir İngilizce metin görünmez", async () => {
@@ -113,6 +120,8 @@ test("Türkçede hiçbir İngilizce metin görünmez", async () => {
   const ingilizce = new Set(Object.entries(en).filter(([k, v]) => k !== v && !Object.hasOwn(en, v)).map(([, v]) => v));
   assert.deepEqual([...g.sayfa, ...g.tuval, ...g.spiker].filter(m => ingilizce.has(m)), []);
   assert.deepEqual(o.hatalar, []);
+  dogalOkunus(g.spiker, /\bgol!/i);
+  assert.equal(o.ustuste(), 0);
 });
 
 // --- Oyun sırasında dil değiştirme ---
@@ -209,16 +218,19 @@ test("Sesler sonradan gelirse yalnız sonraki anonslar söylenir, kaçanlar biri
 test("Dil değişince süren anons kesilir, sonraki anons yeni dildedir", () => {
   const o = ac({dil: "tr-TR", spiker: SESLER});
   o.tikla("openMatch");
-  o.tikla("closeMatch");
+  o.ilerlet(200);
   const once = o.susturma();
-  o.tikla("languageToggle");
+  o.tikla("languageToggle"); // pencere açıkken oyuncu basamaz; kural her yerde aynıdır
   assert.equal(o.susturma(), once + 1);
+  o.ilerlet(3000);
   assert.equal(o.sesler.length, 1, "kesilen anons yeniden söylenmez");
+  o.tikla("closeMatch");
   o.tikla("openMatch");
   assert.deepEqual(o.sesler.map(s => s.dil), ["tr-TR", "en-GB"]);
   // Yeni dilde ses yoksa eski dilin sesi kullanılmaz
   const tek = ac({dil: "tr-TR", spiker: [SESLER[0]]});
   tek.tikla("languageToggle");
   tek.tikla("openMatch");
+  tek.ilerlet(2000);
   assert.equal(tek.sesler.length, 0);
 });

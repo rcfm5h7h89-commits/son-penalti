@@ -103,11 +103,15 @@ const en={
  "Maç spikeri hazır!":"Your match commentator is ready!","Turnuva spikeri hazır!":"Your cup commentator is ready!",
  "Kritik son şut! Herkes nefesini tuttu!":"The crucial last shot! Everyone is holding their breath!","Frikikte kritik son şut!":"The crucial last free kick!","Son korner! Kritik an!":"Last corner! A crucial moment!",
  "Maç başlıyor! Üç penaltılık heyecan dolu mücadele!":"The match begins! Three penalties of pure excitement!","Turnuvada {0} başlıyor!":"Next in the cup: {0}!",
- "Ve vuruyor! GOOOL! Muhteşem bir vuruş!":"And the shot! GOOOAL! What a magnificent strike!","GOOOL! İşte futbol bu!":"GOOOAL! That is what football is about!","Top ağlarda! GOOOL! Tribünler ayakta!":"It's in the net! GOOOAL! The crowd is on its feet!",
- "Robot vuruyor! Ve gol!":"The robot shoots! And scores!",
- "İnanılmaz bir kurtarış! Kaleci gole izin vermiyor!":"An unbelievable save! The keeper says no!","Müthiş refleks! Kaleci adeta duvar ördü!":"Brilliant reflexes! The keeper is a brick wall!",
- "Ah, ne büyük fırsat! Top dışarıda.":"Oh, what a chance! It's wide.","Top tribünlere selam vermeye gitti!":"That one has gone to say hello to the fans!",
- "Top direkten döndü!":"It comes back off the post!","Top barajdan döndü!":"It bounces off the wall!",
+ "Gol! Muhteşem bir vuruş!":"Goal! What a strike!","Ve gol! Top ağlarda!":"It's a goal! Into the back of the net!","Gol! Tribünler ayakta!":"Goal! The crowd is on its feet!","Gol! İşte futbol bu!":"Goal! That's what football is about!",
+ "Kurtardı! Müthiş refleks!":"Saved! Brilliant reflexes!","Kaleci gole izin vermiyor!":"The keeper says no!","İnanılmaz bir kurtarış!":"What an unbelievable save!",
+ "Top dışarıda! Büyük fırsat kaçtı!":"It's off target! A big chance gone!","Dışarı gitti! Bu kez olmadı!":"It's a miss! Not this time!",
+ "Direk! Gole ramak kaldı!":"Off the woodwork! So close to a goal!","Direkten döndü! İnanılır gibi değil!":"It hits the woodwork! Unbelievable!",
+ "Baraja çarptı!":"Straight into the wall!","Baraj geçit vermiyor!":"The wall holds firm!",
+ "Robot golü attı!":"The robot scores!","Gol! Bu kez robot attı!":"Goal! This time for the robot!",
+ "Kurtardın! Harika bir kurtarış!":"You saved it! What a stop!","Topu çıkardın! Müthiş refleks!":"You kept it out! Superb reflexes!",
+ "Robot dışarı attı!":"The robot misses!","Robot kaleyi bulamadı!":"The robot can't find the target!",
+ "Harika bir kafa golü!":"A wonderful headed goal!","Harika bir vole golü!":"A wonderful volleyed goal!","Oyuncu topu ıskaladı!":"The player misses the ball!",
  "Şampiyon! Kupayı kazandın!":"Champion! You have won the cup!","Harika! Bir üst tura çıktın!":"Wonderful! You are through to the next round!","Turnuvaya veda ediyoruz!":"We say goodbye to the cup!",
  "Beraberlik! Tur tekrar oynanacak!":"A draw! The round will be replayed!","Maçı kazandın!":"You have won the match!","Maç berabere bitti!":"The match ends in a draw!","Maçı robot kazandı!":"The robot has won the match!",
 
@@ -174,11 +178,10 @@ function translatePage(root) {
  pageTexts.slice(first).forEach(show);
 }
 
-// Düğme geçilecek dili gösterir ve o dilde seslendirilir.
+// Düğmede iki dil de yazar, seçili olan parlaktır (style.css, html[lang]). Etiketi geçilecek dilde seslendirilir.
 function showLanguage() {
  document.documentElement.lang=language;
  const next=language==="tr"?"en":"tr",button=document.getElementById("languageToggle");
- document.getElementById("languageName").textContent=next.toUpperCase();
  button.lang=next;
  button.setAttribute("aria-label",next==="en"?"Switch to English":"Türkçeye geç");
 }

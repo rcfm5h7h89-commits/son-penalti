@@ -30,7 +30,7 @@ function betikler(html) {
 // kodDegistir: oyun kodunu bellekte değiştirir. hazirla: oyun yüklenmeden önce pencereyle çalışır.
 // depoEngeli: "yontem" → getItem/setItem hata verir; "erisim" → localStorage'a dokunmak bile hata verir.
 // İkisi de oyun yüklenmeden önce uygulanır.
-function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
+function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, sesMotoru = {}, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   const hatalar = [];
   const konsol = new VirtualConsole();
@@ -113,14 +113,57 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
 
   // Sessiz spiker: ne zaman ne söylediği kaydedilir. spiker bir liste ise cihazdaki seslerdir;
   // liste test sırasında değişebilir (seslerDegisti tarayıcının voiceschanged olayını yollar).
+  // sesMotoru tarayıcının konuşma kuyruğunu taklit eder (speaking, pending, start, end, error, cancel):
+  // sure: bir anonsun süresi; basla: konuşma başlayana kadar geçen süre; sus: cancel() sonrası motorun boşalma süresi;
+  // yutma: cancel() ardından bu süre içinde gelen speak() sessizce kaybolur (Android); kayip: kaybolacak anonsların sırası.
+  const {sure = 1500, basla = 40, sus = 0, yutma = 0, kayip = []} = sesMotoru;
   const sesler = [], sesDinleyen = [];
-  let susturma = 0;
+  let susturma = 0, izin = 0, ustuste = 0;
   if (spiker) {
     w.localStorage.setItem("son-penalti-spiker", "on");
     w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-    w.speechSynthesis = {paused: false, getVoices: () => Array.isArray(spiker) ? spiker : [{name: "Türkçe", lang: "tr-TR"}, {name: "English", lang: "en-US"}],
-      addEventListener(ad, f) { if (ad === "voiceschanged") sesDinleyen.push(f); }, cancel() { susturma++; }, resume() {},
-      speak(s) { sesler.push({zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name}); }};
+    let calan = null, kuyruk = [], iptal = -Infinity, bosalma = -Infinity;
+    const siradaki = () => {
+      if (calan || !kuyruk.length) return;
+      const is = calan = kuyruk.shift();
+      w.setTimeout(() => {
+        if (calan !== is) return;
+        is.kayit.basladi = simdi;
+        is.s.onstart?.({});
+        w.setTimeout(() => {
+          if (calan !== is) return;
+          is.kayit.bitti = simdi;
+          calan = null;
+          is.s.onend?.({});
+          siradaki();
+        }, sure);
+      }, basla);
+    };
+    w.speechSynthesis = {
+      paused: false,
+      get speaking() { return !!calan || simdi < bosalma; },
+      get pending() { return kuyruk.length > 0; },
+      getVoices: () => Array.isArray(spiker) ? spiker : [{name: "Türkçe", lang: "tr-TR"}, {name: "English", lang: "en-US"}],
+      addEventListener(ad, f) { if (ad === "voiceschanged") sesDinleyen.push(f); },
+      resume() {},
+      cancel() {
+        susturma++;
+        iptal = simdi;
+        if (calan) bosalma = simdi + sus;
+        const kesilen = [calan, ...kuyruk].filter(Boolean);
+        calan = null; kuyruk = [];
+        for (const is of kesilen) { is.kayit.kesildi = simdi; is.s.onerror?.({error: "interrupted"}); }
+      },
+      speak(s) {
+        if (!s.text) { izin++; return; } // iPhone'da konuşma iznini açan sessiz çağrı
+        const kayit = {zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name, hiz: s.rate, ton: s.pitch};
+        if (this.speaking || this.pending) ustuste++;
+        sesler.push(kayit);
+        if (simdi - iptal < yutma || kayip.includes(sesler.length - 1)) { kayit.kayboldu = true; return; }
+        kuyruk.push({s, kayit});
+        siradaki();
+      }
+    };
   }
 
   if (depoEngeli) {
@@ -153,7 +196,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi,
-    susturma: () => susturma, seslerDegisti: () => sesDinleyen.forEach(f => f()),
+    susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, seslerDegisti: () => sesDinleyen.forEach(f => f()),
     tikla: id => el(id).click(),
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },
