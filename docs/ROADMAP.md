@@ -57,6 +57,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Safari ve Firefox'ta denendi.
 - [ ] Spiker gerçek cihazda iki dilde dinlendi, İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
 - [ ] Kayıt gerçek telefonda ve Poki çerçevesinde denendi (K-017): kapatıp açınca kalıcılık, aynı anda iki sekme, depolama engeli ve uyarısı.
+- [ ] Sonuç yazıları gerçek bir ekran okuyucuda dinlendi (K-019).
 - [ ] Poki Inspector'da denendi.
 - [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
 - [ ] Küçük resimler hazır.

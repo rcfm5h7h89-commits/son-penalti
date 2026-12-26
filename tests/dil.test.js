@@ -65,7 +65,7 @@ test("Koddaki her Türkçe metnin çevirisi var, kullanılmayan çeviri yok", ()
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   // Oyuncuya olduğu gibi gösterilmeyenler: konsol iletileri, birleştirilen yön ekleri ve
   // commentary() içinde başka cümleye dönüşen olay adları
-  const haric = [/^Frikik çizimi:$|^Spiker/, /^ (üst|alt)$/, /^<h2>/, /^Kaleciden (müthiş )?kurtarış!$|^Harika kurtarış!$|dışarı çıktı!$|^Gol! Robot gol attı!$|topu ıskaladı!$|^Harika bir (kafa|vole) golü!$/];
+  const haric = [/^Frikik çizimi:$|^Spiker/, /^ (üst|alt)$/, /^<h2 /, /^Kaleciden (müthiş )?kurtarış!$|^Harika kurtarış!$|dışarı çıktı!$|^Gol! Robot gol attı!$|topu ıskaladı!$|^Harika bir (kafa|vole) golü!$/];
   const eksik = [...kod.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'/g)].map(m => m[1] ?? m[2])
     .filter(m => TURKCE.test(m) && !Object.hasOwn(en, m) && !haric.some(h => h.test(m)));
   assert.deepEqual([...new Set(eksik)], []);
@@ -99,7 +99,7 @@ test("İngilizcede bütün ekranlar, sonuçlar, tuval yazıları ve spiker İngi
   t.diagnostic(`${hepsi.length} farklı metin`);
   // Gezinti gerçekten her yere uğradı mı
   assert.ok(hepsi.length > 500);
-  for (const beklenen of ["🏆 You are the champion! You earned 100 coins!", "You are out of the cup! You can enter again.", "WALL!", "🧤 Keeper saved it!", "Shot 3, missed",
+  for (const beklenen of ["🏆 You are the champion! You earned 100 coins!", "You are out of the cup! You can enter again.", "🧱 WALL!", "🧤 Keeper saved it!", "Shot 3, missed",
     "🔥 CRUCIAL LAST SHOT", "YOU MISSED IT!", "Tap to collect the reward", "New Stadium", "The match ends in a draw!"]) assert.ok(hepsi.includes(beklenen), beklenen);
   const ayni = new Set(Object.entries(en).filter(([k, v]) => k === v).map(([k]) => k));
   assert.deepEqual(hepsi.filter(m => TURKCE.test(m.replace(SERBEST, "")) || (Object.hasOwn(en, m) && !ayni.has(m))), []);

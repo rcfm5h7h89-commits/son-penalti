@@ -248,7 +248,7 @@ test("Maçta top direğe değip döner", () => {
     const enYakin = Math.min(...yol.map(uzaklik(nokta)));
     assert.ok(enYakin <= 5, `${nokta}: ${enYakin.toFixed(1)} px`);
     assert.ok(yol.at(-1).y > nokta[1] + 50 && yol.at(-1).x > L && yol.at(-1).x < R, `${nokta}: top sahaya dönmedi`);
-    assert.match(o.el("matchStatus").textContent, /dışarı/);
+    assert.equal(o.el("matchStatus").textContent, "Direkten döndü!");
   }
 });
 
