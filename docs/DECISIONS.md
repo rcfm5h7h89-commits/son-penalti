@@ -113,7 +113,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Kayan parçalar:** Yalnızca uzun listeler kendi içinde kayar: dükkân ürünleri, görevler ve maç günlüğü.
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
-- **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
+- **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlüğün üst sınırı K-021'dedir, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
 
 ## K-016 — Kaleci ve şut dengesi
@@ -195,16 +195,17 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-021 — Çizim maliyeti ve çözünürlük
 
-- **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
+- **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), sınır için [son karar](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8100840590), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
 - **Stadyum:** Yalnızca seçilen stadyum değişince veya daha yüksek çözünürlük gerekince çizilir. Gol, altın ve alışveriş onu yeniden çizmez.
 - **Pencere açıkken:** Arkadaki sahanın sürekli çizimi sıfırdır. Şutun hesabı ve ödülü sürer; pencere kapanınca ilk kare günceldir.
 - **Tek istisna:** Pencere açıkken ekran döner veya boyut değişirse arkadaki tuval bir kez yeniden çizilir. Boyutu değişen tuval silinir; çizilmezse arkada boş alan görünürdü.
 - **Pencere açılırken:** Maç ve frikik sahası açılış anında doğru çözünürlüğe geçer. Boyut gözlemcisi olmayan tarayıcıda da böyledir.
-- **Çözünürlük:** Tuval, ekranda kapladığı alana ve ekran yoğunluğuna uyar. En az 820×510, en çok iki katıdır (1640×1020). Onda birlik adımlarla değişir.
+- **Çözünürlük:** Tuval, ekranda kapladığı alana ve ekran yoğunluğuna uyar. En az 820×510, en çok 1,5 katıdır (1230×765). Onda birlik adımlarla değişir.
 - **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
 - **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
-- **Bedel:** 2× tuvalde dört kat piksel boyanır. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
-- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta üç sınırda da penaltı karesi p95 en çok 3 ms. WebKit'te 1× 8–10 ms, 1,5× 13–19 ms, 2× telefon dikte 13–16 ms, yatayda 23–28 ms; eski çözünürlük bile 8 ms bütçesinin sınırında. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
+- **Neden 1,5×:** Akıcılık, küçük netlik kaybından önceliklidir. Yatay telefonda WebKit'in penaltı karesi p95'i 2×'te 32 ms, 1,5×'te 19 ms çıktı. Dik telefonda görüntü iki sınırda da aynıdır.
+- **Bedel:** 1,5× tuvalde 2,25 kat piksel boyanır; yatayda ve büyük ekranda 2×'ten biraz daha az nettir. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
+- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta üç sınırda da penaltı karesi p95 en çok 3 ms. WebKit'te 1× 8–10 ms, 1,5× 13–21 ms, 2× telefon yatayda 23–32 ms. Eski çözünürlük bile 8 ms bütçesinin sınırında, 1,5× onu aşıyor. Ekran çevirince WebKit'te yarım saniyeye varan ara üç sınırda da var; ayrı izlenir. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
 - **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
-- **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa `maxDetail` 1,5'e, yetmezse 1'e iner.
+- **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). 1,5× yetmezse sınır 1×'e iner ve çizim hızlandırılır. 2×'e dönüş, bütçe gerçek cihazda doğrulanırsa ayrı bir karardır.
 - **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.

@@ -5,6 +5,7 @@
 
 const {ac} = require("./lib/oyun");
 const {TOHUM, NOKTALAR, DAGILIM, golOrani, zamanliGolOrani, macOranlari, frikikOrani, enIyiBirlesim, sinirlar, sutHesabi} = require("./lib/denge");
+const sinirla = require("./lib/sinir");
 
 const h = sutHesabi();
 const yuzde = o => "%" + (o * 100).toFixed(1).replace(".", ",");
@@ -57,7 +58,7 @@ console.log("\nTarama bir örneklemdir; bütün birleşimlerin kanıtı değildi
 
 console.log("### Çizim\n");
 console.log("| İş | Çağrı | Orta değer | %95 |\n|---|---:|---:|---:|");
-const o = ac();
+let o = ac();
 function olc(ad, is, tuval, n) {
   is(); // ilk çalıştırma tuvali hazırlar
   o.cizim.toplam = 0;
@@ -75,7 +76,9 @@ function olc(ad, is, tuval, n) {
 olc("Penaltı karesi", () => o.oyun.draw(), "field", 200);
 olc("Frikik karesi", () => o.oyun.drawFree(), "freeField", 200);
 olc("Stadyumu yeniden çizme + kare", () => { o.oyun.buildStadium(); o.oyun.draw(); }, "field", 40);
+// Oyundaki sınır 1,5× (K-021); 2× satırı yalnızca karşılaştırma içindir.
 for (const [ad, yogunluk] of [["1,5×", 1.5], ["2×", 2]]) {
+  o = ac({kodDegistir: (kod, dosya) => dosya.startsWith("game-") ? sinirla(yogunluk)(kod) : kod});
   for (const id of ["field", "freeField"]) o.boyutla(id, 820, 510, yogunluk);
   olc(`Penaltı karesi, ${ad} çözünürlük`, () => o.oyun.draw(), "field", 100);
   olc(`Frikik karesi, ${ad} çözünürlük`, () => o.oyun.drawFree(), "freeField", 100);

@@ -214,10 +214,11 @@ function fieldPoint(canvas,event) {
   return {x,y,inside:x>=0&&x<=W&&y>=0&&y<=H};
 }
 
-// Çözünürlük (K-021). Tuvalin pikseli ekrandaki boyutuna ve yoğunluğuna uyar: en az 820×510, en çok iki katı.
+// Çözünürlük (K-021). Tuvalin pikseli ekrandaki boyutuna ve yoğunluğuna uyar: en az 820×510,
+// en çok 1,5 katı (1230×765). Daha yüksek sınır ancak gerçek telefon ölçümünden sonra açılır.
 // Bütün çizimler 820×510 koordinatlarıyla sürer; ölçeği tuvalin dönüşümü taşır.
 // Onda birlik adımlarda iki kenar da tam sayı çıkar ve pencere her piksel oynadığında tuval yenilenmez.
-const maxDetail=2;
+const maxDetail=1.5;
 const fields=new Map(); // tuval → {ctx, redraw, detail}
 const detailOf=ctx=>fields.get(ctx.canvas)?.detail??1;
 function neededDetail(canvas) {

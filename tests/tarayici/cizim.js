@@ -7,13 +7,14 @@
 // toplam pikseli aynı kalır, bellek birikmez; pencere açıkken arkadaki saha çizilmez.
 
 const {oturum, ikiKare, ekranAdi, bitir} = require("./ortak");
+const sinirla = require("../lib/sinir");
 
 const MOTOR = process.argv[2] || "chromium";
 const DIK = {ad: "telefon dik", width: 390, height: 844, dpr: 3, dokunma: true}, YATAY = {ad: "telefon yatay", width: 844, height: 390, dpr: 3, dokunma: true};
 const BUYUK = {ad: "büyük ekran", width: 1920, height: 1080};
-// Aynı ekranda yalnızca çözünürlük sınırı (maxDetail) değiştirilerek bedeli karşılaştırılır. 1 = eski çözünürlük.
-const SINIR = /const maxDetail=2;/;
-const sinirla = sinir => sinir === 2 ? undefined : kod => { if (!SINIR.test(kod)) throw new Error("maxDetail bulunamadı"); return kod.replace(SINIR, `const maxDetail=${sinir};`); };
+// Aynı ekranda yalnızca çözünürlük sınırı (maxDetail) değiştirilerek bedeli karşılaştırılır. 1 = eski çözünürlük,
+// 1.5 = oyundaki sınır (K-021), 2 = yalnızca karşılaştırma. Öteki denetimler oyun kodunu değiştirmeden çalışır.
+const OYUNDAKI = 1.5;
 const MB = 1024 * 1024;
 const ms = s => s.toFixed(1).replace(".", ",") + " ms";
 const ozet = liste => { const s = [...liste].sort((a, b) => a - b); return `${ms(s[s.length >> 1])} | ${ms(s[Math.min(s.length - 1, Math.floor(s.length * 0.95))])} | ${ms(s.at(-1))}`; };
@@ -23,7 +24,7 @@ oturum(MOTOR, async ({ac}) => {
 
   for (const [e, sinir] of [DIK, YATAY, BUYUK].flatMap(e => [1, 1.5, 2].map(s => [e, s]))) {
     const {baglam, sayfa} = await ac(e, {hata, kodDegistir: sinirla(sinir)});
-    const yaz = (is, liste) => satirlar.push(`| ${ekranAdi(e)}, sınır ${sinir}× | ${is} | ${ozet(liste)} |`);
+    const yaz = (is, liste) => satirlar.push(`| ${ekranAdi(e)}, sınır ${sinir}×${sinir === OYUNDAKI ? " (oyundaki)" : ""} | ${is} | ${ozet(liste)} |`);
     // Her ölçüm bir piksel okuyarak bekleyen çizimi bitirir
     const olculen = await sayfa.evaluate(() => {
       const olc = (is, ctx, n) => Array.from({length: n + 3}, (_, i) => { const t = performance.now(); is(i); ctx.getImageData(0, 0, 1, 1); return performance.now() - t; }).slice(3);
@@ -53,7 +54,7 @@ oturum(MOTOR, async ({ac}) => {
   }
 
   // Yön değiştirme: iki yönün de stadyumu hazır değilken ve hazırken
-  for (const [ad, sinir] of [1, 1.5, 2].map(s => [`telefon @3x, sınır ${s}×`, s])) {
+  for (const [ad, sinir] of [1, 1.5, 2].map(s => [`telefon @3x, sınır ${s}×${s === OYUNDAKI ? " (oyundaki)" : ""}`, s])) {
     const {baglam, sayfa} = await ac(DIK, {hata, kodDegistir: sinirla(sinir)});
     const cevir = async (e, n) => {
       await sayfa.evaluate(() => {
@@ -87,6 +88,9 @@ oturum(MOTOR, async ({ac}) => {
       const asil = document.createElement;
       document.createElement = function (ad, ...a) { if (String(ad).toLowerCase() === "canvas") window.__tuval++; return asil.call(document, ad, ...a); };
     });
+    const oyundaki = await sayfa.evaluate(() => maxDetail);
+    if (oyundaki !== OYUNDAKI) hata(`oyundaki çözünürlük sınırı ${oyundaki}, beklenen ${OYUNDAKI}`);
+    const enBuyuk = () => sayfa.evaluate(() => [field, matchField, freeCanvas, background].map(x => [x.width, x.height]).filter(([en, boy]) => en > 1230 || boy > 765));
     const piksel = () => sayfa.evaluate(() => [field, matchField, freeCanvas, cornerCanvas, background].reduce((t, x) => t + x.width * x.height, 0));
     const tur = async n => { for (let i = 0; i < n; i++) for (const e of [YATAY, {width: 1300, height: 900}, {width: 700, height: 500}, DIK]) { await sayfa.setViewportSize({width: e.width, height: e.height}); await ikiKare(sayfa); } };
     await tur(3); // önbellekler dolsun
@@ -94,6 +98,10 @@ oturum(MOTOR, async ({ac}) => {
     await tur(25);
     const sonra = {yigin: await yigin(), piksel: await piksel()};
     const yeniTuval = await sayfa.evaluate(() => window.__tuval);
+    await sayfa.setViewportSize({width: 1920, height: 1080});
+    await ikiKare(sayfa);
+    const asan = await enBuyuk();
+    if (asan.length) hata(`1230×765'i aşan tuval: ${JSON.stringify(asan)}`);
     if (yeniTuval) hata(`tekrarlı boyut değişimi ${yeniTuval} yeni tuval açtı`);
     if (sonra.piksel !== once.piksel) hata(`100 boyut değişiminden sonra tuval pikseli ${once.piksel} → ${sonra.piksel}`);
     if (cdp && sonra.yigin - once.yigin > MB) hata(`100 boyut değişiminde JS belleği ${((sonra.yigin - once.yigin) / MB).toFixed(2)} MB arttı`);

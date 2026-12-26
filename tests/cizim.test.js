@@ -67,9 +67,9 @@ test("Top havadayken açılan pencere şutu durdurmaz", () => {
 
 // --- P1-14 ---
 const boyut = (o, id) => [o.el(id).width, o.el(id).height];
-test("Tuval ekrandaki boyuta ve yoğunluğa uyar, 1× ile 2× arasında kalır", () => {
+test("Tuval ekrandaki boyuta ve yoğunluğa uyar, 1× ile 1,5× arasında kalır", () => {
   // [genişlik, yükseklik (CSS px), yoğunluk, beklenen kat]
-  for (const [g, y, d, kat] of [[820, 510, 1, 1], [300, 187, 1, 1], [390, 243, 3, 1.5], [820, 510, 1.25, 1.3], [820, 510, 2, 2], [1300, 809, 1, 1.6], [1640, 1020, 3, 2], [560, 390, 2, 1.4], [2000, 510, 1, 1]]) {
+  for (const [g, y, d, kat] of [[820, 510, 1, 1], [300, 187, 1, 1], [390, 243, 3, 1.5], [820, 510, 1.25, 1.3], [820, 510, 1.5, 1.5], [820, 510, 2, 1.5], [1300, 809, 1, 1.5], [1640, 1020, 3, 1.5], [560, 390, 2, 1.4], [2000, 510, 1, 1]]) {
     const o = ac();
     o.boyutla("field", g, y, d);
     assert.deepEqual(boyut(o, "field"), [Math.round(820 * kat), Math.round(510 * kat)], `${g}×${y} @${d}`);
@@ -78,11 +78,21 @@ test("Tuval ekrandaki boyuta ve yoğunluğa uyar, 1× ile 2× arasında kalır",
   }
 });
 
+test("Hiçbir saha 1230×765'i aşmaz: üç saha ve stadyum, çok büyük ve yoğun ekranda", () => {
+  const o = ac();
+  for (const id of ["field", "matchField", "freeField"]) {
+    o.boyutla(id, 3840, 2400, 4);
+    assert.deepEqual(boyut(o, id), [1230, 765], id);
+  }
+  assert.deepEqual([o.oyun.background.width, o.oyun.background.height], [1230, 765]);
+  assert.deepEqual(o.hatalar, []);
+});
+
 test("Çözünürlük değişince oyun durumu, nişan eşlemesi ve çizim koordinatları değişmez", () => {
   const oyna = yogunluk => {
     const o = ac(), dokun = (id, x, y) => o.dokun(id, x * 0.5 + 10, y * 0.5);
     for (const id of ["field", "matchField", "freeField"]) { o.boyutla(id, 430, 255, 1); if (yogunluk > 1) o.boyutla(id, 430, 255, yogunluk); }
-    if (yogunluk > 1) assert.equal(o.el("freeField").width, 1640);
+    if (yogunluk > 1) assert.equal(o.el("freeField").width, 1230);
     o.cizim.konumlar.length = o.cizim.yaylar.length = 0;
     const iz = [];
     dokun("field", 560, 180);
@@ -131,7 +141,7 @@ test("Aynı ayrıntıda tuval ve stadyum yenilenmez; küçülünce stadyum yenid
   assert.ok(kucuk > 0 && kucuk < 1000);
   o.tikla("openMatch");
   assert.ok(olc(o, () => o.boyutla("matchField", 820, 510)) < 1000, "maçta hazır stadyum kullanılmalı");
-  assert.equal(o.el("matchField").width, 1640);
+  assert.equal(o.el("matchField").width, 1230);
 });
 
 test("Ekran yoğunluğu değişince pencere olayı yeter; gözlemci yoksa oyun yine çalışır", () => {
@@ -139,7 +149,7 @@ test("Ekran yoğunluğu değişince pencere olayı yeter; gözlemci yoksa oyun y
   o.kutu("field", {genislik: 820, yukseklik: 510});
   Object.defineProperty(o.w, "devicePixelRatio", {value: 2, configurable: true});
   o.w.dispatchEvent(new o.w.Event("resize"));
-  assert.equal(o.el("field").width, 1640);
+  assert.equal(o.el("field").width, 1230);
   const eski = ac({hazirla: w => { delete w.ResizeObserver; }});
   eski.tikla("kick");
   eski.bekle("şut", () => eski.oyun.state !== "flying");
@@ -173,12 +183,12 @@ test("Boyut gözlemcisi olmasa da maç ve frikik doğru çözünürlükte açıl
     olculu(o, id, 2);
     assert.equal(o.el(id).width, 820);
     o.tikla(ac_);
-    assert.equal(o.el(id).width, 1640, `${id} açılışta`);
+    assert.equal(o.el(id).width, 1230, `${id} açılışta`);
     assert.equal(o.raster(id).data[3], 255, "açılış karesi çizilmiş olmalı");
     // Açıkken başka yoğunluktaki ekrana taşınır
-    olculu(o, id, 1.5);
+    olculu(o, id, 1.2);
     o.w.dispatchEvent(new o.w.Event("resize"));
-    assert.equal(o.el(id).width, 1230);
+    assert.equal(o.el(id).width, 984);
     assert.equal(o.raster(id).data[3], 255);
     kapat();
     // Kapalıyken değişen yoğunluk sonraki açılışta uygulanır
