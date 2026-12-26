@@ -98,7 +98,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-014 — Dokunma eşlemesi ve boş alan
 
-- **Durum:** Öneri (yol haritası PR-2)
+- **Durum:** Kabul ([PR #7 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/7#issuecomment-8091767422), yol haritası PR-2)
 - **Karar:** Ana saha ve maç sahası, ekrandaki noktayı sahaya çevirmek için tek işlev kullanır (`fieldPoint`). Hesap, tuvalin kenarlık ve dolgu içindeki gerçek görüntü alanına dayanır; tuvalin piksel çözünürlüğü ve ekran yoğunluğu hesaba girmez.
 - **Boş alan:** Görüntünün dışındaki şeride basmak hiçbir şey yapmaz; nişan değişmez ve şut başlamaz. Sahada başlayan bir sürükleme dışarı taşarsa sürer ve nişan kendi sınırında kalır.
 - **Gerekçe:** Eskiden boş şeride basmak nişanı kenara taşıyordu. Sahada başlayan hareketi kesmek ise kaydırarak atılan şutları bozar.
