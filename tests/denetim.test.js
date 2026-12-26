@@ -122,18 +122,6 @@ test("Tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
   assert.equal(k.gelecekAlan, 7);
 });
 
-bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", {
-  kur: () => {
-    const o = ac();
-    assert.equal(o.el("openCorner").hidden, true);
-    o.tikla("openMissions");
-    const gorevler = [...o.w.document.querySelectorAll("#missionRows strong")].map(x => x.textContent);
-    assert.equal(gorevler.length, 15);
-    return gorevler.filter(x => /korner/i.test(x));
-  },
-  hedef: korner => ({dogru: korner.length === 0, gorulen: "erişilemeyen görev: " + korner.length}),
-  beklenen: /^erişilemeyen görev: 3$/
-});
 
 // P0-1, yol haritası PR-2'de düzeldi.
 test("Ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {

@@ -171,7 +171,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-019 — Pencere, klavye ve sonuç yazısı
 
-- **Durum:** İlkeler kabul ([PR #16 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/16#issuecomment-8099205344), yol haritası PR-3). Görevler penceresinin son hâli incelemede.
+- **Durum:** Kabul ([kesin onay](https://github.com/rcfm5h7h89-commits/son-penalti/pull/16#issuecomment-8099946171), PR #16 ile ana sürümde).
 - **Yayın kapısı:** Frikik sonucunun okunuşu gerçek ekran okuyucuda denenir (`ROADMAP.md`).
 - **Klavye:** Herhangi bir pencere açıkken ok tuşları ve boşluk arkadaki oyuna ulaşmaz. Kural pencere adlarına bağlı değildir; yeni bir pencere eklenince de geçerlidir.
 - **Görevler:** Pencere ilk görevden açılır. Başlık ve "Kapat" düğmesi hep ekrandadır, yalnızca liste kayar. Odak listede başlar; ödül alınınca liste yenilenir, odak yine listede kalır.
@@ -179,3 +179,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Frikik sonucu:** Yalnızca sahanın üstündeki kutuda yazar. Bu kutu ekrana göre boyutlanır ve ekran okuyucuya da ulaşır; tuvaldeki ikinci yazı kalktı.
 - **Frikik gücü:** Her şut kendi gücünü taşır. Kaydırıcı top havadayken de açık kalır, ama yalnızca sonraki şutu etkiler.
 - **Değişmeyenler:** Gol olasılıkları, zar sırası, ödüller ve kayıt.
+
+## K-020 — Korner görevlerinin dönüşümü
+
+- **Durum:** Kabul ([PR #18 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/18#issuecomment-8099216027), yol haritası PR-4). Ölçütler K-004'tedir.
+- **Karşılık:** Korner görevi, ödülü aynı kalan bir "maç kazan" görevine döner. Hedef, ödülün yedide biridir (aşağı yuvarlanır, en az 1). İlk üç görev böylece 2, 5 ve 8 galibiyet olur; ödüller 15, 35 ve 60 altın kalır ve var olan 3 ve 10 galibiyetlik görevlerle çakışmaz.
+- **Neden frikik değil:** Aynı sayıda frikik golü isteyen görevler zaten var. Oyuncu aynı işi iki kez görür ve iki ödül alırdı.
+- **Yarım kalan ilerleme:** Atılmış korner golleri hedefi aynı oranda azaltır; kalan hedef yukarı yuvarlanır.
+- **Bitmiş ama alınmamış görev (K-004'ün tek istisnası):** Yalnızca ödülü alınabilsin diye korner adıyla görünür. Ödül alınınca yerine oynanabilir bir görev gelir.
+- **Kimlikler değişmez:** İlk görevler `corner-10`, `corner-30`, `corner-50` kimliğiyle kalır. Eskiden alınmış ödül yeniden alınamaz; eski sürüme dönülürse orada da alınmış görünür.
+- **Kayıt:** Ayrı bir geçiş adımı yoktur. Dönüşüm okurken hesaplanır, ilk yazmada kalıcı olur. Korner sayacı silinmez.
+- **İlk görevler geçmişi sayar:** Diğer ilk görevler gibi bu üçü de eski galibiyetleri sayar. Çok galibiyeti olan oyuncuda hemen bitmiş görünebilir ve bir defalığına en çok 110 altın verir; aynı kimlikle yeniden alınamaz (`tests/gorev.test.js`). Kayıtta duran, sonradan gelmiş korner görevleri ise dönüştükleri andan sonra sayar.
+- **Korner menüye dönerse:** `playableMission` ve görev sırasındaki kural kaldırılır; bu ayrı bir karardır.
+- **İnsan denemesi:** 2, 5 ve 8 galibiyetin ne kadar sürdüğü gerçek oyuncularla değerlendirilir (`ROADMAP.md`).
