@@ -171,9 +171,10 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-019 — Pencere, klavye ve sonuç yazısı
 
-- **Durum:** Öneri (yol haritası PR-3)
+- **Durum:** İlkeler kabul ([PR #16 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/16#issuecomment-8099205344), yol haritası PR-3). Görevler penceresinin son hâli incelemede.
+- **Yayın kapısı:** Frikik sonucunun okunuşu gerçek ekran okuyucuda denenir (`ROADMAP.md`).
 - **Klavye:** Herhangi bir pencere açıkken ok tuşları ve boşluk arkadaki oyuna ulaşmaz. Kural pencere adlarına bağlı değildir; yeni bir pencere eklenince de geçerlidir.
-- **Görevler:** Pencere ilk görevden açılır ve odak başlıkta durur. Ödül alınınca liste yenilenir, odak yine pencerede kalır.
+- **Görevler:** Pencere ilk görevden açılır. Başlık ve "Kapat" düğmesi hep ekrandadır, yalnızca liste kayar. Odak listede başlar; ödül alınınca liste yenilenir, odak yine listede kalır.
 - **Sonuç yazısı:** Yazı, skor ve spiker topun gittiği yerle aynıdır. Robotun dışarı giden şutunda kurtarış yazmaz. Maçta direkten dönen şut, ana oyundaki gibi "Direkten döndü!" olur.
 - **Frikik sonucu:** Yalnızca sahanın üstündeki kutuda yazar. Bu kutu ekrana göre boyutlanır ve ekran okuyucuya da ulaşır; tuvaldeki ikinci yazı kalktı.
 - **Frikik gücü:** Her şut kendi gücünü taşır. Kaydırıcı top havadayken de açık kalır, ama yalnızca sonraki şutu etkiler.

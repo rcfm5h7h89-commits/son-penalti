@@ -1908,13 +1908,13 @@ window.addEventListener("blur",()=>{cornerHeld=null;});
 
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
 const missionDialog=document.createElement('dialog');
-missionDialog.style.cssText='background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px;padding:20px;width:min(420px,85vw);max-height:80vh;overflow:auto';
-missionDialog.innerHTML='<h2 id="missionTitle" tabindex="-1">🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows"></div><button id="closeMissions" style="margin-top:16px;width:100%">Kapat</button>';
+missionDialog.className='missions';
+missionDialog.innerHTML='<h2 id="missionTitle">🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows" role="region" aria-labelledby="missionTitle" tabindex="0"></div><button id="closeMissions">Kapat</button>';
 missionDialog.setAttribute('aria-labelledby','missionTitle');
 document.body.append(missionDialog);translatePage(missionDialog);
 function renderMissions(){
  const rows=get('missionRows');if(!rows)return;
- const focused=rows.contains(document.activeElement);
+ const focused=rows!==document.activeElement&&rows.contains(document.activeElement);
  rows.replaceChildren();
  for(const [slot,entry] of missionList.entries()){
   const main=entry.length===2,originalKey=main?'main':entry[0],originalTarget=main?entry[0]:entry[1],originalReward=main?entry[1]:entry[2],originalId=main?originalTarget:originalKey+'-'+originalTarget;
@@ -1938,9 +1938,9 @@ function renderMissions(){
  }
  if(focused)focusMissions(); // basılan düğme yenilendi; klavye pencerede kalsın
 }
-// Odak başlıkta durur. Tarayıcı onu "Kapat" düğmesine verirse pencere en altından açılır (P1-6).
-function focusMissions(){get('missionTitle').focus({preventScroll:true});}
-get('openMissions').onclick=()=>{renderMissions();missionDialog.showModal();focusMissions();missionDialog.scrollTop=0;};
+// Yalnızca liste kayar; başlık ve "Kapat" hep ekrandadır. Odak listede durur, ok tuşları onu kaydırır (P1-6).
+function focusMissions(){get('missionRows').focus({preventScroll:true});}
+get('openMissions').onclick=()=>{renderMissions();missionDialog.showModal();focusMissions();get('missionRows').scrollTop=0;};
 get('closeMissions').onclick=()=>missionDialog.close();
 
 function showBoxReward(items){

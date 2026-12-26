@@ -204,18 +204,44 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#boxReward button");
     await bas(sayfa, "#boxReward button");
     await bas(sayfa, "#openMissions");
-    // Pencere ilk görevden açılır (P1-6); ok tuşu listeyi kaydırır, arkadaki nişanı değiştirmez (P1-5)
-    await ikiKare(sayfa);
-    const gorev = await sayfa.evaluate(() => {
-      const d = document.querySelector("dialog[open]"), ilk = d.querySelector("#missionRows strong").getBoundingClientRect();
-      return {kayma: d.scrollTop, tasma: d.scrollHeight - d.clientHeight, ilkGorunur: ilk.top >= d.getBoundingClientRect().top && ilk.bottom <= d.querySelector("#closeMissions").getBoundingClientRect().top, nisan: JSON.stringify(aim)};
+    // Pencere ilk görevden açılır, yalnızca liste kayar; başlık ve "Kapat" her durumda ekranda ve basılabilir (P1-6).
+    // Ok tuşu listeyi kaydırır, arkadaki nişanı değiştirmez (P1-5).
+    const nerede = `${e.ad} ${e.width}×${e.height}${ek}, görevler`;
+    const oku = () => sayfa.evaluate(() => {
+      const liste = get("missionRows"), l = liste.getBoundingClientRect(), G = innerWidth, Y = innerHeight;
+      const ekranda = r => r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= G && r.bottom <= Y;
+      const basilir = el => { const r = el.getBoundingClientRect(); return ekranda(r) && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el; };
+      const gorunen = el => { const r = el.getBoundingClientRect(); return ekranda(r) && r.top >= l.top - 1 && r.bottom <= l.bottom + 1; };
+      const adlar = [...liste.querySelectorAll("strong")];
+      return {kayma: liste.scrollTop, son: liste.scrollHeight - liste.clientHeight, yukseklik: l.height, pencere: liste.closest("dialog").scrollTop,
+        kapat: basilir(get("closeMissions")), baslik: ekranda(get("missionTitle").getBoundingClientRect()), ayri: l.bottom <= get("closeMissions").getBoundingClientRect().top + 1,
+        ilk: gorunen(adlar[0]), sonuncu: gorunen(adlar.at(-1)), odak: document.activeElement.id, nisan: JSON.stringify(aim)};
     });
-    if (gorev.kayma !== 0 || !gorev.ilkGorunur) hata(`${e.ad} ${e.width}×${e.height}: görevler ilk görevden açılmadı (kayma ${gorev.kayma})`);
-    await kontrol(sayfa, e, "görevler" + ek, {kap: "dialog[open]", kayan: ["dialog[open]"], gerekli: ["#closeMissions"]});
+    const sina = async yer => {
+      await ikiKare(sayfa);
+      const g = await oku();
+      if (!g.kapat || !g.baslik || !g.ayri || g.pencere) hata(`${nerede}, ${yer}: başlık veya kapatma düğmesi ekranda değil (${JSON.stringify(g)})`);
+      if (g.odak !== "missionRows") hata(`${nerede}, ${yer}: odak ${g.odak || "yok"}`);
+      return g;
+    };
+    const acilis = await sina("açılışta");
+    if (acilis.kayma !== 0 || !acilis.ilk) hata(`${nerede}: ilk görevden açılmadı (${JSON.stringify(acilis)})`);
+    if (acilis.yukseklik < 100) hata(`${nerede}: liste çok dar (${Math.round(acilis.yukseklik)} px)`);
+    await kontrol(sayfa, e, "görevler" + ek, {kap: "dialog[open]", kayan: ["#missionRows"], gerekli: ["#closeMissions"]});
     await sayfa.keyboard.press("ArrowDown");
-    if (gorev.tasma > 0) await sayfa.waitForFunction(() => document.querySelector("dialog[open]").scrollTop > 0, null, {timeout: 3000})
-      .catch(() => hata(`${e.ad} ${e.width}×${e.height}: ok tuşu görevleri kaydırmadı`));
-    if (await sayfa.evaluate(() => JSON.stringify(aim)) !== gorev.nisan) hata(`${e.ad} ${e.width}×${e.height}: görevler açıkken nişan değişti`);
+    await sayfa.waitForFunction(() => get("missionRows").scrollTop > 0, null, {timeout: 3000}).catch(() => hata(`${nerede}: ok tuşu listeyi kaydırmadı`));
+    if ((await sina("ok tuşundan sonra")).nisan !== acilis.nisan) hata(`${nerede}: nişan değişti`);
+    await sayfa.evaluate(() => { const l = get("missionRows"); l.scrollTop = (l.scrollHeight - l.clientHeight) / 2; });
+    await sina("liste ortasında");
+    await sayfa.evaluate(() => { const l = get("missionRows"); l.scrollTop = l.scrollHeight; });
+    const son = await sina("liste sonunda");
+    if (son.kayma < son.son - 1 || !son.sonuncu) hata(`${nerede}: son göreve ulaşılmadı (${JSON.stringify(son)})`);
+    // Ödül alınınca liste yenilenir; odak listede, düğme ekranda kalır
+    await sayfa.evaluate(() => { updateProfile(p => ({...p, missionGoals: 200})); });
+    await bekle(sayfa, () => [...document.querySelectorAll("#missionRows button")].some(b => !b.disabled));
+    await sayfa.evaluate(() => { const b = [...document.querySelectorAll("#missionRows button")].find(b => !b.disabled); b.focus(); b.click(); });
+    await bekle(sayfa, () => profile.missionClaimed.length > 0);
+    await sina("ödülden sonra");
     await bas(sayfa, "#closeMissions");
     await baglam.close();
   }

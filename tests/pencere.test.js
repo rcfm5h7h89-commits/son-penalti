@@ -49,17 +49,17 @@ for (const [ad, acan, kapatan] of PENCERELER) {
 }
 
 // --- P1-6 ---
-test("Görevler başlığa odaklanarak açılır; ödül alınca odak pencerede kalır", () => {
+test("Görevler listeye odaklanarak açılır; ödül alınca odak pencerede kalır", () => {
   const o = ac({kayit: {gold: 0, missionGoals: 60}}), odak = () => o.w.document.activeElement?.id;
   o.tikla("openMissions");
-  assert.equal(odak(), "missionTitle");
+  assert.equal(odak(), "missionRows");
   const pencere = o.w.document.querySelector("dialog[open]");
   assert.equal(pencere.getAttribute("aria-labelledby"), "missionTitle");
   const dugme = [...pencere.querySelectorAll("#missionRows button")].find(d => !d.disabled);
   dugme.focus();
   dugme.click();
   assert.ok(o.oyun.profile.gold > 0);
-  assert.equal(odak(), "missionTitle");
+  assert.equal(odak(), "missionRows");
   // Ödül dışında bir yenileme odağı "Kapat" düğmesinden çekmez
   o.el("closeMissions").focus();
   o.oyun.updateProfile(p => ({...p, gold: p.gold + 1}));
