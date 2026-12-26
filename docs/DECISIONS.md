@@ -106,11 +106,12 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-015 — Tek ekrana sığan yerleşim
 
-- **Durum:** Öneri (yol haritası PR-6)
+- **Durum:** Kabul ([PR #9 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/9#issuecomment-8093330253), yol haritası PR-6)
 - **Karar:** Oyun görünür alanın tamamını kullanır ve sayfa kaymaz. En-boy oranı 11/10 veya üstündeyse saha solda, denetimler sağda; altındaysa saha üstte, denetimler altta durur. Ana oyun, maç, turnuva ve frikik aynı düzeni kullanır.
 - **Yer azalınca:** Önce açıklama yazıları gizlenir, sonra saha küçülür. Denetimler ve sonuç satırı ekranda kalır.
 - **Kurallar tek yerde:** Boyutla ilgili bütün CSS, `style.css` sonundaki "Yerleşim" bölümündedir. `!important` ile önceki kuralı ezmek yerine o bölüm değiştirilir.
 - **Kayan parçalar:** Yalnızca uzun listeler kendi içinde kayar: dükkân ürünleri, görevler ve maç günlüğü.
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
-- **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimleri gizlemek yerine kaydırma tercih edildi.
-- **Ayrılan iş:** Tuval çözünürlüğü (P1-14) bu PR'a alınmadı. Stadyum her golde baştan çiziliyor (P1-10), bu yüzden çözünürlük PR-8'deki önbellekle birlikte büyütülmeli.
+- **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
+- **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
+- **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
