@@ -60,21 +60,6 @@ for (const [ad, is, sinir] of [["Penaltı", "draw", 400], ["Frikik", "drawFree",
   });
 }
 
-bilinenHata("P0-5", "bozuk kaydın ham hâli sonraki kayıtta silinmez", {
-  kur: () => {
-    const bozuk = '{"gold":420,"owned":["classic","blue"';
-    const o = ac({kayit: bozuk});
-    assert.equal(o.oyun.profile.gold, 0);
-    o.oyun.updateProfile(p => ({...p, gold: 5}));
-    const depo = o.w.localStorage;
-    const degerler = Array.from({length: depo.length}, (_, i) => depo.getItem(depo.key(i)));
-    assert.ok(degerler.some(d => d.includes('"gold":5')), "yeni kayıt yazılmadı");
-    return degerler.some(d => d.includes(bozuk) || d.includes(JSON.stringify(bozuk)));
-  },
-  hedef: duruyor => ({dogru: duruyor, gorulen: duruyor ? "ham veri duruyor" : "ham veri silindi"}),
-  beklenen: /^ham veri silindi$/
-});
-
 bilinenHata("P1-7", "turnuva penceresi kapanınca ilerleme silinmez", {
   kur: () => {
     const o = ac();

@@ -551,31 +551,167 @@ const matchDialog=get("matchDialog");
 const shopNote=get("shopNote");
 const shopItems=get("shopItems");
 const starterShirt=get("starterShirt");
-const initialProfile={gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
+
+const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
+
+// Kayıt (K-017). Ana anahtar değişmedi, bu yüzden eski sürümler de aynı kaydı okuyabilir.
+// Her başarılı yazma bir öncekilerden büyük bir sıra numarası alır: ana kayıtta "saveRevision",
+// yedekte ise profili saran zarfın "revision" alanı. İki kopyadan numarası büyük olan yenidir.
+// Okunamayan veya alanı bozuk bir kaydın üstüne, ham hâli "-bozuk-" anahtarlarından birine kopyalanmadan yazılmaz (K-013).
+const saveVersion=1;
+const backupKey=profileKey+"-yedek";
+const damagedKeys=[1,2,3,4,5].map(i=>profileKey+"-bozuk-"+i);
+const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const isCount=v=>Number.isSafeInteger(v)&&v>=0;
+const isIdList=v=>Array.isArray(v)&&v.every(id=>typeof id==="string");
+// Bu sürümün kullandığı sayaçlar ve görev yuvaları denetlenir; tanımadıklarına karışılmaz.
+const isStat=([k,v])=>!["free","corner","match","cup"].includes(k)||isCount(v);
+const isSlot=([k,v])=>!(k in missionList)||isObject(v)&&typeof v.key==="string"&&["g","target","reward","base"].every(f=>isCount(v[f]));
+const saveFields={
+  gold:isCount,legacyGold:isCount,owned:isIdList,ownedShirts:isIdList,ownedStadiums:isIdList,
+  missionGoals:isCount,missionClaimed:Array.isArray,
+  missionStats:v=>isObject(v)&&Object.entries(v).every(isStat),
+  missionSlots:v=>isObject(v)&&Object.entries(v).every(isSlot)
+};
+// Bozuk bir alanın sağlam kalan öğeleri; hiçbiri yoksa undefined, yani başlangıç değeri.
+function soundPart(field,value) {
+  if(Array.isArray(value)&&saveFields[field]===isIdList) return value.filter(id=>typeof id==="string");
+  if(isObject(value)) return Object.fromEntries(Object.entries(value).filter(field==="missionStats"?isStat:isSlot));
+}
+
+// Numarası olmayan ana kaydı (eski sürümün yazdığı) tanımak için.
+function fingerprint(text) {
+  let h=2166136261;
+  for(let i=0;i<text.length;i++) h=Math.imul(h^text.charCodeAt(i),16777619);
+  return text.length+"-"+(h>>>0).toString(36);
+}
+
+// null: anahtar hiç yok. data null: okunamıyor (boş metin ve "null" da bozuktur).
+// bad: türü yanlış alanlar; eksik alan hata sayılmaz, eski kayıtlarda olmayabilir.
+function readSave(key) {
+  const raw=localStorage.getItem(key);
+  if(raw===null) return null;
+  let parsed=null;
+  try {parsed=JSON.parse(raw);} catch {}
+  let data=null,revision,replaces;
+  if(key===backupKey) {if(isObject(parsed?.profile)) ({profile:data,revision,replaces}=parsed);}
+  else if(isObject(parsed)) ({saveRevision:revision,...data}=parsed);
+  const bad=data?Object.keys(saveFields).filter(f=>data[f]!==undefined&&!saveFields[f](data[f])):[];
+  return {raw,data,revision:isCount(revision)?revision:undefined,replaces,bad,ok:!!data&&bad.length===0};
+}
+
+// Yazdığını geri okuyarak doğrular.
+function store(key,raw) {
+  try {
+    if(localStorage.getItem(key)!==raw) localStorage.setItem(key,raw);
+    return localStorage.getItem(key)===raw;
+  } catch {return false;}
+}
+
+// Ham veriyi ilk boş yere koyar; aynısı zaten duruyorsa dokunmaz. Beş yer de doluysa en sonuncusu değişir.
+function keepDamaged(raw) {
+  try {return store(damagedKeys.find(k=>[null,raw].includes(localStorage.getItem(k)))??damagedKeys.at(-1),raw);} catch {return false;}
+}
+const replaceable=save=>!save||save.ok||keepDamaged(save.raw);
+
+// Yedek, duran ana kayıttan daha mı yeni? Ana kayıtta numara yoksa onu bu sürüm yazmamıştır; o zaman
+// yedek yalnızca tam bu ana kaydın yerine yazılmışsa yenidir. Aksi hâlde ana kaydı sonradan eski bir sürüm yazmıştır.
+function backupIsNewer(main,copy) {
+  if(main.revision===undefined) return copy.replaces===fingerprint(main.raw);
+  return (copy.revision??0)>main.revision;
+}
+
+// En yeni sağlam içerik:
+// 1. Ana kayıt okunamıyorsa, yoksa veya yedek daha yeniyse yedek.
+// 2. Sağlam ana kayıt. Onu eski bir sürüm yazmışsa, o sürümün attığı ürün ve alanlar yedekten geri gelir.
+// 3. Ana kaydın bazı alanları bozuksa o alanlar yedekten, yedek yoksa kendi sağlam öğelerinden.
+function loadSave() {
+  const main=readSave(profileKey),copy=readSave(backupKey),backup=copy?.ok?copy.data:null;
+  if(main&&!main.ok) keepDamaged(main.raw);
+  if(!main?.data||backup&&backupIsNewer(main,copy)) return backup;
+  const data={...main.data};
+  if(main.ok&&main.revision===undefined&&backup&&copy.revision!==undefined) {
+    const lists=["owned","ownedShirts","ownedStadiums"].map(f=>[f,[...new Set([...(data[f]??[]),...(backup[f]??[])])]]);
+    return {...backup,...data,...Object.fromEntries(lists)};
+  }
+  for(const f of main.bad) data[f]=backup?.[f]??soundPart(f,data[f]);
+  return data;
+}
+
+// İki yerden en az birine yazıldıysa true.
+function writeSave(data) {
+  let saved=false;
+  try {
+    const main=readSave(profileKey),copy=readSave(backupKey);
+    const revision=Math.max(main?.revision??0,copy?.revision??0)+1;
+    saved=replaceable(main)&&store(profileKey,JSON.stringify({...data,saveRevision:revision}));
+    const replaces=saved||!main?undefined:fingerprint(main.raw);
+    return replaceable(copy)&&store(backupKey,JSON.stringify({revision,replaces,profile:data}))||saved;
+  } catch {return saved;}
+}
+
+// Açılışta iki kopya eşitlenir. Yedeği olmayan eski oyuncular da böylece korunmaya başlar.
+function matchCopies() {
+  try {
+    const main=readSave(profileKey);
+    if(!main?.ok) return;
+    const data=loadSave();
+    if(JSON.stringify(data)!==JSON.stringify(main.data)) writeSave(data);
+    else if(replaceable(readSave(backupKey))) store(backupKey,JSON.stringify({revision:main.revision,profile:data}));
+  } catch {}
+}
+
+// Hiçbir yere yazılamayan ilerleme oturum boyunca bellekte sürer ve oyuncu uyarılır.
+// O arada depo değişirse (başka sekme yazdıysa) depodaki kayıt geçerlidir.
+let unsavedOver=null;
+function storedNow() {
+  try {return [profileKey,backupKey].map(key=>localStorage.getItem(key)).join("\n");} catch {return "";}
+}
+function persist(data) {
+  const saved=writeSave(data);
+  unsavedOver=saved?null:storedNow();
+  get("saveWarning").hidden=saved;
+}
+
+const initialProfile={version:saveVersion,gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
 let profile=readProfile(initialProfile);
+withSaveLock(matchCopies);
 let category="balls";
 activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
 buildStadium();
 
 function readProfile(fallback) {
+  if(unsavedOver!==null&&unsavedOver===storedNow()) return profile;
   try {
     const oldGold=Number(localStorage.getItem(goldKey));
-    const legacyGold=Number.isSafeInteger(oldGold)&&oldGold>=0?oldGold:0;
-    const saved=JSON.parse(localStorage.getItem(profileKey));
+    const legacyGold=isCount(oldGold)?oldGold:0;
+    const saved=loadSave();
     if(!saved) return {...fallback,gold:Math.max(fallback.gold,legacyGold),legacyGold};
     restoreExtraModels(saved);
-    const owned=Array.isArray(saved.owned)?saved.owned.filter(id=>balls.has(id)):[];
-    if(!owned.includes("classic")) owned.unshift("classic");
-    const selected=owned.includes(saved.selected)?saved.selected:"classic";
-    const ownedShirts=Array.isArray(saved.ownedShirts)?saved.ownedShirts.filter(id=>shirts.has(id)):[];
-    const selectedShirt=ownedShirts.includes(saved.selectedShirt)?saved.selectedShirt:null;
-    const gold=Number.isSafeInteger(saved.gold)&&saved.gold>=0?saved.gold:0;
-    const imported=Number.isSafeInteger(saved.legacyGold)?saved.legacyGold:legacyGold;
-    const ownedStadiums=Array.isArray(saved.ownedStadiums)?saved.ownedStadiums.filter(id=>stadiums.has(id)):["classic"];
-    if(!ownedStadiums.includes("classic"))ownedStadiums.unshift("classic");
-    const selectedStadium=ownedStadiums.includes(saved.selectedStadium)?saved.selectedStadium:"classic";
-    return {gold:gold+Math.max(0,legacyGold-imported),legacyGold,owned,selected,ownedShirts,selectedShirt,ownedStadiums,selectedStadium,missionGoals:Number.isSafeInteger(saved.missionGoals)?Math.max(0,saved.missionGoals):0,missionClaimed:Array.isArray(saved.missionClaimed)?saved.missionClaimed:[],missionStats:saved.missionStats&&typeof saved.missionStats==='object'?saved.missionStats:{},missionSlots:saved.missionSlots&&typeof saved.missionSlots==='object'?saved.missionSlots:{}};
+    // Bu sürümün tanımadığı ürünler listede kalır, yalnızca seçilemez.
+    const list=(ids,first)=>[...new Set([...first,...(ids??[])])];
+    const owned=list(saved.owned,["classic"]),ownedShirts=list(saved.ownedShirts,[]),ownedStadiums=list(saved.ownedStadiums,["classic"]);
+    const pick=(id,ids,map,none)=>ids.includes(id)&&map.has(id)?id:none;
+    return {...saved,
+      version:Math.max(saveVersion,isCount(saved.version)?saved.version:0),
+      gold:(saved.gold??0)+Math.max(0,legacyGold-(saved.legacyGold??legacyGold)),legacyGold,
+      owned,selected:pick(saved.selected,owned,balls,"classic"),
+      ownedShirts,selectedShirt:pick(saved.selectedShirt,ownedShirts,shirts,null),
+      ownedStadiums,selectedStadium:pick(saved.selectedStadium,ownedStadiums,stadiums,"classic"),
+      missionGoals:saved.missionGoals??0,missionClaimed:saved.missionClaimed??[],
+      missionStats:saved.missionStats??{},missionSlots:saved.missionSlots??{}};
   } catch {return fallback;}
+}
+
+// Aynı anda yalnız bir sekme okuyup yazar.
+function withSaveLock(work) {
+  if(!navigator.locks) {work();return;}
+  let started=false;
+  navigator.locks.request(goldKey,()=>{started=true;work();}).catch(error=>{
+    // Kilit alınamadıysa iş kilitsiz yapılır. İş başlayıp kendisi hata verdiyse tekrarlanmaz, yoksa ödül iki kez yazılırdı.
+    if(started) throw error;
+    work();
+  });
 }
 
 function updateProfile(change) {
@@ -584,14 +720,11 @@ function updateProfile(change) {
     profile=change(current);
     activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
     buildStadium();
-    if(profile!==current) {
-      try {localStorage.setItem(profileKey,JSON.stringify(profile));} catch {}
-    }
+    if(profile!==current) persist(profile);
     renderShop();
     if(typeof renderMissions==='function')renderMissions();
   };
-  if(navigator.locks) navigator.locks.request(goldKey,update).catch(update);
-  else update();
+  withSaveLock(update);
 }
 
 function addSeriesReward() {
@@ -770,22 +903,21 @@ function renderMatchField() {
   mc.drawImage(background,0,0);
   const keeperEnd=anim?.keeperEnd??410;
   const keeperX=anim?mix(410,keeperEnd,dive):410;
-  const keeperY=anim?mix(241,anim.keeperHeight+15,dive):241;
+  const keeperY=anim?mix(241,anim.diveHeight+15,dive):241;
   const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
   drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
   if(s.phase==="player"&&!anim){
+    const shotPower=Number(powerInput.value),ring=landingPoint(s.aim,shotPower);
     mc.strokeStyle="#e2ff69";mc.lineWidth=2;
-    mc.beginPath();mc.arc(s.aim.x,s.aim.y,13,0,Math.PI*2);mc.stroke();
+    mc.beginPath();mc.arc(ring.x,ring.y,13+scatterRadius(shotPower),0,Math.PI*2);mc.stroke();
   }
-  const end=anim?.end??spot;
-  const bx=mix(spot.x,end.x,travel);
-  const by=mix(spot.y,end.y,travel)-Math.sin(Math.PI*travel)*(anim?.power??power)/4;
-  ellipse(mc,bx,mix(spot.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
-  drawBall(mc,bx,by,mix(22,7,travel),travel*13,balls.get(profile.selected));
+  const ball=anim?ballPath(anim.end,travel,anim.power,anim.post):{...spot,t:0,size:22};
+  ellipse(mc,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
+  drawBall(mc,ball.x,ball.y,ball.size,travel*13,balls.get(profile.selected));
 }
-function animateMatch(kind,end,keeperEnd,done,duration=650,keeperHeight=200,shotPower=68) {
+function animateMatch(kind,end,keeperEnd,done,duration=650,diveHeight=200,shotPower=68,post=false) {
   clearMatchTimer();
-  const animation={kind,end,keeperEnd,keeperHeight,power:shotPower,start:performance.now(),duration};
+  const animation={kind,end,keeperEnd,diveHeight,post,power:shotPower,start:performance.now(),duration};
   matchAnimation=animation;
 
   function tick(){
@@ -879,7 +1011,7 @@ function fireMatch() {
   const s=matchState;
   if(!s||s.phase!=="player")return;
   const matchPower=Number(powerInput.value);
-  const shot=makeShot(s.aim,matchPower,410,s.round,Math.random(),true);
+  const shot=makeShot(scatter(s.aim,matchPower),matchPower,410,s.round,Math.random());
   const scored=shot.outcome==="goal";
   // Start speech from the actual tap/click: mobile browsers may block delayed speech.
   commentary(scored?"Gol!":shot.outcome==="save"?"Kaleciden müthiş kurtarış!":"Top dışarı çıktı!");
@@ -898,7 +1030,7 @@ function fireMatch() {
       s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
       renderMatch();
     },350);
-  },shot.duration*1000,shot.height,matchPower);
+  },shot.duration*1000,shot.height,matchPower,shot.outcome==="post");
 }
 function defendMatch(direction) {
   const s=matchState;
@@ -1006,7 +1138,7 @@ get("openShop").addEventListener("click",()=>{
   shop.showModal();
 });
 window.addEventListener("storage",event=>{
-  if(event.key===profileKey||event.key===goldKey||event.key===null) {
+  if([profileKey,backupKey,goldKey,null].includes(event.key)) {
     profile=readProfile(event.key===null?initialProfile:profile);
     renderShop();
   }
@@ -1062,31 +1194,84 @@ function reset() {
   prepare();
 }
 
-const keeperAt=t=>410+Math.sin(t*2.4)*67;
+// Şut ve kaleci dengesi (K-016). Ana oyun, maç ve frikik aynı kuralları kullanır;
+// değer değişirse tests/denge.test.js hedef oranları yeniden denetler.
+const keeperRules={
+  sway:46,                      // ana oyunda ortadan sağa ve sola salınım (px)
+  read:.26,readPerRound:.045,   // topun yönünü okuma olasılığı, her şutta artar
+  reach:150,reachPerRound:4,    // %68 güçte uzanabildiği ortalama yatay uzaklık
+  reachPerPower:.6,             // güç arttıkça kalecinin süresi ve uzanması azalır
+  reachVariation:40,            // okuduğu şutta uzanma, zamanlamasına göre ± bu kadar değişir
+  highCost:.5,lowCost:.2,       // köşe yükseklikleri uzanmayı kısaltır
+  stay:.32,                     // okuyamadığında ortada kalma payı; kalan yarı sağ, yarı sol
+  guess:.46,guessVariation:30,  // tahminle atladığında uzanmasının ne kadarını kullandığı
+  handsX:39,handsY:34           // elleriyle kapattığı alanın yarısı
+};
+const keeperAt=t=>410+Math.sin(t*2.4)*keeperRules.sway;
+const keeperHeight=y=>clamp(y,154,246);
 
-function makeShot(aim,power,keeper,round,random,keeperBoost=false) {
-  const ends={x:aim.x,y:aim.y};
-  if(power<33) ends.y+=90-(power-20)*5;
-  if(power>93) ends.y-=(power-93)*3.6;
+// Topun gerçekten gittiği alan: nişan halkası da bu merkez ve yarıçapla çizilir (K-016).
+// Zayıf şut nişanın altına, %93'ün üstündeki şut nişanın üstüne gider.
+const landingPoint=(aim,power)=>({x:aim.x,y:aim.y+Math.max(0,33-power)*5-Math.max(0,power-93)*3.6});
+// Güçlü şutun bedeli: %68'in üstünde top, o merkezin çevresinde bu yarıçapta bir yere gider.
+const scatterRadius=power=>Math.max(0,power-68)*.5;
+function scatter(aim,power) {
+  const radius=scatterRadius(power)*Math.sqrt(Math.random()),angle=Math.random()*Math.PI*2;
+  return {x:aim.x+radius*Math.cos(angle),y:aim.y+radius*Math.sin(angle)};
+}
+
+// Top direğe değiyor mu? Yan direkler yalnızca kale yüksekliğinde, üst direk yalnızca iki direğin arasında.
+const sidePost=x=>[goal.left,goal.right].find(post=>Math.abs(x-post)<12);
+const hitsFrame=(x,y)=>sidePost(x)!==undefined?y>=goal.top-11&&y<=goal.bottom+8:
+  x>goal.left&&x<goal.right&&Math.abs(y-goal.top)<10;
+
+// random: 0–1 arası tek sayı. Önce kalecinin okuyup okumadığını, aynı sayının kalanı da
+// uzanmasını veya tahminini belirler; böylece aynı girdiler her zaman aynı sonucu verir.
+function makeShot(target,power,keeper,round,random) {
+  const k=keeperRules,ends=landingPoint(target,power);
   const inside=ends.x>=goal.left+8&&ends.x<=goal.right-8&&ends.y>=goal.top+8&&ends.y<=goal.bottom-6;
-  const reads=random<(keeperBoost?.40:.34)+round*.045;
-  const reach=(keeperBoost?147:139)-power*.72+round*4;
-  const lateral=ends.x-keeper;
-  const guess=random<.78?-reach:reach;
-  const stride=reads?clamp(lateral,-reach,reach):guess;
+  const reach=k.reach-(power-68)*k.reachPerPower+round*k.reachPerRound;
+  const reads=k.read+round*k.readPerRound;
+  let stride=0;
+  if(random<reads) {
+    const stretch=reach+(random/reads*2-1)*k.reachVariation-
+      Math.max(0,163-ends.y)*k.highCost-Math.max(0,ends.y-239)*k.lowCost;
+    stride=clamp(ends.x-keeper,-stretch,stretch);
+  } else {
+    const rest=(random-reads)/(1-reads);
+    if(rest>=k.stay) {
+      const half=(rest-k.stay)/(1-k.stay)*2,side=half<1?-1:1;
+      stride=side*(reach*k.guess+(half%1*2-1)*k.guessVariation);
+    }
+  }
   const dive=clamp(keeper+stride,goal.left+25,goal.right-25);
   const lean=clamp((dive-keeper)/92,-1,1);
-  const height=clamp(ends.y,163,239);
-  const saved=inside&&Math.abs(ends.x-dive)<(keeperBoost?39:35)&&Math.abs(ends.y-height)<33;
-  const postHit=ends.y>=goal.top-11&&ends.y<=goal.bottom+8&&
-    (Math.abs(ends.x-goal.left)<12||Math.abs(ends.x-goal.right)<12||Math.abs(ends.y-goal.top)<10);
+  const height=keeperHeight(ends.y);
+  const saved=inside&&Math.abs(ends.x-dive)<k.handsX&&Math.abs(ends.y-height)<k.handsY;
+  const postHit=hitsFrame(ends.x,ends.y);
   const outcome=postHit?"post":inside?saved?"save":"goal":"miss";
-  return {ends,keeper,dive,height,lean,outcome,duration:mix(.9,.44,(power-20)/80)};
+  const flight=mix(.9,.44,(power-20)/80);
+  return {ends,keeper,dive,height,lean,outcome,duration:postHit?flight/postMoment:flight};
+}
+
+// Topun ekrandaki yolu. Direkten dönen top uçuşun postMoment anında direğe değer, sonra sahaya seker.
+const postMoment=.78;
+function ballPath(end,travel,power,post=false) {
+  const t=post?Math.min(1,travel/postMoment):travel,hit={x:end.x,y:end.y};
+  if(post) {
+    const side=sidePost(end.x);
+    if(side!==undefined) hit.x=clamp(end.x,side-4,side+4);
+    else hit.y=clamp(end.y,goal.top-4,goal.top+4);
+  }
+  const back=post?clamp((travel-postMoment)/(1-postMoment),0,1):0;
+  return {t,size:mix(22,7,t)+back*4,
+    x:mix(spot.x,hit.x,t)+(hit.x<410?95:-95)*back,
+    y:mix(spot.y,hit.y,t)-Math.sin(Math.PI*t)*(power/4)+105*back*back};
 }
 
 function fire() {
   if(state!=="ready") return;
-  const live=makeShot(aim,power,keeperAt(clock),results.length,Math.random(),true);
+  const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
   if(results.length===4)commentary("Kritik son şut! Herkes nefesini tuttu!");
@@ -1119,21 +1304,19 @@ function settle() {
   renderBoard();
 }
 
-function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,keeperHeight,keeperLean,shotPower,skin,time){
+function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,diveHeight,keeperLean,shotPower,skin,time,post=false){
   const dive=smooth(clamp((travel-.12)/.88,0,1));
-  drawKeeper(mix(keeperStart,keeperEnd,dive),mix(241,keeperHeight+15,dive),keeperLean*dive*.98,time,ctx);
-  const bx=mix(origin.x,end.x,travel);
-  const by=mix(origin.y,end.y,travel)-Math.sin(Math.PI*travel)*(shotPower/4);
-  ellipse(ctx,bx,mix(origin.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
+  drawKeeper(mix(keeperStart,keeperEnd,dive),mix(241,diveHeight+15,dive),keeperLean*dive*.98,time,ctx);
+  const ball=ballPath(end,travel,shotPower,post);
+  ellipse(ctx,ball.x,mix(origin.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
   // Soft ball trail adds motion without affecting trajectory or scoring.
   if(travel>.04&&travel<.96){
+    const trail=ballPath(end,Math.max(0,travel-.055),shotPower,post);
     ctx.save();ctx.globalAlpha=.15*(1-travel*.6);
-    const tx=mix(origin.x,end.x,Math.max(0,travel-.055));
-    const ty=mix(origin.y,end.y,Math.max(0,travel-.055))-Math.sin(Math.PI*Math.max(0,travel-.055))*(shotPower/4);
-    ellipse(ctx,tx,ty,mix(18,6,travel),mix(18,6,travel),"#f0fff2");
+    ellipse(ctx,trail.x,trail.y,mix(18,6,ball.t),mix(18,6,ball.t),"#f0fff2");
     ctx.restore();
   }
-  drawBall(ctx,bx,by,mix(22,7,travel),travel*13,skin);
+  drawBall(ctx,ball.x,ball.y,ball.size,travel*13,skin);
 }
 function draw() {
   c.drawImage(background,0,0);
@@ -1165,19 +1348,14 @@ function draw() {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
     }
     c.strokeStyle="#e2ff69";c.lineWidth=2;
-    c.beginPath();c.arc(aim.x,aim.y,12+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
+    const ring=landingPoint(aim,power); // artı nişanda kalır, halka topun gideceği yerdedir
+    c.beginPath();c.arc(ring.x,ring.y,12+scatterRadius(power)+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
     polygon(c,[[aim.x-6,aim.y],[aim.x+6,aim.y]],null,"#f7ffaf");
     polygon(c,[[aim.x,aim.y-6],[aim.x,aim.y+6]],null,"#f7ffaf");
   }
-  const end=shot?.ends??spot;
-  const bounce=shot?.outcome==="post"&&travel>.78;
-  const bounceT=clamp((travel-.78)/.22,0,1);
-  const impactX=mix(spot.x,end.x,.78),impactY=mix(spot.y,end.y,.78)-Math.sin(Math.PI*.78)*(power/4);
-  const bx=bounce?impactX+(end.x<410?95:-95)*bounceT:mix(spot.x,end.x,travel);
-  const lift=Math.sin(Math.PI*travel)*(power/4);
-  const by=bounce?impactY+105*bounceT*bounceT:mix(spot.y,end.y,travel)-lift;
-  ellipse(c,bx,mix(spot.y+8,goal.bottom,travel),mix(25,8,travel),mix(6,2,travel),"#142f2478");
-  drawBall(c,bx,by,mix(22,7,travel),travel*13,shot?.skin??balls.get(profile.selected));
+  const ball=shot?ballPath(shot.ends,travel,power,shot.outcome==="post"):{...spot,t:0,size:22};
+  ellipse(c,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
+  drawBall(c,ball.x,ball.y,ball.size,travel*13,shot?.skin??balls.get(profile.selected));
 }
 
 function frame(time) {
@@ -1326,16 +1504,11 @@ function drawFree(progress=null,freeShot=null){
       }
       fc.restore();
     }
-  }else if(moving&&freeShot.postHit&&travel>.78){
-    const hitX=mix(spot.x,freeShot.x,.78),hitY=mix(spot.y,freeShot.y,.78)-Math.sin(Math.PI*.78)*(freePower/4);
-    const t=clamp((travel-.78)/.22,0,1);
-    drawKeeper(freeShot.keeperX,clamp(freeShot.y,163,239)+15,0,performance.now()/1000,fc);
-    drawBall(fc,hitX+(freeShot.x<410?95:-95)*t,hitY+105*t*t,9+t*4,travel*13,balls.get(profile.selected)||balls.get("classic"));
   }else{
     drawShotActors(fc,travel,spot,moving?{x:freeShot.x,y:freeShot.y}:spot,
-      410,moving?freeShot.keeperX:410,moving?clamp(freeShot.y,163,239):241,
+      410,moving?freeShot.keeperX:410,moving?keeperHeight(freeShot.y):241,
       moving?(freeShot.keeperX<410?-1.05:1.05):0,
-      freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000);
+      freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000,moving&&freeShot.postHit);
   }
   // The wall is closer to the camera than the keeper: render it in front,
   // so the goalkeeper's boots never appear on a defender's head.
@@ -1396,19 +1569,19 @@ get("freeKick").addEventListener("click",()=>{
  // Frikik kalecisi: slightly better at reading the shot, but still beatable.
  // React to the incoming ball's actual direction, not a random prediction.
  // The keeper starts in the centre and dives toward the shot as it approaches.
- const keeperShot=makeShot({x,y},clamp(freePower,33,93),410,freeShots,Math.random(),true);
+ const keeperShot=makeShot({x,y},clamp(freePower,33,93),410,freeShots,Math.random());
  const keeperX=keeperShot.dive;
  const saved=keeperShot.outcome==="save";
  const goalIn=x>goal.left+12&&x<goal.right-12&&y>goal.top+10&&y<goal.bottom-10;
- const postHit=!wallBlocked&&y>=goal.top-10&&y<=goal.bottom+8&&
-   (Math.abs(x-goal.left)<13||Math.abs(x-goal.right)<13||Math.abs(y-goal.top)<11);
+ const postHit=!wallBlocked&&hitsFrame(x,y);
  const scored=goalIn&&!wallBlocked&&!saved&&!postHit;
  const shot={x,y,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
+ const duration=mix(.9,.44,(freePower-20)/80)*1000/(postHit?postMoment:1);
  const start=performance.now();
  freeStatus("⚽ Top kaleye gidiyor...");
  function animate(now){
    if(!freeDialog.open){freeAnimation=null;return;}
-   const progress=Math.min(1,(now-start)/(mix(.9,.44,(freePower-20)/80)*1000));
+   const progress=Math.min(1,(now-start)/duration);
    get("freeStatus").textContent=tr("⚽ Şut hareket ediyor · %{0}",Math.round(progress*100));
    drawFree(progress,shot);
    if(progress<1){freeAnimation=requestAnimationFrame(animate);return;}
@@ -1715,7 +1888,7 @@ function cornerFinish(type){
  const y=cornerAim.y+(type==="header"?-9:12)+(Math.random()-.5)*spread*.65;
  const post=contact&&y>=goal.top-10&&y<=goal.bottom+8&&(Math.abs(x-goal.left)<12||Math.abs(x-goal.right)<12||Math.abs(y-goal.top)<10);
  const inside=contact&&x>goal.left+8&&x<goal.right-8&&y>goal.top+8&&y<goal.bottom-8;
- const keeperShot=makeShot({x,y},68,410,cornerShots,Math.random(),true);
+ const keeperShot=makeShot({x,y},68,410,cornerShots,Math.random());
  const keeperX=keeperShot.dive;
  const saved=inside&&!post&&keeperShot.outcome==="save";
  const scored=inside&&!post&&!saved;
@@ -1748,7 +1921,6 @@ function moveJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r
 joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e);});for(const n of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(n,()=>{joyX=joyY=0;knob.style.transform="";});
 window.addEventListener("blur",()=>{cornerHeld=null;});
 
-const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
 const missionDialog=document.createElement('dialog');
 missionDialog.style.cssText='background:#102b26;color:#fff;border:1px solid #52776a;border-radius:18px;padding:20px;width:min(420px,85vw);max-height:80vh;overflow:auto';
@@ -1770,7 +1942,7 @@ function renderMissions(){
   const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #52776a';
   row.innerHTML='<strong>'+label+'</strong><div style="margin:6px 0">'+count+' / '+target+' · 🪙 '+tr('{0} altın',reward)+'</div><progress style="width:100%;accent-color:#47c981" max="'+target+'" value="'+count+'"></progress>';
   const btn=document.createElement('button');btn.textContent=tr(claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor');btn.disabled=claimed||count<target;btn.style.cssText='margin-top:8px;width:100%';
-  btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:replacement(current,active.g+1,key)}};});
+  btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:{...current.missionSlots?.[slot],...replacement(current,active.g+1,key)}}};});
   if(!claimed&&count>=target){
  row.style.cssText+=';background:#174c32;border:1px solid #4ade80;border-radius:12px;padding:12px;margin:6px 0;cursor:pointer';
  row.addEventListener('click',e=>{if(e.target!==btn&&!btn.disabled)btn.click();});

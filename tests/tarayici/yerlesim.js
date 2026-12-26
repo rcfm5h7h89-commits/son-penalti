@@ -134,6 +134,12 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     // Sonuç satırının en uzun hâli
     await sayfa.evaluate(() => setText(get("result"), "Kaleci kurtardı!", ["Seri tamamlandı. {0} / {1} gol.", 4, 5], ["{0} altın kazandın!", 10]));
     await kontrol(sayfa, e, "ana, seri bitti" + ek, ANA);
+    // Kayıt uyarısı görünür, kaleyi örtmez
+    await sayfa.evaluate(() => { get("saveWarning").hidden = false; });
+    await kontrol(sayfa, e, "ana, kayıt uyarısı" + ek, ANA);
+    const saha = await goruntuYeri(sayfa.locator("#field")), uyari = await sayfa.locator("#saveWarning").boundingBox();
+    const kale = saha.ust + 105 * saha.olcek; // üst direğin üst kenarı
+    if (!uyari || uyari.y + uyari.height > kale) hata(`${e.ad} ${e.width}×${e.height}: kayıt uyarısı kaleyi örtüyor (${uyari && Math.round(uyari.y + uyari.height)} > ${Math.round(kale)})`);
   }
   async function macPenceresi(sayfa, e, ek = "") {
     await bas(sayfa, "#openMatch");

@@ -110,6 +110,8 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 | Kenar (530, 200) | %12,5 | %24,3 | %63,3 | %0,4 |
 | Köşe (565, 195) | %75,8 | %24,2 | %0,0 | %100 |
 
+- **Sonradan bulunan iki şerit (PR-1 testleri):** Kaleci y=163–239 dışına uzanamadığı için topun vardığı y=126–130 ve y=272–279 şeritlerinde, denenen beş sütun ve altı güçte gol oranı %100. Komşu satırlarda (131 ve 271) %90'ın altında. Kalenin üstüne nişan alıp %25 güçle atılan şut da üst şeride düşüyor; örnek nişan (242, 64).
+- **Frikikte de var (PR-5 ölçümü):** %93 ve %100 güçle köşelere atılan frikik hep gol; varsayılan %68 güçte aynı köşeler %73–75.
 - **Kabul:** Bölüm 5'teki hedefler ve K-007 ölçütleri. En avantajlı sabit hedef ve güç birleşimi, tanımlı kaleci ve zamanlama dağılımında %90'ı aşmıyor. Kalenin gerçekten boş kaldığı tek bir an için yapay rastgele kaçırma eklenmiyor.
 
 #### P0-3 — Ekran çerçeveye sığmıyor
@@ -136,6 +138,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 - **Risk:** Eski bir sürüme geri dönüldüğünde yeni sürümde kazanılan ürünler silinebilir.
 - **Kabul:** Sürümlü kayıt ve yedek anahtar var; tanınmayan alanlar korunuyor; eski kayıtların hepsi kayıpsız açılıyor. Bozuk kayıtta K-013 geçerli: ham veri saklanıyor, geçerli yedek varsa ondan dönülüyor, yoksa oyun güvenli başlangıçla açılıyor.
 - **Not:** İlk sürümde P1-15 idi. Veri kaybı riski nedeniyle ChatGPT incelemesinde P0'a alındı.
+- **Çözüm:** Yol haritası PR-9, K-017. Ölçümler `tests/kayit.test.js` içindedir.
 
 ### P1
 

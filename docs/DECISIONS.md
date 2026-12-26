@@ -116,9 +116,48 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
 
+## K-016 — Kaleci ve şut dengesi
+
+- **Durum:** Geçici kabul ([PR #10 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/10#issuecomment-8096505972), yol haritası PR-5). Güç-isabet kuralı ve 46 birimlik salınım ilkece uygun bulundu; insan denemesi yapılana kadar denge kesin değildir.
+- **Tek kural seti:** Ana oyun, maç ve frikik aynı `makeShot` hesabını ve `keeperRules` değerlerini kullanır. Oranlar oyundaki işlevlerle ölçülür; değer değişirse `tests/denge.test.js` K-007 hedeflerini yeniden denetler.
+- **Kaleci:** Şutu okursa topa uzanır; ne kadar uzanacağı zamanlamasına göre değişir. Okuyamazsa ortada kalır veya eşit olasılıkla sağa ya da sola atlar. Üst köşeye uzanmak daha zordur. Ortadan başlayan kaleci kalenin her noktasına bazen yetişebilir.
+- **Güç ile isabet:** Güçlü şutta kalecinin süresi azalır. Bedeli, %68'in üstünde topun nişandan sapabilmesidir; sapma güçle artar, en çok 16 birimdir. %68 ve altında sapma yoktur.
+- **Halka, varış alanıdır:** Ana oyunda ve maçta halkanın merkezi ve yarıçapı topun gerçekten gidebileceği alandır (`landingPoint`, `scatterRadius`). %33'ün altında halka nişanın altına, %93'ün üstünde nişanın üstüne kayar. Ana oyundaki küçük artı, oyuncunun bastığı yerde kalır.
+- **Beceri korunur:** Halka kalenin içindeyse top dışarı veya direğe gitmez. Kaleci yetişemeyecek kadar uzaktaysa şut her zaman goldür; oraya rastgele kaçırma eklenmedi (K-007).
+- **Kalecinin salınımı:** Ana oyunda 67'den 46 birime indi. Kaleci en uçtayken ters köşe artık kesin gol değil, ama doğru anı beklemek hâlâ belirgin kazanç sağlar.
+- **Zayıf güç:** %33'ün altında top nişandan her puan için 5 birim aşağı düşer; %32 → %33 arasındaki sıçrama kalktı.
+- **Direğin sınırları:** Üst direk yalnızca iki direğin arasında, yan direkler yalnızca kale yüksekliğinde sayılır. Kalenin dışından geçen şut direk değil, dışarıdır. Üç mod da aynı `hitsFrame` işlevini kullanır.
+- **Direk:** Top direğe değdikten sonra sahaya seker. Ana oyun, maç ve frikik aynı yolu (`ballPath`) kullanır.
+- **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
+- **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi PR-7'de ana oyunla ortaklaştırılacak.
+- **Eksik, yayın kapısı:** K-007'de istenen insan denemeleri yapılmadı; oranlar simülasyondur. Gerçek oyuncu denemesi ve ödül kazanma deneyimi `ROADMAP.md` içindeki yayın kapısında zorunludur.
+
+## K-017 — Sürümlü ve yedekli kayıt
+
+- **Durum:** Kabul ([PR #12 üçüncü incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8097329422), yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş de kabul edildi.
+- **Anahtarlar:** Ana kayıt aynı yerde kalır (`son-penalti-ekipman`); içine `version: 1` eklenir. Yedek `son-penalti-ekipman-yedek`, bozuk kayıtların ham hâli `son-penalti-ekipman-bozuk-1` … `-5` anahtarındadır.
+- **Yazma sırası:** Önce ana kayıt, sonra yedek yazılır; her yazma geri okunarak doğrulanır. İkisi de başarılıysa aynı profili taşırlar.
+- **Sıra numarası:** Her başarılı yazma, iki kopyadaki en büyük numaranın bir fazlasını alır. Numarası büyük kopya yenidir. Profil önceki hâline birebir dönse bile numara farklı olduğu için eski kopya seçilmez.
+- **Kaydın kendi bilgileri ayrı durur:** Ana kayıtta yalnızca `saveRevision` alanı eklenir. Yedek bir zarftır: `{revision, replaces, profile}`. Böylece gelecek bir sürümün aynı adlı alanları silinmez.
+- **Numarasız ana kayıt:** Bunu eski bir sürüm yazmıştır. Yedek, tam bu ana kaydın yerine yazıldığını parmak iziyle (`replaces`) gösteriyorsa yedek geçerlidir. Göstermiyorsa ana kayıt daha sonra yazılmıştır ve geçerlidir. Açılışta iki kopya eşitlenir.
+- **Sekme kilidi:** Kilit alınamazsa yazma kilitsiz ve bir kez yapılır. Yazma başladıktan sonra hata çıkarsa tekrarlanmaz, yani ödül iki kez verilmez.
+- **Tanınmayan veri:** Bilinmeyen ürün, alan, görev yuvası ve daha yüksek sürüm numarası aynen korunur. Tanınmayan bir ürün seçiliyse klasik olana geçilir; ürün listede kalır.
+- **Okunamayan kayıt:** Boş metin ve `null` yazısı dahil, nesne olmayan her içerik bozuktur; yalnızca anahtarın hiç olmaması "kayıt yok" demektir. Ham hâli saklanır. Geçerli yedek varsa oyun ondan döner, yoksa başlangıç değerleriyle açılır ve oyuncuya kurtarıldığı söylenmez (K-013).
+- **Tek alanı bozuk kayıt:** Yalnızca o alan yedekten, yedek yoksa kendi sağlam öğelerinden tamamlanır. Diğer alanlar ana kayıttan gelir.
+- **Kopya alınamazsa:** Bozuk ana kaydın veya bozuk yedeğin üstüne yazılmaz; ilerleme diğer anahtarda sürer.
+- **Hiçbir yere yazılamazsa:** Sahanın üstünde "Kayıt yapılamıyor" uyarısı çıkar ve ilerleme oturum boyunca bellekte birikir. İlk başarılı yazmada hepsi kaydedilir ve uyarı kalkar.
+- **Eski sürüme dönüş:** PR-9'dan önceki sürüm (`0eced81`) kaydı açar ve bildiği her şeyi korur, ama tanımadığı ürün ve alanları ana kayıttan siler. Yeniden yeni sürüme geçilince bunlar yedekten geri gelir; bilinen alanlarda eski sürümde oynanan ilerleme geçerlidir. `tests/kayit.test.js` bunu eski sürümün gerçek işlevleriyle dener.
+- **Yayın kapısı:** Kalıcılık, eşzamanlı sekmeler ve depolama engeli gerçek telefonda ve Poki çerçevesinde yayından önce doğrulanır (`ROADMAP.md`).
+- **Sınırlar (kayıpsız geri dönüş garantisi yoktur):**
+  - En çok beş farklı bozuk kayıt tutulur: ilk dördü ve en yenisi.
+  - Tarayıcı verisi silinirse kayıt da yedek de gider.
+  - Yalnızca yedeğe yazılabilmişken eski sürüme dönülürse o sürüm yedeği görmez ve son ana kayıttan sürer; aradaki ilerleme kaybolur.
+  - Aynı durumda eski sürüm, ana kaydı numarasız ilk hâline birebir geri getirirse yeni sürüm yedeği seçer; eski sürüm numara yazmadığı için bu ayırt edilemez.
+  - Kaydedilemeyen ilerleme sürerken başka bir sekme kayıt yazarsa o sekmenin kaydı geçerlidir.
+
 ## K-018 — Dil altyapısı
 
-- **Durum:** Koşullu kabul ([PR #14 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/14#issuecomment-8096531883), yol haritası PR-10). Dil kuralları K-009'dadır.
+- **Durum:** Koşullu kabul ([PR #14 ikinci incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/14#issuecomment-8096991054), yol haritası PR-10). Son inceleme bekleniyor. Dil kuralları K-009'dadır.
 - **Oyunun adı:** İngilizcede de "Son Penaltı" kalır.
 - **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
 - **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
@@ -126,5 +165,6 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Dil düğmesi:** Ana ekrandadır ve geçilecek dili gösterir (EN veya TR). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
 - **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
 - **Spiker:** Oyunun dilinde ses yoksa veya tarayıcı ses listesini henüz bildirmediyse susar; yanlış dildeki varsayılan ses kullanılmaz. Ses sonradan gelirse yalnızca sonraki anonslar söylenir. Dil değişince süren anons kesilir.
+- **Kayıt ve denge ile birlikte:** Kayıt uyarısı ve her modun şut sonuçları iki dilde sınanır. Dil, şut havadayken veya kayıt sekme kilidini beklerken değişse de sonuç aynı kalır ve ödül bir kez yazılır (`tests/birlesik.test.js`).
 - **Bitmemiş diller:** Kısmi İspanyolca, Almanca ve Fransızca sözlükler `locale-drafts.js` dosyasına taşındı. Oyun bu dosyayı yüklemez.
 - **Yayın kapısı:** Gerçek cihazda ses, ana dili İngilizce olan birinin metin kontrolü ve gerçek telefon denemesi `ROADMAP.md` içindeki yayın kapısındadır.

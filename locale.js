@@ -14,6 +14,7 @@ const en={
  "Penaltı sahası":"Penalty pitch",
  "Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin.":"Penalty pitch. Tap the goal to aim, or swipe the ball up to shoot.",
  "Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek.":"Tap the goal to aim, or swipe the ball up to shoot.",
+ "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Can't save. New progress will be lost when you close the game.",
  "Skor ve şut ayarları":"Score and shot settings",
  "Gol":"Goals","Rekor":"Best","Altın":"Coins","Penaltı sonuçları":"Penalty results",
  "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Score 3 or more goals in 5 shots to earn 10 coins.",

@@ -19,10 +19,11 @@ test("Açılış hatasız, korner düğmesi gizli", () => {
 
 test("Penaltı: 5 şutluk seri tamamlanır, ödül ve rekor kaydedilir", () => {
   const o = ac();
-  o.rastgele(sirayla(0.5));
+  o.rastgele(sirayla(0.5)); // kaleci okuyamaz, sola atlar
   o.ilerlet(100);
   for (let i = 0; i < 5; i++) {
     assert.equal(o.oyun.state, "ready");
+    o.oyun.target(560, 200);
     o.tikla("kick");
     o.ilerlet(1200);
     if (i < 4) o.tikla("kick");
@@ -111,19 +112,14 @@ test("Bozuk kayıt oyunu çökertmez", () => {
   assert.equal(o.oyun.state, "ready");
 });
 
-bilinenHata("P0-5", "tanınmayan ürün ve alan sonraki kayıtta korunur", {
-  kur: () => {
-    const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
-    o.oyun.updateProfile(p => ({...p, gold: 5}));
-    const k = JSON.parse(o.kaydedilen());
-    assert.equal(k.gold, 5);
-    return k;
-  },
-  hedef: k => ({
-    dogru: k.owned.includes("gelecek-top") && k.gelecekAlan === 7,
-    gorulen: `ürünler ${JSON.stringify(k.owned)}, gelecekAlan ${k.gelecekAlan}`
-  }),
-  beklenen: /^ürünler \["classic"\], gelecekAlan undefined$/
+// P0-5, yol haritası PR-9'da düzeldi. Ayrıntılı kayıt testleri: kayit.test.js.
+test("Tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
+  const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
+  o.oyun.updateProfile(p => ({...p, gold: 5}));
+  const k = JSON.parse(o.kaydedilen());
+  assert.equal(k.gold, 5);
+  assert.deepEqual(k.owned, ["classic", "gelecek-top"]);
+  assert.equal(k.gelecekAlan, 7);
 });
 
 for (const [ad, dugme] of [["Görevler", "openMissions"], ["Turnuva", "openTournament"]]) {
@@ -196,18 +192,16 @@ bilinenHata("P1-2", "frikik ilerlemesi, kare zamanı geriden gelse de eksiye dü
   beklenen: /^ilerleme -\d+$/
 });
 
-bilinenHata("P1-3", "direkten dönen top direğin 5 px yakınına kadar gider", {
-  kur: () => {
-    const o = ac();
-    o.rastgele(sirayla(0.5));
-    o.ilerlet(100);
-    o.oyun.target(226, 200); // sol direk
-    o.tikla("kick");
-    let enYakin = Infinity;
-    o.ilerlet(1200, () => { enYakin = Math.min(enYakin, Math.abs(o.cizim.sonKonum.x - 226)); });
-    assert.equal(o.oyun.results[0], "post");
-    return enYakin;
-  },
-  hedef: uzaklik => ({dogru: uzaklik <= 5, gorulen: `en yakın uzaklık ${uzaklik.toFixed(0)} px`}),
-  beklenen: /uzaklık (39|4\d) px$/
+// P1-3, yol haritası PR-5'te düzeldi. Diğer direkler ve modlar: denge.test.js.
+test("Direkten dönen top direğin 5 px yakınına kadar gider", () => {
+  const o = ac();
+  o.rastgele(sirayla(0.5));
+  o.ilerlet(100);
+  o.oyun.target(226, 200); // sol direk
+  o.tikla("kick");
+  let enYakin = Infinity;
+  o.ilerlet(1400, () => { enYakin = Math.min(enYakin, Math.abs(o.cizim.sonKonum.x - 226)); });
+  assert.equal(o.oyun.results[0], "post");
+  assert.ok(enYakin <= 5, `en yakın uzaklık ${enYakin.toFixed(1)} px`);
+  assert.ok(o.cizim.sonKonum.x > 300, "top sahaya dönmedi");
 });
