@@ -131,3 +131,21 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
 - **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi PR-7'de ana oyunla ortaklaştırılacak.
 - **Eksik, yayın kapısı:** K-007'de istenen insan denemeleri yapılmadı; oranlar simülasyondur. Gerçek oyuncu denemesi ve ödül kazanma deneyimi `ROADMAP.md` içindeki yayın kapısında zorunludur.
+
+## K-017 — Sürümlü ve yedekli kayıt
+
+- **Durum:** Düzeltildi, yeniden incelemede ([PR #12 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096518190), yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş kabul edildi.
+- **Anahtarlar:** Ana kayıt aynı yerde kalır (`son-penalti-ekipman`); içine `version: 1` eklenir. Yedek `son-penalti-ekipman-yedek`, bozuk kayıtların ham hâli `son-penalti-ekipman-bozuk-1` … `-5` anahtarındadır.
+- **Yazma sırası:** Önce ana kayıt, sonra yedek yazılır; her yazma geri okunarak doğrulanır. İkisi de başarılıysa içerikleri aynıdır.
+- **En yeni kayıt hangisi:** Ana kayda yazılamazsa yalnızca yedek yeni içeriği taşır ve `replaces` alanında yerine geçtiği ana kaydın parmak izini tutar. Ana kayıt o hâliyle durdukça yedek geçerlidir. Ana kayıt sonradan değişmişse ana kayıt geçerlidir. Açılışta iki kopya eşitlenir. Sıra numarası kullanılmadı, çünkü eski sürüm onu yazmaz ve geri dönüşte hangi kaydın yeni olduğu anlaşılmazdı.
+- **Tanınmayan veri:** Bilinmeyen ürün, alan, görev yuvası ve daha yüksek sürüm numarası aynen korunur. Tanınmayan bir ürün seçiliyse klasik olana geçilir; ürün listede kalır.
+- **Okunamayan kayıt:** Boş metin ve `null` yazısı dahil, nesne olmayan her içerik bozuktur; yalnızca anahtarın hiç olmaması "kayıt yok" demektir. Ham hâli saklanır. Geçerli yedek varsa oyun ondan döner, yoksa başlangıç değerleriyle açılır ve oyuncuya kurtarıldığı söylenmez (K-013).
+- **Tek alanı bozuk kayıt:** Yalnızca o alan yedekten, yedek yoksa kendi sağlam öğelerinden tamamlanır. Diğer alanlar ana kayıttan gelir.
+- **Kopya alınamazsa:** Bozuk ana kaydın veya bozuk yedeğin üstüne yazılmaz; ilerleme diğer anahtarda sürer.
+- **Hiçbir yere yazılamazsa:** Sahanın üstünde "Kayıt yapılamıyor" uyarısı çıkar ve ilerleme oturum boyunca bellekte birikir. İlk başarılı yazmada hepsi kaydedilir ve uyarı kalkar.
+- **Eski sürüme dönüş:** PR-9'dan önceki sürüm (`0eced81`) kaydı açar ve bildiği her şeyi korur, ama tanımadığı ürün ve alanları ana kayıttan siler. Yeniden yeni sürüme geçilince bunlar yedekten geri gelir; bilinen alanlarda eski sürümde oynanan ilerleme geçerlidir. `tests/kayit.test.js` bunu eski sürümün gerçek işlevleriyle dener.
+- **Sınırlar:**
+  - En çok beş farklı bozuk kayıt tutulur: ilk dördü ve en yenisi.
+  - Tarayıcı verisi silinirse kayıt da yedek de gider.
+  - Yalnızca yedeğe yazılabilmişken eski sürüme dönülürse o sürüm yedeği görmez ve son ana kayıttan sürer; aradaki ilerleme kaybolur.
+  - Kaydedilemeyen ilerleme sürerken başka bir sekme kayıt yazarsa o sekmenin kaydı geçerlidir.
