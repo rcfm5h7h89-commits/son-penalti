@@ -3,7 +3,7 @@
 // Gerçek tarayıcı motorunda nişan kontrolü: npm run tarayici -- chromium|firefox|webkit
 //
 // Oyun yerel bir sunucudan açılır, gerçek fare veya dokunuş gönderilir ve ekran görüntüsünde
-// çizilen nişan halkasının merkezi aranır. Ölçüm oyunun kendi hesabına değil piksellere dayanır.
+// çizilen nişan halkasının merkezi aranır. Oyunun kendi nişan değeri ayrıca karşılaştırılır.
 // Telefon boyutları benzetimdir; gerçek cihaz testi değildir.
 
 const fs = require("node:fs");
@@ -44,26 +44,40 @@ const goruntuYeri = tuval => tuval.evaluate((el, [en, boy]) => {
     boslukX: (sag - sol - en * olcek) / 2, boslukY: (alt - ust - boy * olcek) / 2, uyum: c.objectFit};
 }, [EN, BOY]);
 
-// Nişan halkasının (#e2ff69) merkezi, beklenen yerin çevresindeki karede.
-async function halkaMerkezi(sayfa, x, y, olcek, dpr) {
+// Beklenen yerin çevresindeki kareden nişan renginde (#e2ff69) olan pikseller.
+async function halkaPikselleri(sayfa, x, y, olcek) {
   const yari = Math.max(24, 45 * olcek);
   const kare = {x: Math.floor(x - yari), y: Math.floor(y - yari), width: Math.ceil(2 * yari), height: Math.ceil(2 * yari)};
   const resim = await loadImage(await sayfa.screenshot({clip: kare}));
   const c = createCanvas(resim.width, resim.height).getContext("2d");
   c.drawImage(resim, 0, 0);
   const {data} = c.getImageData(0, 0, resim.width, resim.height);
-  let enAzX = Infinity, enCokX = -1, enAzY = Infinity, enCokY = -1, say = 0;
+  const pikseller = new Set();
   for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
-    if (g < 205 || r < 165 || b > 160 || g - b < 80 || r > g) continue;
-    const px = (i / 4) % resim.width, py = Math.floor(i / 4 / resim.width);
-    say++;
-    enAzX = Math.min(enAzX, px); enCokX = Math.max(enCokX, px);
-    enAzY = Math.min(enAzY, py); enCokY = Math.max(enCokY, py);
+    const [k, ye, m] = [data[i], data[i + 1], data[i + 2]];
+    if (ye >= 205 && k >= 165 && m <= 160 && ye - m >= 80 && k <= ye) pikseller.add(i / 4);
   }
-  if (say < 8) return null;
-  return {x: kare.x + (enAzX + enCokX + 1) / 2 / dpr, y: kare.y + (enAzY + enCokY + 1) / 2 / dpr};
+  return {pikseller, en: resim.width, kare};
 }
+
+// Basıştan sonra ortaya çıkan halkanın ağırlık merkezi. Tribündeki sabit sarı noktalar
+// önceki görüntüde de olduğu için hesaba girmez.
+function yeniHalka(once, sonra, dpr) {
+  let sx = 0, sy = 0, say = 0;
+  for (const i of sonra.pikseller) {
+    if (once.pikseller.has(i)) continue;
+    sx += i % sonra.en; sy += Math.floor(i / sonra.en); say++;
+  }
+  if (say < 20) return null;
+  return {x: sonra.kare.x + (sx / say + 0.5) / dpr, y: sonra.kare.y + (sy / say + 0.5) / dpr};
+}
+
+// Oyunun kendi durumundaki nişan ve sonraki iki karenin çizilmesi.
+const nisanOku = (sayfa, saha) => sayfa.evaluate(ana => {
+  const n = ana ? aim : matchState.aim; // oyunun üst düzey değişkenleri
+  return {x: n.x, y: n.y};
+}, saha === "ana");
+const ikiKare = sayfa => sayfa.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
 async function main() {
   await new Promise(r => sunucu.listen(0, "127.0.0.1", r));
@@ -82,39 +96,42 @@ async function main() {
     for (const [saha, secici] of [["ana", "#field"], ["maç", "#matchField"]]) {
       if (saha === "maç") await sayfa.locator("#openMatch").click();
       const tuval = sayfa.locator(secici);
-      let enKotu = 0;
+      let enKotu = 0, enKotuHesap = 0;
       const bas = (x, y) => e.dokunma ? sayfa.touchscreen.tap(x, y) : sayfa.mouse.click(x, y);
-      const yer = async () => {
-        await tuval.evaluate(el => el.scrollIntoView({block: "center"}));
-        return goruntuYeri(tuval);
-      };
-      let k = await yer();
+      await tuval.evaluate(el => el.scrollIntoView({block: "center"}));
+      await ikiKare(sayfa);
+      const k = await goruntuYeri(tuval);
       for (const [hx, hy] of HEDEFLER) {
         const x = k.sol + hx * k.olcek, y = k.ust + hy * k.olcek;
+        const once = await halkaPikselleri(sayfa, x, y, k.olcek);
         await bas(x, y);
-        await sayfa.waitForTimeout(120);
-        const m = await halkaMerkezi(sayfa, x, y, k.olcek, dpr);
-        const sapma = m ? Math.hypot(m.x - x, m.y - y) : Infinity;
+        let m = null;
+        for (let deneme = 0; deneme < 10 && !m; deneme++) {
+          await ikiKare(sayfa);
+          m = yeniHalka(once, await halkaPikselleri(sayfa, x, y, k.olcek), dpr);
+        }
+        const n = await nisanOku(sayfa, saha);
+        const sapma = m ? Math.hypot(m.x - x, m.y - y) : Infinity, hesap = Math.hypot(n.x - hx, n.y - hy);
         enKotu = Math.max(enKotu, sapma);
-        if (!(sapma <= ESIK)) hatalar.push(`${e.ad}, ${saha}: (${hx}, ${hy}) sapma ${sapma.toFixed(1)} px`);
+        enKotuHesap = Math.max(enKotuHesap, hesap);
+        if (!(sapma <= ESIK && hesap <= ESIK)) hatalar.push(`${e.ad}, ${saha}: (${hx}, ${hy}) ekranda ${sapma.toFixed(1)} px, hesapta ${hesap.toFixed(1)}`);
       }
       await sayfa.screenshot({path: path.join(resimler, `${MOTOR}-${e.width}x${e.height}-${saha === "ana" ? "ana" : "mac"}.png`)});
 
       // Boş alan varsa oraya basmak nişanı oynatmamalı.
       let bos = "boşluk yok";
       if (k.boslukX >= 6 || k.boslukY >= 6) {
-        const [sx, sy] = HEDEFLER.at(-1);
         const bx = k.boslukX >= 6 ? k.sol - k.boslukX / 2 : k.sol + 100 * k.olcek;
         const by = k.boslukX >= 6 ? k.ust + 60 * k.olcek : k.ust - k.boslukY / 2;
+        const once = await nisanOku(sayfa, saha);
         await bas(bx, by);
-        await sayfa.waitForTimeout(120);
-        const x = k.sol + sx * k.olcek, y = k.ust + sy * k.olcek;
-        const m = await halkaMerkezi(sayfa, x, y, k.olcek, dpr);
-        const tamam = m && Math.hypot(m.x - x, m.y - y) <= ESIK;
+        await ikiKare(sayfa);
+        const sonra = await nisanOku(sayfa, saha);
+        const tamam = once.x === sonra.x && once.y === sonra.y;
         bos = tamam ? "nişan yerinde kaldı" : "NİŞAN OYNADI";
         if (!tamam) hatalar.push(`${e.ad}, ${saha}: boş alana basınca nişan oynadı`);
       }
-      satirlar.push(`| ${e.ad} ${e.width}×${e.height}${dpr > 1 ? ` @${dpr}x` : ""} | ${saha} | ${Number.isFinite(enKotu) ? enKotu.toFixed(2).replace(".", ",") + " px" : "halka bulunamadı"} | ${bos} |`);
+      satirlar.push(`| ${e.ad} ${e.width}×${e.height}${dpr > 1 ? ` @${dpr}x` : ""} | ${saha} | ${Number.isFinite(enKotu) ? enKotu.toFixed(2).replace(".", ",") + " px" : "halka bulunamadı"} | ${enKotuHesap.toFixed(2).replace(".", ",")} | ${bos} |`);
     }
     await baglam.close();
   }
@@ -122,7 +139,7 @@ async function main() {
   await tarayici.close();
   sunucu.close();
 
-  const metin = [`### Nişan, gerçek tarayıcı motoru: ${MOTOR} ${surum}`, "", "| Ekran | Saha | En büyük sapma | Boş alana basınca |", "|---|---|---:|---|", ...satirlar,
+  const metin = [`### Nişan, gerçek tarayıcı motoru: ${MOTOR} ${surum}`, "", "| Ekran | Saha | Ekranda en büyük sapma | Oyun hesabında (mantıksal px) | Boş alana basınca |", "|---|---|---:|---:|---|", ...satirlar,
     "", hatalar.length ? "**Kalan:**\n" + hatalar.map(h => "- " + h).join("\n") : "Bütün kontroller geçti.", ""].join("\n");
   console.log(metin);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, metin);
