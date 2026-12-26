@@ -75,4 +75,10 @@ function olc(ad, is, tuval, n) {
 olc("Penaltı karesi", () => o.oyun.draw(), "field", 200);
 olc("Frikik karesi", () => o.oyun.drawFree(), "freeField", 200);
 olc("Stadyumu yeniden çizme + kare", () => { o.oyun.buildStadium(); o.oyun.draw(); }, "field", 40);
+for (const [ad, yogunluk] of [["1,5×", 1.5], ["2×", 2]]) {
+  for (const id of ["field", "freeField"]) o.boyutla(id, 820, 510, yogunluk);
+  olc(`Penaltı karesi, ${ad} çözünürlük`, () => o.oyun.draw(), "field", 100);
+  olc(`Frikik karesi, ${ad} çözünürlük`, () => o.oyun.drawFree(), "freeField", 100);
+  olc(`Stadyumu yeniden çizme + kare, ${ad}`, () => { o.oyun.buildStadium(); o.oyun.draw(); }, "field", 20);
+}
 console.log("\nSüreler bu makinenin işlemcisinde, ekran kartı olmadan ölçüldü. Telefon FPS'i değildir.");

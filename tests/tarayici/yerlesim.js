@@ -106,6 +106,9 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     if (tuval) {
       const k = await goruntuYeri(sayfa.locator(tuval));
       genislik = k.olcek * 820;
+      // Tuvalin çözünürlüğü ekrana uyar, 1× ile 2× arasındadır (P1-14)
+      const kat = Math.min(2, Math.max(1, Math.ceil(k.olcek * (e.dpr ?? 1) * 10 - 0.01) / 10)), [en, boy] = await sayfa.locator(tuval).evaluate(t => [t.width, t.height]);
+      if (en !== Math.round(820 * kat) || boy !== Math.round(510 * kat)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: tuval ${en}×${boy}, beklenen ${kat} kat`);
       noktalar = Object.entries(NOKTALAR).flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
     }
     const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, noktalar});

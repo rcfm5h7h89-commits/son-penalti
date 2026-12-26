@@ -168,3 +168,15 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Kayıt ve denge ile birlikte:** Kayıt uyarısı ve her modun şut sonuçları iki dilde sınanır. Dil, şut havadayken veya kayıt sekme kilidini beklerken değişse de sonuç aynı kalır ve ödül bir kez yazılır (`tests/birlesik.test.js`).
 - **Bitmemiş diller:** Kısmi İspanyolca, Almanca ve Fransızca sözlükler `locale-drafts.js` dosyasına taşındı. Oyun bu dosyayı yüklemez.
 - **Yayın kapısı:** Gerçek cihazda ses, ana dili İngilizce olan birinin metin kontrolü ve gerçek telefon denemesi `ROADMAP.md` içindeki yayın kapısındadır.
+
+## K-021 — Çizim maliyeti ve çözünürlük
+
+- **Durum:** Öneri (yol haritası PR-8)
+- **Stadyum:** Yalnızca seçilen stadyum değişince veya daha yüksek çözünürlük gerekince çizilir. Gol, altın ve alışveriş onu yeniden çizmez.
+- **Pencere açıkken:** Arkadaki saha çizilmez. Şutun hesabı sürer; pencere kapanınca saha sonraki karede güncel hâliyle çizilir.
+- **Çözünürlük:** Tuval, ekranda kapladığı alana ve ekran yoğunluğuna uyar. En az 820×510, en çok iki katıdır (1640×1020). Onda birlik adımlarla değişir.
+- **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
+- **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
+- **Bedel:** 2× tuvalde dört kat piksel boyanır. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
+- **Yayın kapısı:** Gerçek telefonda p95 kare süresi, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa ilk adım `maxDetail` değerini düşürmektir.
+- **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.
