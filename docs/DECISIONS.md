@@ -171,12 +171,15 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-021 — Çizim maliyeti ve çözünürlük
 
-- **Durum:** Öneri (yol haritası PR-8)
+- **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
 - **Stadyum:** Yalnızca seçilen stadyum değişince veya daha yüksek çözünürlük gerekince çizilir. Gol, altın ve alışveriş onu yeniden çizmez.
-- **Pencere açıkken:** Arkadaki saha çizilmez. Şutun hesabı sürer; pencere kapanınca saha sonraki karede güncel hâliyle çizilir.
+- **Pencere açıkken:** Arkadaki sahanın sürekli çizimi sıfırdır. Şutun hesabı ve ödülü sürer; pencere kapanınca ilk kare günceldir.
+- **Tek istisna:** Pencere açıkken ekran döner veya boyut değişirse arkadaki tuval bir kez yeniden çizilir. Boyutu değişen tuval silinir; çizilmezse arkada boş alan görünürdü.
+- **Pencere açılırken:** Maç ve frikik sahası açılış anında doğru çözünürlüğe geçer. Boyut gözlemcisi olmayan tarayıcıda da böyledir.
 - **Çözünürlük:** Tuval, ekranda kapladığı alana ve ekran yoğunluğuna uyar. En az 820×510, en çok iki katıdır (1640×1020). Onda birlik adımlarla değişir.
 - **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
 - **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
 - **Bedel:** 2× tuvalde dört kat piksel boyanır. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
-- **Yayın kapısı:** Gerçek telefonda p95 kare süresi, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa ilk adım `maxDetail` değerini düşürmektir.
+- **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
+- **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa `maxDetail` 1,5'e, yetmezse 1'e iner.
 - **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.

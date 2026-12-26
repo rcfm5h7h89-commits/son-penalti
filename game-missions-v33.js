@@ -1007,6 +1007,7 @@ function startMatch() {
     aim:{x:410,y:195},keeperZone:"Orta",robotShotZone:"Orta",
     status:"Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek."};
   if(!matchDialog.open)matchDialog.showModal();
+  fitField(matchField); // ilk kare de doğru çözünürlükte; gözlemcisi olmayan tarayıcıda tek yol budur
   renderMatch();
   // Respect the shared commentator preference across all modes.
   if(tournament)commentary("Turnuvada {0} başlıyor!",tournamentStages[tournament.stage]);else commentary("Maç başlıyor! Üç penaltılık heyecan dolu mücadele!");
@@ -1596,6 +1597,7 @@ function startFree(){
  freeStatus("Barajın yanından veya üzerinden nişan al.");
  // Open the dialog before rendering; rendering errors must never prevent opening.
  if(!freeDialog.open)freeDialog.showModal();
+ fitField(freeCanvas);
  try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);

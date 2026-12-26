@@ -12,6 +12,7 @@ npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
 npx playwright install chromium
 npm run tarayici -- chromium
 npm run yerlesim -- chromium
+npm run cizim -- chromium
 ```
 
 Node.js 22.22.2 veya üstü gerekir.
@@ -34,6 +35,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `rapor.js` | Ölçüm tabloları |
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te nişanı ekran görüntüsünden ölçer |
 | `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, telefonu çevirme |
+| `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
 | `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı |
 
 ## Sonucu okumak

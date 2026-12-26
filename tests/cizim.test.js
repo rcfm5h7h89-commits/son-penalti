@@ -161,3 +161,87 @@ test("Yüksek çözünürlükte aynı görüntü tuvalin tamamını doldurur", (
     assert.ok(fark < 40, `(${nokta}): ${tek[i]} yerine ${cift[i]}`);
   }
 });
+
+// --- Pencere, gözlemcisiz tarayıcı ve yoğunluk (PR #20 incelemesi) ---
+const olculu = (o, id, yogunluk) => {
+  Object.defineProperty(o.w, "devicePixelRatio", {value: yogunluk, configurable: true});
+  o.kutu(id, {genislik: 820, yukseklik: 510});
+};
+test("Boyut gözlemcisi olmasa da maç ve frikik doğru çözünürlükte açılır; yoğunluk değişimine uyar", () => {
+  const o = ac({hazirla: w => { delete w.ResizeObserver; }});
+  for (const [id, ac_, kapat] of [["matchField", "openMatch", () => o.tikla("closeMatch")], ["freeField", "openFree", () => o.el("freeDialog").close()]]) {
+    olculu(o, id, 2);
+    assert.equal(o.el(id).width, 820);
+    o.tikla(ac_);
+    assert.equal(o.el(id).width, 1640, `${id} açılışta`);
+    assert.equal(o.raster(id).data[3], 255, "açılış karesi çizilmiş olmalı");
+    // Açıkken başka yoğunluktaki ekrana taşınır
+    olculu(o, id, 1.5);
+    o.w.dispatchEvent(new o.w.Event("resize"));
+    assert.equal(o.el(id).width, 1230);
+    assert.equal(o.raster(id).data[3], 255);
+    kapat();
+    // Kapalıyken değişen yoğunluk sonraki açılışta uygulanır
+    olculu(o, id, 1);
+    o.tikla(ac_);
+    assert.equal(o.el(id).width, 820);
+    kapat();
+  }
+  assert.deepEqual(o.hatalar, []);
+});
+
+test("Pencere açıkken boyut değişince arkadaki saha bir kez çizilir, sonra yine durur", () => {
+  const o = ac();
+  o.tikla("openMissions");
+  const bir = olc(o, () => o.boyutla("field", 410, 255, 3));
+  assert.ok(bir > 0);
+  assert.equal(olc(o, () => o.ilerlet(500)), 0);
+});
+
+test("Pencerede seçilen stadyum, pencere kapanınca ilk karede görünür", () => {
+  const renk = o => [...o.el("field").__tuval.getContext("2d").getImageData(400, 20, 1, 1).data].join();
+  const o = ac({kayit: {gold: 0, ownedStadiums: ["classic", "sunset"], selectedStadium: "classic"}}), hazir = ac({kayit: {gold: 0, ownedStadiums: ["classic", "sunset"], selectedStadium: "sunset"}});
+  o.kare(); hazir.kare();
+  const eski = renk(o);
+  o.tikla("openShop");
+  o.oyun.updateProfile(p => ({...p, selectedStadium: "sunset"}));
+  o.ilerlet(200);
+  assert.equal(renk(o), eski, "pencere açıkken arka plan donuk kalır");
+  o.el("shop").close();
+  o.kare();
+  assert.notEqual(renk(o), eski);
+  assert.equal(renk(o), renk(hazir));
+});
+
+test("Son şut havadayken açılan pencere seri ödülünü kesmez", () => {
+  const o = ac();
+  for (let i = 0; i < 5; i++) {
+    o.oyun.target(560, 200);
+    o.rastgele(sirayla(0.7));
+    o.tikla("kick");
+    if (i === 4) { o.ilerlet(100); o.tikla("openShop"); }
+    o.bekle("şut", () => o.oyun.state !== "flying");
+    if (i < 4) o.tikla("kick");
+  }
+  assert.deepEqual([o.oyun.state, o.oyun.results.length, o.oyun.profile.gold], ["done", 5, 10]);
+  o.ilerlet(1000);
+  assert.equal(o.oyun.profile.gold, 10);
+});
+
+test("Yüz boyut değişimi yeni tuval açmaz ve toplam piksel büyümez", () => {
+  const o = ac();
+  o.tikla("openFree");
+  let yeni = 0;
+  const asil = o.w.document.createElement;
+  o.w.document.createElement = function (ad, ...a) { if (ad === "canvas") yeni++; return asil.call(this, ad, ...a); };
+  const piksel = () => [o.el("field"), o.el("freeField"), o.oyun.background].reduce((t, c) => t + c.width * c.height, 0);
+  const tur = () => { for (const [g, y] of [[820, 510], [400, 249], [600, 373], [390, 243]]) for (const id of ["field", "freeField"]) o.boyutla(id, g, y, 2); };
+  tur();
+  const once = piksel(), stadyum = o.oyun.background.width;
+  o.cizim.toplam = 0;
+  for (let i = 0; i < 25; i++) tur();
+  assert.equal(yeni, 0);
+  assert.equal(piksel(), once);
+  assert.equal(o.oyun.background.width, stadyum);
+  assert.ok(o.cizim.toplam < 200 * 1000, "stadyum her değişimde yeniden çizildi");
+});

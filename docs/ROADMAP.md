@@ -52,7 +52,7 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 Başvurudan önce hepsi zorunludur (K-012):
 
 - [ ] Bütün P0'lar kapalı, otomatik testler geçiyor.
-- [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü.
+- [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü (çizim p95 en çok 8 ms, 60 FPS). Ekran çevirme ve stadyum seçimi de denendi. Aşılırsa çözünürlük sınırı düşürülür (K-021).
 - [ ] Birkaç gerçek oyuncu denedi (K-007): gol oranları, "neden kaçtı" sorusu ve ödül kazanma deneyimi değerlendirildi. Denge o zamana kadar geçicidir (K-016).
 - [ ] Safari ve Firefox'ta denendi.
 - [ ] Spiker gerçek cihazda iki dilde dinlendi, İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
