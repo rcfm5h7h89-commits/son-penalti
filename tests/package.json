@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./lib/ozet.js --test-reporter-destination=stdout \"*.test.js\"",
     "rapor": "node rapor.js",
-    "tarayici": "node tarayici/nisan.js"
+    "tarayici": "node tarayici/nisan.js",
+    "yerlesim": "node tarayici/yerlesim.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

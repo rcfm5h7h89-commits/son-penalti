@@ -21,7 +21,7 @@ const KOPRU = `
 ;window.__oyun={makeShot,buildStadium,draw,drawFree,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
 get state(){return state},get results(){return results},get aim(){return aim},
-get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
+get freeAim(){return freeAim},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
 
 function betikler(html) {
   return [...html.matchAll(/<script[^>]*\bsrc="([^"?]+)[^"]*"[^>]*><\/script>/g)].map(m => m[1]);
@@ -131,16 +131,17 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   });
 
   const el = id => w.document.getElementById(id);
+  // Tek bir pointer olayı; ikinci parmak için başka bir pointerId verilir.
+  function isaret(id, tur, [clientX, clientY], pointerId = 1) {
+    const olay = new w.MouseEvent(tur, {clientX, clientY, button: 0, bubbles: true, cancelable: true});
+    Object.defineProperty(olay, "pointerId", {value: pointerId});
+    el(id).dispatchEvent(olay);
+  }
   // İlk noktada basar, aradakilerden geçer, sonuncuda bırakır.
   function surukle(id, noktalar) {
-    const gonder = (tur, [clientX, clientY]) => {
-      const olay = new w.MouseEvent(tur, {clientX, clientY, button: 0, bubbles: true, cancelable: true});
-      Object.defineProperty(olay, "pointerId", {value: 1});
-      el(id).dispatchEvent(olay);
-    };
-    gonder("pointerdown", noktalar[0]);
-    for (const n of noktalar.slice(1)) gonder("pointermove", n);
-    gonder("pointerup", noktalar.at(-1));
+    isaret(id, "pointerdown", noktalar[0]);
+    for (const n of noktalar.slice(1)) isaret(id, "pointermove", n);
+    isaret(id, "pointerup", noktalar.at(-1));
   }
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
@@ -157,7 +158,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     },
     // Gerçek pointer olayları; oyunun iç işlev adlarına bağlı değildir.
     dokun: (id, clientX, clientY) => surukle(id, [[clientX, clientY]]),
-    surukle
+    surukle, isaret
   };
 }
 

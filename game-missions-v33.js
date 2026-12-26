@@ -195,11 +195,12 @@ function ellipse(ctx,x,y,rx,ry,fill) {
 // Ekrandaki noktayı (CSS pikseli) sahanın W×H mantıksal koordinatına çevirir.
 // Görüntü, object-fit:contain ile kenarlık ve dolgunun içindeki alana sığdırılıp ortalanır.
 // Tuvalin piksel çözünürlüğü ve devicePixelRatio bu hesaba girmez.
-// inside=false: nokta görüntünün dışındaki boş alanda.
+// inside=false: nokta görüntünün dışındaki boş alanda. Tuval görünmüyorsa null döner.
 function fieldPoint(canvas,event) {
   const rect=canvas.getBoundingClientRect(),css=getComputedStyle(canvas);
   const edge=side=>(parseFloat(css["border"+side+"Width"])||0)+(parseFloat(css["padding"+side])||0);
   const width=rect.width-edge("Left")-edge("Right"),height=rect.height-edge("Top")-edge("Bottom");
+  if(!(width>0&&height>0))return null;
   const scale=Math.min(width/W,height/H);
   const x=(event.clientX-rect.left-edge("Left")-(width-W*scale)/2)/scale;
   const y=(event.clientY-rect.top-edge("Top")-(height-H*scale)/2)/scale;
@@ -939,9 +940,9 @@ get("restartMatch").addEventListener("click",()=>{
 get("matchKick").addEventListener("click",fireMatch);
 matchDirections.forEach(button=>button.addEventListener("click",()=>defendMatch(button.dataset.matchDirection)));
 matchField.addEventListener("pointerdown",event=>{
-  if(!matchState||matchState.phase!=="player"||event.button!==0)return;
+  if(!matchState||matchState.phase!=="player"||event.button!==0||matchGesture)return;
   const p=fieldPoint(matchField,event);
-  if(!p.inside)return;
+  if(!p?.inside)return;
   matchGesture={id:event.pointerId,origin:p,swipe:p.y>342};
   if(!matchGesture.swipe)aimMatch(p.x,p.y);
   matchField.setPointerCapture(event.pointerId);
@@ -949,13 +950,14 @@ matchField.addEventListener("pointerdown",event=>{
 matchField.addEventListener("pointermove",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
   const p=fieldPoint(matchField,event);
+  if(!p)return;
   if(matchGesture.swipe)aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
   else aimMatch(p.x,p.y);
 });
 matchField.addEventListener("pointerup",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
   const p=fieldPoint(matchField,event);
-  if(matchGesture.swipe&&matchGesture.origin.y-p.y>=42) {
+  if(p&&matchGesture.swipe&&matchGesture.origin.y-p.y>=42) {
     aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
     fireMatch();
   }
@@ -1204,7 +1206,7 @@ function swipeTarget(point) {
 field.addEventListener("pointerdown",event=>{
   if(state!=="ready"||event.button!==0||gesture) return;
   const origin=fieldPoint(field,event);
-  if(!origin.inside) return;
+  if(!origin?.inside) return;
   gesture={id:event.pointerId,origin,swipe:origin.y>342};
   if(!gesture.swipe) target(origin.x,origin.y);
   field.setPointerCapture(event.pointerId);
@@ -1212,13 +1214,14 @@ field.addEventListener("pointerdown",event=>{
 field.addEventListener("pointermove",event=>{
   if(gesture?.id!==event.pointerId) return;
   const point=fieldPoint(field,event);
+  if(!point) return;
   if(gesture.swipe) swipeTarget(point);
   else target(point.x,point.y);
 });
 field.addEventListener("pointerup",event=>{
   if(gesture?.id!==event.pointerId) return;
   const point=fieldPoint(field,event);
-  if(gesture.swipe&&gesture.origin.y-point.y>=42) {
+  if(point&&gesture.swipe&&gesture.origin.y-point.y>=42) {
     swipeTarget(point);
     fire();
   }
@@ -1374,10 +1377,9 @@ get("openFree").addEventListener("click",startFree);
 get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent="%"+freePower;});
 freeCanvas.addEventListener("pointerdown",e=>{
  if(freeBusy||freeShots>=5)return;
- const rect=freeCanvas.getBoundingClientRect();
- const scale=Math.min(rect.width/820,rect.height/510);
- const left=(rect.width-820*scale)/2,top=(rect.height-510*scale)/2;
- freeAim={x:clamp((e.clientX-rect.left-left)/scale,goal.left+12,goal.right-12),y:clamp((e.clientY-rect.top-top)/scale,goal.top+12,goal.bottom-12)};
+ const p=fieldPoint(freeCanvas,e);
+ if(!p?.inside)return;
+ freeAim={x:clamp(p.x,goal.left+12,goal.right-12),y:clamp(p.y,goal.top+12,goal.bottom-12)};
  drawFree();
 });
 get("freeKick").addEventListener("click",()=>{
@@ -1784,7 +1786,7 @@ function showBoxReward(items){
  function draw(){
  const [key,id,map,preview]=items[index],skin=map.get(id);
  const title=document.createElement("h2");title.textContent=key==="owned"?"Yeni Top":key==="ownedShirts"?"Yeni Forma":"Yeni Stadyum";
- const canvas=document.createElement("canvas");canvas.width=304;canvas.height=256;canvas.style.width="min(70vw, 304px)";canvas.style.height="auto";const ctx=canvas.getContext("2d");ctx.scale(2,2);preview(ctx,skin);
+ const canvas=document.createElement("canvas");canvas.width=304;canvas.height=256;canvas.style.width="min(70vw, 56vh, 304px)";canvas.style.height="auto";const ctx=canvas.getContext("2d");ctx.scale(2,2);preview(ctx,skin);
  const name=document.createElement("p");name.textContent=skin.name;
  const button=document.createElement("button");button.type="button";button.textContent=index+1<items.length?"Devam etmek için dokun":"Oyuna dönmek için dokun";
  Object.assign(button.style,{background:"transparent",border:"0",color:"#fff",padding:"12px",fontSize:"16px"});

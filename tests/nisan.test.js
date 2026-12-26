@@ -111,4 +111,66 @@ for (const saha of Object.values(SAHALAR)) {
       assert.ok(Math.hypot(p.x - (410 + 60 * 1.55), p.y - (267 - 135 * 0.55)) <= 2, `(${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
     }
   });
+
+  test(`İki parmak: ${saha.ad}, ikinci parmak süren hareketi bozmaz`, () => {
+    const o = hazirla(saha, genis), t = saha.tuval;
+    o.isaret(t, "pointerdown", ekran(genis, 300, 150), 1);
+    o.isaret(t, "pointerdown", ekran(genis, 560, 260), 2);
+    o.isaret(t, "pointermove", ekran(genis, 570, 270), 2);
+    o.isaret(t, "pointerup", ekran(genis, 570, 270), 2);
+    let p = saha.oku(o);
+    assert.ok(Math.hypot(p.x - 300, p.y - 150) <= 2, `ikinci parmak nişanı taşıdı: (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
+    o.isaret(t, "pointermove", ekran(genis, 350, 170), 1);
+    p = saha.oku(o);
+    assert.ok(Math.hypot(p.x - 350, p.y - 170) <= 2, "ilk parmak artık izlenmiyor");
+  });
+
+  for (const son of ["pointercancel", "lostpointercapture"]) {
+    test(`Kesilen dokunuş: ${saha.ad}, ${son} şut atmaz ve sonraki dokunuş çalışır`, () => {
+      const o = hazirla(saha, genis), t = saha.tuval;
+      o.isaret(t, "pointerdown", ekran(genis, 410, 435));
+      o.isaret(t, "pointermove", ekran(genis, 410, 300));
+      o.isaret(t, son, ekran(genis, 410, 300));
+      o.isaret(t, "pointerup", ekran(genis, 410, 250));
+      assert.equal(saha.hazirMi(o), true, "kesilen kaydırma şut attı");
+      o.dokun(t, ...ekran(genis, 520, 150));
+      const p = saha.oku(o);
+      assert.ok(Math.hypot(p.x - 520, p.y - 150) <= 2, "sonraki dokunuş işlenmedi");
+    });
+  }
+
+  test(`Alan yok: ${saha.ad}, tuval görünmezken dokunuş ve süren hareket nişanı bozmaz`, () => {
+    for (const bos of [{genislik: 0, yukseklik: 0}, {genislik: 8, yukseklik: 8, kenarlik: 6}]) {
+      const o = hazirla(saha, genis), t = saha.tuval;
+      o.isaret(t, "pointerdown", ekran(genis, 410, 435));
+      const once = {...saha.oku(o)};
+      o.kutu(t, bos);
+      if (bos.kenarlik) o.el(t).style.border = "6px solid red";
+      o.isaret(t, "pointermove", [3, 3]);
+      o.isaret(t, "pointerup", [3, -200]);
+      o.dokun(t, 0, 0);
+      const p = saha.oku(o);
+      assert.deepEqual([p.x, p.y], [once.x, once.y]);
+      assert.equal(saha.hazirMi(o), true);
+      assert.deepEqual(o.hatalar, []);
+    }
+  });
 }
+
+// Frikik yalnızca basınca nişan alır; sürükleme yoktur. Aynı eşlemeyi kullanır (K-014, K-015).
+const FRIKIK = {tuval: "freeField", hazirla: o => o.tikla("openFree"), oku: o => o.oyun.freeAim};
+for (const d of DURUMLAR) {
+  test(`Nişan: frikik, ${d.ad} (${d.genislik}×${d.yukseklik}): sapma en fazla 2 px`, () => {
+    const o = hazirla(FRIKIK, d);
+    for (const [x, y] of HEDEFLER) {
+      o.dokun("freeField", ...ekran(d, x, y));
+      const p = FRIKIK.oku(o);
+      assert.ok(Math.hypot(p.x - x, p.y - y) <= 2, `(${x}, ${y}) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
+    }
+  });
+}
+test("Boş alan: frikik, görüntünün dışına dokunmak nişanı değiştirmez", () => {
+  const d = {genislik: 848, yukseklik: 440, sol: 100, ust: 50}, o = hazirla(FRIKIK, d), once = {...FRIKIK.oku(o)};
+  o.dokun("freeField", 110, 100);
+  assert.deepEqual({...FRIKIK.oku(o)}, once);
+});
