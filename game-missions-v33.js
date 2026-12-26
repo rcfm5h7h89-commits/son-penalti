@@ -549,8 +549,80 @@ const matchDialog=get("matchDialog");
 const shopNote=get("shopNote");
 const shopItems=get("shopItems");
 const starterShirt=get("starterShirt");
-const initialProfile={gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
+
+// Kayıt (K-017). Ana anahtar değişmedi, bu yüzden eski sürümler de aynı kaydı okuyabilir.
+// Her yazmada aynı içerik yedeğe de konur. Okunamayan veya alanı bozuk kaydın ham hâli,
+// üstüne yazılmadan önce "-bozuk-" anahtarlarından birine kopyalanır (K-013).
+const saveVersion=1;
+const backupKey=profileKey+"-yedek";
+const damagedKeys=[1,2,3,4,5].map(i=>profileKey+"-bozuk-"+i);
+const isObject=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const isCount=v=>Number.isSafeInteger(v)&&v>=0;
+const isIdList=v=>Array.isArray(v)&&v.every(id=>typeof id==="string");
+const isSlot=v=>isObject(v)&&typeof v.key==="string"&&["g","target","reward","base"].every(k=>isCount(v[k]));
+const isStat=([k,v])=>!["free","corner","match","cup"].includes(k)||isCount(v);
+const saveFields={
+  gold:isCount,legacyGold:isCount,owned:isIdList,ownedShirts:isIdList,ownedStadiums:isIdList,
+  missionGoals:isCount,missionClaimed:Array.isArray,
+  missionStats:v=>isObject(v)&&Object.entries(v).every(isStat),
+  missionSlots:v=>isObject(v)&&Object.values(v).every(isSlot)
+};
+// Bozuk bir alanın sağlam kalan öğeleri; hiçbiri yoksa undefined, yani başlangıç değeri.
+function soundPart(field,value) {
+  if(Array.isArray(value)&&saveFields[field]===isIdList) return value.filter(id=>typeof id==="string");
+  if(isObject(value)) return Object.fromEntries(Object.entries(value).filter(([k,v])=>field==="missionStats"?isStat([k,v]):isSlot(v)));
+}
+
+// null: kayıt yok. data null: okunamıyor. bad: türü yanlış alanlar; eksik alan hata sayılmaz, eski kayıtlarda olmayabilir.
+function readSave(key) {
+  const raw=localStorage.getItem(key);
+  if(raw===null||raw===""||raw==="null") return null;
+  let data=null;
+  try {data=JSON.parse(raw);} catch {}
+  if(!isObject(data)) return {raw,data:null,bad:[],ok:false};
+  const bad=Object.keys(saveFields).filter(f=>data[f]!==undefined&&!saveFields[f](data[f]));
+  return {raw,data,bad,ok:bad.length===0};
+}
+
+// Ham veriyi ilk boş yere koyar; aynısı zaten duruyorsa dokunmaz. Beş yer de doluysa en sonuncusu değişir.
+function keepDamaged(raw) {
+  try {
+    const key=damagedKeys.find(k=>[null,raw].includes(localStorage.getItem(k)))??damagedKeys.at(-1);
+    if(localStorage.getItem(key)!==raw) localStorage.setItem(key,raw);
+    return true;
+  } catch {return false;}
+}
+
+// Sağlam ana kayıt, yoksa yedek. Yalnızca bazı alanları bozuksa o alanlar yedekten,
+// yedek yoksa kendi sağlam öğelerinden tamamlanır; geri kalanı ana kayıttan gelir.
+function loadSave() {
+  const main=readSave(profileKey);
+  if(main?.ok) return main.data;
+  if(main) keepDamaged(main.raw);
+  const copy=readSave(backupKey),backup=copy?.ok?copy.data:null;
+  if(!main?.data) return backup;
+  const fixed={...main.data};
+  for(const f of main.bad) fixed[f]=backup?.[f]??soundPart(f,fixed[f]);
+  return fixed;
+}
+
+function writeSave(data) {
+  const raw=JSON.stringify(data),keys=[backupKey];
+  try {
+    const main=readSave(profileKey);
+    // Bozuk kaydın kopyası alınamıyorsa üstüne yazılmaz; ilerleme yedekte sürer.
+    if(!main||main.ok||keepDamaged(main.raw)) keys.unshift(profileKey);
+  } catch {}
+  for(const key of keys) try {localStorage.setItem(key,raw);} catch {}
+}
+
+const initialProfile={version:saveVersion,gold:0,legacyGold:0,owned:["classic"],selected:"classic",ownedShirts:[],selectedShirt:null,ownedStadiums:["classic"],selectedStadium:"classic"};
 let profile=readProfile(initialProfile);
+// Yedeği olmayan eski oyuncular ilk açılışta korunmaya başlar.
+try {
+  const main=readSave(profileKey);
+  if(main?.ok&&localStorage.getItem(backupKey)!==main.raw) localStorage.setItem(backupKey,main.raw);
+} catch {}
 let category="balls";
 activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
 buildStadium();
@@ -558,21 +630,22 @@ buildStadium();
 function readProfile(fallback) {
   try {
     const oldGold=Number(localStorage.getItem(goldKey));
-    const legacyGold=Number.isSafeInteger(oldGold)&&oldGold>=0?oldGold:0;
-    const saved=JSON.parse(localStorage.getItem(profileKey));
+    const legacyGold=isCount(oldGold)?oldGold:0;
+    const saved=loadSave();
     if(!saved) return {...fallback,gold:Math.max(fallback.gold,legacyGold),legacyGold};
     restoreExtraModels(saved);
-    const owned=Array.isArray(saved.owned)?saved.owned.filter(id=>balls.has(id)):[];
-    if(!owned.includes("classic")) owned.unshift("classic");
-    const selected=owned.includes(saved.selected)?saved.selected:"classic";
-    const ownedShirts=Array.isArray(saved.ownedShirts)?saved.ownedShirts.filter(id=>shirts.has(id)):[];
-    const selectedShirt=ownedShirts.includes(saved.selectedShirt)?saved.selectedShirt:null;
-    const gold=Number.isSafeInteger(saved.gold)&&saved.gold>=0?saved.gold:0;
-    const imported=Number.isSafeInteger(saved.legacyGold)?saved.legacyGold:legacyGold;
-    const ownedStadiums=Array.isArray(saved.ownedStadiums)?saved.ownedStadiums.filter(id=>stadiums.has(id)):["classic"];
-    if(!ownedStadiums.includes("classic"))ownedStadiums.unshift("classic");
-    const selectedStadium=ownedStadiums.includes(saved.selectedStadium)?saved.selectedStadium:"classic";
-    return {gold:gold+Math.max(0,legacyGold-imported),legacyGold,owned,selected,ownedShirts,selectedShirt,ownedStadiums,selectedStadium,missionGoals:Number.isSafeInteger(saved.missionGoals)?Math.max(0,saved.missionGoals):0,missionClaimed:Array.isArray(saved.missionClaimed)?saved.missionClaimed:[],missionStats:saved.missionStats&&typeof saved.missionStats==='object'?saved.missionStats:{},missionSlots:saved.missionSlots&&typeof saved.missionSlots==='object'?saved.missionSlots:{}};
+    // Bu sürümün tanımadığı ürünler listede kalır, yalnızca seçilemez.
+    const list=(ids,first)=>[...new Set([...first,...(ids??[])])];
+    const owned=list(saved.owned,["classic"]),ownedShirts=list(saved.ownedShirts,[]),ownedStadiums=list(saved.ownedStadiums,["classic"]);
+    const pick=(id,ids,map,none)=>ids.includes(id)&&map.has(id)?id:none;
+    return {...saved,
+      version:Math.max(saveVersion,isCount(saved.version)?saved.version:0),
+      gold:(saved.gold??0)+Math.max(0,legacyGold-(saved.legacyGold??legacyGold)),legacyGold,
+      owned,selected:pick(saved.selected,owned,balls,"classic"),
+      ownedShirts,selectedShirt:pick(saved.selectedShirt,ownedShirts,shirts,null),
+      ownedStadiums,selectedStadium:pick(saved.selectedStadium,ownedStadiums,stadiums,"classic"),
+      missionGoals:saved.missionGoals??0,missionClaimed:saved.missionClaimed??[],
+      missionStats:saved.missionStats??{},missionSlots:saved.missionSlots??{}};
   } catch {return fallback;}
 }
 
@@ -582,9 +655,7 @@ function updateProfile(change) {
     profile=change(current);
     activeStadium=stadiums.get(profile.selectedStadium)||stadiums.get("classic");
     buildStadium();
-    if(profile!==current) {
-      try {localStorage.setItem(profileKey,JSON.stringify(profile));} catch {}
-    }
+    if(profile!==current) writeSave(profile);
     renderShop();
     if(typeof renderMissions==='function')renderMissions();
   };

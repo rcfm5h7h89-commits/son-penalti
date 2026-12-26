@@ -111,19 +111,14 @@ test("Bozuk kayıt oyunu çökertmez", () => {
   assert.equal(o.oyun.state, "ready");
 });
 
-bilinenHata("P0-5", "tanınmayan ürün ve alan sonraki kayıtta korunur", {
-  kur: () => {
-    const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
-    o.oyun.updateProfile(p => ({...p, gold: 5}));
-    const k = JSON.parse(o.kaydedilen());
-    assert.equal(k.gold, 5);
-    return k;
-  },
-  hedef: k => ({
-    dogru: k.owned.includes("gelecek-top") && k.gelecekAlan === 7,
-    gorulen: `ürünler ${JSON.stringify(k.owned)}, gelecekAlan ${k.gelecekAlan}`
-  }),
-  beklenen: /^ürünler \["classic"\], gelecekAlan undefined$/
+// P0-5, yol haritası PR-9'da düzeldi. Ayrıntılı kayıt testleri: kayit.test.js.
+test("Tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
+  const o = ac({kayit: yeniKayit({owned: ["classic", "gelecek-top"], gelecekAlan: 7})});
+  o.oyun.updateProfile(p => ({...p, gold: 5}));
+  const k = JSON.parse(o.kaydedilen());
+  assert.equal(k.gold, 5);
+  assert.deepEqual(k.owned, ["classic", "gelecek-top"]);
+  assert.equal(k.gelecekAlan, 7);
 });
 
 for (const [ad, dugme] of [["Görevler", "openMissions"], ["Turnuva", "openTournament"]]) {

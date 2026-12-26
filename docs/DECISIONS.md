@@ -115,3 +115,14 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlük en fazla 2× artar, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
 - **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
+
+## K-017 — Sürümlü ve yedekli kayıt
+
+- **Durum:** Öneri, incelemede (yol haritası PR-9)
+- **Anahtarlar:** Ana kayıt aynı yerde kalır (`son-penalti-ekipman`); içine `version: 1` eklenir. Yedek `son-penalti-ekipman-yedek`, bozuk kayıtların ham hâli `son-penalti-ekipman-bozuk-1` … `-5` anahtarındadır. Ana anahtar değişmediği için eski sürüme dönülürse kayıt yine açılır.
+- **Yedek:** Her yazmada ana kaydın ardından aynı içerikle yazılır. Yedeği olmayan eski oyuncunun yedeği ilk açılışta oluşur.
+- **Tanınmayan veri:** Bilinmeyen ürün, alan ve daha yüksek sürüm numarası aynen korunur. Tanınmayan bir ürün seçiliyse klasik olana geçilir; ürün listede kalır.
+- **Okunamayan kayıt:** Ham hâli saklanır. Geçerli yedek varsa oyun ondan döner, yoksa başlangıç değerleriyle açılır ve oyuncuya kurtarıldığı söylenmez (K-013).
+- **Tek alanı bozuk kayıt:** Yalnızca o alan yedekten, yedek yoksa kendi sağlam öğelerinden tamamlanır. Diğer alanlar ana kayıttan gelir.
+- **Kopya alınamazsa:** Bozuk kaydın üstüne yazılmaz; ilerleme yedek anahtarda sürer.
+- **Sınır:** En çok beş farklı bozuk kayıt tutulur; altıncıdan sonra beşincinin yerine en yenisi yazılır, ilk dördü durur. Tarayıcı verisi silinirse kayıt da yedek de gider. PR-9'dan önceki bir sürüme dönülürse o sürüm tanımadığı alanları yazarken yine atar.
