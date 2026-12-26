@@ -110,6 +110,7 @@ Kod satırları aksi yazılmadıkça `game-missions-v33.js` içindir.
 | Kenar (530, 200) | %12,5 | %24,3 | %63,3 | %0,4 |
 | Köşe (565, 195) | %75,8 | %24,2 | %0,0 | %100 |
 
+- **Kurtarılamayan şeritler (sonradan bulundu):** Kaleci y=163–239 aralığının dışına uzanamıyor. Kalenin en üstündeki (y ≤ 130) ve en altındaki (y ≥ 272) birkaç piksellik şeritlere atılan ve direğe çarpmayan şut, %33–93 güç aralığında kesin gol. Bunu PR-1'deki testler ortaya çıkardı; bölüm 5'teki noktalar bu şeritlerin dışında kaldığı için tabloda görünmüyor.
 - **Kabul:** Bölüm 5'teki hedefler ve K-007 ölçütleri. En avantajlı sabit hedef ve güç birleşimi, tanımlı kaleci ve zamanlama dağılımında %90'ı aşmıyor. Kalenin gerçekten boş kaldığı tek bir an için yapay rastgele kaçırma eklenmiyor.
 
 #### P0-3 — Ekran çerçeveye sığmıyor
