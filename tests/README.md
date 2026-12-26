@@ -30,6 +30,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
 | `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç, turnuva ve frikik |
 | `cizim.test.js` | Stadyumun ne zaman çizildiği, pencere arkasında çizimin durması, tuval çözünürlüğü |
+| `pencere.test.js` | Pencere açıkken klavye, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |

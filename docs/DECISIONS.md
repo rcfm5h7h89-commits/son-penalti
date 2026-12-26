@@ -169,6 +169,17 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Bitmemiş diller:** Kısmi İspanyolca, Almanca ve Fransızca sözlükler `locale-drafts.js` dosyasına taşındı. Oyun bu dosyayı yüklemez.
 - **Yayın kapısı:** Gerçek cihazda ses, ana dili İngilizce olan birinin metin kontrolü ve gerçek telefon denemesi `ROADMAP.md` içindeki yayın kapısındadır.
 
+## K-019 — Pencere, klavye ve sonuç yazısı
+
+- **Durum:** Kabul ([kesin onay](https://github.com/rcfm5h7h89-commits/son-penalti/pull/16#issuecomment-8099946171), PR #16 ile ana sürümde).
+- **Yayın kapısı:** Frikik sonucunun okunuşu gerçek ekran okuyucuda denenir (`ROADMAP.md`).
+- **Klavye:** Herhangi bir pencere açıkken ok tuşları ve boşluk arkadaki oyuna ulaşmaz. Kural pencere adlarına bağlı değildir; yeni bir pencere eklenince de geçerlidir.
+- **Görevler:** Pencere ilk görevden açılır. Başlık ve "Kapat" düğmesi hep ekrandadır, yalnızca liste kayar. Odak listede başlar; ödül alınınca liste yenilenir, odak yine listede kalır.
+- **Sonuç yazısı:** Yazı, skor ve spiker topun gittiği yerle aynıdır. Robotun dışarı giden şutunda kurtarış yazmaz. Maçta direkten dönen şut, ana oyundaki gibi "Direkten döndü!" olur.
+- **Frikik sonucu:** Yalnızca sahanın üstündeki kutuda yazar. Bu kutu ekrana göre boyutlanır ve ekran okuyucuya da ulaşır; tuvaldeki ikinci yazı kalktı.
+- **Frikik gücü:** Her şut kendi gücünü taşır. Kaydırıcı top havadayken de açık kalır, ama yalnızca sonraki şutu etkiler.
+- **Değişmeyenler:** Gol olasılıkları, zar sırası, ödüller ve kayıt.
+
 ## K-021 — Çizim maliyeti ve çözünürlük
 
 - **Durum:** Geçici kabul ([PR #20 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/20#issuecomment-8099226530), yol haritası PR-8). Performans kabulü, gerçek telefon ölçümüne kadar geçicidir.
@@ -180,6 +191,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Koordinatlar aynı:** Oyun ve bütün çizimler 820×510 koordinatlarıyla sürer. Nişan, fizik ve sonuçlar çözünürlükten etkilenmez.
 - **Stadyum görüntüsü:** O ana kadar gereken en yüksek çözünürlükte bir kez tutulur ve üç sahada da kullanılır.
 - **Bedel:** 2× tuvalde dört kat piksel boyanır. Ekran kartı olmayan sunucuda kare süresi uzar (`npm run rapor`); telefonda ne olduğu ölçülmedi.
+- **Sınır karşılaştırması (sunucu, ekran kartı yok):** Chromium ve Firefox'ta 1×, 1,5× ve 2× penaltı karesi en çok 2 ms civarında. WebKit'te p95 sırayla 10, 17–19 ve 16–28 ms; 8 ms bütçesini 1× bile aşıyor. Telefonun yerine geçmez, ama en büyük belirsizlik iPhone'dadır.
 - **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
 - **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). Bütçe aşılırsa `maxDetail` 1,5'e, yetmezse 1'e iner.
 - **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.

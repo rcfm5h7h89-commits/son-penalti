@@ -1,0 +1,174 @@
+"use strict";
+
+// Yol haritası PR-3: pencere, klavye ve sonuç yazısı (P1-2, P1-4, P1-5, P1-6, P2-5, P2-6).
+// P1-6'nın gerçek kaydırma kontrolü tarayici/yerlesim.js içindedir; jsdom yerleşim hesaplamaz.
+
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const {ac, yonSec, asama} = require("./lib/oyun");
+const {sirayla} = require("./lib/rastgele");
+
+const OKLAR = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+const arka = o => JSON.stringify([o.oyun.aim, o.oyun.state, o.oyun.results]);
+
+// --- P1-5 ---
+const PENCERELER = [
+  ["Görevler", o => o.tikla("openMissions"), o => o.tikla("closeMissions")],
+  ["Turnuva", o => o.tikla("openTournament"), o => o.el("tournamentDialog").close()],
+  ["Dükkân", o => o.tikla("openShop"), o => o.el("shop").close()],
+  ["Maç", o => o.tikla("openMatch"), o => o.tikla("closeMatch")],
+  ["Frikik", o => o.tikla("openFree"), o => o.el("freeDialog").close()],
+  ["Korner", o => o.tikla("openCorner"), o => o.el("cornerDialog").close()],
+  ["Kutudan çıkan ürün", async o => {
+    o.tikla("openShop");
+    o.oyun.updateProfile(p => ({...p, gold: 100}));
+    o.tikla("showBoxes");
+    o.el("shopItems").querySelector("button").click();
+    await new Promise(setImmediate);
+    assert.ok(o.el("boxReward").open);
+  }, o => o.tikla("boxReward")]
+];
+for (const [ad, acan, kapatan] of PENCERELER) {
+  test(`${ad} açıkken ok tuşları ve boşluk arkadaki oyuna ulaşmaz, kapanınca yeniden çalışır`, async () => {
+    const o = ac();
+    await acan(o);
+    const once = arka(o);
+    for (const tus of OKLAR) { o.tus(tus); assert.equal(arka(o), once, tus); }
+    o.tus(" ", "Space");
+    assert.equal(arka(o), once, "boşluk");
+    kapatan(o);
+    assert.equal(o.w.document.querySelector("dialog[open]"), null);
+    o.w.document.activeElement?.blur(); // boşluk, odaktaki düğmeye basmak için de kullanılır
+    const x = o.oyun.aim.x;
+    o.tus("ArrowLeft");
+    assert.equal(o.oyun.aim.x, x - 26);
+    o.tus(" ", "Space");
+    assert.equal(o.oyun.state, "flying");
+    assert.deepEqual(o.hatalar, []);
+  });
+}
+
+// --- P1-6 ---
+test("Görevler listeye odaklanarak açılır; ödül alınca odak pencerede kalır", () => {
+  const o = ac({kayit: {gold: 0, missionGoals: 60}}), odak = () => o.w.document.activeElement?.id;
+  o.tikla("openMissions");
+  assert.equal(odak(), "missionRows");
+  const pencere = o.w.document.querySelector("dialog[open]");
+  assert.equal(pencere.getAttribute("aria-labelledby"), "missionTitle");
+  const dugme = [...pencere.querySelectorAll("#missionRows button")].find(d => !d.disabled);
+  dugme.focus();
+  dugme.click();
+  assert.ok(o.oyun.profile.gold > 0);
+  assert.equal(odak(), "missionRows");
+  // Ödül dışında bir yenileme odağı "Kapat" düğmesinden çekmez
+  o.el("closeMissions").focus();
+  o.oyun.updateProfile(p => ({...p, gold: p.gold + 1}));
+  assert.equal(odak(), "closeMissions");
+});
+
+// --- P1-4 ---
+const robotAt = (zar, yon) => {
+  const o = ac({spiker: true});
+  o.tikla("openMatch");
+  o.rastgele(sirayla(0.5));
+  o.tikla("matchKick");
+  asama(o, "defend");
+  o.rastgele(sirayla(...zar));
+  yonSec(o, yon);
+  const spiker = o.sesler.at(-1).metin;
+  asama(o, "robotResult");
+  return [o.oyun.matchState.status, o.oyun.matchState.robotGoals, spiker];
+};
+test("Robotun şutunda yazı, skor ve spiker topun gittiği yerle aynı", () => {
+  // Zar: robotun yönü (0: sol), isabet (0,88'in altı isabetli), kurtarma (0,88'in altı kurtarır)
+  const kurtaris = robotAt([0, 0.1, 0.1], "Sol")[2];
+  assert.deepEqual(robotAt([0, 0.1, 0.1], "Sol").slice(0, 2), ["Kurtardın!", 0]);
+  assert.deepEqual(robotAt([0, 0.1, 0.95], "Sol").slice(0, 2), ["Robot gol attı!", 1]);
+  assert.deepEqual(robotAt([0, 0.1], "Sağ").slice(0, 2), ["Robot gol attı!", 1]);
+  for (const [zar, yon] of [[[0, 0.95, 0.1], "Sol"], [[0, 0.95, 0.95], "Sol"], [[0, 0.95], "Sağ"]]) {
+    const [yazi, gol, spiker] = robotAt(zar, yon);
+    assert.deepEqual([yazi, gol], ["Robotun şutu dışarı gitti!", 0], `${zar} ${yon}`);
+    assert.notEqual(spiker, kurtaris);
+  }
+});
+
+test("Maçta oyuncunun direkten dönen şutu direk olarak yazılır ve söylenir", () => {
+  const o = ac({spiker: true});
+  o.tikla("openMatch");
+  o.oyun.matchState.aim = {x: 226, y: 200};
+  o.rastgele(sirayla(0.5));
+  o.tikla("matchKick");
+  assert.match(o.sesler.at(-1).metin, /direk/i);
+  asama(o, "playerResult");
+  assert.deepEqual([o.oyun.matchState.status, o.oyun.matchState.playerGoals], ["Direkten döndü!", 0]);
+});
+
+// --- Frikik: P1-2, P2-5, P2-6 ---
+function frikik(o, {x, y}, zar, herKare) {
+  Object.assign(o.oyun.freeAim, {x, y});
+  o.rastgele(sirayla(zar));
+  o.tikla("freeKick");
+  o.bekle("frikik", () => { herKare?.(); return !o.el("freeOutcome").hidden; });
+}
+for (const rafGecikmesi of [0, 3000, -3000]) {
+  test(`Frikik ilerlemesi hep 0–100 arasında ve geri gitmez; kare zamanı ${rafGecikmesi} ms kayık`, () => {
+    const o = ac({rafGecikmesi}), gorulen = [];
+    o.ilerlet(3100);
+    o.tikla("openFree");
+    const basla = o.saat();
+    frikik(o, {x: 560, y: 200}, 0.5, () => {
+      const m = o.el("freeStatus").textContent.match(/%(-?\d+)$/);
+      if (m) gorulen.push(Number(m[1]));
+    });
+    assert.ok(gorulen.length > 10);
+    assert.ok(gorulen.every((y, i) => y >= (gorulen[i - 1] ?? 0) && y <= 100), gorulen.join());
+    const sure = o.saat() - basla; // %68 güçte uçuş 624 ms
+    assert.ok(sure > 600 && sure < 700, `${sure} ms`);
+  });
+}
+
+test("Frikikte sonuç tek yerde yazar ve 2,5 saniye kalır", () => {
+  for (const [nokta, zar] of [[{x: 560, y: 200}, 0.5], [{x: 410, y: 150}, 0.1], [{x: 410, y: 270}, 0.5], [{x: 594, y: 200}, 0.5], [{x: 640, y: 200}, 0.5]]) {
+    const o = ac();
+    o.tikla("openFree");
+    o.cizim.yazilar.clear();
+    frikik(o, nokta, zar);
+    o.ilerlet(2300);
+    assert.equal(o.el("freeOutcome").hidden, false);
+    assert.equal(o.el("freeKick").disabled, true);
+    // Tuvalde yalnızca barajın forma numaraları yazar
+    assert.deepEqual([...o.cizim.yazilar].filter(m => !/^\d$/.test(m)), []);
+    o.ilerlet(300);
+    assert.equal(o.el("freeOutcome").hidden, true);
+    assert.equal(o.el("freeKick").disabled, false);
+  }
+});
+
+test("Frikikte top havadayken güç değişirse o şut değişmez, sonraki şut yeni gücü kullanır", () => {
+  const yol = (nokta, guc) => {
+    const o = ac();
+    o.tikla("openFree");
+    o.cizim.konumlar.length = 0;
+    let kare = 0;
+    frikik(o, nokta, 0.5, () => {
+      if (++kare !== 8 || !guc) return;
+      o.el("freePower").value = guc;
+      o.el("freePower").dispatchEvent(new o.w.Event("input"));
+    });
+    o.ilerlet(500);
+    return {o, konumlar: JSON.stringify(o.cizim.konumlar)};
+  };
+  for (const nokta of [{x: 560, y: 200}, {x: 410, y: 270}, {x: 594, y: 200}]) {
+    const sade = yol(nokta);
+    for (const guc of ["20", "100"]) {
+      const {o, konumlar} = yol(nokta, guc);
+      assert.ok(konumlar === sade.konumlar, `(${nokta.x}, ${nokta.y}) güç ${guc}: çizim değişti`);
+      assert.equal(o.el("freePowerText").textContent, "%" + guc);
+      o.bekle("sıradaki frikik", () => !o.el("freeKick").disabled);
+      const basla = o.saat();
+      frikik(o, {x: 560, y: 200}, 0.5);
+      const sure = o.saat() - basla;
+      assert.ok(guc === "20" ? sure > 850 : sure < 500, `${guc}: ${sure} ms`);
+    }
+  }
+});
