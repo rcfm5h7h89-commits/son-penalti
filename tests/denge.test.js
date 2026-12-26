@@ -105,17 +105,54 @@ test("Boş kaleye atılan şut şansa kalmaz: kaleci yetişemeyecek kadar uzakta
   }
 });
 
-test("Halka kalenin içindeyse top hiç dışarı veya direğe gitmez", () => {
+// Halkanın merkezi, gücün topu indirmesini veya kaldırmasını da içerir (landingPoint).
+const GUCLER = [20, 21, 26, 32, 33, 34, 50, 67, 68, 69, 80, 92, 93, 94, 97, 100];
+test("Halka kalenin içindeyse top hiç dışarı veya direğe gitmez, her zaman halkaya düşer (%20–100)", t => {
   const r = rastgele(TOHUM);
-  for (const guc of [68, 80, 93]) {
-    const pay = h.sapma(guc);
-    for (const x of [goal.left + 12 + pay, 410, goal.right - 12 - pay]) for (const y of [goal.top + 10 + pay, goal.bottom - 6 - pay]) {
-      for (let i = 0; i < 2000; i++) {
-        const s = h.sut({x, y}, guc, 410, i % 5, r);
-        assert.ok(s.outcome === "goal" || s.outcome === "save", `(${x}, ${y}) güç ${guc}: ${s.outcome}`);
-        assert.ok(Math.hypot(s.ends.x - x, s.ends.y - y) <= pay + 1e-9);
+  let sut = 0;
+  for (const guc of GUCLER) {
+    const pay = h.sapma(guc), kayma = h.varis({x: 0, y: 0}, guc).y;
+    for (const x of [goal.left + 12 + pay, 410, goal.right - 12 - pay]) for (const y of [goal.top + 10 + pay, 200, goal.bottom - 6 - pay]) {
+      const nisan = {x, y: y - kayma}; // halkayı tam bu noktaya getiren nişan
+      if (nisan.y < sinir.ust || nisan.y > sinir.alt) continue;
+      const halka = h.varis(nisan, guc);
+      for (let i = 0; i < 1500; i++, sut++) {
+        const s = h.sut(nisan, guc, 410, i % 5, r);
+        assert.ok(s.outcome === "goal" || s.outcome === "save", `halka (${x}, ${y}) güç ${guc}: ${s.outcome}`);
+        assert.ok(Math.hypot(s.ends.x - halka.x, s.ends.y - halka.y) <= pay + 1e-9, `güç ${guc}: top halkanın dışında`);
       }
     }
+  }
+  t.diagnostic(`${sut} şut`);
+  assert.ok(sut > 150000, "sınırlar çok az birleşim bıraktı");
+});
+
+test("İnceleme örneği: %100 güçte y=145 nişanı üst direğe yakın düşer ve halka bunu gösterir", () => {
+  const halka = h.varis({x: 410, y: 145}, 100);
+  assert.ok(Math.abs(halka.y - 119.8) < 0.01);
+  const r = rastgele(TOHUM), sonuclar = new Set();
+  for (let i = 0; i < 2000; i++) sonuclar.add(h.sut({x: 410, y: 145}, 100, 410, 0, r).outcome);
+  assert.ok(sonuclar.has("post") && sonuclar.has("miss"));
+  assert.ok(halka.y - h.sapma(100) < goal.top - 10, "halka üst direğin üstüne taşmalı");
+});
+
+test("Ekrana çizilen halka topun gideceği alandır: ana oyun ve maç, bütün güçler", () => {
+  const o = ac(), slider = o.el("power");
+  const cizilen = () => { o.cizim.yaylar.length = 0; o.kare(); return o.cizim.yaylar; };
+  for (const guc of GUCLER) {
+    const beklenen = h.varis({x: 500, y: 190}, guc), r = h.sapma(guc);
+    slider.value = String(guc);
+    slider.dispatchEvent(new o.w.Event("input"));
+    o.oyun.target(500, 190);
+    const ana = cizilen().find(a => a.x === beklenen.x && Math.abs(a.y - beklenen.y) < 1e-9);
+    assert.ok(ana && Math.abs(ana.r - 12 - r) <= 2, `ana oyun güç ${guc}`);
+    o.tikla("openMatch");
+    o.cizim.yaylar.length = 0;
+    o.oyun.matchState.aim = {x: 500, y: 190};
+    o.oyun.renderMatchField();
+    const mac = o.cizim.yaylar.find(a => a.x === beklenen.x && Math.abs(a.y - beklenen.y) < 1e-9);
+    assert.ok(mac && Math.abs(mac.r - 13 - r) < 1e-9, `maç güç ${guc}`);
+    o.tikla("closeMatch");
   }
 });
 
@@ -162,17 +199,82 @@ test("Direkten dönen top direğe değer, sonra sahaya seker", () => {
   }
 });
 
-test("Maçta ve frikikte de top direğe değip döner", () => {
+// Direğin kapladığı alan: [x, y, direk mi]. Kalenin dışındaki şut, üst direk hizasında olsa da direk değildir.
+const {left: L, right: R, top: U, bottom: A} = goal;
+const DIREK = [
+  // üst direk: yalnızca iki direğin arası
+  [410, U, true], [410, U - 9.9, true], [410, U + 9.9, true], [410, U - 10, false], [410, U + 10, false],
+  [L + 13, U, true], [R - 13, U, true], [L - 12, U, false], [R + 12, U, false], [L - 20, U, false], [R + 20, U, false], [L - 32, U + 5, false], [R + 32, U - 5, false],
+  // yan direkler: üst direğin dışından çizginin hemen altına kadar
+  [L, 200, true], [R, 200, true], [L - 11.9, 200, true], [R + 11.9, 200, true], [L + 11.9, 200, true], [R - 11.9, 200, true],
+  [L - 12, 200, false], [R + 12, 200, false], [L + 12, 200, false], [R - 12, 200, false],
+  [L, U - 11, true], [R, U - 11, true], [L, U - 11.1, false], [R, U - 11.1, false], [L, A + 8, true], [R, A + 8, true], [L, A + 8.1, false], [R, A + 8.1, false],
+  // köşeler
+  [L - 11, U - 10, true], [R + 11, U - 10, true], [L - 13, U - 5, false], [R + 13, U - 5, false]
+];
+test("Direk sınırları: üst direk kale genişliğinde, yan direkler kale yüksekliğinde", () => {
+  for (const [x, y, direk] of DIREK) {
+    assert.equal(h.hitsFrame(x, y), direk, `(${x}, ${y})`);
+    const sonuc = h.makeShot({x, y}, 68, 410, 0, 0.5).outcome;
+    assert.equal(sonuc === "post", direk, `makeShot (${x}, ${y}): ${sonuc}`);
+    if (x <= L - 12 || x >= R + 12) assert.equal(sonuc, "miss", `(${x}, ${y})`);
+  }
+});
+
+// Gerçek akış: düğmeye basılır, topun çizildiği her kare izlenir. Karede en son top çizilir;
+// frikikte ondan sonra baraj gelir, ilk baraj oyuncusu x=335'tedir.
+function izle(o, bitti) {
+  const yol = [];
+  o.bekle("şutun bitmesi", () => {
+    const k = o.cizim.konumlar.splice(0), baraj = k.findIndex(p => p.x === 335);
+    if (bitti()) return true;
+    if (k.length) yol.push(baraj > 0 ? k[baraj - 1] : k.at(-1));
+    return false;
+  });
+  return yol;
+}
+const DEGENLER = [[L, 200], [R, 200], [410, U], [300, U + 8]];
+const uzaklik = ([x, y]) => p => y === 200 ? Math.abs(p.x - x) : Math.abs(p.y - U);
+
+test("Maçta top direğe değip döner", () => {
   const o = ac();
   o.tikla("openMatch");
-  o.oyun.matchState.aim = {x: 226, y: 200};
-  o.rastgele(sirayla(0.5));
-  o.tikla("matchKick");
-  let enYakin = Infinity, son;
-  o.bekle("şutun bitmesi", () => { const k = o.cizim.sonKonum; enYakin = Math.min(enYakin, Math.abs(k.x - 226)); if (o.oyun.matchState.phase === "playerFlight") son = k; return o.oyun.matchState.phase !== "playerFlight"; });
-  assert.ok(enYakin <= 5, `maç: ${enYakin.toFixed(1)} px`);
-  assert.ok(son.x > 280, `maç: top sekmedi, son x ${son.x.toFixed(0)}`);
-  assert.match(o.el("matchStatus").textContent, /dışarı/);
+  for (const [i, nokta] of DEGENLER.entries()) {
+    if (i) { o.tikla("closeMatch"); o.tikla("openMatch"); }
+    o.oyun.matchState.aim = {x: nokta[0], y: nokta[1]};
+    o.rastgele(sirayla(0.5));
+    o.tikla("matchKick");
+    const yol = izle(o, () => o.oyun.matchState.phase !== "playerFlight");
+    const enYakin = Math.min(...yol.map(uzaklik(nokta)));
+    assert.ok(enYakin <= 5, `${nokta}: ${enYakin.toFixed(1)} px`);
+    assert.ok(yol.at(-1).y > nokta[1] + 50 && yol.at(-1).x > L && yol.at(-1).x < R, `${nokta}: top sahaya dönmedi`);
+    assert.match(o.el("matchStatus").textContent, /dışarı/);
+  }
+});
+
+test("Frikikte top direğe değip döner; kalenin dışına giden şut direk sayılmaz", () => {
+  // Zar 0,5: frikiğin kendi sapması sıfırdır, top tam nişana gider.
+  const o = ac();
+  const cek = nokta => {
+    o.tikla(o.el("freeDialog").hasAttribute("open") ? "freeRestart" : "openFree");
+    Object.assign(o.oyun.freeAim, {x: nokta[0], y: nokta[1]});
+    o.rastgele(sirayla(0.5));
+    o.tikla("freeKick");
+    return izle(o, () => o.oyun.freeScore.shots === 1);
+  };
+  for (const nokta of DEGENLER) {
+    const yol = cek(nokta), enYakin = Math.min(...yol.map(uzaklik(nokta)));
+    assert.match(o.el("freeStatus").textContent, /Direkten döndü/, `${nokta}`);
+    assert.equal(o.el("freeOutcome").textContent, "🥅 DİREK!");
+    assert.equal(o.oyun.freeScore.goals, 0);
+    assert.ok(enYakin <= 5, `${nokta}: ${enYakin.toFixed(1)} px`);
+    assert.ok(yol.at(-1).y > nokta[1] + 50 && yol.at(-1).x > L && yol.at(-1).x < R, `${nokta}: top sahaya dönmedi`);
+  }
+  for (const nokta of [[L - 20, U], [R + 20, U], [L - 20, 200], [R + 20, 200]]) {
+    cek(nokta);
+    assert.match(o.el("freeStatus").textContent, /dışarı gitti/, `${nokta}`);
+    assert.equal(o.el("freeOutcome").textContent, "❌ DIŞARI!");
+  }
 });
 
 // --- Modeller gerçek oyunla aynı mı? ---

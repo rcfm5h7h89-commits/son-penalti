@@ -772,8 +772,9 @@ function renderMatchField() {
   const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
   drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
   if(s.phase==="player"&&!anim){
+    const shotPower=Number(powerInput.value),ring=landingPoint(s.aim,shotPower);
     mc.strokeStyle="#e2ff69";mc.lineWidth=2;
-    mc.beginPath();mc.arc(s.aim.x,s.aim.y,13+scatterRadius(Number(powerInput.value)),0,Math.PI*2);mc.stroke();
+    mc.beginPath();mc.arc(ring.x,ring.y,13+scatterRadius(shotPower),0,Math.PI*2);mc.stroke();
   }
   const ball=anim?ballPath(anim.end,travel,anim.power,anim.post):{...spot,t:0,size:22};
   ellipse(mc,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
@@ -1074,20 +1075,25 @@ const keeperRules={
 const keeperAt=t=>410+Math.sin(t*2.4)*keeperRules.sway;
 const keeperHeight=y=>clamp(y,154,246);
 
-// Güçlü şutun bedeli: %68'in üstünde top, nişanın çevresindeki bu yarıçapta bir yere gider.
-// Nişan halkası aynı ölçüde büyür, yani oyuncu topun düşebileceği alanı şuttan önce görür.
+// Topun gerçekten gittiği alan: nişan halkası da bu merkez ve yarıçapla çizilir (K-016).
+// Zayıf şut nişanın altına, %93'ün üstündeki şut nişanın üstüne gider.
+const landingPoint=(aim,power)=>({x:aim.x,y:aim.y+Math.max(0,33-power)*5-Math.max(0,power-93)*3.6});
+// Güçlü şutun bedeli: %68'in üstünde top, o merkezin çevresinde bu yarıçapta bir yere gider.
 const scatterRadius=power=>Math.max(0,power-68)*.5;
 function scatter(aim,power) {
   const radius=scatterRadius(power)*Math.sqrt(Math.random()),angle=Math.random()*Math.PI*2;
   return {x:aim.x+radius*Math.cos(angle),y:aim.y+radius*Math.sin(angle)};
 }
 
+// Top direğe değiyor mu? Yan direkler yalnızca kale yüksekliğinde, üst direk yalnızca iki direğin arasında.
+const sidePost=x=>[goal.left,goal.right].find(post=>Math.abs(x-post)<12);
+const hitsFrame=(x,y)=>sidePost(x)!==undefined?y>=goal.top-11&&y<=goal.bottom+8:
+  x>goal.left&&x<goal.right&&Math.abs(y-goal.top)<10;
+
 // random: 0–1 arası tek sayı. Önce kalecinin okuyup okumadığını, aynı sayının kalanı da
 // uzanmasını veya tahminini belirler; böylece aynı girdiler her zaman aynı sonucu verir.
 function makeShot(target,power,keeper,round,random) {
-  const k=keeperRules,ends={x:target.x,y:target.y};
-  if(power<33) ends.y+=(33-power)*5;
-  if(power>93) ends.y-=(power-93)*3.6;
+  const k=keeperRules,ends=landingPoint(target,power);
   const inside=ends.x>=goal.left+8&&ends.x<=goal.right-8&&ends.y>=goal.top+8&&ends.y<=goal.bottom-6;
   const reach=k.reach-(power-68)*k.reachPerPower+round*k.reachPerRound;
   const reads=k.read+round*k.readPerRound;
@@ -1107,8 +1113,7 @@ function makeShot(target,power,keeper,round,random) {
   const lean=clamp((dive-keeper)/92,-1,1);
   const height=keeperHeight(ends.y);
   const saved=inside&&Math.abs(ends.x-dive)<k.handsX&&Math.abs(ends.y-height)<k.handsY;
-  const postHit=ends.y>=goal.top-11&&ends.y<=goal.bottom+8&&
-    (Math.abs(ends.x-goal.left)<12||Math.abs(ends.x-goal.right)<12||Math.abs(ends.y-goal.top)<10);
+  const postHit=hitsFrame(ends.x,ends.y);
   const outcome=postHit?"post":inside?saved?"save":"goal":"miss";
   const flight=mix(.9,.44,(power-20)/80);
   return {ends,keeper,dive,height,lean,outcome,duration:postHit?flight/postMoment:flight};
@@ -1119,7 +1124,7 @@ const postMoment=.78;
 function ballPath(end,travel,power,post=false) {
   const t=post?Math.min(1,travel/postMoment):travel,hit={x:end.x,y:end.y};
   if(post) {
-    const side=[goal.left,goal.right].find(x=>Math.abs(end.x-x)<=13);
+    const side=sidePost(end.x);
     if(side!==undefined) hit.x=clamp(end.x,side-4,side+4);
     else hit.y=clamp(end.y,goal.top-4,goal.top+4);
   }
@@ -1207,7 +1212,8 @@ function draw() {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
     }
     c.strokeStyle="#e2ff69";c.lineWidth=2;
-    c.beginPath();c.arc(aim.x,aim.y,12+scatterRadius(power)+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
+    const ring=landingPoint(aim,power); // artı nişanda kalır, halka topun gideceği yerdedir
+    c.beginPath();c.arc(ring.x,ring.y,12+scatterRadius(power)+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
     polygon(c,[[aim.x-6,aim.y],[aim.x+6,aim.y]],null,"#f7ffaf");
     polygon(c,[[aim.x,aim.y-6],[aim.x,aim.y+6]],null,"#f7ffaf");
   }
@@ -1431,8 +1437,7 @@ get("freeKick").addEventListener("click",()=>{
  const keeperX=keeperShot.dive;
  const saved=keeperShot.outcome==="save";
  const goalIn=x>goal.left+12&&x<goal.right-12&&y>goal.top+10&&y<goal.bottom-10;
- const postHit=!wallBlocked&&y>=goal.top-10&&y<=goal.bottom+8&&
-   (Math.abs(x-goal.left)<13||Math.abs(x-goal.right)<13||Math.abs(y-goal.top)<11);
+ const postHit=!wallBlocked&&hitsFrame(x,y);
  const scored=goalIn&&!wallBlocked&&!saved&&!postHit;
  const shot={x,y,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
  const duration=mix(.9,.44,(freePower-20)/80)*1000/(postHit?postMoment:1);

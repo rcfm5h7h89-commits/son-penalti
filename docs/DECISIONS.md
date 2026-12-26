@@ -118,13 +118,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-016 — Kaleci ve şut dengesi
 
-- **Durum:** Öneri (yol haritası PR-5)
+- **Durum:** Geçici kabul ([PR #10 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/10#issuecomment-8096505972), yol haritası PR-5). Güç-isabet kuralı ve 46 birimlik salınım ilkece uygun bulundu; insan denemesi yapılana kadar denge kesin değildir.
 - **Tek kural seti:** Ana oyun, maç ve frikik aynı `makeShot` hesabını ve `keeperRules` değerlerini kullanır. Oranlar oyundaki işlevlerle ölçülür; değer değişirse `tests/denge.test.js` K-007 hedeflerini yeniden denetler.
 - **Kaleci:** Şutu okursa topa uzanır; ne kadar uzanacağı zamanlamasına göre değişir. Okuyamazsa ortada kalır veya eşit olasılıkla sağa ya da sola atlar. Üst köşeye uzanmak daha zordur. Ortadan başlayan kaleci kalenin her noktasına bazen yetişebilir.
-- **Güç ile isabet:** Güçlü şutta kalecinin süresi azalır. Bedeli, %68'in üstünde topun nişandan sapabilmesidir; sapma güçle artar, en çok 16 birimdir. Nişan halkası aynı ölçüde büyür, yani oyuncu topun düşebileceği alanı şuttan önce görür. %68 ve altında sapma yoktur.
+- **Güç ile isabet:** Güçlü şutta kalecinin süresi azalır. Bedeli, %68'in üstünde topun nişandan sapabilmesidir; sapma güçle artar, en çok 16 birimdir. %68 ve altında sapma yoktur.
+- **Halka, varış alanıdır:** Ana oyunda ve maçta halkanın merkezi ve yarıçapı topun gerçekten gidebileceği alandır (`landingPoint`, `scatterRadius`). %33'ün altında halka nişanın altına, %93'ün üstünde nişanın üstüne kayar. Ana oyundaki küçük artı, oyuncunun bastığı yerde kalır.
 - **Beceri korunur:** Halka kalenin içindeyse top dışarı veya direğe gitmez. Kaleci yetişemeyecek kadar uzaktaysa şut her zaman goldür; oraya rastgele kaçırma eklenmedi (K-007).
 - **Kalecinin salınımı:** Ana oyunda 67'den 46 birime indi. Kaleci en uçtayken ters köşe artık kesin gol değil, ama doğru anı beklemek hâlâ belirgin kazanç sağlar.
 - **Zayıf güç:** %33'ün altında top nişandan her puan için 5 birim aşağı düşer; %32 → %33 arasındaki sıçrama kalktı.
+- **Direğin sınırları:** Üst direk yalnızca iki direğin arasında, yan direkler yalnızca kale yüksekliğinde sayılır. Kalenin dışından geçen şut direk değil, dışarıdır. Üç mod da aynı `hitsFrame` işlevini kullanır.
 - **Direk:** Top direğe değdikten sonra sahaya seker. Ana oyun, maç ve frikik aynı yolu (`ballPath`) kullanır.
 - **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
-- **Eksik:** K-007'de istenen insan denemeleri yapılmadı. Oranlar simülasyondur.
+- **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi PR-7'de ana oyunla ortaklaştırılacak.
+- **Eksik, yayın kapısı:** K-007'de istenen insan denemeleri yapılmadı; oranlar simülasyondur. Gerçek oyuncu denemesi ve ödül kazanma deneyimi `ROADMAP.md` içindeki yayın kapısında zorunludur.

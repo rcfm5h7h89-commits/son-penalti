@@ -42,7 +42,8 @@ function pay(oran, n) {
 function sutHesabi() {
   const o = ac(), {scatter, makeShot, keeperAt} = o.oyun;
   return {
-    keeperAt, makeShot, kurallar: o.oyun.keeperRules, sapma: o.oyun.scatterRadius,
+    keeperAt, makeShot, hitsFrame: o.oyun.hitsFrame, kurallar: o.oyun.keeperRules,
+    sapma: o.oyun.scatterRadius, varis: o.oyun.landingPoint,
     // Oyundaki sıra: önce sapma (2 sayı), sonra kaleci (1 sayı).
     sut(nokta, guc, kaleci, tur, r) {
       o.rastgele(r);
@@ -159,8 +160,7 @@ function frikikGol(h, goal, nokta, guc, sut, r) {
   const x = nokta.x + (r() - 0.5) * (105 - guc) * 1.05, y = nokta.y + (r() - 0.5) * (105 - guc) * 0.72;
   const baraj = y > 225 && x > 322 && x < 488;
   const kurtardi = h.makeShot({x, y}, Math.min(93, Math.max(33, guc)), 410, sut, r()).outcome === "save";
-  const direk = !baraj && y >= goal.top - 10 && y <= goal.bottom + 8 &&
-    (Math.abs(x - goal.left) < 13 || Math.abs(x - goal.right) < 13 || Math.abs(y - goal.top) < 11);
+  const direk = !baraj && h.hitsFrame(x, y);
   r(); // barajdan sekme yönü
   return x > goal.left + 12 && x < goal.right - 12 && y > goal.top + 10 && y < goal.bottom - 10 && !baraj && !kurtardi && !direk;
 }

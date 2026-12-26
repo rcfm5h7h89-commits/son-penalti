@@ -18,7 +18,7 @@ const KARE = 1000 / 60;
 // Oyunun üst düzey değişkenleri dışarıdan görünmez. Bu satır yalnızca bellekteki
 // kopyanın sonuna eklenir; depodaki dosya değişmez.
 const KOPRU = `
-;window.__oyun={makeShot,scatter,scatterRadius,keeperAt,keeperRules,ballPath,buildStadium,draw,drawFree,updateProfile,renderShop,target,
+;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,keeperAt,keeperRules,ballPath,buildStadium,renderMatchField,draw,drawFree,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
 get state(){return state},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
@@ -77,7 +77,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   }
 
   // Tuval
-  const cizim = {toplam: 0, cagrilar: {}, sonKonum: null};
+  const cizim = {toplam: 0, cagrilar: {}, sonKonum: null, konumlar: [], yaylar: []};
   w.HTMLCanvasElement.prototype.getContext = function () {
     if (this.__vekil) return this.__vekil;
     this.__tuval = createCanvas(this.width, this.height);
@@ -89,7 +89,8 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
         return (...a) => {
           cizim.toplam++;
           cizim.cagrilar[k] = (cizim.cagrilar[k] || 0) + 1;
-          if (k === "translate") cizim.sonKonum = {x: a[0], y: a[1]};
+          if (k === "translate") cizim.konumlar.push(cizim.sonKonum = {x: a[0], y: a[1]});
+          if (k === "arc") cizim.yaylar.push({x: a[0], y: a[1], r: a[2]});
           return v.apply(t, a.map(x => x?.__tuval ?? x));
         };
       },
