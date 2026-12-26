@@ -1,0 +1,17 @@
+{
+  "name": "son-penalti-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Son Penaltı için oyun dosyalarını değiştirmeyen test altyapısı",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"*.test.js\"",
+    "rapor": "node rapor.js"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "jsdom": "31.3.0"
+  }
+}
