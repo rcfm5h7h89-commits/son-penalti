@@ -95,3 +95,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Durum:** Kabul (ikinci ChatGPT incelemesi)
 - **Karar:** Yedek yoksa bozuk verinin kurtarılabileceği varsayılmaz. Bozuk kaydın ham hâli silinmeden saklanır ve oyun güvenli başlangıç değerleriyle açılır.
 - **Kabul ölçütleri:** Ham veri sonraki kayıtlarda da durur. Geçerli yedek varsa oyun ondan döner, yoksa oyuncuya kurtarıldığı söylenmez.
+
+## K-014 — Dokunma eşlemesi ve boş alan
+
+- **Durum:** Öneri (yol haritası PR-2)
+- **Karar:** Ana saha ve maç sahası, ekrandaki noktayı sahaya çevirmek için tek işlev kullanır (`fieldPoint`). Hesap, tuvalin kenarlık ve dolgu içindeki gerçek görüntü alanına dayanır; tuvalin piksel çözünürlüğü ve ekran yoğunluğu hesaba girmez.
+- **Boş alan:** Görüntünün dışındaki şeride basmak hiçbir şey yapmaz; nişan değişmez ve şut başlamaz. Sahada başlayan bir sürükleme dışarı taşarsa sürer ve nişan kendi sınırında kalır.
+- **Gerekçe:** Eskiden boş şeride basmak nişanı kenara taşıyordu. Sahada başlayan hareketi kesmek ise kaydırarak atılan şutları bozar.
+- **PR-6 ile ilişki:** Yerleşim değişse de işlev aynı kalır. Frikik kendi hesabını kullanmayı sürdürür; bugün doğru çalıştığı için bu işte değiştirilmedi, PR-6'da aynı işleve taşınabilir.

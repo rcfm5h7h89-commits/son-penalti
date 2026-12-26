@@ -8,10 +8,12 @@
   },
   "scripts": {
     "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./lib/ozet.js --test-reporter-destination=stdout \"*.test.js\"",
-    "rapor": "node rapor.js"
+    "rapor": "node rapor.js",
+    "tarayici": "node tarayici/nisan.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",
-    "jsdom": "31.3.0"
+    "jsdom": "31.3.0",
+    "playwright": "1.66.1"
   }
 }

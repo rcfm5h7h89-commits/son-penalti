@@ -40,3 +40,36 @@ jobs:
         run: npm test
       - name: Testler depoda dosya değiştirmedi
         run: test -z "$(git status --porcelain)"
+
+  tarayici:
+    name: Nişan (${{ matrix.motor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          check-latest: true
+      - name: Bağımlılıkları kilit dosyasından kur
+        run: npm ci --engine-strict --no-audit --no-fund
+      - name: Tarayıcı motorunu kur
+        run: npx playwright install --with-deps ${{ matrix.motor }}
+      - name: Gerçek tarayıcıda nişanı ölç
+        run: npm run tarayici -- ${{ matrix.motor }}
+      - name: Ekran görüntülerini sakla
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nisan-${{ matrix.motor }}
+          path: tests/tarayici/cikti/
+          retention-days: 14
