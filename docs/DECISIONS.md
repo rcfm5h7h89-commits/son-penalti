@@ -134,7 +134,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-017 — Sürümlü ve yedekli kayıt
 
-- **Durum:** Düzeltildi, yeniden incelemede ([birinci](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096518190) ve [ikinci](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096979482) PR #12 incelemesi, yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş kabul edildi.
+- **Durum:** Kabul ([PR #12 üçüncü incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8097329422), yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş de kabul edildi.
 - **Anahtarlar:** Ana kayıt aynı yerde kalır (`son-penalti-ekipman`); içine `version: 1` eklenir. Yedek `son-penalti-ekipman-yedek`, bozuk kayıtların ham hâli `son-penalti-ekipman-bozuk-1` … `-5` anahtarındadır.
 - **Yazma sırası:** Önce ana kayıt, sonra yedek yazılır; her yazma geri okunarak doğrulanır. İkisi de başarılıysa aynı profili taşırlar.
 - **Sıra numarası:** Her başarılı yazma, iki kopyadaki en büyük numaranın bir fazlasını alır. Numarası büyük kopya yenidir. Profil önceki hâline birebir dönse bile numara farklı olduğu için eski kopya seçilmez.
@@ -147,7 +147,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Kopya alınamazsa:** Bozuk ana kaydın veya bozuk yedeğin üstüne yazılmaz; ilerleme diğer anahtarda sürer.
 - **Hiçbir yere yazılamazsa:** Sahanın üstünde "Kayıt yapılamıyor" uyarısı çıkar ve ilerleme oturum boyunca bellekte birikir. İlk başarılı yazmada hepsi kaydedilir ve uyarı kalkar.
 - **Eski sürüme dönüş:** PR-9'dan önceki sürüm (`0eced81`) kaydı açar ve bildiği her şeyi korur, ama tanımadığı ürün ve alanları ana kayıttan siler. Yeniden yeni sürüme geçilince bunlar yedekten geri gelir; bilinen alanlarda eski sürümde oynanan ilerleme geçerlidir. `tests/kayit.test.js` bunu eski sürümün gerçek işlevleriyle dener.
-- **Sınırlar:**
+- **Yayın kapısı:** Kalıcılık, eşzamanlı sekmeler ve depolama engeli gerçek telefonda ve Poki çerçevesinde yayından önce doğrulanır (`ROADMAP.md`).
+- **Sınırlar (kayıpsız geri dönüş garantisi yoktur):**
   - En çok beş farklı bozuk kayıt tutulur: ilk dördü ve en yenisi.
   - Tarayıcı verisi silinirse kayıt da yedek de gider.
   - Yalnızca yedeğe yazılabilmişken eski sürüme dönülürse o sürüm yedeği görmez ve son ana kayıttan sürer; aradaki ilerleme kaybolur.
