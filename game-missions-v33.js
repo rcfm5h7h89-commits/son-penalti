@@ -553,6 +553,23 @@ const shopItems=get("shopItems");
 const starterShirt=get("starterShirt");
 
 const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
+// Korner menüde yok (K-004). Korner isteyen görev, ödülü aynı kalan bir maç görevine döner; atılmış korner golleri
+// yeni hedeften düşülür. Bitmiş ama ödülü alınmamış korner görevi olduğu gibi kalır. Listedeki kimlikler değişmez,
+// yoksa eskiden alınmış ödül yeniden alınabilirdi.
+const missionTotal=(p,key)=>key==="main"?(p.missionGoals||0):(p.missionStats?.[key]||0);
+function playableMission(p,mission,base) {
+  if(mission.key!=="corner") return mission;
+  const {target,reward}=mission,done=Math.max(0,missionTotal(p,"corner")-mission.base);
+  if(done>=target) return mission;
+  const wins=Math.max(1,Math.floor(reward/7));
+  return {...mission,key:"match",target:Math.ceil(wins*(target-done)/target),base};
+}
+// Kayıtta duran korner görevleri okunurken dönüşür. Yeni sayım o andaki galibiyetten başlar; aynı kayıt
+// yeniden okununca sonuç aynıdır ve ilk yazmada kalıcı olur.
+function playableSlots(p) {
+  return Object.fromEntries(Object.entries(p.missionSlots??{}).map(([slot,mission])=>
+    [slot,slot in missionList?playableMission(p,mission,missionTotal(p,"match")):mission]));
+}
 
 // Kayıt (K-017). Ana anahtar değişmedi, bu yüzden eski sürümler de aynı kaydı okuyabilir.
 // Her başarılı yazma bir öncekilerden büyük bir sıra numarası alır: ana kayıtta "saveRevision",
@@ -699,7 +716,7 @@ function readProfile(fallback) {
       ownedShirts,selectedShirt:pick(saved.selectedShirt,ownedShirts,shirts,null),
       ownedStadiums,selectedStadium:pick(saved.selectedStadium,ownedStadiums,stadiums,"classic"),
       missionGoals:saved.missionGoals??0,missionClaimed:saved.missionClaimed??[],
-      missionStats:saved.missionStats??{},missionSlots:saved.missionSlots??{}};
+      missionStats:saved.missionStats??{},missionSlots:playableSlots(saved)};
   } catch {return fallback;}
 }
 
@@ -1931,12 +1948,13 @@ function renderMissions(){
  rows.replaceChildren();
  for(const [slot,entry] of missionList.entries()){
   const main=entry.length===2,originalKey=main?'main':entry[0],originalTarget=main?entry[0]:entry[1],originalReward=main?entry[1]:entry[2],originalId=main?originalTarget:originalKey+'-'+originalTarget;
-  const total=(p,k)=>k==='main'?(p.missionGoals||0):(p.missionStats?.[k]||0);
-  const modes=['main','free','corner','match','cup'];
-  function replacement(p,g,previousKey){const key=modes[(modes.indexOf(previousKey)+1+slot%4)%5];const target=key==='cup'?1+g%3:key==='match'?2+(g+slot)%7:10+5*((g+slot)%9);return {g,key,target,reward:key==='cup'?target*30:key==='match'?target*6:Math.ceil(target*1.3),base:total(p,key)};}
-  const currentSlot=p=>p.missionSlots?.[slot]||((p.missionClaimed||[]).includes(originalId)?{...replacement(p,1,originalKey),base:0}:{g:0,key:originalKey,target:originalTarget,reward:originalReward,base:0});
+  const modes=['main','free','corner','match','cup'],nextMode=key=>modes[(modes.indexOf(key)+1+slot%4)%5];
+  const rotated=(g,key)=>{const target=key==='cup'?1+g%3:key==='match'?2+(g+slot)%7:10+5*((g+slot)%9);return {g,key,target,reward:key==='cup'?target*30:key==='match'?target*6:Math.ceil(target*1.3)};};
+  const replacement=(p,g,previousKey)=>{let key=nextMode(previousKey);if(key==='corner')key=nextMode(key);return {...rotated(g,key),base:missionTotal(p,key)};};
+  const firstMission=p=>({...(p.missionClaimed||[]).includes(originalId)?rotated(1,nextMode(originalKey)):{g:0,key:originalKey,target:originalTarget,reward:originalReward},base:0});
+  const currentSlot=p=>p.missionSlots?.[slot]||playableMission(p,firstMission(p),0);
   const active=currentSlot(profile),{key,target,reward}=active,id=active.g?'slot-'+slot+'-'+active.g:originalId;
-  const progress=p=>Math.max(0,total(p,key)-active.base);
+  const progress=p=>Math.max(0,missionTotal(p,key)-active.base);
   const label=tr({main:'Ana oyunda {0} gol at',free:'Frikikte {0} gol at',corner:'Kornerde {0} gol at',match:'{0} maç kazan',cup:'{0} turnuva kazan'}[key],target);
   const count=Math.min(target,progress(profile)),claimed=(profile.missionClaimed||[]).includes(id);
   const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #52776a';

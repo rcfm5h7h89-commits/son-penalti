@@ -137,18 +137,7 @@ for (const [ad, dugme] of [["Görevler", "openMissions"], ["Turnuva", "openTourn
   });
 }
 
-bilinenHata("P1-1", "menüde olmayan mod görev olarak verilmez", {
-  kur: () => {
-    const o = ac();
-    assert.equal(o.el("openCorner").hidden, true);
-    o.tikla("openMissions");
-    const gorevler = [...o.w.document.querySelectorAll("#missionRows strong")].map(x => x.textContent);
-    assert.equal(gorevler.length, 15);
-    return gorevler.filter(x => /korner/i.test(x));
-  },
-  hedef: korner => ({dogru: korner.length === 0, gorulen: "erişilemeyen görev: " + korner.length}),
-  beklenen: /^erişilemeyen görev: 3$/
-});
+// P1-1, yol haritası PR-4'te düzeldi: gorev.test.js.
 
 // P0-1, yol haritası PR-2'de düzeldi.
 test("Ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {
