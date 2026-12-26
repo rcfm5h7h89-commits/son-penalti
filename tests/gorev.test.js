@@ -224,3 +224,34 @@ test("Kilit beklerken dil değişir ve pencere yeniden açılır: 110 altın bir
   assert.equal(s.altin(), 117);
   assert.equal(s.yeniSekme().oyun.profile.gold, 117);
 });
+
+test("Dönüşen görevlerin ödülü alınırken odak listede kalır, pencere iki dilde de baştan açılır", () => {
+  let o = ac({kayit: SEKIZ}), beklenen = 7;
+  const odak = () => o.w.document.activeElement?.id;
+  for (const [i, yuva] of UCU.entries()) {
+    o.tikla("openMissions");
+    assert.equal(odak(), "missionRows");
+    o.el("missionRows").scrollTop = 200;
+    const dugme = o.w.document.querySelectorAll("#missionRows button")[yuva];
+    dugme.focus();
+    dugme.click();
+    beklenen += [15, 35, 60][i];
+    assert.equal(kayit(o).gold, beklenen);
+    assert.equal(odak(), "missionRows");
+    assert.equal(o.el("missionRows").scrollTop, 200, "ödül alınca liste yerinden oynamamalı");
+    // Ok tuşu arkadaki nişanı değiştirmez
+    const x = o.oyun.aim.x;
+    o.tus("ArrowLeft");
+    assert.equal(o.oyun.aim.x, x);
+    o.tikla("closeMissions");
+    o.tikla("languageToggle");
+    o.tikla("openMissions");
+    assert.equal(o.el("missionRows").scrollTop, 0);
+    assert.ok(satirlar(o).every(g => !/korner|corner/i.test(g.ad)));
+    o.tikla("closeMissions");
+    o = yenidenAc(o);
+    assert.equal(o.oyun.profile.gold, beklenen);
+  }
+  assert.equal(beklenen, 117);
+  assert.deepEqual(o.hatalar, []);
+});
