@@ -553,8 +553,8 @@ const starterShirt=get("starterShirt");
 const missionList=[[10,10],[25,20],[50,30],[100,70],[200,150],['free',10,15],['free',30,35],['free',50,60],['corner',10,15],['corner',30,35],['corner',50,60],['match',3,20],['match',10,50],['cup',1,30],['cup',3,90]];
 
 // Kayıt (K-017). Ana anahtar değişmedi, bu yüzden eski sürümler de aynı kaydı okuyabilir.
-// Her yazmada aynı içerik yedeğe de konur. Ana kayda yazılamazsa yalnız yedek yeni içeriği taşır ve
-// "replaces" ile hangi ana kaydın yerine geçtiğini söyler; ana kayıt o hâliyle durdukça yedek daha yenidir.
+// Her başarılı yazma bir öncekilerden büyük bir sıra numarası alır: ana kayıtta "saveRevision",
+// yedekte ise profili saran zarfın "revision" alanı. İki kopyadan numarası büyük olan yenidir.
 // Okunamayan veya alanı bozuk bir kaydın üstüne, ham hâli "-bozuk-" anahtarlarından birine kopyalanmadan yazılmaz (K-013).
 const saveVersion=1;
 const backupKey=profileKey+"-yedek";
@@ -577,6 +577,7 @@ function soundPart(field,value) {
   if(isObject(value)) return Object.fromEntries(Object.entries(value).filter(field==="missionStats"?isStat:isSlot));
 }
 
+// Numarası olmayan ana kaydı (eski sürümün yazdığı) tanımak için.
 function fingerprint(text) {
   let h=2166136261;
   for(let i=0;i<text.length;i++) h=Math.imul(h^text.charCodeAt(i),16777619);
@@ -590,10 +591,11 @@ function readSave(key) {
   if(raw===null) return null;
   let parsed=null;
   try {parsed=JSON.parse(raw);} catch {}
-  if(!isObject(parsed)) return {raw,data:null,bad:[],ok:false};
-  const {replaces,...data}=parsed;
-  const bad=Object.keys(saveFields).filter(f=>data[f]!==undefined&&!saveFields[f](data[f]));
-  return {raw,data,replaces,bad,ok:bad.length===0};
+  let data=null,revision,replaces;
+  if(key===backupKey) {if(isObject(parsed?.profile)) ({profile:data,revision,replaces}=parsed);}
+  else if(isObject(parsed)) ({saveRevision:revision,...data}=parsed);
+  const bad=data?Object.keys(saveFields).filter(f=>data[f]!==undefined&&!saveFields[f](data[f])):[];
+  return {raw,data,revision:isCount(revision)?revision:undefined,replaces,bad,ok:!!data&&bad.length===0};
 }
 
 // Yazdığını geri okuyarak doğrular.
@@ -610,17 +612,23 @@ function keepDamaged(raw) {
 }
 const replaceable=save=>!save||save.ok||keepDamaged(save.raw);
 
+// Yedek, duran ana kayıttan daha mı yeni? Ana kayıtta numara yoksa onu bu sürüm yazmamıştır; o zaman
+// yedek yalnızca tam bu ana kaydın yerine yazılmışsa yenidir. Aksi hâlde ana kaydı sonradan eski bir sürüm yazmıştır.
+function backupIsNewer(main,copy) {
+  if(main.revision===undefined) return copy.replaces===fingerprint(main.raw);
+  return (copy.revision??0)>main.revision;
+}
+
 // En yeni sağlam içerik:
-// 1. Yedek, duran ana kaydın yerine geçtiğini söylüyorsa yedek.
+// 1. Ana kayıt okunamıyorsa, yoksa veya yedek daha yeniyse yedek.
 // 2. Sağlam ana kayıt. Onu eski bir sürüm yazmışsa, o sürümün attığı ürün ve alanlar yedekten geri gelir.
 // 3. Ana kaydın bazı alanları bozuksa o alanlar yedekten, yedek yoksa kendi sağlam öğelerinden.
-// 4. Ana kayıt okunamıyorsa veya yoksa yedek.
 function loadSave() {
   const main=readSave(profileKey),copy=readSave(backupKey),backup=copy?.ok?copy.data:null;
   if(main&&!main.ok) keepDamaged(main.raw);
-  if(!main?.data||backup&&copy.replaces===fingerprint(main.raw)) return backup;
+  if(!main?.data||backup&&backupIsNewer(main,copy)) return backup;
   const data={...main.data};
-  if(main.ok&&data.version===undefined&&backup?.version!==undefined) {
+  if(main.ok&&main.revision===undefined&&backup&&copy.revision!==undefined) {
     const lists=["owned","ownedShirts","ownedStadiums"].map(f=>[f,[...new Set([...(data[f]??[]),...(backup[f]??[])])]]);
     return {...backup,...data,...Object.fromEntries(lists)};
   }
@@ -630,13 +638,13 @@ function loadSave() {
 
 // İki yerden en az birine yazıldıysa true.
 function writeSave(data) {
-  let main=null,saved=false;
+  let saved=false;
   try {
-    main=readSave(profileKey);
-    const raw=JSON.stringify(data);
-    saved=replaceable(main)&&store(profileKey,raw);
-    const copy=saved||!main?raw:JSON.stringify({...data,replaces:fingerprint(main.raw)});
-    return replaceable(readSave(backupKey))&&store(backupKey,copy)||saved;
+    const main=readSave(profileKey),copy=readSave(backupKey);
+    const revision=Math.max(main?.revision??0,copy?.revision??0)+1;
+    saved=replaceable(main)&&store(profileKey,JSON.stringify({...data,saveRevision:revision}));
+    const replaces=saved||!main?undefined:fingerprint(main.raw);
+    return replaceable(copy)&&store(backupKey,JSON.stringify({revision,replaces,profile:data}))||saved;
   } catch {return saved;}
 }
 
@@ -647,7 +655,7 @@ function matchCopies() {
     if(!main?.ok) return;
     const data=loadSave();
     if(JSON.stringify(data)!==JSON.stringify(main.data)) writeSave(data);
-    else if(replaceable(readSave(backupKey))) store(backupKey,main.raw);
+    else if(replaceable(readSave(backupKey))) store(backupKey,JSON.stringify({revision:main.revision,profile:data}));
   } catch {}
 }
 
@@ -695,8 +703,13 @@ function readProfile(fallback) {
 
 // Aynı anda yalnız bir sekme okuyup yazar.
 function withSaveLock(work) {
-  if(navigator.locks) navigator.locks.request(goldKey,work).catch(work);
-  else work();
+  if(!navigator.locks) {work();return;}
+  let started=false;
+  navigator.locks.request(goldKey,()=>{started=true;work();}).catch(error=>{
+    // Kilit alınamadıysa iş kilitsiz yapılır. İş başlayıp kendisi hata verdiyse tekrarlanmaz, yoksa ödül iki kez yazılırdı.
+    if(started) throw error;
+    work();
+  });
 }
 
 function updateProfile(change) {

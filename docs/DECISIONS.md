@@ -118,10 +118,13 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-017 — Sürümlü ve yedekli kayıt
 
-- **Durum:** Düzeltildi, yeniden incelemede ([PR #12 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096518190), yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş kabul edildi.
+- **Durum:** Düzeltildi, yeniden incelemede ([birinci](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096518190) ve [ikinci](https://github.com/rcfm5h7h89-commits/son-penalti/pull/12#issuecomment-8096979482) PR #12 incelemesi, yol haritası PR-9). Beş arşiv sınırı ve yedekten sessiz dönüş kabul edildi.
 - **Anahtarlar:** Ana kayıt aynı yerde kalır (`son-penalti-ekipman`); içine `version: 1` eklenir. Yedek `son-penalti-ekipman-yedek`, bozuk kayıtların ham hâli `son-penalti-ekipman-bozuk-1` … `-5` anahtarındadır.
-- **Yazma sırası:** Önce ana kayıt, sonra yedek yazılır; her yazma geri okunarak doğrulanır. İkisi de başarılıysa içerikleri aynıdır.
-- **En yeni kayıt hangisi:** Ana kayda yazılamazsa yalnızca yedek yeni içeriği taşır ve `replaces` alanında yerine geçtiği ana kaydın parmak izini tutar. Ana kayıt o hâliyle durdukça yedek geçerlidir. Ana kayıt sonradan değişmişse ana kayıt geçerlidir. Açılışta iki kopya eşitlenir. Sıra numarası kullanılmadı, çünkü eski sürüm onu yazmaz ve geri dönüşte hangi kaydın yeni olduğu anlaşılmazdı.
+- **Yazma sırası:** Önce ana kayıt, sonra yedek yazılır; her yazma geri okunarak doğrulanır. İkisi de başarılıysa aynı profili taşırlar.
+- **Sıra numarası:** Her başarılı yazma, iki kopyadaki en büyük numaranın bir fazlasını alır. Numarası büyük kopya yenidir. Profil önceki hâline birebir dönse bile numara farklı olduğu için eski kopya seçilmez.
+- **Kaydın kendi bilgileri ayrı durur:** Ana kayıtta yalnızca `saveRevision` alanı eklenir. Yedek bir zarftır: `{revision, replaces, profile}`. Böylece gelecek bir sürümün aynı adlı alanları silinmez.
+- **Numarasız ana kayıt:** Bunu eski bir sürüm yazmıştır. Yedek, tam bu ana kaydın yerine yazıldığını parmak iziyle (`replaces`) gösteriyorsa yedek geçerlidir. Göstermiyorsa ana kayıt daha sonra yazılmıştır ve geçerlidir. Açılışta iki kopya eşitlenir.
+- **Sekme kilidi:** Kilit alınamazsa yazma kilitsiz ve bir kez yapılır. Yazma başladıktan sonra hata çıkarsa tekrarlanmaz, yani ödül iki kez verilmez.
 - **Tanınmayan veri:** Bilinmeyen ürün, alan, görev yuvası ve daha yüksek sürüm numarası aynen korunur. Tanınmayan bir ürün seçiliyse klasik olana geçilir; ürün listede kalır.
 - **Okunamayan kayıt:** Boş metin ve `null` yazısı dahil, nesne olmayan her içerik bozuktur; yalnızca anahtarın hiç olmaması "kayıt yok" demektir. Ham hâli saklanır. Geçerli yedek varsa oyun ondan döner, yoksa başlangıç değerleriyle açılır ve oyuncuya kurtarıldığı söylenmez (K-013).
 - **Tek alanı bozuk kayıt:** Yalnızca o alan yedekten, yedek yoksa kendi sağlam öğelerinden tamamlanır. Diğer alanlar ana kayıttan gelir.
@@ -132,4 +135,5 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
   - En çok beş farklı bozuk kayıt tutulur: ilk dördü ve en yenisi.
   - Tarayıcı verisi silinirse kayıt da yedek de gider.
   - Yalnızca yedeğe yazılabilmişken eski sürüme dönülürse o sürüm yedeği görmez ve son ana kayıttan sürer; aradaki ilerleme kaybolur.
+  - Aynı durumda eski sürüm, ana kaydı numarasız ilk hâline birebir geri getirirse yeni sürüm yedeği seçer; eski sürüm numara yazmadığı için bu ayırt edilemez.
   - Kaydedilemeyen ilerleme sürerken başka bir sekme kayıt yazarsa o sekmenin kaydı geçerlidir.
