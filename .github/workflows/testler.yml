@@ -72,6 +72,18 @@ jobs:
       - name: Gerçek tarayıcıda çizim süresini ve belleği ölç
         if: ${{ !cancelled() }}
         run: npm run cizim -- ${{ matrix.motor }}
+      # Firefox, ses aygıtı olmayan sunucuda sesi hiç başlatmaz. Boş bir çıkış yeter; ses duyulmaz, yalnızca ölçülür.
+      - name: Firefox için boş ses çıkışı aç
+        if: ${{ !cancelled() && matrix.motor == 'firefox' }}
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=bos
+          pactl set-default-sink bos
+      - name: Gerçek tarayıcıda ses hattını dene
+        if: ${{ !cancelled() }}
+        run: npm run ses -- ${{ matrix.motor }}
       - name: Ekran görüntülerini sakla
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

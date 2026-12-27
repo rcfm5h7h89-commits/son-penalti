@@ -16,7 +16,7 @@ const HEDEFLER = [[300, 150], [520, 150], [560, 175], [270, 180]]; // kalecinin 
 const SAHALAR = [
   {ad: "ana", dosya: "ana", tuval: "#field"},
   {ad: "maç", dosya: "mac", tuval: "#matchField", ac: "#openMatch", kapat: "#closeMatch"},
-  {ad: "frikik", dosya: "frikik", tuval: "#freeField", ac: "#openFree", kapat: "#freeDialog .shop-close"}
+  {ad: "frikik", dosya: "frikik", tuval: "#freeField", ac: "#openFree", kapat: "#freeDialog form .shop-close"}
 ];
 
 // Beklenen yerin çevresindeki karenin "sarılığı" (yeşil − mavi). Nişan halkası sarıdır.

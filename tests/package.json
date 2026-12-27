@@ -11,7 +11,8 @@
     "rapor": "node rapor.js",
     "tarayici": "node tarayici/nisan.js",
     "cizim": "node tarayici/cizim.js",
-    "yerlesim": "node tarayici/yerlesim.js"
+    "yerlesim": "node tarayici/yerlesim.js",
+    "ses": "node tarayici/ses.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

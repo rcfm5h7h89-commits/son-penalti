@@ -77,6 +77,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .shop-head p{margin-top:5px;color:var(--muted);font-size:14px}
 .shop-head strong{color:#ffda7c;margin-left:4px}
 .shop-close{flex:none;width:42px;padding:0;font-size:22px;line-height:1}
+.sound-icon{margin-left:auto;font-size:18px}
 .shop-categories{flex:none;display:flex;gap:8px}
 .shop-categories button{flex:1;min-width:0;padding:2px;font-size:clamp(11px,3.4vw,14px);line-height:1.15;font-weight:750}
 .shop-categories button[aria-pressed="true"]{color:var(--ink);background:var(--lime);border-color:var(--lime)}

@@ -10,6 +10,7 @@ const path = require("node:path");
 const {JSDOM, VirtualConsole} = require("jsdom");
 const {createCanvas} = require("@napi-rs/canvas");
 const {rastgele, sirayla} = require("./rastgele");
+const {sesHatti, sahteWorker} = require("./seshatti");
 
 const KOK = path.resolve(__dirname, "..", "..");
 const KAYIT = "son-penalti-ekipman";
@@ -30,7 +31,7 @@ function betikler(html) {
 // kodDegistir: oyun kodunu bellekte değiştirir. hazirla: oyun yüklenmeden önce pencereyle çalışır.
 // depoEngeli: "yontem" → getItem/setItem hata verir; "erisim" → localStorage'a dokunmak bile hata verir.
 // İkisi de oyun yüklenmeden önce uygulanır.
-function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, sesMotoru = {}, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
+function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, sesMotoru = {}, efekt = null, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   const hatalar = [];
   const konsol = new VirtualConsole();
@@ -44,12 +45,13 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   const w = dom.window;
   Object.defineProperty(w.navigator, "languages", {value: [dil]});
   Object.defineProperty(w, "devicePixelRatio", {value: dpr, configurable: true});
+  Object.defineProperty(w.document, "hidden", {value: false, configurable: true}); // jsdom sayfayı gizli sayar
 
   if (kayit !== null) w.localStorage.setItem(KAYIT, typeof kayit === "string" ? kayit : JSON.stringify(kayit));
   for (const [anahtar, deger] of Object.entries(depo)) w.localStorage.setItem(anahtar, deger);
 
   // Saat
-  let simdi = 0, no = 0, kareler = [], zamanlayicilar = [];
+  let simdi = 0, no = 0, kareler = [], zamanlayicilar = [], efektler = null;
   w.performance.now = () => simdi;
   w.requestAnimationFrame = f => { kareler.push([++no, f]); return no; };
   w.cancelAnimationFrame = id => { kareler = kareler.filter(k => k[0] !== id); };
@@ -63,6 +65,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     const gelen = zamanlayicilar.filter(z => z[1] <= simdi);
     zamanlayicilar = zamanlayicilar.filter(z => z[1] > simdi);
     for (const [, , f] of gelen) f();
+    efektler?.ilerle();
   }
   function ilerlet(sure, herKare) {
     const bitis = simdi + sure;
@@ -180,6 +183,13 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     };
   }
 
+  // Efektler (sounds.js): efekt verilirse tercih açıktır ve ses hattı taklittir (tests/lib/seshatti.js).
+  if (!efekt?.workerYok) w.Worker = sahteWorker(w);
+  if (efekt) {
+    if (efekt.acik !== false) w.localStorage.setItem("son-penalti-spiker", "on");
+    efektler = sesHatti(w, {saat: () => simdi, hareket: () => hareket, ...efekt});
+  }
+
   if (depoEngeli) {
     const engel = () => { throw new w.DOMException("depolama engelli", "SecurityError"); };
     if (depoEngeli === "erisim") Object.defineProperty(w, "localStorage", {get: engel});
@@ -213,7 +223,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   }
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
-    saat: () => simdi,
+    saat: () => simdi, efektler,
+    gizle(gizli) {
+      Object.defineProperty(w.document, "hidden", {value: gizli, configurable: true});
+      w.document.dispatchEvent(new w.Event("visibilitychange"));
+    },
     susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, erken: () => erken, seslerDegisti: () => sesDinleyen.forEach(f => f()),
     tikla: id => { hareket = true; try { el(id).click(); } finally { hareket = false; } },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
