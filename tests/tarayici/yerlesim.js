@@ -167,7 +167,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#freeKick");
     await bekle(sayfa, () => freeShots === 5);
     await kontrol(sayfa, e, "frikik, seri bitti" + ek, {...FRIKIK, gerekli: ["#freeDialog form .shop-close", "#freeSoundToggle", "#freeRestart"]});
-    await bas(sayfa, "#freeDialog form .shop-close", "#freeSoundToggle");
+    await bas(sayfa, "#freeDialog form .shop-close");
   }
 
   // İki dil de bütün hâlleriyle denenir; ek boyutlardan yalnızca en darı İngilizce de açılır.
