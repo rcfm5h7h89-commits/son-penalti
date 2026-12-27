@@ -32,6 +32,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `cizim.test.js` | Stadyumun ne zaman çizildiği, pencere arkasında çizimin durması, tuval çözünürlüğü |
 | `gorev.test.js` | Menüde olmayan mod için görev yok; eski korner görevlerinin kayıpsız dönüşümü |
 | `pencere.test.js` | Pencere açıkken klavye, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
+| `spiker.test.js` | Doğru sonuç ve doğru an, tek konuşma, hızlı goller, kapat/aç, dil ve mod değişimi, taklit ses motorunda Android ve takılma hâlleri |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |

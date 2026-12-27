@@ -72,19 +72,5 @@ bilinenHata("P1-7", "turnuva penceresi kapanınca ilerleme silinmez", {
   beklenen: /^turnuva silindi$/
 });
 
-bilinenHata("P1-9", "maçta spiker sonucu top varmadan söylemez", {
-  kur: () => {
-    const o = ac({spiker: true});
-    o.tikla("openMatch");
-    const once = o.sesler.length, atis = o.saat();
-    o.rastgele(sirayla(0.5));
-    o.tikla("matchKick");
-    o.bekle("topun varması", () => o.oyun.matchState.phase !== "playerFlight", {enFazla: 2000});
-    assert.ok(o.sesler.length > once, "spiker konuşmadı");
-    return {varis: o.saat() - atis, ses: o.sesler[once].zaman - atis};
-  },
-  hedef: ({varis, ses}) => ({dogru: ses >= varis - 20, gorulen: `ses ${ses.toFixed(0)} ms, top ${varis.toFixed(0)} ms`}),
-  beklenen: /^ses 0 ms, top 6\d\d ms$/
-});
-
+// P1-9, yol haritası PR-12'de düzeldi: spiker.test.js.
 // P1-10, yol haritası PR-8'de düzeldi: cizim.test.js.

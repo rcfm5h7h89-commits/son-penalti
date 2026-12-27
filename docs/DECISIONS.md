@@ -162,7 +162,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Tek yol:** Oyun kodu metni Türkçe yazar ve `tr()` veya `setText()` ile gösterir. Türkçe metin aynı zamanda çevirinin anahtarıdır. Tuval yazıları, etiketler, ürün adları ve spiker de bu yoldan geçer.
 - **Eksik çeviri:** Koddaki bir metnin İngilizcesi yoksa, çeviri artık kullanılmıyorsa veya bir ekranda Türkçe kalırsa `tests/dil.test.js` kalır.
 - **Sayfa taraması yok (P2-8):** Eski yöntem her metin değişikliğinde bütün sayfayı tarıyordu. Artık sabit metinler açılışta bir kez, diğerleri yazılırken çevrilir.
-- **Dil düğmesi:** Ana ekrandadır ve geçilecek dili gösterir (EN veya TR). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
+- **Dil düğmesi:** Ana ekrandadır. İki dil de yazar, seçili olan parlaktır (K-022; önceki hâli yalnızca geçilecek dili gösteriyordu). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
 - **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
 - **Spiker:** Oyunun dilinde ses yoksa veya tarayıcı ses listesini henüz bildirmediyse susar; yanlış dildeki varsayılan ses kullanılmaz. Ses sonradan gelirse yalnızca sonraki anonslar söylenir. Dil değişince süren anons kesilir.
 - **Kayıt ve denge ile birlikte:** Kayıt uyarısı ve her modun şut sonuçları iki dilde sınanır. Dil, şut havadayken veya kayıt sekme kilidini beklerken değişse de sonuç aynı kalır ve ödül bir kez yazılır (`tests/birlesik.test.js`).
@@ -209,3 +209,19 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Ölçüm:** `npm run cizim` gerçek tarayıcı motorlarında kare, stadyum seçimi ve ekran çevirme sürelerini yazar; tekrarlı boyut değişiminde belleğin büyümediğini denetler. Sunucu sonucudur.
 - **Yayın kapısı (zorunlu):** Gerçek bir Android ve iPhone'da çizim p95 en çok 8 ms, 60 FPS, takılma ve bellek ölçülür (K-002, `ROADMAP.md`). 1,5× yetmezse sınır 1×'e iner ve çizim hızlandırılır. 2×'e dönüş, bütçe gerçek cihazda doğrulanırsa ayrı bir karardır.
 - **Kapsam dışı:** Menüde gizli korner sahası ve dükkân önizlemeleri eski çözünürlüğünde kaldı.
+
+## K-022 — Spiker
+
+- **Durum:** Koşullu kabul ([PR #23 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/23#issuecomment-8106809417), [#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12). Gerçek seste kabul yayın kapısındadır.
+- **Okunuş:** Ses motoruna "Gol!" ve "Goal!" gider. Uzatılmış "GOOOL" yalnızca ekranda kalır. Coşkuyu kısa cümle, hız ve ton verir; ton 0,85–0,95 arasındadır, çünkü daha düşüğü sesi robotlaştırıyor.
+- **Tek merkez:** Bütün anonslar `commentary()` üzerinden geçer. Aynı anda en çok bir konuşma olur, hiçbir anons kuyruğa girmez. Yeni şut, yeni sonuç, dil, mod ve kapatma süren anonsu keser, bekleyeni siler. Tek istisna: maçın sonucu, son şutun anonsunu en çok 2,5 saniye bekler. Yeni şut, mod, dil ve kapatma ikisini birden iptal eder.
+- **Zaman (P1-9):** Sonuç, top varıp ekranda kesinleşince söylenir. Ana oyunun havadaki şutu başka bir mod açıkken biterse sonucu söylenmez.
+- **Android:** `cancel()` ardından gelen konuşma sessizce kaybolabildiği için araya 150 ms girer. Motorda hiç görünmeyen anons bir kez yeniden denenir.
+- **Son tarih:** Her olayın mutlak bir son tarihi vardır: 1,5 saniye, maç sonucunda 3 saniye. Yeniden deneme de buna bağlıdır ve süreye konuşmadan hemen önce bakılır. Arka plandaki sekmede geciken zamanlayıcı eski olayı konuşturamaz.
+- **iPhone:** Sonuç anonsu dokunmadan sonra geldiği için, konuşma izni şut anında sessiz bir çağrıyla denenir. Çağrı yalnızca motor boşken ve `cancel()` aralığı geçmişken yapılır. İzin, bir konuşma gerçekten başlayınca açılmış sayılır; açılmazsa sonraki şutta yeniden denenir. Gerçek iPhone'da doğrulanmadı, garanti edilmez.
+- **Dil:** Metin de ses de seçili dildedir. Cihazın `tr_TR` biçimindeki etiketi motora `tr-TR` olarak gider. Bildirilen ters dilin üç olası kaynağı kapatıldı: yalnızca hedef dili gösteren düğme, kuyrukta kalan eski dil anonsları ve etiketin biçimi. Hangisinin yol açtığı gerçek cihazda doğrulanmadı.
+- **Ses seçimi:** Önce kalın, sonra daha doğal adlı ses ("natural", "neural", "Google" gibi) seçilir. Uygun ses yoksa spiker susar (K-018).
+- **Oyundan bağımsız:** Cümleler sırayla değişir, oyunun zarını kullanmaz. Spiker açıkken de kapalıyken de fizik, skor, ödül ve kayıt aynıdır.
+- **Ses efektleri (P1-12):** Tek ses düğmesiyle birlikte, aynı merkez üzerine ayrı bir PR'da gelir. PR-12 ancak ikisi de birleşince tamamlanır.
+- **Sınır:** Sesin doğallığı cihazdaki ses motoruna bağlıdır. Kaydedilmiş gerçek ses veya dış ses hizmeti ürün sahibinin ayrı kararını ister.
+- **Yayın kapısı:** Android, iPhone ve masaüstünde telaffuz, dil ve akış dinlenir (`ROADMAP.md`).

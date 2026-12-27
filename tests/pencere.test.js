@@ -75,8 +75,9 @@ const robotAt = (zar, yon) => {
   asama(o, "defend");
   o.rastgele(sirayla(...zar));
   yonSec(o, yon);
-  const spiker = o.sesler.at(-1).metin;
   asama(o, "robotResult");
+  o.ilerlet(200);
+  const spiker = o.sesler.at(-1).metin;
   return [o.oyun.matchState.status, o.oyun.matchState.robotGoals, spiker];
 };
 test("Robotun şutunda yazı, skor ve spiker topun gittiği yerle aynı", () => {
@@ -98,9 +99,10 @@ test("Maçta oyuncunun direkten dönen şutu direk olarak yazılır ve söylenir
   o.oyun.matchState.aim = {x: 226, y: 200};
   o.rastgele(sirayla(0.5));
   o.tikla("matchKick");
-  assert.match(o.sesler.at(-1).metin, /direk/i);
   asama(o, "playerResult");
   assert.deepEqual([o.oyun.matchState.status, o.oyun.matchState.playerGoals], ["Direkten döndü!", 0]);
+  o.ilerlet(200);
+  assert.match(o.sesler.at(-1).metin, /direk/i);
 });
 
 // --- Frikik: P1-2, P2-5, P2-6 ---

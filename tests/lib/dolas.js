@@ -84,6 +84,7 @@ async function dolas(o) {
       al();
       oyna("robotun şutu", () => ["player", "done"].includes(o.oyun.matchState.phase));
     }
+    o.ilerlet(3000); // spiker maçın sonucunu, son şutun anonsu bitince söyler
     al();
   }
   bas("openMatch");

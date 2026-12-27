@@ -1028,7 +1028,7 @@ function startMatch() {
   fitField(matchField); // ilk kare de doğru çözünürlükte; gözlemcisi olmayan tarayıcıda tek yol budur
   renderMatch();
   // Respect the shared commentator preference across all modes.
-  if(tournament)commentary("Turnuvada {0} başlıyor!",tournamentStages[tournament.stage]);else commentary("Maç başlıyor! Üç penaltılık heyecan dolu mücadele!");
+  if(tournament)commentary("cupStart",{args:[tournamentStages[tournament.stage]]});else commentary("matchStart");
 }
 function finishMatch() {
   const s=matchState;
@@ -1062,7 +1062,9 @@ function finishMatch() {
     }
   } else if(reward)updateProfile(current=>({...current,gold:current.gold+reward}));
   renderMatch();
-  commentary(tournamentOutcome==="champion"?"Şampiyon! Kupayı kazandın!":tournamentOutcome==="advanced"?"Harika! Bir üst tura çıktın!":tournamentOutcome==="eliminated"?"Turnuvaya veda ediyoruz!":tournamentOutcome==="draw"?"Beraberlik! Tur tekrar oynanacak!":s.playerGoals>s.robotGoals?"Maçı kazandın!":s.playerGoals===s.robotGoals?"Maç berabere bitti!":"Maçı robot kazandı!");
+  // Son şutun anonsu bitsin, sonra maçın sonucu söylensin.
+  commentary({champion:"champion",advanced:"advanced",eliminated:"eliminated",draw:"replay"}[tournamentOutcome]??
+    (s.playerGoals>s.robotGoals?"matchWon":s.playerGoals===s.robotGoals?"matchDrawn":"matchLost"),{follow:true});
 }
 function aimMatch(x,y) {
   if(!matchState||matchState.phase!=="player")return;
@@ -1075,8 +1077,7 @@ function fireMatch() {
   const matchPower=Number(powerInput.value);
   const shot=makeShot(scatter(s.aim,matchPower),matchPower,410,s.round,Math.random());
   const scored=shot.outcome==="goal";
-  // Start speech from the actual tap/click: mobile browsers may block delayed speech.
-  commentary(scored?"Gol!":shot.outcome==="save"?"Kaleciden müthiş kurtarış!":shot.outcome==="post"?"Top direkten döndü!":"Top dışarı çıktı!");
+  newShotCommentary();
   const direction=s.aim.x<350?"Sol":s.aim.x>470?"Sağ":"Orta";
   s.phase="playerFlight";s.status="Top kaleye gidiyor…";
   renderMatch();
@@ -1085,6 +1086,7 @@ function fireMatch() {
     s.playerGoals+=Number(scored);
     s.log.push({who:"Sen",direction,goal:scored});
     s.phase="playerResult";
+    commentary(shot.outcome);
     s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
     renderMatch();
     matchLater(()=>{
@@ -1102,7 +1104,7 @@ function defendMatch(direction) {
   const onTarget=Math.random()<0.88;
   const saved=direction===s.robotShotZone&&Math.random()<0.88&&onTarget;
   const scored=onTarget&&!saved;
-  commentary(scored?"Gol! Robot gol attı!":saved?"Harika kurtarış!":"Robotun şutu dışarı gitti!");
+  newShotCommentary();
   const end={x:zoneX[s.robotShotZone],y:onTarget?190:goal.top-30};
   s.phase="robotFlight";s.status=["{0} şut çekiyor…",s.robotName];
   renderMatch();
@@ -1111,6 +1113,7 @@ function defendMatch(direction) {
     s.robotGoals+=Number(scored);
     s.log.push({who:s.robotName,direction:s.robotShotZone,goal:scored});
     s.phase="robotResult";
+    commentary(scored?"robotGoal":saved?"ownSave":"robotMiss");
     s.status=scored?"Robot gol attı!":saved?"Kurtardın!":"Robotun şutu dışarı gitti!";
     renderMatch();
     matchLater(()=>{
@@ -1126,7 +1129,7 @@ get("openMatch").addEventListener("click",()=>{tournament=null;tournamentOutcome
 get("openTournament").addEventListener("click",()=>get("tournamentDialog").showModal());
 get("startTournament").addEventListener("click",startTournament);
 get("closeMatch").addEventListener("click",()=>matchDialog.close());
-matchDialog.addEventListener("close",()=>{clearMatchTimer();matchAnimation=null;matchGesture=null;tournament=null;tournamentOutcome="";});
+matchDialog.addEventListener("close",()=>{hushCommentary();clearMatchTimer();matchAnimation=null;matchGesture=null;tournament=null;tournamentOutcome="";});
 get("restartMatch").addEventListener("click",()=>{
  if(tournamentOutcome==="champion"){startTournament();return;}
  if(tournamentOutcome==="advanced"&&tournament){tournament.stage++;}
@@ -1336,7 +1339,7 @@ function fire() {
   const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
-  if(results.length===4)commentary("Kritik son şut! Herkes nefesini tuttu!");
+  newShotCommentary(results.length===4?"lastShot":null);
   setText(get("fieldStatus"),results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi");
   syncControls();
 }
@@ -1345,7 +1348,8 @@ function settle() {
   if(state!=="flying") return;
   const outcome=shot.outcome;
   const caption={goal:"Gol!",save:"Kaleci kurtardı!",miss:"Top dışarıda!",post:"Direkten döndü!"}[outcome];
-  commentary(outcome==="goal"?"Gooooool!":outcome==="save"?"Kaleciden müthiş kurtarış!":outcome==="post"?"Top direkten döndü!":"Top dışarı çıktı!");
+  // Oyuncu bu arada başka bir moda geçtiyse ana oyunun sonucu orada söylenmez.
+  if(![matchDialog,freeDialog,cornerDialog].some(dialog=>dialog.open))commentary(outcome);
   results.push(outcome);
   if(outcome==='goal')updateProfile(current=>({...current,missionGoals:(current.missionGoals||0)+1}));
   state=results.length===maxShots?"done":"scored";
@@ -1609,6 +1613,7 @@ function freeStatus(message){
 }
 function startFree(){
  if(freeAnimation!==null){cancelAnimationFrame(freeAnimation);freeAnimation=null;}
+ hushCommentary();
  freeShots=0;freeGoals=0;freeBusy=false;freeAim={x:410,y:185};
  get("freeOutcome").hidden=true;
  get("freeKick").disabled=false;
@@ -1619,6 +1624,7 @@ function startFree(){
  try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);
+freeDialog.addEventListener("close",hushCommentary);
 get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent=tr("%{0}",freePower);});
 freeCanvas.addEventListener("pointerdown",e=>{
  if(freeBusy||freeShots>=5)return;
@@ -1630,7 +1636,7 @@ freeCanvas.addEventListener("pointerdown",e=>{
 get("freeKick").addEventListener("click",()=>{
  if(freeBusy||freeShots>=5)return;
  freeBusy=true;get("freeKick").disabled=true;
- if(freeShots===4)commentary("Frikikte kritik son şut!");
+ newShotCommentary(freeShots===4?"lastFreeKick":null);
  get("freeOutcome").hidden=true;
  const x=freeAim.x+(Math.random()-.5)*(105-freePower)*1.05;
  const y=freeAim.y+(Math.random()-.5)*(105-freePower)*.72;
@@ -1657,7 +1663,7 @@ get("freeKick").addEventListener("click",()=>{
    freeAnimation=null;
    freeShots++;if(scored){freeGoals++;recordMission('free');}
    freeStatus(wallBlocked?"🧱 Top baraja çarptı!":postHit?"🥅 Direkten döndü!":scored?"⚽ GOL!":saved?"🧤 Kaleci kurtardı!":"Şut dışarı gitti!");
-   commentary(wallBlocked?"Top barajdan döndü!":postHit?"Top direkten döndü!":scored?"Gooooool!":saved?"Kaleciden kurtarış!":"Şut dışarı çıktı!");
+   commentary(wallBlocked?"wall":postHit?"post":scored?"goal":saved?"save":"miss");
    const outcome=get("freeOutcome");
    outcome.textContent=tr(wallBlocked?"🧱 BARAJ!":postHit?"🥅 DİREK!":scored?"⚽ GOOOL!":saved?"🧤 KURTARIŞ!":"❌ DIŞARI!");
    outcome.hidden=false;
@@ -1683,53 +1689,105 @@ get("freeKick").addEventListener("click",()=>{
 get("freeRestart").addEventListener("click",()=>{freeDialog.close();startFree();});
 
 
-// Match commentary in the selected language. Prefer a locally available masculine voice when provided
-// by the browser/operating system; browser speech voices have no reliable gender API.
+// Spiker (K-022). Bütün anonslar buradan geçer: aynı anda en çok bir konuşma olur ve hiçbir anons kuyruğa girmez.
+// Metinler doğal okunuşla yazılır; coşkuyu hız ve ton verir. Uzatılmış "GOOOL" yalnızca ekranda kalır, ses motoru onu bozuk okur.
+const commentaryLines={
+ welcome:["Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor."],
+ matchReady:["Maç spikeri hazır!"],cupReady:["Turnuva spikeri hazır!"],
+ matchStart:["Maç başlıyor! Üç penaltılık heyecan dolu mücadele!"],cupStart:["Turnuvada {0} başlıyor!"],
+ lastShot:["Kritik son şut! Herkes nefesini tuttu!"],lastFreeKick:["Frikikte kritik son şut!"],lastCorner:["Son korner! Kritik an!"],
+ goal:["Gol! Muhteşem bir vuruş!","Ve gol! Top ağlarda!","Gol! Tribünler ayakta!","Gol! İşte futbol bu!"],
+ save:["Kurtardı! Müthiş refleks!","Kaleci gole izin vermiyor!","İnanılmaz bir kurtarış!"],
+ miss:["Top dışarıda! Büyük fırsat kaçtı!","Dışarı gitti! Bu kez olmadı!"],
+ post:["Direk! Gole ramak kaldı!","Direkten döndü! İnanılır gibi değil!"],
+ wall:["Baraja çarptı!","Baraj geçit vermiyor!"],
+ robotGoal:["Robot golü attı!","Gol! Bu kez robot attı!"],
+ ownSave:["Kurtardın! Harika bir kurtarış!","Topu çıkardın! Müthiş refleks!"],
+ robotMiss:["Robot dışarı attı!","Robot kaleyi bulamadı!"],
+ header:["Harika bir kafa golü!"],volley:["Harika bir vole golü!"],mishit:["Oyuncu topu ıskaladı!"],
+ champion:["Şampiyon! Kupayı kazandın!"],advanced:["Harika! Bir üst tura çıktın!"],eliminated:["Turnuvaya veda ediyoruz!"],replay:["Beraberlik! Tur tekrar oynanacak!"],
+ matchWon:["Maçı kazandın!"],matchDrawn:["Maç berabere bitti!"],matchLost:["Maçı robot kazandı!"]
+};
+// Kalın ama doğal: ton çok düşürülünce ses robotlaşır. Coşkulu anlarda biraz daha hızlı ve canlı konuşur.
+const calmVoice={rate:1.05,pitch:.85},excitedVoice={rate:1.15,pitch:.95};
+const excitingEvents=new Set(["goal","header","volley","ownSave","champion","advanced","matchWon"]);
+const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() çağrısını sessizce yutabiliyor
+ lateLimit=1500,       // ms: olaydan bu kadar sonra anons ve yeniden denemesi artık başlatılmaz
+ followLimit=2500,     // ms: maç sonucu, son şutun anonsunu en çok bu kadar bekler
+ followLate=3000,      // ms: maç sonucu için son tarih
+ startCheck=450;       // ms: bu sürede başlamayan ve motorda görünmeyen anons bir kez daha denenir
 let commentaryOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}catch{return false;}})();
-let commentatorVoice=null;
+// commentaryTurn: her yeni olay, dil, mod veya kapatma artırır; eski sıradaki bekleyen işler kendiliğinden geçersiz olur.
+let commentaryTurn=0,commentaryTimer=null,cancelledAt=-Infinity,commentaryUnlocked=false,currentSpeech=null;
+const nextLine={};
+const synth="speechSynthesis" in window?window.speechSynthesis:null;
+const commentaryBusy=()=>!!synth&&!!(synth.speaking||synth.pending);
 function chooseCommentatorVoice(){
- if(!("speechSynthesis" in window))return null;
  const spokenHere=new RegExp("^"+window.gameText.language+"([-_]|$)","i");
- const voices=speechSynthesis.getVoices().filter(v=>spokenHere.test(v.lang));
- // Web Speech has no standard gender field; prioritize explicitly male-named voices.
+ // Web Speech has no standard gender field; prefer explicitly male-named voices, then the more natural engine.
  const maleHints=/(?:^|[^a-zğüşıöç])(male|daniel|david|mark|george|james|ryan|guy|alex|fred|arthur|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz)(?:$|[^a-zğüşıöç])/i;
- const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara)(?:$|[^a-zğüşıöç])/i;
- const preferred=voices.find(v=>maleHints.test(v.name)&&!femaleHints.test(v.name))
-  ||voices.find(v=>!femaleHints.test(v.name))
-  ||voices[0]||null;
- commentatorVoice=preferred;
- return preferred;
+ const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara|emel|yelda)(?:$|[^a-zğüşıöç])/i;
+ const natural=/natural|neural|premium|enhanced|online|google/i;
+ const score=({name})=>(femaleHints.test(name)?0:maleHints.test(name)?4:2)+Number(natural.test(name));
+ return synth.getVoices().filter(voice=>spokenHere.test(voice.lang)).reduce((best,voice)=>!best||score(voice)>score(best)?voice:best,null);
 }
-if("speechSynthesis" in window){
- chooseCommentatorVoice();
- speechSynthesis.addEventListener?.("voiceschanged",chooseCommentatorVoice);
+// Süren anonsu keser, bekleyeni siler.
+function hushCommentary(){
+ commentaryTurn++;clearTimeout(commentaryTimer);currentSpeech=null;
+ if(!commentaryBusy())return;
+ cancelledAt=performance.now();
+ try{synth.cancel();}catch(error){console.warn("Spiker:",error);}
 }
-function commentary(message,...args){
- if(!commentaryOn)return;
- if(!("speechSynthesis" in window))return;
- try{
-  // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
-  const selectedVoice=chooseCommentatorVoice();
-  if(!selectedVoice)return;
-  // Android may silently discard speech immediately following cancel().
-  // Resume a paused synthesizer and avoid cancelling on every goal.
-  if(speechSynthesis.paused)speechSynthesis.resume();
-  // Stretch the goal shout without changing the visible score or other commentary.
-  const isGoalShout=/go+l+!|(?:kafa|vole) golü!/i.test(message);
-  const goalLines=["Ve vuruyor! GOOOL! Muhteşem bir vuruş!","GOOOL! İşte futbol bu!","Top ağlarda! GOOOL! Tribünler ayakta!"];
-  const saveLines=["İnanılmaz bir kurtarış! Kaleci gole izin vermiyor!","Müthiş refleks! Kaleci adeta duvar ördü!"];
-  const missLines=["Ah, ne büyük fırsat! Top dışarıda.","Top tribünlere selam vermeye gitti!"];
-  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
-  const spoken=isGoalShout?(/robot/i.test(message)?"Robot vuruyor! Ve gol!":pick(goalLines)):/kurtar/i.test(message)?pick(saveLines):/dışarı|ıskala/i.test(message)?pick(missLines):message;
-  const speech=new SpeechSynthesisUtterance(tr(spoken,...args));
-  speech.lang=selectedVoice.lang;
-  speech.voice=selectedVoice;
-  // Slightly slower, lower-pitched delivery than the old high-pitched voice.
-  speech.rate=isGoalShout?1.06:1.17;speech.pitch=isGoalShout?.85:.58;speech.volume=1;
-  speech.onerror=event=>console.warn("Spiker seslendirme hatası:",event.error);
-  speechSynthesis.speak(speech);
- }catch(error){console.warn("Spiker:",error);}
+// Yeni şut önceki anonsu geçersiz kılar; "son şut" gibi bir anonsu varsa söyler.
+// iPhone konuşmaya ancak dokunma anında başlarsa izin verebilir, sonuç anonsu ise topun varışından sonra gelir. Bu yüzden
+// motor boşken şutta sessiz bir konuşma denenir. İzin ancak bir konuşma gerçekten başlayınca açılmış sayılır; olmazsa sonraki şutta yeniden denenir.
+function newShotCommentary(event=null){
+ hushCommentary();
+ if(event)commentary(event);
+ if(!commentaryOn||!synth||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
+ attemptSpeech(()=>{
+  const silent=currentSpeech=new SpeechSynthesisUtterance("");
+  silent.volume=0;silent.lang=window.gameText.language;
+  silent.onstart=silent.onend=()=>{commentaryUnlocked=true;};
+  synth.speak(silent);
+ });
 }
+// deadline: olayın mutlak son tarihi. Zamanlayıcı geç çalışsa da (arka plandaki sekme) eski olay konuşmaz.
+function speakLine(event,args,turn,deadline,retry){
+ if(turn!==commentaryTurn||performance.now()>deadline)return;
+ // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
+ const voice=chooseCommentatorVoice();
+ if(!voice)return;
+ const lines=commentaryLines[event],index=nextLine[event]??0;
+ if(!retry)nextLine[event]=(index+1)%lines.length;
+ const line=retry?(index+lines.length-1)%lines.length:index;
+ const speech=currentSpeech=new SpeechSynthesisUtterance(tr(lines[line],...args));
+ // Android dili tr_TR biçiminde bildirebilir; motor tanımadığı etikette varsayılan dile düşebilir.
+ speech.lang=voice.lang.replace("_","-");speech.voice=voice;speech.volume=1;
+ Object.assign(speech,excitingEvents.has(event)?excitedVoice:calmVoice);
+ let seen=false;
+ speech.onstart=speech.onend=()=>{seen=commentaryUnlocked=true;};
+ speech.onerror=({error}={})=>{seen=true;if(!["interrupted","canceled"].includes(error))console.warn("Spiker seslendirme hatası:",error);};
+ if(synth.paused)synth.resume();
+ synth.speak(speech);
+ if(!retry)commentaryTimer=setTimeout(()=>{if(!seen&&!commentaryBusy())attemptSpeech(()=>speakLine(event,args,turn,deadline,true));},startCheck);
+}
+const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
+// follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.
+function commentary(event,{args=[],follow=false}={}){
+ if(!commentaryOn||!synth)return;
+ if(follow){commentaryTurn++;clearTimeout(commentaryTimer);}else hushCommentary();
+ const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
+ const attempt=()=>{
+  const now=performance.now(),gap=cancelledAt+cancelGap-now;
+  if(turn!==commentaryTurn||now>deadline)return;
+  if(!commentaryBusy()&&gap<=0){attemptSpeech(()=>speakLine(event,args,turn,deadline,false));return;}
+  if(follow&&now-born>=followLimit){follow=false;cancelledAt=now;attemptSpeech(()=>synth.cancel());}
+  commentaryTimer=setTimeout(attempt,Math.max(50,gap));
+ };
+ attempt();
+}
+synth?.getVoices(); // tarayıcı ses listesini yüklemeye başlasın
 function syncCommentaryButtons(){
  for(const id of ["commentaryToggle","matchCommentaryToggle"]){
   const button=get(id);
@@ -1741,8 +1799,8 @@ function toggleCommentary(){
  commentaryOn=!commentaryOn;
  try{localStorage.setItem("son-penalti-spiker",commentaryOn?"on":"off");}catch{}
  syncCommentaryButtons();
- if(commentaryOn)commentary(matchDialog.open?(tournament?"Turnuva spikeri hazır!":"Maç spikeri hazır!"):"Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor.");
- else if("speechSynthesis" in window)speechSynthesis.cancel();
+ if(commentaryOn)commentary(matchDialog.open?(tournament?"cupReady":"matchReady"):"welcome");
+ else hushCommentary();
 }
 get("commentaryToggle").addEventListener("click",toggleCommentary);
 get("matchCommentaryToggle").addEventListener("click",toggleCommentary);
@@ -1879,7 +1937,7 @@ function startCorner(){
 }
 get("openCorner").addEventListener("click",startCorner);
 get("cornerRestart").addEventListener("click",()=>{cornerDialog.close();startCorner();});
-cornerDialog.addEventListener("close",()=>{if(cornerDialog.open)return;stopCornerFrame();cornerPhase="ready";cornerHeld=null;});
+cornerDialog.addEventListener("close",()=>{if(cornerDialog.open)return;hushCommentary();stopCornerFrame();cornerPhase="ready";cornerHeld=null;});
 get("cornerPower").addEventListener("input",event=>{
  cornerPower=Number(event.target.value);get("cornerPowerText").textContent=tr("%{0}",cornerPower);
 });
@@ -1894,7 +1952,7 @@ cornerCanvas.addEventListener("pointerdown",event=>{
 cornerKick.addEventListener("click",()=>{
  if(cornerPhase!=="ready")return;
  attacker.x=410;attacker.y=327;cornerHeld=null;cornerPhase="cross";cornerButtons();get("cornerOutcome").hidden=true;
- if(cornerShots===4)commentary("Son korner! Kritik an!");
+ newShotCommentary(cornerShots===4?"lastCorner":null);
  cornerStatus("🚩 Orta geliyor! Kafa veya Vole tuşuna bir kez bas.");
  cornerCross={begin:performance.now(),duration:mix(4200,3500,(cornerPower-20)/80)};
  function crossFrame(now){
@@ -1908,7 +1966,7 @@ cornerKick.addEventListener("click",()=>{
    cornerFrame=null;cornerPhase="receive";
    if(cornerHeld){const type=cornerHeld;cornerHeld=null;cornerFinish(type);}else{
     cornerPhase="miss";cornerButtons();cornerStatus("Top oyuncuyu geçti!");
-    const start=now;function missFrame(t){if(!cornerDialog.open||cornerPhase!=="miss")return;drawCorner(t);if(t-start<450){cornerFrame=requestAnimationFrame(missFrame);}else{cornerFrame=null;cornerAction={label:"ISKALADIN!"};commentary("Oyuncu topu ıskaladı!");finishCorner(false,"ISKALADIN!");}}cornerCross.missStart=start;cornerFrame=requestAnimationFrame(missFrame);
+    const start=now;function missFrame(t){if(!cornerDialog.open||cornerPhase!=="miss")return;drawCorner(t);if(t-start<450){cornerFrame=requestAnimationFrame(missFrame);}else{cornerFrame=null;cornerAction={label:"ISKALADIN!"};commentary("mishit");finishCorner(false,"ISKALADIN!");}}cornerCross.missStart=start;cornerFrame=requestAnimationFrame(missFrame);
    }
   }else cornerFrame=requestAnimationFrame(crossFrame);
  }
@@ -1956,7 +2014,7 @@ function cornerFinish(type){
   if(cornerAction.t<1){cornerFrame=requestAnimationFrame(strikeFrame);return;}
   cornerFrame=null;
   cornerAction.label=!contact?"❌ ISKALADI!":post?"🥅 DİREK!":saved?"🧤 KURTARIŞ!":scored?"⚽ GOOOL!":"❌ DIŞARI!";
-  commentary(!contact?"Oyuncu topu ıskaladı!":post?"Top direkten döndü!":saved?"Kaleci kurtardı!":scored?(type==="header"?"Harika bir kafa golü!":"Harika bir vole golü!"):"Şut dışarı gitti!");
+  commentary(!contact?"mishit":post?"post":saved?"save":scored?type:"miss");
   finishCorner(scored,cornerAction.label);
  }
  cornerFrame=requestAnimationFrame(strikeFrame);
@@ -2064,7 +2122,7 @@ function renderLanguage(){
  renderBoard();renderShop();renderMissions();syncCommentaryButtons();draw();
 }
 get("languageToggle").addEventListener("click",()=>{
- if("speechSynthesis" in window)speechSynthesis.cancel();
+ hushCommentary();
  window.gameText.setLanguage(window.gameText.language==="tr"?"en":"tr");
  renderLanguage();
 });
