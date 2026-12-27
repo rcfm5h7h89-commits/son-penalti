@@ -233,7 +233,7 @@ test("Baraj riski, topun gidebileceği alanla birebir aynıdır; yazı ve kırm�
     Object.assign(o.oyun.freeAim, {x: 410, y});
     const tuval = o.el("freeField").getContext("2d"), on = Object.getPrototypeOf(tuval), kirpma = [];
     Object.defineProperty(tuval, "rect", {configurable: true, value(...a) { kirpma.push(a); return on.rect.apply(this, a); }});
-    Object.defineProperty(tuval, "clip", {configurable: true, value(...a) { kirpma.push("kırp"); return on.clip.apply(this, a); }});
+    Object.defineProperty(tuval, "clip", {configurable: true, value(...a) { if (kirpma.length === 1) kirpma.push("kırp"); /* top da kırparak çizilir, o rect kullanmaz */ return on.clip.apply(this, a); }});
     const m = landingPoint({x: 410, y}, g), {daireler, noktalar} = cizimi(o, () => o.oyun.drawFree());
     delete tuval.rect; delete tuval.clip;
     assert.equal(daireler.filter(d => ayni(d, m) && d.r === scatterRadius(g)).length, scatterRadius(g) ? 2 + dolgu : 0, `güç ${g}, y ${y}`);
