@@ -57,11 +57,12 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   w.cancelAnimationFrame = id => { kareler = kareler.filter(k => k[0] !== id); };
   w.setTimeout = (f, sure) => { zamanlayicilar.push([++no, simdi + (sure || 0), f]); return no; };
   w.clearTimeout = id => { zamanlayicilar = zamanlayicilar.filter(z => z[0] !== id); };
-  function kare(sure = KARE) {
+  // gecikme: karenin zaman damgası gerçek saatten bu kadar eskidir
+  function kare(sure = KARE, gecikme = rafGecikmesi) {
     simdi += sure;
     const buKare = kareler;
     kareler = [];
-    for (const [, f] of buKare) f(simdi - rafGecikmesi);
+    for (const [, f] of buKare) f(simdi - gecikme);
     const gelen = zamanlayicilar.filter(z => z[1] <= simdi);
     zamanlayicilar = zamanlayicilar.filter(z => z[1] > simdi);
     for (const [, , f] of gelen) f();

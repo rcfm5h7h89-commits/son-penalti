@@ -1252,16 +1252,16 @@ function target(x,y) {
 const nextShotDelay=1200;
 const tapGuard=300;       // ms: beklemeyi atlamak için basılan düğme, şut o anda hazır olduysa top atmasın
 let nextShotIn=0,preparedAt=-Infinity,pressedIn=null;
-let waitHeld=false;       // bekleme durduysa dönüşteki ilk karenin süresi sayılmaz: o süre aradan kalmadır
-const holdWait=()=>{waitHeld=true;};
+// Bekleme durduysa, dönüşten sonraki ilk kare yalnızca yeni başlangıç olur; ondan önceki süre aradan kalmadır.
+let waitHeld=false,heldAt=0;
+const holdWait=()=>{waitHeld=true;heldAt=performance.now();};
 document.addEventListener("visibilitychange",holdWait);
 window.addEventListener("pagehide",holdWait);
 window.addEventListener("pageshow",holdWait);
-function countWait(elapsed) {
+function countWait(time,elapsed) {
   if(pageCovered()||document.hidden) {holdWait();return;}
-  const held=waitHeld||elapsed>1000; // olay gelmeden duran kareler de ara sayılır
-  waitHeld=false;
-  if(state!=="scored"||held) return;
+  if(waitHeld) {waitHeld=time<heldAt;return;} // Chromium dönüşte önce ara sırasından kalan eski damgalı kareyi verebilir
+  if(state!=="scored"||elapsed>1000) return; // olay gelmeden duran kareler de ara sayılır
   nextShotIn-=Math.min(elapsed,100); // düşük kare hızında bekleme uzayabilir, kısalmaz
   if(nextShotIn<=0) nextShot();
 }
@@ -1455,7 +1455,7 @@ function draw() {
 }
 
 function frame(time) {
-  countWait(Math.max(0,time-clock*1000));
+  countWait(time,Math.max(0,time-clock*1000));
   clock=time/1000;
   if(state==="flying"&&clock-shot.begin>=shot.duration) settle();
   if(!pageCovered()) draw(); // pencere açıkken şut sürer, arkadaki saha çizilmez (P2-7)

@@ -227,6 +227,7 @@ const ARALAR = {
   "kısa gizle/göster": o => { o.gizle(true); o.dur(60); o.gizle(false); },
   "pagehide/pageshow": o => { olay(o, "pagehide"); o.dur(400); olay(o, "pageshow"); },
   "gizlenip önbelleğe alındı, geri dönüldü": o => { o.gizle(true); olay(o, "pagehide"); o.dur(30000); o.gizle(false); olay(o, "pageshow"); },
+  "dönüşte önce eski damgalı kareler (Chromium)": o => { o.gizle(true); o.dur(700); o.gizle(false); o.kare(1, 690); o.kare(1, 400); },
   "olay gelmeden kareler durdu": o => { o.dur(30000); },
   "pencere, kareler sürdü": o => { o.tikla("openShop"); o.ilerlet(5000); o.el("shop").close(); },
   "pencere, kareler yavaşladı": o => { o.tikla("openShop"); for (let i = 0; i < 8; i++) o.kare(90); o.dur(70); o.el("shop").close(); }
