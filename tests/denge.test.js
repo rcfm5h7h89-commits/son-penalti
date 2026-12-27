@@ -146,6 +146,9 @@ test("Ekrana çizilen halka topun gideceği alandır: ana oyun ve maç, bütün 
     o.oyun.target(500, 190);
     const ana = cizilen().find(a => a.x === beklenen.x && Math.abs(a.y - beklenen.y) < 1e-9);
     assert.ok(ana && Math.abs(ana.r - 12 - r) <= 2, `ana oyun güç ${guc}`);
+    // Ana oyunun gücü başka kalır: maçın halkası onu değil, maç gücünü kullanmalı
+    slider.value = String(guc > 60 ? 20 : 100);
+    slider.dispatchEvent(new o.w.Event("input"));
     o.tikla("openMatch");
     const macGucu = o.el("matchPower");
     macGucu.value = String(guc);
