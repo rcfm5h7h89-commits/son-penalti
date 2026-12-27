@@ -31,10 +31,13 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 |---|---|---|---|---|
 | PR-3 | Pencere, klavye ve sonuç yazısı hataları | P1-2, P1-4, P1-5, P1-6, P2-5, P2-6 | PR-1 | İlgili testlerin hepsi geçiyor |
 | PR-4 | Korner görevlerinin yerine oynanabilir görevler | P1-1 | PR-9 | K-004 ölçütlerinin tamamı |
-| PR-7 | Akış: tek hareketle şut, otomatik sıradaki şut, maçta güç, frikikte ana oyunla aynı güç-isabet ilişkisi (K-016), turnuvaya devam, ilk oyunda yönlendirme, küçük ekran kullanımı (K-015) | P1-7, P1-8, P1-11, P2-9'un kalanı | PR-2, PR-5, PR-6 | Şutlar arasında ek tık yok; turnuva kapatılınca kaybolmuyor; boş maç günlüğü sahaya yer bırakıyor; dokunma hedefleri mümkün olduğunca 44 px |
+| 7a | Şut akışı: sıradaki şut kendiliğinden hazırlanır, nişan ve güç seri boyunca kalır (K-025, #27) | P1-11 | PR-2, PR-5, PR-6 | Şutlar arasında ek tık yok; seri kendiliğinden yeniden başlamıyor; pencere ve gizli sayfada bekleme duruyor |
+| 7b | Maçta görünür güç, turnuvaya kaldığı yerden devam (K-024) | P1-7, P1-8 | 7a | Turnuva kapatılınca kaybolmuyor; yeni zar, bedava tekrar ve çift ödül yok |
+| 7c | Frikikte ana oyunla aynı güç-isabet ilişkisi (K-016, K-024) | K-016 açık farkı | 7b | Gol oranı önce ve sonra ölçülüyor, fark en çok ±5 puan; halka gerçek varış alanı; baraj değişmiyor |
+| 7d | İlk oyunda yönlendirme, küçük ekran kullanımı (K-015) | P2-9'un kalanı | 7c | Boş maç günlüğü sahaya yer bırakıyor; dokunma hedefleri mümkün olduğunca 44 px; 13 ekranda kaydırma yok |
 | PR-8 | Stadyumu yalnızca değişince çizme, arka plan çizimini durdurma, tuval çözünürlüğü (K-015) | P1-10, P2-7, P1-14 | PR-1, PR-6 | Golde stadyum çağrısı 0; pencere açıkken arka plan çizimi 0; çözünürlük ekrana göre, en fazla 1,5× (K-021); mantıksal koordinat aynı; DPR ve yeniden boyutlandırma testleri; gerçek cihazda performans ve bellek ölçümü |
 | PR-11 | Şutör, vuruş, ağ ve top animasyonu | P1-13 | PR-5, PR-8 | Vuruştan sonuca kesintisiz akış; şutun sonucu animasyondan etkilenmiyor |
-| PR-12 | Spiker: doğal okunuş, tek konuşma, sonuçla aynı an, doğru dil (K-022, #22, birleşti). Özgün ses efektleri ve tek ses düğmesi (K-023, #24). İkisi birleşince tamamlanır | P1-9, P1-12 | PR-10 | Bütün ses tek yerden kapanıyor; sonuç sesi topun varışından sonra |
+| PR-12 | Spiker: doğal okunuş, tek konuşma, sonuçla aynı an, doğru dil (K-022, #22). Özgün ses efektleri ve tek ses düğmesi (K-023, #24). İkisi de birleşti (#23, #25) | P1-9, P1-12 | PR-10 | Bütün ses tek yerden kapanıyor; sonuç sesi topun varışından sonra |
 | PR-13 | Eski dosyaların temizliği ve `chatgpt-app` düzeltmesi | P2-1, P2-3 | PR-1 | K-008 ölçütlerinin tamamı |
 | PR-14 | İspanyolca, Almanca ve Fransızca; her dil ayrı tamamlanıp açılır | — | PR-10, P0 kapısı | K-009'daki "Diğer diller" ölçütleri |
 
@@ -56,7 +59,8 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Birkaç gerçek oyuncu denedi (K-007): gol oranları, "neden kaçtı" sorusu, ödül kazanma deneyimi ve maç görevlerinin süresi (K-020) değerlendirildi. Denge o zamana kadar geçicidir (K-016).
 - [ ] Safari ve Firefox'ta denendi.
 - [ ] Spiker Android, iPhone ve masaüstünde iki dilde dinlendi: telaffuz, dil, hızlı şutlarda akış (K-022); İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
-- [ ] Ses efektleri aynı cihazlarda dinlendi: gerçekçilik, ses düzeyi, spikerle denge, sessiz anahtar, aramadan ve ekran kilidinden dönüş (K-023).
+- [ ] Ses efektleri aynı cihazlarda dinlendi: gerçekçilik, ses düzeyi, spikerle denge, sessiz anahtar, aramadan ve ekran kilidinden dönüş, sayfadan çıkıp dönünce sessizlik (K-023).
+- [ ] Gerçek oyuncular şut akışını denedi: 1,2 saniyelik bekleme sonucu görmeye yetiyor, istemsiz şut olmuyor (K-025).
 - [ ] Kayıt gerçek telefonda ve Poki çerçevesinde denendi (K-017): kapatıp açınca kalıcılık, aynı anda iki sekme, depolama engeli ve uyarısı.
 - [ ] Sonuç yazıları gerçek bir ekran okuyucuda dinlendi (K-019).
 - [ ] Poki Inspector'da denendi.

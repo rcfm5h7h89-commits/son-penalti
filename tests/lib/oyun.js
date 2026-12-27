@@ -221,6 +221,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     for (const n of noktalar.slice(1)) isaret(id, "pointermove", n);
     isaret(id, "pointerup", noktalar.at(-1));
   }
+  const tikla = id => { hareket = true; try { el(id).click(); } finally { hareket = false; } };
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi, efektler,
@@ -229,7 +230,9 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       w.document.dispatchEvent(new w.Event("visibilitychange"));
     },
     susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, erken: () => erken, seslerDegisti: () => sesDinleyen.forEach(f => f()),
-    tikla: id => { hareket = true; try { el(id).click(); } finally { hareket = false; } },
+    tikla,
+    // Beklemeyi atlayıp sıradaki şutu (seri bittiyse yeni seriyi) hazırlar; hemen ardından gelen basış şut atmaz (K-025).
+    siradaki: () => { tikla("kick"); ilerlet(300); },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },
     kaydedilen: () => w.localStorage.getItem(KAYIT),

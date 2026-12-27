@@ -15,7 +15,7 @@ const varan = o => o.bekle("şut", () => o.oyun.state !== "flying");
 const SUT = {gol: [[560, 200], 0.7], kurtaris: [[410, 200], 0.1], disari: [[640, 200], 0.7], direk: [[226, 200], 0.7]};
 const SOZ = {gol: /\bgol\b/i, kurtaris: /^Kurtardı|^Kaleci gole|kurtarış!$/, disari: /dışarı/i, direk: /^Direk/};
 function sut(o, sonuc) {
-  if (o.oyun.state !== "ready") o.tikla("kick");
+  if (o.oyun.state !== "ready") o.siradaki();
   const [[x, y], zar] = SUT[sonuc];
   o.rastgele(sirayla(zar));
   o.oyun.target(x, y);
@@ -415,7 +415,7 @@ test("Spiker oyunun zarını, skorunu, ödülünü ve kaydını değiştirmez", 
     const asil = o.w.Math.random;
     o.w.Math.random = () => { zar++; return asil(); };
     for (let i = 0; i < 12; i++) {
-      if (o.oyun.state !== "ready") o.tikla("kick");
+      if (o.oyun.state !== "ready") o.siradaki();
       o.oyun.target(300 + (i * 53) % 230, 150 + (i * 31) % 100);
       o.tikla("kick"); varan(o);
     }

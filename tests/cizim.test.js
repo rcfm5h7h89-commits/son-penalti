@@ -231,7 +231,7 @@ test("Son şut havadayken açılan pencere seri ödülünü kesmez", () => {
     o.tikla("kick");
     if (i === 4) { o.ilerlet(100); o.tikla("openShop"); }
     o.bekle("şut", () => o.oyun.state !== "flying");
-    if (i < 4) o.tikla("kick");
+    if (i < 4) o.siradaki();
   }
   assert.deepEqual([o.oyun.state, o.oyun.results.length, o.oyun.profile.gold], ["done", 5, 10]);
   o.ilerlet(1000);

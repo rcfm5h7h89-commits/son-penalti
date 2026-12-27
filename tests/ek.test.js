@@ -29,7 +29,7 @@ for (const [ad, depoEngeli] of [["okuma ve yazma hata verirken", "yontem"], ["lo
       o.oyun.target(560, 200); // 0,7 zarında kaleci sola atlar, sağa atılan şut gol olur
       o.tikla("kick");
       o.bekle("şutun bitmesi", () => o.oyun.state !== "flying");
-      if (i < 4) o.tikla("kick");
+      if (i < 4) o.siradaki();
     }
     assert.equal(o.oyun.state, "done");
     assert.equal(o.oyun.results.join(), Array(5).fill("goal").join());

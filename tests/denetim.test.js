@@ -26,7 +26,7 @@ test("Penaltı: 5 şutluk seri tamamlanır, ödül ve rekor kaydedilir", () => {
     o.oyun.target(560, 200);
     o.tikla("kick");
     o.ilerlet(1200);
-    if (i < 4) o.tikla("kick");
+    if (i < 4) o.siradaki();
   }
   assert.equal(o.oyun.state, "done");
   const gol = o.oyun.results.filter(r => r === "goal").length;

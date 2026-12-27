@@ -15,7 +15,7 @@ const HIZ = 24000, SESLER = [{name: "Tolga", lang: "tr-TR"}, {name: "Daniel", la
 const varan = o => o.bekle("şut", () => o.oyun.state !== "flying");
 const SUT = {gol: [[560, 200], 0.7], kurtaris: [[410, 200], 0.1], disari: [[640, 200], 0.7], direk: [[226, 200], 0.7]};
 function sut(o, sonuc = "gol") {
-  if (o.oyun.state !== "ready") o.tikla("kick");
+  if (o.oyun.state !== "ready") o.siradaki();
   const [[x, y], zar] = SUT[sonuc];
   o.rastgele(sirayla(zar));
   o.oyun.target(x, y);
@@ -378,7 +378,7 @@ test("Bekleyen maç sonucu, yeniden deneme ve sessiz izin denemesi gizli sayfada
   g.ilerlet(3000);
   assert.equal(g.sesler.length, 1);
   const izin = g.konusmaIzni();
-  g.tikla("kick"); g.tikla("kick");
+  g.siradaki(); g.tikla("kick");
   assert.equal(g.oyun.state, "flying");
   assert.equal(g.konusmaIzni(), izin, "sessiz izin denemesi gizliyken yapılmaz");
   temiz(g);
@@ -479,7 +479,7 @@ test("Ses oyunun zarını, skorunu, ödülünü ve kaydını değiştirmez", () 
     const asil = o.w.Math.random;
     o.w.Math.random = () => { zar++; return asil(); };
     for (let i = 0; i < 12; i++) {
-      if (o.oyun.state !== "ready") o.tikla("kick");
+      if (o.oyun.state !== "ready") o.siradaki();
       o.oyun.target(300 + (i * 53) % 230, 150 + (i * 31) % 100);
       o.tikla("kick"); varan(o);
     }

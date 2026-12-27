@@ -55,8 +55,8 @@ oturum(MOTOR, async ({ac}) => {
     denetle("Yeniden açılınca yalnızca tribün döner", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running" && !gameSounds.status.playing.length), JSON.stringify(await durum()));
     // Mod geçişinde kısılmaya başlayan şut sesi, kapat-açtan sonra kalan kısmından duyulmamalı
     await sayfa.waitForTimeout(1500);
-    if (await sayfa.evaluate(() => state !== "ready")) await sayfa.click("#kick");
-    await sayfa.waitForTimeout(300);
+    await sayfa.waitForFunction(() => state === "ready"); // sıradaki şut kendiliğinden hazırlanır (K-025)
+    await sayfa.waitForTimeout(350);
     const kisilan = await sayfa.evaluate(() => { get("kick").click(); gameSounds.play("cheer"); gameSounds.silence(); const n = gameSounds.status.fading; get("soundToggle").click(); const kalan = gameSounds.status.fading; get("soundToggle").click(); return {n, kalan}; });
     denetle("Kısılan ses kapatınca hemen kesilir", kisilan.n > 0 && kisilan.kalan === 0, JSON.stringify(kisilan));
     for (let i = 0; i < 4; i++) await sayfa.click("#soundToggle"); // hızlı kapat-aç, sonunda açık

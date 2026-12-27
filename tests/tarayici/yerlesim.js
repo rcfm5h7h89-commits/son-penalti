@@ -121,6 +121,10 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   // Kaydırarak yardım etmeyen basış: düğme ekranda değilse yukarıdaki kontrol zaten kalmıştır, akış yine sürer.
   const bas = (sayfa, secici) => sayfa.evaluate(s => [...document.querySelectorAll(s)].find(el => el.checkVisibility()).click(), secici);
 
+  // Sonuç ekranı ölçülürken sıradaki şut kendiliğinden hazırlanmasın (K-025); akışın kendisini akis.js dener.
+  const sonuctaDur = async sayfa => { await bekle(sayfa, () => state === "scored"); await sayfa.evaluate(() => { nextShotIn = Infinity; }); };
+  const siradaki = async sayfa => { await bas(sayfa, "#kick"); await sayfa.waitForTimeout(350); };
+
   const ANA = {kap: ".page", tuval: "#field", gerekli: [...MODLAR, ".aim button", "#power", "#kick"]};
   const MAC = {kap: "#matchDialog", tuval: "#matchField"};
   const FRIKIK = {kap: "#freeDialog", tuval: "#freeField"};
@@ -128,9 +132,9 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   async function anaOyun(sayfa, e, ek = "") {
     await kontrol(sayfa, e, "ana oyun" + ek, ANA);
     await bas(sayfa, "#kick");
-    await bekle(sayfa, () => state === "scored");
+    await sonuctaDur(sayfa);
     await kontrol(sayfa, e, "ana, şuttan sonra" + ek, {...ANA, resim: false});
-    await bas(sayfa, "#kick");
+    await siradaki(sayfa);
     await sayfa.evaluate(() => { results = ["goal", "goal", "goal", "goal"]; });
     await bas(sayfa, "#kick");
     await bekle(sayfa, () => state === "done");
@@ -254,8 +258,8 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     const dik = EKRANLAR.find(e => e.width === 390), yatay = EKRANLAR.find(e => e.width === 844);
     const {baglam, sayfa} = await ac(dik, {hata});
     await bas(sayfa, "#kick");
-    await bekle(sayfa, () => state === "scored");
-    await bas(sayfa, "#kick");
+    await sonuctaDur(sayfa);
+    await siradaki(sayfa);
     if (saha === "maç") await bas(sayfa, "#openMatch");
     const oku = () => sayfa.evaluate(`JSON.stringify([results, state, (${nisan})()])`);
     const dokun = async ([x, y]) => {
