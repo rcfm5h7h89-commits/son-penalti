@@ -147,6 +147,9 @@ test("Ekrana çizilen halka topun gideceği alandır: ana oyun ve maç, bütün 
     const ana = cizilen().find(a => a.x === beklenen.x && Math.abs(a.y - beklenen.y) < 1e-9);
     assert.ok(ana && Math.abs(ana.r - 12 - r) <= 2, `ana oyun güç ${guc}`);
     o.tikla("openMatch");
+    const macGucu = o.el("matchPower");
+    macGucu.value = String(guc);
+    macGucu.dispatchEvent(new o.w.Event("input"));
     o.cizim.yaylar.length = 0;
     o.oyun.matchState.aim = {x: 500, y: 190};
     o.oyun.renderMatchField();
@@ -289,7 +292,7 @@ test("Maç modeli, aynı rastgele sayılarla gerçek maç akışıyla şut şut 
     const yonler = [0, 1, 2].map(() => YONLER[Math.floor(yonR() * 3)]);
     if (m) o.tikla("restartMatch");
     o.rastgele(rastgele(1000 + m));
-    o.el("power").value = String(guc);
+    o.oyun.matchState.power = guc;
     for (let tur = 0; tur < 3; tur++) {
       asama(o, "player", 100);
       o.oyun.matchState.aim = {...nokta};
@@ -373,6 +376,14 @@ test("Turnuva formülü, tur tur oynanan simülasyonla güven payı içinde ayn�
   // Hiç bitmeyecek bir tur testi kilitlemez.
   const berabere = {sut: () => ({outcome: "goal"})}, hepGol = () => 0.5; // robot ortaya atar, isabetli
   assert.throws(() => turnuvaOyna(berabere, NOKTALAR.orta, 68, hepGol, () => 0, 20), /20 beraberlikte bitmedi/);
+});
+
+test("Maçta seçilebilen her güçte maç ve turnuva dengeli kalır: %50, %68, %85, %100", t => {
+  for (const guc of [50, 68, 85, 100]) for (const ad of ["orta", "sağ kenar", "sağ üst"]) {
+    const m = macOranlari(h, NOKTALAR[ad], guc);
+    t.diagnostic(`%${guc} ${ad}: galibiyet ${yuzde(m.galibiyet)}, beraberlik ${yuzde(m.beraberlik)}, mağlubiyet ${yuzde(m.maglubiyet)}, turnuva ${yuzde(m.turnuva)}`);
+    assert.ok(m.maglubiyet > 0.1 && m.turnuva < 0.5, `%${guc} ${ad}`);
+  }
 });
 
 test("Hiçbir sabit nokta maçı veya turnuvayı garanti etmez, iyi seçim yine de daha çok kazandırır", t => {

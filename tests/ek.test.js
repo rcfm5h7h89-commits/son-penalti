@@ -5,7 +5,6 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {ac} = require("./lib/oyun");
-const {bilinenHata} = require("./lib/bilinen");
 const {sirayla} = require("./lib/rastgele");
 
 test("Oturum sırasında depolama engellenirse altın oturum boyunca kalır", () => {
@@ -60,17 +59,6 @@ for (const [ad, is, sinir] of [["Penaltı", "draw", 400], ["Frikik", "drawFree",
   });
 }
 
-bilinenHata("P1-7", "turnuva penceresi kapanınca ilerleme silinmez", {
-  kur: () => {
-    const o = ac();
-    o.tikla("startTournament");
-    assert.notEqual(o.oyun.tournament, null);
-    o.tikla("closeMatch");
-    return o.oyun.tournament;
-  },
-  hedef: t => ({dogru: t !== null, gorulen: t === null ? "turnuva silindi" : "turnuva duruyor"}),
-  beklenen: /^turnuva silindi$/
-});
-
+// P1-7, yol haritası 7b'de düzeldi: mac.test.js.
 // P1-9, yol haritası PR-12'de düzeldi: spiker.test.js.
 // P1-10, yol haritası PR-8'de düzeldi: cizim.test.js.
