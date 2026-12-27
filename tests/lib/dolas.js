@@ -33,6 +33,7 @@ async function dolas(o) {
       bas("kick");
       oyna("şut", () => o.oyun.state !== "flying");
       bas("kick");
+      o.ilerlet(300); // hemen ardından gelen basış şut atmaz (K-025)
     }
   }
 

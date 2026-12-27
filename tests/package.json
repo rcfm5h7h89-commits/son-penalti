@@ -12,7 +12,8 @@
     "tarayici": "node tarayici/nisan.js",
     "cizim": "node tarayici/cizim.js",
     "yerlesim": "node tarayici/yerlesim.js",
-    "ses": "node tarayici/ses.js"
+    "ses": "node tarayici/ses.js",
+    "akis": "node tarayici/akis.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

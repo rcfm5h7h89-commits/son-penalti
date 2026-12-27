@@ -114,7 +114,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlüğün üst sınırı K-021'dedir, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
-- **Ayrılan iş, küçük ekran kullanımı:** PR-7'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
+- **Ayrılan iş, küçük ekran kullanımı:** 7d'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
 
 ## K-016 — Kaleci ve şut dengesi
 
@@ -129,7 +129,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Direğin sınırları:** Üst direk yalnızca iki direğin arasında, yan direkler yalnızca kale yüksekliğinde sayılır. Kalenin dışından geçen şut direk değil, dışarıdır. Üç mod da aynı `hitsFrame` işlevini kullanır.
 - **Direk:** Top direğe değdikten sonra sahaya seker. Ana oyun, maç ve frikik aynı yolu (`ballPath`) kullanır.
 - **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
-- **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi PR-7'de ana oyunla ortaklaştırılacak.
+- **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi 7c'de ana oyunla ortaklaştırılacak.
 - **Eksik, yayın kapısı:** K-007'de istenen insan denemeleri yapılmadı; oranlar simülasyondur. Gerçek oyuncu denemesi ve ödül kazanma deneyimi `ROADMAP.md` içindeki yayın kapısında zorunludur.
 
 ## K-017 — Sürümlü ve yedekli kayıt
@@ -228,7 +228,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-023 — Ses efektleri ve tek ses düğmesi
 
-- **Durum:** Koşullu kabul ([PR #25 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/25#issuecomment-8124435872), [#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24), yol haritası PR-12'nin ikinci bölümü). Gerçek cihazda dinleme yayın kapısındadır.
+- **Durum:** Kod kabulü kesin ([PR #25 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/25#issuecomment-8125447992), [#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24)). Birleşmesiyle yol haritası PR-12 tamamlandı. Gerçek ses kabulü geçicidir: yayın kapısında cihazda dinlenerek verilir.
 - **Özgün ses:** Topa vuruş, kale ağı, düdük, tribün uğultusu, coşku ve iç çekme `sounds.js` içinde hesaplanır. Dış dosya, lisans, indirme, ücretli hizmet yoktur. Aynı kod hep aynı sesi verir ve oyunun zarını kullanmaz.
 - **Tek düğme:** "Ses Açık / Ses Kapalı" düğmesi spikeri, efektleri ve tribünü birlikte yönetir. Ana ekranda ve maçta yazılı, frikikte dar yer yüzünden simge olarak durur. Kapatınca hepsi o anda susar, ses hattı da durur.
 - **Tercih:** Kayıt anahtarı `son-penalti-spiker` aynı kalır; spikeri açmış oyuncuda ses açık gelir, eski sürüme dönülürse tercih kaybolmaz. Yeni oyuncuda ses kapalı başlar (teknik denetleyicinin kararı); gerçek cihaz dinlemesinden sonra yeniden değerlendirilebilir.
@@ -242,3 +242,27 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Hız:** Örnekler ayrı iş parçacığında (Worker) bir kez hazırlanır. Worker yoksa küçük adımlarla ana iş parçacığında hazırlanır; bu yolda zayıf telefonda kısa bir takılma olabilir.
 - **Sınır:** iPhone'un sessiz anahtarı efektleri kapatabilir, spikeri kapatmayabilir; cihazda doğrulanmadı. Direk, eldiven ve baraj çarpma sesleri bu PR'da yoktur.
 - **Yayın kapısı:** Gerçekçilik, ses düzeyi ve spikerle denge Android, iPhone ve masaüstünde dinlenerek onaylanır. Kod testleri sesin doğru anda çıktığını gösterir, kulağa nasıl geldiğini göstermez.
+
+## K-024 — Aşama 3'ün kalan planı
+
+- **Durum:** Kabul ([#26 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/26))
+- **Sıra:** 7a şut akışı → 7b maç ve turnuva → 7c frikik dengesi → 7d yönlendirme ve küçük ekran → PR-11 animasyon → PR-13 temizlik → PR-14 diller. PR-13 bağımsız dosyalarda yan yana ilerleyebilir. Aynı anda en çok üç PR açıktır; aynı üretim dosyasına dokunan işler sırayla yapılır.
+- **Nişan ve güç:** Aynı seri ve modda oyuncunun son seçimi kalır, yeni seri varsayılanla başlar. Maç gücü görünür, erişilebilir ve ana oyundan bağımsız olur; frikik kendi ayarını korur.
+- **Turnuva (7b):** Yarım kalan turnuva tur, rakip, skor, sıra, nişan, güç ve kesinleşen sonuçlarla kaldığı yerden sürer. Uçuş sırasında kapanırsa belirlenmiş sonuç bir kez tamamlanır; yeni zar atılmaz, bedava tekrar olmaz. Yeni turnuva ancak bilinçli bir işlemle başlar.
+- **Saklama sınırı (7b):** Turnuva yalnızca sayfa açıkken saklanır ve arayüz bunu söyler. K-017 kaydına dokunulmaz. Kalıcı devam ayrı issue ve karardır: sürümlü alan, atomik kayıt ve çok sekme testleri ister.
+- **Frikik dengesi (7c):** Önce bugünkü gol, kurtarış, baraj, direk ve dışarı oranları sabit tohumlarla belgelenir. Yeni ortak güç-isabet ilişkisinde genel gol oranı başlangıçtan en çok ±5 puan uzaklaşır (geçici hedef). Hiçbir sabit nişan ve güç, temsilî kaleci dağılımında garanti gol olmaz; K-016'daki açık kale istisnası sürer. Anlamlı sapmada yapay kaçırma eklenmez, ayrı denge kararı istenir.
+- **Animasyon (PR-11):** Sonuç, zar ve ses zamanı değişmez; çizim bütçesi korunur.
+- **Temizlik (PR-13):** Önce kullanım denetimi ve `chatgpt-app` düzeltmesi yapılır. Silmeden önce bütün giriş noktaları ve CI doğrulanır.
+- **Diller (PR-14):** Her dil ayrı PR'dır. Ana dil okuru ve gerçek cihaz doğrulaması yayın kapısındadır.
+
+## K-025 — Şut akışı
+
+- **Durum:** Koşullu kabul ([PR #28 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/28#issuecomment-8125975521), [#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). 1,2 saniye ve 300 ms geçici değerlerdir.
+- **Otomatik hazırlık:** Ana oyunda sonuç 1,2 saniye göründükten sonra sıradaki şut kendiliğinden hazırlanır. Beşinci şuttan sonra yeni seri ancak oyuncu isterse başlar.
+- **Atlama:** Düğme, boşluk tuşu veya sahaya dokunmak beklemeyi atlar ve yalnızca bunu yapar: şut atmaz, nişanı değiştirmez.
+- **İstemsiz şut yok:** Şut hazırlandıktan sonraki 300 ms içinde gelen düğme ve boşluk basışı sayılmaz. Beklerken başlayıp şut hazırlandıktan sonra biten uzun basış da top atmaz. Basılı tutulan Enter yinelenmez. 300 ms koruması yalnızca düğme ve boşluk içindir: şut hazırlandıktan sonra sahada başlayan ayrı ve bilinçli kaydırma hemen şut atar.
+- **İptal edilen basış:** Yalnızca birincil işaretçi, Enter ve boşluk basış sayılır. Yarıda kesilen, düğmenin dışında bırakılan veya odağı kaybeden basış unutulur; sonraki klavye ya da ekran okuyucu tıklamasını yutmaz.
+- **Duraklama:** Süre, oyunun kareleriyle sayılır; ayrı zamanlayıcı yoktur. Pencere açıkken ve sayfa gizliyken durur. Dönüşteki ilk kare de sayılmaz, kalan süre bir kare payıyla aynen sürer. Düşük kare hızında bekleme uzayabilir, kısalmaz. Eski bekleme yeni seriye veya başka moda taşınamaz.
+- **Nişan ve güç:** Seri boyunca kalır, yeni seri orta nişan ve %68 güçle başlar (K-024).
+- **Değişmeyenler:** Zar sayısı, fizik, skor, ödül ve kayıt. Aynı anda çekilen şutlar otomatik ve elle geçişte aynı sonucu verir.
+- **Kapsam dışı:** Maç zaten kendiliğinden ilerler. Frikik ve maç gücü 7b ve 7c'dedir. 1,2 saniyenin rahatlığı gerçek oyuncu denemesinde değerlendirilir.

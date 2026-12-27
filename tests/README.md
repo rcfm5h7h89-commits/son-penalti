@@ -14,6 +14,7 @@ npm run tarayici -- chromium
 npm run yerlesim -- chromium
 npm run cizim -- chromium
 npm run ses -- chromium
+npm run akis -- chromium
 ```
 
 Node.js 22.22.2 veya üstü gerekir.
@@ -35,6 +36,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `pencere.test.js` | Pencere açıkken klavye, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
 | `spiker.test.js` | Doğru sonuç ve doğru an, tek konuşma, hızlı goller, kapat/aç, dil ve mod değişimi, taklit ses motorunda Android ve takılma hâlleri |
 | `ses.test.js` | Seslerin süresi, düzeyi ve frekansı; doğru an, tek düğme, birikme, gizlenen sayfa, ses izni, Web Audio olmayan tarayıcı |
+| `akis.test.js` | Kendiliğinden sıradaki şut, tek basış tek iş, çift ve uzun basış, pencere ve gizli sayfada duraklama, nişan ve gücün kalması, aynı zar ve ödül |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
@@ -42,6 +44,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, telefonu çevirme |
 | `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
 | `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
+| `tarayici/akis.js` | Aynı motorlarda gerçek tıklama ve dokunmayla beş şut, bekleme süresi, atlama, çift basış, pencerede duraklama |
 | `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı, ölçüm için çözünürlük sınırı |
 
 ## Sonucu okumak

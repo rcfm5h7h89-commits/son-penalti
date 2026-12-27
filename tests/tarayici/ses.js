@@ -15,6 +15,9 @@ oturum(MOTOR, async ({ac}) => {
   const satirlar = [`## Ses hattı: ${MOTOR}`, "", "| An | Sonuç |", "|---|---|"], hatalar = [], hata = h => hatalar.push(h);
   const denetle = (ad, kosul, ayrinti) => { satirlar.push(`| ${ad} | ${ayrinti} ${kosul ? "✓" : "✗"} |`); if (!kosul) hata(`${ad}: ${ayrinti}`); };
   const {baglam, sayfa} = await ac(EKRAN, {hata});
+  // Tarayıcının kendi uyarıları rapora yazılır; oyunun ses kodunun yazdığı uyarı hatadır.
+  const uyarilar = new Set();
+  sayfa.on("console", m => { if (["error", "warning"].includes(m.type())) uyarilar.add(m.text().slice(0, 200)); });
   const durum = () => sayfa.evaluate(() => { const {on, failed, state, playing, fading, ambience, ready} = gameSounds.status; return {on, failed, state, playing, fading, ambience, ready}; });
   const bekle = (is, sure = 15000) => sayfa.waitForFunction(is, null, {timeout: sure}).then(() => true, () => false);
 
@@ -55,13 +58,15 @@ oturum(MOTOR, async ({ac}) => {
     denetle("Yeniden açılınca yalnızca tribün döner", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running" && !gameSounds.status.playing.length), JSON.stringify(await durum()));
     // Mod geçişinde kısılmaya başlayan şut sesi, kapat-açtan sonra kalan kısmından duyulmamalı
     await sayfa.waitForTimeout(1500);
-    if (await sayfa.evaluate(() => state !== "ready")) await sayfa.click("#kick");
-    await sayfa.waitForTimeout(300);
+    await sayfa.waitForFunction(() => state === "ready"); // sıradaki şut kendiliğinden hazırlanır (K-025)
+    await sayfa.waitForTimeout(350);
     const kisilan = await sayfa.evaluate(() => { get("kick").click(); gameSounds.play("cheer"); gameSounds.silence(); const n = gameSounds.status.fading; get("soundToggle").click(); const kalan = gameSounds.status.fading; get("soundToggle").click(); return {n, kalan}; });
     denetle("Kısılan ses kapatınca hemen kesilir", kisilan.n > 0 && kisilan.kalan === 0, JSON.stringify(kisilan));
     for (let i = 0; i < 4; i++) await sayfa.click("#soundToggle"); // hızlı kapat-aç, sonunda açık
     denetle("Hızlı kapat-aç sonrası ses sürer", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running"), JSON.stringify(await durum()));
   }
   await baglam.close();
+  const bizim = [...uyarilar].filter(m => /^(Ses|Spiker)\b/.test(m));
+  denetle("Ses kodu uyarı yazmaz", !bizim.length, bizim.join("; ") || `tarayıcının uyarıları: ${[...uyarilar].join("; ").replace(/\|/g, "/") || "yok"}`);
   bitir(satirlar, hatalar);
 }).catch(hata => { console.error(hata); process.exitCode = 1; });

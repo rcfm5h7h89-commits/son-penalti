@@ -21,7 +21,7 @@ const KARE = 1000 / 60;
 const KOPRU = `
 ;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
-get state(){return state},get results(){return results},get aim(){return aim},
+get state(){return state},get nextShotIn(){return nextShotIn},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
 
 function betikler(html) {
@@ -57,11 +57,12 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   w.cancelAnimationFrame = id => { kareler = kareler.filter(k => k[0] !== id); };
   w.setTimeout = (f, sure) => { zamanlayicilar.push([++no, simdi + (sure || 0), f]); return no; };
   w.clearTimeout = id => { zamanlayicilar = zamanlayicilar.filter(z => z[0] !== id); };
-  function kare(sure = KARE) {
+  // gecikme: karenin zaman damgası gerçek saatten bu kadar eskidir
+  function kare(sure = KARE, gecikme = rafGecikmesi) {
     simdi += sure;
     const buKare = kareler;
     kareler = [];
-    for (const [, f] of buKare) f(simdi - rafGecikmesi);
+    for (const [, f] of buKare) f(simdi - gecikme);
     const gelen = zamanlayicilar.filter(z => z[1] <= simdi);
     zamanlayicilar = zamanlayicilar.filter(z => z[1] > simdi);
     for (const [, , f] of gelen) f();
@@ -221,15 +222,20 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     for (const n of noktalar.slice(1)) isaret(id, "pointermove", n);
     isaret(id, "pointerup", noktalar.at(-1));
   }
+  const tikla = id => { hareket = true; try { el(id).click(); } finally { hareket = false; } };
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi, efektler,
+    // Karelerin durduğu süre: saat ilerler, hiçbir kare ve zamanlayıcı çalışmaz.
+    dur: sure => { simdi += sure; },
     gizle(gizli) {
       Object.defineProperty(w.document, "hidden", {value: gizli, configurable: true});
       w.document.dispatchEvent(new w.Event("visibilitychange"));
     },
     susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, erken: () => erken, seslerDegisti: () => sesDinleyen.forEach(f => f()),
-    tikla: id => { hareket = true; try { el(id).click(); } finally { hareket = false; } },
+    tikla,
+    // Beklemeyi atlayıp sıradaki şutu (seri bittiyse yeni seriyi) hazırlar; hemen ardından gelen basış şut atmaz (K-025).
+    siradaki: () => { tikla("kick"); ilerlet(300); },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },
     kaydedilen: () => w.localStorage.getItem(KAYIT),

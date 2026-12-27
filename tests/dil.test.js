@@ -159,7 +159,7 @@ test("Dil serinin her anında değişebilir: nişan alırken, top havadayken, ş
     anlar.push(o.oyun.state);
     gidipGel(o, ing, `${sut}. şuttan sonra`);
     assert.equal(durum(o), durum(tr), "dil değiştirmeden oynanan seriyle aynı olmalı");
-    if (sut < 5) for (const p of hepsi) p.tikla("kick");
+    if (sut < 5) for (const p of hepsi) p.siradaki();
   }
   assert.deepEqual([...new Set(anlar)], ["ready", "flying", "scored", "done"]);
   assert.equal(o.oyun.results.length, 5);

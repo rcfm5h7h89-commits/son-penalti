@@ -1247,16 +1247,42 @@ function target(x,y) {
   syncControls();
 }
 
+// Şut akışı (K-025): sonuç bu kadar göründükten sonra sıradaki şut kendiliğinden hazırlanır. Süre, çizilen karelerle sayılır;
+// pencere açıkken ve sayfa gizliyken durur. Zamanlayıcı kullanılmadığı için eski bekleme yeni seriye veya moda taşınamaz.
+const nextShotDelay=1200;
+const tapGuard=300;       // ms: beklemeyi atlamak için basılan düğme, şut o anda hazır olduysa top atmasın
+let nextShotIn=0,preparedAt=-Infinity,pressedIn=null;
+// Bekleme durduysa, dönüşten sonraki ilk kare yalnızca yeni başlangıç olur; ondan önceki süre aradan kalmadır.
+let waitHeld=false,heldAt=0;
+const holdWait=()=>{waitHeld=true;heldAt=performance.now();};
+document.addEventListener("visibilitychange",holdWait);
+window.addEventListener("pagehide",holdWait);
+window.addEventListener("pageshow",holdWait);
+function countWait(time,elapsed) {
+  if(pageCovered()||document.hidden) {holdWait();return;}
+  if(waitHeld) {waitHeld=time<heldAt;return;} // Chromium dönüşte önce ara sırasından kalan eski damgalı kareyi verebilir
+  if(state!=="scored"||elapsed>1000) return; // olay gelmeden duran kareler de ara sayılır
+  nextShotIn-=Math.min(elapsed,100); // düşük kare hızında bekleme uzayabilir, kısalmaz
+  if(nextShotIn<=0) nextShot();
+}
+
 function prepare() {
-  state="ready";shot=null;gesture=null;aim={x:410,y:195};power=68;
+  state="ready";shot=null;gesture=null;
   get("flash").hidden=true;
   setText(get("fieldStatus"),"Top sende");
   setText(get("result"));
   renderBoard();
 }
 
+// Aynı seride oyuncunun nişanı ve gücü kalır.
+function nextShot() {
+  if(state!=="scored") return;
+  preparedAt=performance.now();
+  prepare();
+}
+
 function reset() {
-  results=[];
+  results=[];aim={x:410,y:195};power=68;
   prepare();
 }
 
@@ -1356,7 +1382,7 @@ function settle() {
   }
   results.push(outcome);
   if(outcome==='goal')updateProfile(current=>({...current,missionGoals:(current.missionGoals||0)+1}));
-  state=results.length===maxShots?"done":"scored";
+  state=results.length===maxShots?"done":"scored";nextShotIn=nextShotDelay;
   const goals=results.filter(result=>result==="goal").length;
   if(goals>best) {
     best=goals;
@@ -1429,6 +1455,7 @@ function draw() {
 }
 
 function frame(time) {
+  countWait(time,Math.max(0,time-clock*1000));
   clock=time/1000;
   if(state==="flying"&&clock-shot.begin>=shot.duration) settle();
   if(!pageCovered()) draw(); // pencere açıkken şut sürer, arkadaki saha çizilmez (P2-7)
@@ -1436,12 +1463,32 @@ function frame(time) {
 }
 
 function primaryAction() {
-  if(state==="ready") fire();
-  else if(state==="scored") prepare();
-  else if(state==="done"){reset();window.gameSounds?.silence();playSound("whistle");}
+  if(state==="ready"){if(performance.now()-preparedAt>=tapGuard) fire();}
+  else if(state==="scored") nextShot();
+  else if(state==="done"){reset();preparedAt=performance.now();window.gameSounds?.silence();playSound("whistle");}
 }
 
-kick.addEventListener("click",primaryAction);
+// Bir basış tek iş yapar: beklerken başlayan basış, şut bu arada hazırlansa da top atmaz; basılı tutulan Enter yinelenmez.
+// İptal edilen basış unutulur; yoksa sonraki klavye veya ekran okuyucu tıklamasını yutardı.
+const forgetPress=()=>{pressedIn=null;};
+kick.addEventListener("pointerdown",event=>{if(event.isPrimary!==false&&event.button===0) pressedIn=state;});
+kick.addEventListener("keydown",event=>{
+  if(event.key!=="Enter"&&event.key!==" ") return;
+  if(!event.repeat) pressedIn=state;
+  else if(event.key==="Enter") event.preventDefault();
+});
+kick.addEventListener("pointercancel",forgetPress);
+kick.addEventListener("blur",forgetPress);
+// Düğmenin dışında bırakılan basış tıklama üretmez. Dokunmada olayın hedefi düğme kalır, bu yüzden yere bakılır.
+window.addEventListener("pointerup",event=>{
+  const box=kick.getBoundingClientRect();
+  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom) forgetPress();
+},true);
+kick.addEventListener("click",()=>{
+  const stale=pressedIn!==null&&pressedIn!==state;
+  pressedIn=null;
+  if(!stale) primaryAction();
+});
 // Yeni seri header button removed; game can still restart through its normal flow.
 arrows.forEach(button=>button.addEventListener("click",()=>{
   if(state==="ready") target(aim.x+Number(button.dataset.x)*26,aim.y+Number(button.dataset.y)*19);
@@ -1455,13 +1502,17 @@ function swipeTarget(point) {
 }
 
 field.addEventListener("pointerdown",event=>{
-  if(state!=="ready"||event.button!==0||gesture) return;
+  if(event.button!==0||gesture) return;
   const origin=fieldPoint(field,event);
   if(!origin?.inside) return;
+  if(state==="scored") nextShot(); // sahaya dokunmak yalnızca beklemeyi atlar
+  else if(state==="ready") startGesture(event,origin);
+});
+function startGesture(event,origin) {
   gesture={id:event.pointerId,origin,swipe:origin.y>342};
   if(!gesture.swipe) target(origin.x,origin.y);
   field.setPointerCapture(event.pointerId);
-});
+}
 field.addEventListener("pointermove",event=>{
   if(gesture?.id!==event.pointerId) return;
   const point=fieldPoint(field,event);
@@ -1495,7 +1546,7 @@ window.addEventListener("keydown",event=>{
   }
 });
 
-prepare();
+reset();
 showCategory("balls");
 watchField(field,c,draw);
 watchField(matchField,mc,renderMatchField);

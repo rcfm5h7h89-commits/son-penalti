@@ -146,7 +146,7 @@ test("Ana seri: dil her şutta, top havadayken ve ödülden sonra değişir, 10 
     degistir(o);
     o.bekle("şut", () => { degistir(o); return o.oyun.state !== "flying"; });
     for (let n = 0; n < 3; n++) degistir(o);
-    if (i < 4) o.tikla("kick");
+    if (i < 4) o.siradaki();
   }
   assert.deepEqual([o.oyun.state, o.oyun.profile.gold, o.oyun.profile.missionGoals], ["done", 60, 5]);
   o.ilerlet(3000);
@@ -220,7 +220,7 @@ test("Seri ödülü kilit beklerken dil değişir: altın sonradan bir kez yazı
     o.rastgele(sirayla(0.7));
     o.tikla("kick");
     o.bekle("şut", () => o.oyun.state !== "flying");
-    if (i < 4) o.tikla("kick");
+    if (i < 4) o.siradaki();
   }
   degistir(o); degistir(o); degistir(o);
   assert.deepEqual(yazilan(), []);
