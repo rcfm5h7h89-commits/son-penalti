@@ -1040,6 +1040,7 @@ function renderMatch() {
   get("matchStatus").textContent=tr(s.status);
   get("matchDirections").hidden=s.phase!=="defend";
   get("matchKick").hidden=s.phase!=="player";
+  get("matchPowerRow").hidden=!s.phase.startsWith("player"); // robotun sırasında ve sonda yeri düğmelere kalır
   get("restartMatch").hidden=s.phase!=="done";
   get("matchPower").disabled=s.phase!=="player";
   get("matchPower").value=s.power;

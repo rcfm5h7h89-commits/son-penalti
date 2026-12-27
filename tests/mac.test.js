@@ -323,7 +323,11 @@ test("Güç ve nişan şut anında sabitlenir, maç boyunca kalır", () => {
   const t = o.saat();
   asama(o, "playerResult");
   assert.ok(Math.abs(o.saat() - t - mesafe) < 40, "uçuş süresi seçilen güçten");
-  asama(o, "defend"); yonSec(o, "Sol"); asama(o, "player");
+  assert.equal(o.el("matchPowerRow").hidden, false, "kendi şutu bitene kadar yerinde durur");
+  asama(o, "defend");
+  assert.equal(o.el("matchPowerRow").hidden, true, "kurtarış sırasında yer yön düğmelerinin");
+  yonSec(o, "Sol"); asama(o, "player");
+  assert.equal(o.el("matchPowerRow").hidden, false);
   assert.deepEqual([s(o).power, s(o).aim, o.el("matchPower").disabled, o.el("matchPower").value], [90, {x: 530, y: 180}, false, "90"]);
   temiz(o);
 });

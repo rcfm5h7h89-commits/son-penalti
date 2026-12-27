@@ -270,7 +270,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 ## K-026 — Maç gücü ve turnuvaya devam
 
 - **Durum:** Tasarım kabul ([#29](https://github.com/rcfm5h7h89-commits/son-penalti/issues/29), yol haritası 7b, P1-7, P1-8). Kod kabulü PR incelemesindedir.
-- **Maç gücü:** Maç ekranında kendi ayarı vardır (%20–100, yeni maç %68). Ana oyunun ve frikiğin gücünü ne okur ne değiştirir. Halka bu güce göre çizilir (K-016).
+- **Maç gücü:** Maç ekranında kendi ayarı vardır (%20–100, yeni maç %68). Ana oyunun ve frikiğin gücünü ne okur ne değiştirir. Halka bu güce göre çizilir (K-016). Ayar oyuncunun şut sırasında görünür; robotun sırasında ve maç sonunda yerini düğmelere bırakır.
 - **Kaydırma:** Maçta da nişanla birlikte gücü belirler; eşleme ana oyunla tek ortak işlevdir. Kaydırınca ayar ve yüzde hemen değişir. Yalnızca dokunmak gücü değiştirmez. Kısa veya yarıda kesilen hareket şut atmaz.
 - **Sabitlenme:** Nişan ve güç şut anında sabitlenir. Maçın sonraki şutunda ve turnuvaya dönüşte son seçim kalır; yeni maç orta nişan ve %68 ile başlar (K-024).
 - **Yarım turnuva:** Tur, rakip, skor, sıra, nişan, güç ve belirlenmiş sonuç, sayfa açık kaldıkça bellekte durur. Turnuva düğmesi kalınan yeri gösterir ve "Turnuvaya devam et" sunar.
