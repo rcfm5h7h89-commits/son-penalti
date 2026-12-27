@@ -15,7 +15,7 @@ oturum(MOTOR, async ({ac}) => {
   const satirlar = [`## Ses hattı: ${MOTOR}`, "", "| An | Sonuç |", "|---|---|"], hatalar = [], hata = h => hatalar.push(h);
   const denetle = (ad, kosul, ayrinti) => { satirlar.push(`| ${ad} | ${ayrinti} ${kosul ? "✓" : "✗"} |`); if (!kosul) hata(`${ad}: ${ayrinti}`); };
   const {baglam, sayfa} = await ac(EKRAN, {hata});
-  const durum = () => sayfa.evaluate(() => { const {on, failed, state, playing, ambience, ready} = gameSounds.status; return {on, failed, state, playing, ambience, ready}; });
+  const durum = () => sayfa.evaluate(() => { const {on, failed, state, playing, fading, ambience, ready} = gameSounds.status; return {on, failed, state, playing, fading, ambience, ready}; });
   const bekle = (is, sure = 15000) => sayfa.waitForFunction(is, null, {timeout: sure}).then(() => true, () => false);
 
   denetle("Açılışta ses kapalı", (await durum()).state === "yok", (await durum()).state);
@@ -50,9 +50,15 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.click("#soundToggle");
     await sayfa.waitForTimeout(300);
     const kapali = await durum();
-    denetle("Kapatınca susar", kapali.state === "suspended" && !kapali.ambience && !kapali.playing.length, JSON.stringify(kapali));
+    denetle("Kapatınca susar", kapali.state === "suspended" && !kapali.ambience && !kapali.playing.length && !kapali.fading, JSON.stringify(kapali));
     await sayfa.click("#soundToggle");
     denetle("Yeniden açılınca yalnızca tribün döner", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running" && !gameSounds.status.playing.length), JSON.stringify(await durum()));
+    // Mod geçişinde kısılmaya başlayan şut sesi, kapat-açtan sonra kalan kısmından duyulmamalı
+    await sayfa.waitForTimeout(1500);
+    if (await sayfa.evaluate(() => state !== "ready")) await sayfa.click("#kick");
+    await sayfa.waitForTimeout(300);
+    const kisilan = await sayfa.evaluate(() => { get("kick").click(); gameSounds.play("cheer"); gameSounds.silence(); const n = gameSounds.status.fading; get("soundToggle").click(); const kalan = gameSounds.status.fading; get("soundToggle").click(); return {n, kalan}; });
+    denetle("Kısılan ses kapatınca hemen kesilir", kisilan.n > 0 && kisilan.kalan === 0, JSON.stringify(kisilan));
     for (let i = 0; i < 4; i++) await sayfa.click("#soundToggle"); // hızlı kapat-aç, sonunda açık
     denetle("Hızlı kapat-aç sonrası ses sürer", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running"), JSON.stringify(await durum()));
   }

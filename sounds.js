@@ -123,12 +123,14 @@ if(typeof document==="undefined"&&typeof importScripts==="function") {
 const file=document.currentScript?.src;
 const levels={kick:.85,net:.5,whistle:.26,fullTime:.26,cheer:.6,groan:.5,murmur:.11}; // düzeyler gerçek cihazda dinlenerek onaylanacak
 const crowdSounds=new Set(["cheer","groan"]);
-const maxPlaying=6,    // uğultu dışında aynı anda çalan ses
+const maxPlaying=6,    // uğultu dışında aynı anda çalan ses kaynağı; yumuşak bitişi sürenler de sayılır
  wakeLimit=.25;        // sn: ses izni açılana kadar bu süreden çok geçtiyse olay artık çalınmaz
 const quick=new Set(["kick","net","whistle","fullTime"]); // hazır değilse o anda hesaplanabilecek kadar kısa olanlar
-let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,playing=[],turn=0;
+let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,playing=[],fading=[],turn=0;
+// playing: süren sesler. fading: bitirilmiş ama kısılması süren kaynaklar; gerçekten bitene kadar izlenir.
 const tracks=new Map(),buffers=new Map(),variation=seeded(71);
-const running=()=>on&&!document.hidden&&context?.state==="running";
+const wanted=()=>on&&!away&&!document.hidden;
+const running=()=>wanted()&&context?.state==="running";
 function buffer(name) {
  if(!buffers.has(name)) {
   if(!tracks.has(name))tracks.set(name,recipes[name]());
@@ -166,12 +168,17 @@ function open() {
  const limiter=context.createDynamicsCompressor();
  limiter.threshold.value=-10;limiter.ratio.value=6;
  crowdBus.connect(master);master.connect(limiter);limiter.connect(context.destination);
- // Hızlı kapat-aç: bekleyen durdurma sonradan işlerse ses yeniden açılır.
- context.onstatechange=()=>{if(running())startAmbience();else if(context.state==="suspended")wake();};
+ // Açma ve durdurma tarayıcıda gecikebilir; geç işleyen istek son duruma uydurulur.
+ context.onstatechange=()=>{
+  if(running())startAmbience();
+  else if(context.state==="running")suspend();       // kapalıyken veya gizliyken açıldı
+  else if(context.state==="suspended")wake();        // hızlı kapat-aç: durdurma sonradan işledi
+ };
 }
 // Tarayıcılar sesi ancak bir dokunmayla açar: wake dokunma anında çağrılır. Ses açılınca true veren bir söz döndürür.
+const suspend=()=>{context.suspend().catch(()=>{});};
 function wake() {
- if(!on||failed||document.hidden)return Promise.resolve(false);
+ if(!wanted()||failed)return Promise.resolve(false);
  try {
   if(!context)open();
   if(!context)return Promise.resolve(false);
@@ -194,38 +201,44 @@ function stop(item,fade=.08) {
   item.source.stop(now+fade);
  } catch {}
  playing=playing.filter(other=>other!==item);
+ fading.push(item);
 }
+function forget(item) {
+ playing=playing.filter(other=>other!==item);fading=fading.filter(other=>other!==item);
+}
+// Kısılmayı beklemeden, o anda keser.
+function cut(item){forget(item);try{item.source.stop();}catch{}}
 function start(name,{delay=0,level=1}) {
  if(!tracks.has(name)&&!quick.has(name))return; // uzun ses hazır değilse oyunu bekletmek yerine atlanır
  // Aynı anda tek tribün tepkisi: yenisi eskisini yumuşakça bitirir.
  if(crowdSounds.has(name))playing.filter(item=>crowdSounds.has(item.name)).forEach(item=>stop(item,.25));
- while(playing.length>=maxPlaying)stop(playing[0]);
+ while(playing.length+fading.length>=maxPlaying)cut(fading[0]??playing[0]);
  const source=context.createBufferSource(),gain=context.createGain(),item={name,source,gain};
  source.buffer=buffer(name);
  if(name==="kick"||name==="net")source.playbackRate.value=.95+.1*variation(); // her vuruş biraz farklı
  gain.gain.value=levels[name]*level;
  source.connect(gain);gain.connect(crowdSounds.has(name)?crowdBus:master);
- source.onended=()=>{playing=playing.filter(other=>other!==item);};
+ source.onended=()=>forget(item);
  source.start(context.currentTime+delay);
  playing.push(item);
 }
 // Ses izni bu dokunmayla açılıyorsa kısa süre beklenir; daha geç açılırsa olay kaybolur, sonradan çalmaz.
 function play(name,options={}) {
- if(!on||failed||document.hidden)return;
+ if(!wanted()||failed)return;
  const now=turn,asked=performance.now();
  const go=()=>{if(now===turn&&running()&&performance.now()-asked<=wakeLimit*1000)try{start(name,options);}catch(error){fail(error);}};
  if(running())go();else wake().then(go);
 }
 // Olay seslerini bitirir, uğultu sürer: yeni seri, mod değişimi.
 function silence(){turn++;[...playing].forEach(item=>stop(item));}
-// Tamamen susar. Ses hattı durunca kalan yumuşak bitiş sonraki açılışta duyulmasın diye sesler hemen kesilir.
+// Tamamen susar. Kısılması süren kaynaklar da kesilir; yoksa kalan kısımları sonraki açılışta duyulurdu.
 function sleep() {
  turn++;
  if(!context)return;
- for(const item of [...playing,ambience].filter(Boolean))try{item.source.stop();}catch{}
- playing=[];ambience=null;
+ for(const item of [...playing,...fading,ambience].filter(Boolean))cut(item);
+ ambience=null;
  crowdBus.gain.cancelScheduledValues(context.currentTime);crowdBus.gain.setValueAtTime(1,context.currentTime);
- context.suspend().catch(()=>{});
+ suspend();
 }
 // Spiker konuşurken tribün kısılır, sonra kendiliğinden geri gelir.
 function duck(seconds) {
@@ -239,9 +252,10 @@ function setOn(value) {
  if(on)prepare();else sleep();
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sleep();else wake();});
-window.addEventListener("pagehide",sleep);
+window.addEventListener("pagehide",()=>{away=true;sleep();});
+window.addEventListener("pageshow",()=>{away=false;if(context)wake();});
 
 window.gameSounds={RATE,recipes,setOn,wake,play,duck,silence,
- get status(){return {on,failed,state:context?.state??"yok",playing:playing.map(item=>item.name),ambience:!!ambience,ready:[...tracks.keys()]};},
+ get status(){return {on,failed,state:context?.state??"yok",playing:playing.map(item=>item.name),fading:fading.length,ambience:!!ambience,ready:[...tracks.keys()]};},
  get output(){return master;}};
 })();

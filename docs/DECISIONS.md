@@ -228,14 +228,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-023 — Ses efektleri ve tek ses düğmesi
 
-- **Durum:** Öneri ([#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24), yol haritası PR-12'nin ikinci bölümü). Teknik inceleme ve gerçek cihazda dinleme bekliyor.
+- **Durum:** Koşullu kabul ([PR #25 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/25#issuecomment-8124435872), [#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24), yol haritası PR-12'nin ikinci bölümü). Gerçek cihazda dinleme yayın kapısındadır.
 - **Özgün ses:** Topa vuruş, kale ağı, düdük, tribün uğultusu, coşku ve iç çekme `sounds.js` içinde hesaplanır. Dış dosya, lisans, indirme, ücretli hizmet yoktur. Aynı kod hep aynı sesi verir ve oyunun zarını kullanmaz.
 - **Tek düğme:** "Ses Açık / Ses Kapalı" düğmesi spikeri, efektleri ve tribünü birlikte yönetir. Ana ekranda ve maçta yazılı, frikikte dar yer yüzünden simge olarak durur. Kapatınca hepsi o anda susar, ses hattı da durur.
-- **Tercih:** Kayıt anahtarı `son-penalti-spiker` aynı kalır; spikeri açmış oyuncuda ses açık gelir, eski sürüme dönülürse tercih kaybolmaz. Yeni oyuncuda ses kapalı başlar (önceki davranış).
+- **Tercih:** Kayıt anahtarı `son-penalti-spiker` aynı kalır; spikeri açmış oyuncuda ses açık gelir, eski sürüme dönülürse tercih kaybolmaz. Yeni oyuncuda ses kapalı başlar (teknik denetleyicinin kararı); gerçek cihaz dinlemesinden sonra yeniden değerlendirilebilir.
 - **Tek merkez:** Oyun yalnızca `shotTaken`, `announce`, `playSound` ve `quiet` çağırır. Hangi olayın hangi sesi verdiği tek tablodadır (`eventSounds`).
 - **Zaman:** Vuruş dokunma anında, güce göre sertleşerek duyulur. Ağ yalnızca golde ve top varınca. Coşku oyuncunun golünde ve kurtarışında; iç çekme kaçan şutta ve robotun golünde. Kısa düdük maçta, frikikte ve yeni seride; uzun düdük bitişte.
-- **Birikme yok:** Aynı anda en çok altı efekt ve tek tribün tepkisi çalar. Mod değişince olay sesleri biter, uğultu sürer. Kapatma ve sayfa gizlenince hepsi biter; dönünce eski olay çalmaz.
-- **Spikerle uyum:** Spiker konuşmaya başlayınca tribün 2,2 saniye kısılır.
+- **Birikme yok:** Uğultu dışında aynı anda en çok altı ses kaynağı vardır. Sınır serttir: yumuşak bitişi (0,08–0,25 sn) süren kaynaklar da sayılır, yer gerekirse önce onlar kesilir. Yeni tribün tepkisi eskisini kısarak bitirir. Mod değişince olay sesleri biter, uğultu sürer.
+- **Susma:** Kapatma, sayfanın gizlenmesi ve sayfadan çıkış, kısılması süren kaynaklar dahil her şeyi o anda keser; dönünce eski ses kaldığı yerden sürmez. Geç açılan ses hattı kapalı veya gizli durumda yeniden durdurulur.
+- **Gizli sayfada spiker:** Sayfa gizliyken hiçbir konuşma başlamaz: sonuç, maç sonucu, yeniden deneme ve sessiz izin denemesi dahil. Gizliyken kesinleşen olay dönünce söylenmez.
+- **Spikerle uyum:** Spiker konuşmaya başlayınca tribün 2,2 saniye kısılır. Süre geçicidir; uzun anonslarla cihazda dinlenerek ayarlanabilir.
 - **Tarayıcı izni:** Ses hattı ancak dokunmayla açılır. İzin 250 ms içinde açılmazsa o olayın sesi atlanır, sonradan çalmaz. Web Audio yoksa veya hata verirse oyun sessiz sürer.
 - **Hız:** Örnekler ayrı iş parçacığında (Worker) bir kez hazırlanır. Worker yoksa küçük adımlarla ana iş parçacığında hazırlanır; bu yolda zayıf telefonda kısa bir takılma olabilir.
 - **Sınır:** iPhone'un sessiz anahtarı efektleri kapatabilir, spikeri kapatmayabilir; cihazda doğrulanmadı. Direk, eldiven ve baraj çarpma sesleri bu PR'da yoktur.

@@ -23,6 +23,8 @@ function sut(o, sonuc = "gol") {
   assert.equal(o.oyun.state, "flying");
 }
 const bitince = () => new Promise(coz => setImmediate(coz)); // bekleyen Promise'ler
+// jsdom kendi pageshow olayını yükleme bitince, testin ortasında yollayabilir; önce o beklenir.
+const yuklendi = async o => { while (o.w.document.readyState !== "complete") await bitince(); await bitince(); };
 // Uğultu dışında başlatılan seslerin adları
 const olaylar = o => o.efektler.calanlar.filter(k => k.ad !== "murmur").map(k => k.ad);
 const duyulan = o => o.efektler.duyulan();
@@ -278,6 +280,110 @@ test("Sayfa gizlenince her şey susar; dönünce yalnızca tribün sürer, kapal
   temiz(o);
 });
 
+// Kısılması süren (yumuşak biten) kaynaklar: mod geçişi, yeni maç, yeni tribün tepkisi
+const GECISLER = {
+  "mod geçişi": o => { sut(o); varan(o); o.ilerlet(300); o.tikla("openMatch"); },
+  "yeni tribün tepkisi": o => { sut(o); varan(o); o.ilerlet(300); sut(o, "disari"); varan(o); }
+};
+const KESMELER = {
+  "kapat/aç": [o => o.tikla("soundToggle"), o => o.tikla("soundToggle")],
+  "gizle/göster": [o => o.gizle(true), o => o.gizle(false)],
+  "sayfadan çık/dön": [o => o.w.dispatchEvent(new o.w.Event("pagehide")), o => o.w.dispatchEvent(new o.w.Event("pageshow"))]
+};
+test("Kısılması süren eski efekt, kapat/aç veya gizle/gösterden sonra kaldığı yerden duyulmaz", async () => {
+  for (const [gecis, hazirla] of Object.entries(GECISLER)) for (const [kesme, [dur, don]] of Object.entries(KESMELER)) for (const askiGecikmesi of [0, 60]) {
+    const ad = `${gecis}, ${kesme}, durdurma ${askiGecikmesi} ms`, o = ac({efekt: {askiGecikmesi}});
+    await yuklendi(o);
+    hazirla(o);
+    o.kare(); // kısılma sürerken
+    assert.ok(o.w.gameSounds.status.fading > 0, ad + ": kısılan kaynak yok");
+    const eski = o.efektler.calanlar.slice();
+    dur(o);
+    assert.deepEqual(duyulan(o), [], ad + ": durunca susmalı");
+    assert.equal(o.w.gameSounds.status.fading, 0);
+    if (askiGecikmesi === 0) o.ilerlet(500);
+    don(o);
+    for (let i = 0; i < 40; i++) {
+      o.kare(); await bitince();
+      for (const k of eski) assert.equal(o.efektler.duzey(k), 0, `${ad}: eski ${k.ad} duyuldu`);
+    }
+    o.ilerlet(1500);
+    assert.deepEqual(duyulan(o), ["murmur"], ad);
+    temiz(o);
+  }
+});
+
+test("Ses izni kapalıyken veya gizliyken geç açılırsa ses hattı yeniden durur", async () => {
+  for (const [dur, don] of Object.values(KESMELER)) {
+    const o = ac({efekt: {gecikme: 100}});
+    await yuklendi(o);
+    sut(o); // izin 100 ms sonra açılacak
+    dur(o);
+    for (let i = 0; i < 20; i++) { o.kare(); await bitince(); }
+    assert.equal(o.efektler.baglamlar[0].state, "suspended");
+    assert.deepEqual(o.efektler.calanlar, []);
+    don(o);
+    for (let i = 0; i < 100; i++) { o.kare(); await bitince(); }
+    assert.equal(o.efektler.baglamlar[0].state, "running");
+    assert.ok(duyulan(o).includes("murmur"));
+    temiz(o);
+  }
+});
+
+test("Spiker gizli sayfada hiç konuşmaz: top gizliyken varır, dönünce eski anons gelmez", () => {
+  const modlar = {
+    ana: o => { sut(o); return () => o.oyun.state !== "flying"; },
+    maç: o => { o.tikla("openMatch"); o.ilerlet(2500); o.oyun.matchState.aim = {x: 565, y: 200}; o.rastgele(sirayla(0.5)); o.tikla("matchKick"); return () => o.oyun.matchState.phase !== "playerFlight"; },
+    frikik: o => { o.tikla("openFree"); Object.assign(o.oyun.freeAim, {x: 560, y: 150}); o.rastgele(sirayla(0.5)); o.tikla("freeKick"); return () => !o.el("freeOutcome").hidden; }
+  };
+  for (const [mod, oyna] of Object.entries(modlar)) for (const cikis of ["gizle", "pagehide"]) {
+    const o = ac({spiker: SESLER, efekt: {}}), vardi = oyna(o);
+    const soz = o.sesler.length, efekt = o.efektler.calanlar.length;
+    o.gizle(true);
+    if (cikis === "pagehide") o.w.dispatchEvent(new o.w.Event("pagehide"));
+    o.bekle("topun varması", vardi);
+    o.ilerlet(200);
+    assert.equal(o.sesler.length, soz, `${mod}: gizliyken anons`);
+    assert.equal(o.efektler.calanlar.length, efekt, `${mod}: gizliyken efekt`);
+    o.gizle(false);
+    o.ilerlet(5000);
+    assert.equal(o.sesler.length, soz, `${mod}: dönünce eski anons`);
+    temiz(o);
+  }
+});
+
+test("Bekleyen maç sonucu, yeniden deneme ve sessiz izin denemesi gizli sayfada çalışmaz", () => {
+  for (const kes of [o => o.gizle(true), o => o.w.dispatchEvent(new o.w.Event("pagehide"))]) {
+    // Maç sonucu, son şutun anonsunun bitmesini beklerken
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 2000}, efekt: {}});
+    o.tikla("openMatch");
+    macOyna(o, {oyuncuGol: true, robotGol: false});
+    const n = o.sesler.length;
+    assert.ok(o.sesler.at(-1).bitti === undefined && o.sesler.at(-1).kesildi === undefined);
+    kes(o);
+    assert.ok(o.sesler.at(-1).kesildi !== undefined);
+    o.ilerlet(1000); o.gizle(false); o.ilerlet(6000);
+    assert.equal(o.sesler.length, n, "maç sonucu sonradan söylenmemeli");
+    // Kaybolan anonsun yeniden denemesi beklerken
+    const y = ac({spiker: SESLER, sesMotoru: {kayip: [0]}, efekt: {}});
+    sut(y); varan(y);
+    kes(y); y.ilerlet(600); y.gizle(false); y.ilerlet(3000);
+    assert.equal(y.sesler.length, 1, "yeniden deneme çalışmamalı");
+    temiz(o); temiz(y);
+  }
+  // Gizlenme olayı gelmeden sayfa gizli görünürse de motor çağrılmaz
+  const g = ac({spiker: SESLER, sesMotoru: {kayip: [0]}, efekt: {}});
+  sut(g); varan(g);
+  Object.defineProperty(g.w.document, "hidden", {value: true, configurable: true});
+  g.ilerlet(3000);
+  assert.equal(g.sesler.length, 1);
+  const izin = g.konusmaIzni();
+  g.tikla("kick"); g.tikla("kick");
+  assert.equal(g.oyun.state, "flying");
+  assert.equal(g.konusmaIzni(), izin, "sessiz izin denemesi gizliyken yapılmaz");
+  temiz(g);
+});
+
 test("Spiker konuşurken tribün kısılır, sonra eski düzeyine döner", () => {
   const o = ac({spiker: SESLER, efekt: {}});
   o.tikla("openMatch"); o.ilerlet(6000);
@@ -327,12 +433,23 @@ test("Ses izni beklenirken mod değişirse veya ses kapatılırsa eski vuruş ve
   temiz(o); temiz(k);
 });
 
-test("Aynı anda en çok altı efekt çalar: en eskisi biter", () => {
+test("Aynı anda en çok altı efekt kaynağı çalar, kısılanlar dahil: yer açmak için önce onlar kesilir", () => {
   const o = ac({efekt: {}});
   sut(o); o.ilerlet(1500);
-  for (let i = 0; i < 12; i++) o.w.gameSounds.play("fullTime");
-  o.ilerlet(150);
-  assert.equal(duyulan(o).filter(ad => ad === "fullTime").length, 6);
+  const suren = () => o.efektler.calanlar.filter(k => k.ad !== "murmur" && k.c.currentTime < k.bitis).length;
+  // Kısılması süren kaynaklar da sınıra dahildir
+  for (let i = 0; i < 12; i++) {
+    if (i === 6) o.w.gameSounds.silence();
+    o.w.gameSounds.play(i % 3 ? "fullTime" : "cheer");
+    assert.ok(suren() <= 6, `${suren()} kaynak`);
+  }
+  assert.equal(suren(), 6);
+  o.ilerlet(6000);
+  // Dört ses kısılırken dört yeni ses: yalnızca kısılanlardan ikisi kesilir
+  const cal = () => { for (let i = 0; i < 4; i++) o.w.gameSounds.play("fullTime"); };
+  cal(); o.w.gameSounds.silence(); cal();
+  assert.equal(suren(), 6);
+  assert.deepEqual([o.w.gameSounds.status.playing.length, o.w.gameSounds.status.fading], [4, 2]);
   temiz(o);
 });
 

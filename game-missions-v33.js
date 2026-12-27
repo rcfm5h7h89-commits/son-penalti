@@ -1727,6 +1727,8 @@ let soundOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}
 let commentaryTurn=0,commentaryTimer=null,cancelledAt=-Infinity,commentaryUnlocked=false,currentSpeech=null;
 const nextLine={};
 const synth="speechSynthesis" in window?window.speechSynthesis:null;
+// Gizli sayfada hiçbir konuşma başlamaz: sonuç, yeniden deneme ve izin denemesi de dahil.
+const canSpeak=()=>soundOn&&!!synth&&!document.hidden;
 const commentaryBusy=()=>!!synth&&!!(synth.speaking||synth.pending);
 function chooseCommentatorVoice(){
  const spokenHere=new RegExp("^"+window.gameText.language+"([-_]|$)","i");
@@ -1750,7 +1752,7 @@ function hushCommentary(){
 function newShotCommentary(event=null){
  hushCommentary();
  if(event)commentary(event);
- if(!soundOn||!synth||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
+ if(!canSpeak()||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
  attemptSpeech(()=>{
   const silent=currentSpeech=new SpeechSynthesisUtterance("");
   silent.volume=0;silent.lang=window.gameText.language;
@@ -1760,7 +1762,7 @@ function newShotCommentary(event=null){
 }
 // deadline: olayın mutlak son tarihi. Zamanlayıcı geç çalışsa da (arka plandaki sekme) eski olay konuşmaz.
 function speakLine(event,args,turn,deadline,retry){
- if(turn!==commentaryTurn||performance.now()>deadline)return;
+ if(turn!==commentaryTurn||performance.now()>deadline||!canSpeak())return;
  // Bu dilde ses yoksa veya tarayıcı sesleri henüz bildirmediyse susar; kaçan anons sonradan söylenmez.
  const voice=chooseCommentatorVoice();
  if(!voice)return;
@@ -1782,12 +1784,12 @@ function speakLine(event,args,turn,deadline,retry){
 const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
 // follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.
 function commentary(event,{args=[],follow=false}={}){
- if(!soundOn||!synth)return;
+ if(!canSpeak())return;
  if(follow){commentaryTurn++;clearTimeout(commentaryTimer);}else hushCommentary();
  const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
  const attempt=()=>{
   const now=performance.now(),gap=cancelledAt+cancelGap-now;
-  if(turn!==commentaryTurn||now>deadline)return;
+  if(turn!==commentaryTurn||now>deadline||!canSpeak())return;
   if(!commentaryBusy()&&gap<=0){attemptSpeech(()=>speakLine(event,args,turn,deadline,false));return;}
   if(follow&&now-born>=followLimit){follow=false;cancelledAt=now;attemptSpeech(()=>synth.cancel());}
   commentaryTimer=setTimeout(attempt,Math.max(50,gap));
@@ -1840,6 +1842,7 @@ window.gameSounds?.setOn(soundOn);
 // Tarayıcı sesi ancak dokunmayla açar; tercih açıksa ilk dokunma tribünü başlatır, telefon sesi keserse sonraki dokunma sürdürür.
 for(const type of ["pointerup","click","keydown"])window.addEventListener(type,()=>{if(soundOn)window.gameSounds?.wake();},{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hushCommentary();});
+window.addEventListener("pagehide",hushCommentary);
 syncSoundButtons();
 
 // Corner mode: cross to a central attacker, then choose a header or volley.
