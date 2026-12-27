@@ -30,7 +30,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `dil.test.js` | Dil seçimi, eksik çeviri, bütün ekranların İngilizcesi, spiker dili |
 | `birlesik.test.js` | Dil, kayıt ve denge birlikte: iki dilde kayıt uyarısı ve şut sonuçları, dil değişirken tek ödül |
 | `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
-| `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç, turnuva ve frikik |
+| `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç ve turnuva |
 | `cizim.test.js` | Stadyumun ne zaman çizildiği, pencere arkasında çizimin durması, tuval çözünürlüğü |
 | `gorev.test.js` | Menüde olmayan mod için görev yok; eski korner görevlerinin kayıpsız dönüşümü |
 | `pencere.test.js` | Pencere açıkken klavye, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
@@ -38,6 +38,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `ses.test.js` | Seslerin süresi, düzeyi ve frekansı; doğru an, tek düğme, birikme, gizlenen sayfa, ses izni, Web Audio olmayan tarayıcı |
 | `akis.test.js` | Kendiliğinden sıradaki şut, tek basış tek iş, çift ve uzun basış, pencere ve gizli sayfada duraklama, nişan ve gücün kalması, aynı zar ve ödül |
 | `mac.test.js` | Maç gücü ve kaydırma, her aşamada kapatılan turnuvanın aynı zar, sonuç ve ödülle sürmesi, dostluk maçı, yeni turnuva onayı |
+| `frikik.test.js` | Ortak güç kuralı, eski ve yeni sonuç oranları, sık nokta taraması, baraj sınırları, halka ve uyarı, kapanışta havadaki şut |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
@@ -72,7 +73,7 @@ Hata düzelirse veya başka türlü bozulursa test kalır. Düzelten PR onu norm
 
 - Topun sapması, şut hesabı, kalecinin salınımı, kale ölçüleri, nişan ve güç sınırları doğrudan oyundan okunur.
 - Ana oyunda kalecinin yeri, salınımın rastgele bir anıdır. Bu, zamanlama yapmayan oyuncuyu temsil eder (K-007). Kaleciyi izleyip doğru anı bekleyen oyuncu ayrıca ölçülür.
-- Robotun şutu ve frikik ayrı yazılmış modellerdir. `denge.test.js` ikisini de gerçek akışla şut şut karşılaştırır (240 maç şutu, 60 frikik); oyun değişirse test kalır.
+- Robotun şutu ve frikik ayrı yazılmış modellerdir. `denge.test.js` (240 maç şutu) ve `frikik.test.js` (90 frikik) bunları gerçek akışla şut şut karşılaştırır; oyun değişirse test kalır.
 - En avantajlı birleşim araması ızgara üzerinde bir örneklemdir. Kale ve güç sınırlarının tam uçlarını içerir. En iyi 400 aday 2.000, en iyi 25 aday 100.000 yeni şutla yeniden ölçülür, ama bütün birleşimlerin kanıtı değildir.
 
 ## Sınırlar

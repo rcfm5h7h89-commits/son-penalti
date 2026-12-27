@@ -65,7 +65,7 @@ const en={
  "🏆 Turnuva Modu":"🏆 Cup Mode","Çeyrek final → Yarı final → Final":"Quarter-final → Semi-final → Final","Çeyrek final":"Quarter-final","Yarı final":"Semi-final","Final":"Final",
  "Üç rakibi yenerek kupayı kazan! Her tur 3 penaltıdan oluşur. Beraberlikte tur tekrar oynanır. Kaybedersen turnuvadan elenirsin.":"Beat three opponents to win the cup! Each round has 3 penalties. A draw is replayed. Lose and you are out.",
  "🏆 Şampiyonluk ödülü:":"🏆 Winner's prize:","100 altın":"100 coins","Turnuvaya başla":"Start the cup",
- "Yarım turnuvan: {0} · {1}/3 galibiyet":"Your unfinished cup: {0} · {1}/3 wins","Sen {0} – {1} {2}":"You {0} – {1} {2}","Turnuvaya devam et":"Continue the cup","Yeni turnuva başlat":"Start a new cup",
+ "Yarım turnuvan: {0} · {1}/3 galibiyet":"Your unfinished cup: {0} · {1}/3 wins","· Sen {0} – {1} {2}":"· You {0} – {1} {2}","Turnuvaya devam et":"Continue the cup","Yeni turnuva başlat":"Start a new cup",
  "Yarım turnuvan silinecek. Yeni turnuva başlasın mı?":"Your unfinished cup will be deleted. Start a new one?","Evet, eskisini sil ve başla":"Yes, delete it and start","Vazgeç":"Cancel",
  "Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.":"Your cup is kept only while this page stays open. Closing or reloading the page deletes it.",
  "Kapat":"Close",
@@ -78,7 +78,7 @@ const en={
  // Frikik
  "🎯 Frikik Modu":"🎯 Free Kick Mode","Frikiği kapat":"Close free kicks","Frikik sahası, kaleye dokunarak nişan al":"Free kick pitch, tap the goal to aim",
  "Gol: 0 / 0 · Kalan: 5":"Goals: 0 / 0 · Left: 5","Gol: {0} / {1} · Kalan: {2}":"Goals: {0} / {1} · Left: {2}",
- "Barajın yanından veya üzerinden nişan al.":"Aim around or over the wall.","⚽ Frikik Çek":"⚽ Take Free Kick","↻ Yeniden Oyna":"↻ Play Again",
+ "Barajın yanından veya üzerinden nişan al.":"Aim around or over the wall.","Dikkat: halka baraja değiyor, top baraja çarpabilir.":"Careful: the ring touches the wall, so the ball may hit it.","Bu şut baraja çarpar. Gücü veya nişanı değiştir.":"This shot will hit the wall. Change the power or your aim.","⚽ Frikik Çek":"⚽ Take Free Kick","↻ Yeniden Oyna":"↻ Play Again",
  "Frikik açıldı. Şut çekmeyi deneyebilirsin.":"Free kick is open. You can try a shot.",
  "⚽ Top kaleye gidiyor...":"⚽ Ball on its way to goal...","⚽ Şut hareket ediyor · %{0}":"⚽ Shot in motion · {0}%",
  "🧱 Top baraja çarptı!":"🧱 The ball hit the wall!","🥅 Direkten döndü!":"🥅 Off the post!","⚽ GOL!":"⚽ GOAL!","🧤 Kaleci kurtardı!":"🧤 Keeper saved it!",

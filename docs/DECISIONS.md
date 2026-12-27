@@ -129,7 +129,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Direğin sınırları:** Üst direk yalnızca iki direğin arasında, yan direkler yalnızca kale yüksekliğinde sayılır. Kalenin dışından geçen şut direk değil, dışarıdır. Üç mod da aynı `hitsFrame` işlevini kullanır.
 - **Direk:** Top direğe değdikten sonra sahaya seker. Ana oyun, maç ve frikik aynı yolu (`ballPath`) kullanır.
 - **Değişmeyenler:** Ödüller, kayıtlar, robotun gol olasılığı, maç ve turnuva kuralları.
-- **Açık fark, frikik:** Frikikte düşük güç daha çok sapar, yani ana oyunun tersidir. Frikik halkası da bu sapmayı göstermez. İkisi 7c'de ana oyunla ortaklaştırılacak.
+- **Açık fark, frikik:** Frikikte düşük güç daha çok sapıyordu ve halka bunu göstermiyordu. K-027 (7c) ikisini ana oyunla ortaklaştırdı.
 - **Eksik, yayın kapısı:** K-007'de istenen insan denemeleri yapılmadı; oranlar simülasyondur. Gerçek oyuncu denemesi ve ödül kazanma deneyimi `ROADMAP.md` içindeki yayın kapısında zorunludur.
 
 ## K-017 — Sürümlü ve yedekli kayıt
@@ -269,7 +269,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-026 — Maç gücü ve turnuvaya devam
 
-- **Durum:** Tasarım kabul ([#29](https://github.com/rcfm5h7h89-commits/son-penalti/issues/29), yol haritası 7b, P1-7, P1-8). Kod kabulü PR incelemesindedir.
+- **Durum:** Kod kabulü kesin ([PR #30 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/30#issuecomment-8128513448), [#29](https://github.com/rcfm5h7h89-commits/son-penalti/issues/29), yol haritası 7b, P1-7, P1-8). Gerçek telefon denemesi yayın kapısındadır.
 - **Maç gücü:** Maç ekranında kendi ayarı vardır (%20–100, yeni maç %68). Ana oyunun ve frikiğin gücünü ne okur ne değiştirir. Halka bu güce göre çizilir (K-016). Ayar oyuncunun şut sırasında görünür; robotun sırasında ve maç sonunda yerini düğmelere bırakır.
 - **Kaydırma:** Maçta da nişanla birlikte gücü belirler; eşleme ana oyunla tek ortak işlevdir. Kaydırınca ayar ve yüzde hemen değişir. Yalnızca dokunmak gücü değiştirmez. Kısa veya yarıda kesilen hareket şut atmaz.
 - **Sabitlenme:** Nişan ve güç şut anında sabitlenir. Maçın sonraki şutunda ve turnuvaya dönüşte son seçim kalır; yeni maç orta nişan ve %68 ile başlar (K-024).
@@ -281,3 +281,17 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Dostluk maçı:** Yarıda kapanırsa silinir, sonucu belirlenmişse ödülü yine bir kez yazılır. Saklanan turnuvaya dokunmaz.
 - **Saklama sınırı:** Sayfa kapanır veya yenilenirse turnuva silinir; pencere bunu iki dilde yazar. K-017 kaydına alan eklenmedi.
 - **Denge:** Güç seçimi maça yeni geldiği için %50, %68, %85 ve %100'de maç ve turnuva oranları ölçülür; K-007 sınırları (her sabit noktada mağlubiyet %10'dan çok, turnuva %50'den az) hepsinde geçerlidir.
+
+## K-027 — Frikikte ortak güç ve isabet
+
+- **Durum:** Tasarım kabul ([#31 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/31), yol haritası 7c). Kod kabulü PR incelemesindedir.
+- **Tek kural:** Frikik, maçla aynı sırayla hesaplanır: `scatter` → `landingPoint` → `makeShot`, kaleci ortadan başlar. %68 ve altında sapma yoktur; frikiğe özel sapma ve kale payları kalktı. Şut başına zar yine dörttür.
+- **Baraj:** Kural aynıdır (y > 225, 322 < x < 488) ve topun gerçek varış noktasına uygulanır. Merkezi 405'tir, çizilen beş oyuncuyla aynı; kalenin merkezi 410 olduğundan barajın iki yanındaki boşluk 5 birim farklıdır. Bu fark 7c'den öncedir ve korunmuştur.
+- **Zayıf ortadan şut:** %33'ün altında top nişandan aşağı düşer; %20 güçle ortaya atılan top baraja gider (kabul edildi). İstisna eklenmedi; oyuncu gücü veya nişanı değiştirerek barajı aşar.
+- **Halka:** Gerçek varış alanıdır, güç veya nişan değişince hemen yenilenir; küçük artı nişanda kalır. Barajla kesişen parça kırmızı dolar ve durum satırı bunu yazıyla söyler: bir kısmı barajdaysa "çarpabilir", tamamı barajdaysa "çarpar".
+- **Genel gol oranı (A, kabul ölçütü):** Bütün nişan alanı ve %20–100 güç eşit ağırlıkta, 200.000 şut: %40,0 → %41,6 (+1,6 puan, sınır ±5).
+- **Tanı ölçümü (B):** Yedi örnek nokta, güç %33–93, 200.000 şut: %54,1 → %60,7 (+6,6 puan). Düşük güçte köşeler artık sapmadığı için yükselir; yapay kaçırma eklenmedi.
+- **Garantili gol yok:** 22.880 nişan ve güç birleşimi, serinin ilk ve son şutu için ayrı tarandı. En avantajlısı ilk şutta %87,0, son şutta %69,4; K-007 sınırı %90'dır.
+- **Kapanış:** Düğme, Escape, yeniden başlatma ve tarayıcının kendi kapatması havadaki şutun sonucunu sessizce ve bir kez işler; gol görev sayacına yazılır. Yeni zar, ikinci ödül, eski anons yoktur. Geç gelen `close` olayı yeni seriye veya maça dokunmaz, sesini kesmez.
+- **Değişmeyenler:** Uçuş süresi, 2,5 saniyelik sonuç süresi, ödüller, görev hedefleri ve kayıt biçimi (K-017).
+- **Kapsam dışı:** Frikikte kaydırarak şut, baraj animasyonu ve yeni ses. Oranlar simülasyondur; gerçek oyuncu denemesi yayın kapısındadır.
