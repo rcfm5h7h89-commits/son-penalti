@@ -926,6 +926,7 @@ let cupMatch=null;
 let matchOpen=false;
 const tournamentStages=["Çeyrek final","Yarı final","Final"];
 function startTournament(){
+ settleClosedMatch();
  cupMatch=null;
  tournament={stage:0,wins:0};
  get("tournamentDialog").close();
@@ -944,12 +945,14 @@ function renderTournamentDialog(asking=false){
  get("dropTournament").hidden=get("keepTournament").hidden=!asking;
 }
 function openTournament(){
+ settleClosedMatch();
  // Kapanırken biten turnuvanın görülmemiş sonucu önce gösterilir.
  if(cupMatch&&!tournament){resumeTournament();return;}
  renderTournamentDialog();
  get("tournamentDialog").showModal();
 }
 function resumeTournament(){
+ settleClosedMatch();
  if(!cupMatch)return;
  matchState=cupMatch;cupMatch=null;
  get("tournamentDialog").close();
@@ -1050,6 +1053,7 @@ function renderMatch() {
   if(!matchAnimation)renderMatchField();
 }
 function startMatch(cup=null) {
+  settleClosedMatch();
   clearMatchTimer();
   matchAnimation=null;
   matchGesture=null;
@@ -1078,6 +1082,10 @@ function leaveMatch() {
   s.settle?.();
   if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);}
   if(s.cup)cupMatch=seen&&!tournament?null:s;
+}
+// Tarayıcı pencereyi kendi kapattıysa close olayı biraz sonra gelir. O arada yeni maç veya turnuva açılırsa eskisi önce burada kesinleşir.
+function settleClosedMatch() {
+  if(matchOpen&&!matchDialog.open)leaveMatch();
 }
 function finishMatch(silent=false) {
   const s=matchState;
@@ -1197,8 +1205,11 @@ get("startTournament").addEventListener("click",()=>{
 });
 get("dropTournament").addEventListener("click",startTournament);
 get("keepTournament").addEventListener("click",()=>{renderTournamentDialog();get("continueTournament").focus();});
-get("closeMatch").addEventListener("click",()=>{leaveMatch();matchDialog.close();});
-// Escape gibi yollar yalnızca bu olayı verir. Olay geç gelirse ve maç yeniden açılmışsa ona dokunulmaz.
+function closeMatch(){leaveMatch();matchDialog.close();}
+get("closeMatch").addEventListener("click",closeMatch);
+// Escape de düğmeyle aynı yoldan, beklemeden kapatır.
+matchDialog.addEventListener("cancel",e=>{e.preventDefault();closeMatch();});
+// Kalan yollar (tarayıcının iptal edilemeyen kapatması) yalnızca bu olayı verir. Olay geç gelirse ve maç yeniden açılmışsa ona dokunulmaz.
 matchDialog.addEventListener("close",()=>{if(!matchDialog.open)leaveMatch();});
 get("restartMatch").addEventListener("click",()=>{
  const {outcome}=matchState;

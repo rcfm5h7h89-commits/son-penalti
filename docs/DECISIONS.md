@@ -275,6 +275,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Sabitlenme:** Nişan ve güç şut anında sabitlenir. Maçın sonraki şutunda ve turnuvaya dönüşte son seçim kalır; yeni maç orta nişan ve %68 ile başlar (K-024).
 - **Yarım turnuva:** Tur, rakip, skor, sıra, nişan, güç ve belirlenmiş sonuç, sayfa açık kaldıkça bellekte durur. Turnuva düğmesi kalınan yeri gösterir ve "Turnuvaya devam et" sunar.
 - **Havadaki şut:** Zar şut anında atıldığı için ekran kapanınca sonuç sessizce ve bir kez işlenir. Dönüşte yeni zar, tekrar şut veya ikinci ödül yoktur. Kapalı maçtan ses, anons ve zamanlayıcı kalmaz.
+- **Kapanış anı:** Düğme ve Escape aynı yoldan, beklemeden kapatır. Tarayıcı pencereyi kendi kapatırsa `close` olayı sonradan gelir; o arada yeni maç veya turnuva açılırsa eskisi önce kesinleşir, geç gelen olay yenisine dokunmaz.
 - **Son şutta kapanma:** Maç sonucu ve ödülü o anda bir kez yazılır. Görülmemiş turnuva sonucu dönüşte bir kez gösterilir.
 - **Yeni turnuva:** Yarım turnuva varken ayrı bir onay ister; odak "Vazgeç"tedir.
 - **Dostluk maçı:** Yarıda kapanırsa silinir, sonucu belirlenmişse ödülü yine bir kez yazılır. Saklanan turnuvaya dokunmaz.

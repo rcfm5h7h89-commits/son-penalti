@@ -132,7 +132,31 @@ oturum(MOTOR, async ({ac}) => {
     await macBekle("defend");
     const donus = await mac();
     denetle("Turnuva kaldığı yerden sürer", donus.turnuva && donus.sut === 1 && donus.rakip === kaydi.rakip && donus.guc === kaydi.guc, JSON.stringify(donus));
-    await bas("#closeMatch");
+    // Tarayıcının kendi kapatmasında close olayı sonradan gelir; aynı görevde yeni maç açılırsa eskisi kaybolmamalı
+    const yaris = await sayfa.evaluate(async () => {
+      let olay = 0;
+      matchDialog.addEventListener("close", () => olay++);
+      matchDialog.close();
+      get("openMatch").click();
+      const once = olay, ayri = !matchState.cup && matchDialog.open, sakli = cupMatch && {asama: cupMatch.phase, sut: cupMatch.log.length, guc: cupMatch.power};
+      await new Promise(tamam => setTimeout(tamam, 300));
+      return {once, sonra: olay, ayri: ayri && matchDialog.open && matchState.phase === "player", sakli, kaldi: !!cupMatch && cupMatch.cup === tournament};
+    });
+    denetle("close olayından önce açılan maç turnuvayı kaybettirmez", yaris.once === 0 && yaris.sonra === 1 && yaris.ayri && yaris.kaldi && yaris.sakli?.asama === "defend" && yaris.sakli.sut === 1 && yaris.sakli.guc === kaydi.guc, JSON.stringify(yaris));
+    const odul = await sayfa.evaluate(async () => {
+      const bekle = ms => new Promise(tamam => setTimeout(tamam, ms)), altin = profile.gold;
+      Object.assign(matchState, {round: 2, playerGoals: 2, robotGoals: 0, phase: "defend"});
+      defendMatch("Sol");
+      const asama = matchState.phase;
+      matchDialog.close();
+      get("openMatch").click();
+      await bekle(500);
+      const ilk = profile.gold - altin;
+      closeMatch();
+      await bekle(1500);
+      return {asama, ilk, son: profile.gold - altin, sakli: !!cupMatch};
+    });
+    denetle("Son robot şutunda ödül bir kez yazılır", odul.asama === "robotFlight" && odul.ilk === 30 && odul.son === 30 && odul.sakli, JSON.stringify(odul));
     await baglam.close();
   }
   bitir(satirlar, hatalar);

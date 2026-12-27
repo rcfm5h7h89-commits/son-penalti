@@ -13,7 +13,7 @@ const s = o => o.oyun.matchState;
 const guc = (o, deger) => { o.el("matchPower").value = deger; o.el("matchPower").dispatchEvent(new o.w.Event("input")); };
 const kapat = {
   düğme: o => o.tikla("closeMatch"),
-  Escape: o => o.el("matchDialog").close() // tarayıcı yalnızca close olayı verir
+  yerleşik: o => o.el("matchDialog").close() // yalnızca close olayı gelir
 };
 // Turnuva düğmesi: giriş penceresi açılırsa "devam et"e basar; görülmemiş sonuç varsa doğrudan maç ekranı gelir
 function don(o) {
@@ -69,7 +69,7 @@ test("Her aşamada kapatılıp açılan turnuva, hiç kapatılmayanla aynıdır:
     ozellik.beraberlik += duz.maclar.filter(m => m[0] === "draw").length;
     let kapanma = 0;
     const kes = (o, yol, kez, sure) => { for (let i = 0; i < kez && (o.oyun.tournament || s(o).phase !== "done"); i++) { kapat[yol](o); o.ilerlet(sure); don(o); kapanma++; } };
-    const kesik = oyna(tohum, (o, asama) => { if (ASAMALAR.includes(asama)) kes(o, kapanma % 2 ? "düğme" : "Escape", tohum % 3 + 1, tohum % 2 ? 3000 : 0); });
+    const kesik = oyna(tohum, (o, asama) => { if (ASAMALAR.includes(asama)) kes(o, kapanma % 2 ? "düğme" : "yerleşik", tohum % 3 + 1, tohum % 2 ? 3000 : 0); });
     assert.ok(kapanma > 10);
     assert.equal(kesik.sonuc, duz.sonuc, `tohum ${tohum}`);
   }
@@ -290,6 +290,72 @@ test("Geç gelen close olayı yeniden açılmış maça dokunmaz", () => {
   o.el("matchDialog").dispatchEvent(new o.w.Event("close"));
   assert.equal(s(o).phase, "playerFlight");
   asama(o, "defend");
+  temiz(o);
+});
+
+// Tarayıcı pencereyi kapatmış, close olayı henüz gelmemiştir. gelen(o) geciken olayı yollar.
+const yerlesikKapat = o => o.el("matchDialog").removeAttribute("open");
+const gelen = o => o.el("matchDialog").dispatchEvent(new o.w.Event("close"));
+
+test("close olayı gelmeden açılan yeni maç veya turnuva eskisini kaybettirmez", () => {
+  for (const an of ["player", "playerFlight", "playerResult", "defend", "robotFlight", "robotResult"]) for (const yeni of ["openMatch", "openTournament"]) {
+    const kur = () => {
+      const o = ac(); o.rastgele(rastgele(7)); basla(o); guc(o, "81");
+      if (an !== "player") { o.tikla("matchKick"); if (/robot/.test(an)) { asama(o, "defend"); yonSec(o, "Sol"); } asama(o, an); }
+      return o;
+    };
+    // Beklenen: aynı anda düğmeyle kapatmak
+    const duz = kur(); duz.tikla("closeMatch");
+    const o = kur();
+    yerlesikKapat(o);
+    o.tikla(yeni);
+    assert.equal(durum(o.oyun.cupMatch), durum(duz.oyun.cupMatch), `${an}, ${yeni}`);
+    if (yeni === "openMatch") { o.tikla("matchKick"); o.ilerlet(60); }
+    const once = durum(s(o));
+    gelen(o);
+    assert.equal(durum(s(o)), once, "geç olay ekrandakine dokunmaz");
+    assert.equal(durum(o.oyun.cupMatch), durum(duz.oyun.cupMatch));
+    if (yeni === "openMatch") { asama(o, "defend"); assert.equal(s(o).cup, null); o.tikla("closeMatch"); o.tikla("openTournament"); }
+    o.tikla("continueTournament");
+    assert.deepEqual([s(o).cup === o.oyun.tournament, s(o).power], [true, 81]);
+    temiz(o); temiz(duz);
+  }
+});
+
+test("Son robot şutunda close olayı gelmeden yeni maç açılırsa ödül bir kez yazılır", () => {
+  for (const an of ["robotFlight", "robotResult"]) for (const cup of [true, false]) for (const yeni of ["openMatch", "openTournament"]) {
+    const o = ac(), altin = o.oyun.profile.gold;
+    if (cup) { basla(o); for (let i = 0; i < 2; i++) { macOyna(o, {oyuncuGol: true, robotGol: false}); o.tikla("restartMatch"); } }
+    else o.tikla("openMatch");
+    for (let i = 0; i < 3; i++) {
+      asama(o, "player"); s(o).aim = {x: 565, y: 200}; o.rastgele(sirayla(0.5)); o.tikla("matchKick");
+      asama(o, "defend"); o.rastgele(sirayla(0, 0.1, 0.1)); yonSec(o, "Sol");
+    }
+    asama(o, an);
+    const odul = [cup ? 100 : 30, cup ? 1 : 0, cup ? 0 : 1];
+    const kazanilan = () => [o.oyun.profile.gold - altin, o.oyun.profile.missionStats.cup ?? 0, o.oyun.profile.missionStats.match ?? 0];
+    yerlesikKapat(o);
+    o.tikla(yeni);
+    assert.deepEqual(kazanilan(), odul, `${an}, ${cup ? "turnuva" : "dostluk"}, ${yeni}`);
+    gelen(o);
+    o.ilerlet(3000);
+    if (o.el("matchDialog").open) o.tikla("closeMatch"); else o.el("tournamentDialog").close();
+    if (cup && yeni === "openMatch") { o.tikla("openTournament"); assert.equal(s(o).outcome, "champion", "sonuç yine bir kez görünür"); o.tikla("closeMatch"); }
+    o.ilerlet(3000);
+    assert.deepEqual(kazanilan(), odul);
+    assert.deepEqual([o.oyun.tournament, o.oyun.cupMatch], [null, null]);
+    temiz(o);
+  }
+});
+
+test("Escape düğmeyle aynı yoldan, close olayını beklemeden kapatır", () => {
+  const o = ac();
+  basla(o);
+  o.tikla("matchKick"); o.ilerlet(100);
+  o.el("matchDialog").close = yerlesikKapat.bind(null, o); // olay bu testte hiç gelmez
+  const olay = new o.w.Event("cancel", {cancelable: true});
+  o.el("matchDialog").dispatchEvent(olay);
+  assert.deepEqual([olay.defaultPrevented, o.el("matchDialog").open, o.oyun.cupMatch?.phase], [true, false, "playerResult"]);
   temiz(o);
 });
 
