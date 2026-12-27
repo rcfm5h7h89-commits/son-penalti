@@ -21,7 +21,7 @@ const KARE = 1000 / 60;
 const KOPRU = `
 ;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
-get state(){return state},get results(){return results},get aim(){return aim},
+get state(){return state},get nextShotIn(){return nextShotIn},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament}};`;
 
 function betikler(html) {
@@ -225,6 +225,8 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi, efektler,
+    // Karelerin durduğu süre: saat ilerler, hiçbir kare ve zamanlayıcı çalışmaz.
+    dur: sure => { simdi += sure; },
     gizle(gizli) {
       Object.defineProperty(w.document, "hidden", {value: gizli, configurable: true});
       w.document.dispatchEvent(new w.Event("visibilitychange"));

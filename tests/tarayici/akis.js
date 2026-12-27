@@ -51,10 +51,53 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.waitForTimeout(350);
     await bas("#kick");
     await bekle("scored");
-    await sayfa.evaluate(() => { get("kick").click(); get("kick").click(); });
-    denetle("Çift basış şut atmaz", (await oku()).state === "ready" && (await oku()).sut === 2, JSON.stringify(await oku()));
+    // Gerçek çift basış: telefonda iki dokunma, masaüstünde fareyle çift tıklama. Basışların arası sayfanın saatiyle ölçülür.
+    await sayfa.evaluate(() => { window.__basis = []; get("kick").addEventListener("click", e => { if (e.isTrusted) __basis.push(performance.now()); }, true); });
+    const d = await sayfa.locator("#kick").boundingBox(), X = d.x + d.width / 2, Y = d.y + d.height / 2;
+    if (e.dokunma) { await sayfa.touchscreen.tap(X, Y); await sayfa.touchscreen.tap(X, Y); } else await sayfa.mouse.dblclick(X, Y);
+    const cift = await sayfa.evaluate(() => __basis), ara = cift.at(-1) - cift[0], durum = await oku();
+    if (cift.length === 2 && ara >= 300) satirlar.push(`| ${ekranAdi(e)} | Gerçek çift basış | ölçülemedi: sunucu iki basışı ${Math.round(ara)} ms arayla yolladı |`);
+    else denetle("Gerçek çift basış şut atmaz", cift.length === 2 && durum.state === "ready" && durum.sut === 2, `${cift.length} basış, ${Math.round(ara)} ms arayla, ${JSON.stringify(durum)}`);
+    if ((await oku()).state === "flying") await bekle("scored");
 
+    // Gerçek klavye: düğme odaktayken Enter ve boşluk; biri beklemeyi atlar, öteki şut atar
+    if (!e.dokunma) for (const [atla, at] of [["Enter", "Space"], ["Space", "Enter"]]) {
+      await bekle("ready");
+      await sayfa.waitForTimeout(350);
+      const once = (await oku()).sut;
+      await sayfa.focus("#kick");
+      await sayfa.keyboard.press("Tab"); await sayfa.focus("#kick"); // ilgisiz tuş basışı yutmamalı
+      await sayfa.keyboard.press(at);
+      denetle(`${at} şut atar`, (await oku()).state !== "ready" || (await oku()).sut === once + 1, JSON.stringify(await oku()));
+      if (once === 3) break; // seriyi bitirmeden bırak
+      await bekle("scored");
+      await sayfa.focus("#kick");
+      await sayfa.keyboard.press(atla);
+      const sonra = await oku();
+      denetle(`${atla} yalnızca beklemeyi atlar`, sonra.state === "ready" && sonra.sut === once + 1, JSON.stringify(sonra));
+    }
+    // Yeni seri: kalan denemeler için temiz başlangıç
+    await sayfa.evaluate(() => reset());
     await sayfa.waitForTimeout(350);
+
+    // Gizli sayfa: olaylar ve document.hidden benzetimdir, ana iş parçacığı gerçekten durdurulur (kare gelmez)
+    for (const kalan of [500, 50]) {
+      await bas("#kick");
+      await bekle("scored");
+      const olcum = await sayfa.evaluate(kalan => new Promise(coz => {
+        const gorunur = v => { Object.defineProperty(document, "hidden", {value: !v, configurable: true}); document.dispatchEvent(new Event("visibilitychange")); };
+        nextShotIn = kalan;
+        gorunur(false);
+        const son = performance.now() + 700;
+        while (performance.now() < son);
+        gorunur(true);
+        const dondu = performance.now(), hemen = state;
+        (function bak() { if (state === "ready") coz({hemen, sure: performance.now() - dondu}); else requestAnimationFrame(bak); })();
+      }), kalan);
+      denetle(`Gizli aradan dönünce ${kalan} ms kalır`, olcum.hemen === "scored" && olcum.sure >= kalan - 2, `${Math.round(olcum.sure)} ms sonra hazır`);
+      await sayfa.waitForTimeout(350);
+    }
+
     await bas("#kick");
     await bekle("scored");
     await sayfa.evaluate(() => get("openShop").click());

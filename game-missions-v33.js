@@ -1252,6 +1252,19 @@ function target(x,y) {
 const nextShotDelay=1200;
 const tapGuard=300;       // ms: beklemeyi atlamak için basılan düğme, şut o anda hazır olduysa top atmasın
 let nextShotIn=0,preparedAt=-Infinity,pressedIn=null;
+let waitHeld=false;       // bekleme durduysa dönüşteki ilk karenin süresi sayılmaz: o süre aradan kalmadır
+const holdWait=()=>{waitHeld=true;};
+document.addEventListener("visibilitychange",holdWait);
+window.addEventListener("pagehide",holdWait);
+window.addEventListener("pageshow",holdWait);
+function countWait(elapsed) {
+  if(pageCovered()||document.hidden) {holdWait();return;}
+  const held=waitHeld||elapsed>1000; // olay gelmeden duran kareler de ara sayılır
+  waitHeld=false;
+  if(state!=="scored"||held) return;
+  nextShotIn-=Math.min(elapsed,100); // düşük kare hızında bekleme uzayabilir, kısalmaz
+  if(nextShotIn<=0) nextShot();
+}
 
 function prepare() {
   state="ready";shot=null;gesture=null;
@@ -1442,9 +1455,8 @@ function draw() {
 }
 
 function frame(time) {
-  const elapsed=clamp(time-clock*1000,0,100); // uzun duraklama (gizli sekme) beklemeden sayılmaz
+  countWait(Math.max(0,time-clock*1000));
   clock=time/1000;
-  if(state==="scored"&&!pageCovered()&&!document.hidden&&(nextShotIn-=elapsed)<=0) nextShot();
   if(state==="flying"&&clock-shot.begin>=shot.duration) settle();
   if(!pageCovered()) draw(); // pencere açıkken şut sürer, arkadaki saha çizilmez (P2-7)
   requestAnimationFrame(frame);
@@ -1457,8 +1469,21 @@ function primaryAction() {
 }
 
 // Bir basış tek iş yapar: beklerken başlayan basış, şut bu arada hazırlansa da top atmaz; basılı tutulan Enter yinelenmez.
-kick.addEventListener("pointerdown",()=>{pressedIn=state;});
-kick.addEventListener("keydown",event=>{if(event.repeat) event.preventDefault();else pressedIn=state;});
+// İptal edilen basış unutulur; yoksa sonraki klavye veya ekran okuyucu tıklamasını yutardı.
+const forgetPress=()=>{pressedIn=null;};
+kick.addEventListener("pointerdown",event=>{if(event.isPrimary!==false&&event.button===0) pressedIn=state;});
+kick.addEventListener("keydown",event=>{
+  if(event.key!=="Enter"&&event.key!==" ") return;
+  if(!event.repeat) pressedIn=state;
+  else if(event.key==="Enter") event.preventDefault();
+});
+kick.addEventListener("pointercancel",forgetPress);
+kick.addEventListener("blur",forgetPress);
+// Düğmenin dışında bırakılan basış tıklama üretmez. Dokunmada olayın hedefi düğme kalır, bu yüzden yere bakılır.
+window.addEventListener("pointerup",event=>{
+  const box=kick.getBoundingClientRect();
+  if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom) forgetPress();
+},true);
 kick.addEventListener("click",()=>{
   const stale=pressedIn!==null&&pressedIn!==state;
   pressedIn=null;

@@ -257,11 +257,12 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-025 — Şut akışı
 
-- **Durum:** Öneri ([#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). Teknik inceleme bekliyor.
+- **Durum:** Koşullu kabul ([PR #28 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/28#issuecomment-8125975521), [#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). 1,2 saniye ve 300 ms geçici değerlerdir.
 - **Otomatik hazırlık:** Ana oyunda sonuç 1,2 saniye göründükten sonra sıradaki şut kendiliğinden hazırlanır. Beşinci şuttan sonra yeni seri ancak oyuncu isterse başlar.
 - **Atlama:** Düğme, boşluk tuşu veya sahaya dokunmak beklemeyi atlar ve yalnızca bunu yapar: şut atmaz, nişanı değiştirmez.
-- **İstemsiz şut yok:** Şut hazırlandıktan sonraki 300 ms içinde gelen düğme ve boşluk basışı sayılmaz. Beklerken başlayıp şut hazırlandıktan sonra biten uzun basış da top atmaz. Basılı tutulan Enter yinelenmez.
-- **Duraklama:** Süre, oyunun kareleriyle sayılır; ayrı zamanlayıcı yoktur. Pencere açıkken ve sayfa gizliyken durur, dönüşte kalan süreden sürer. Eski bekleme yeni seriye veya başka moda taşınamaz.
+- **İstemsiz şut yok:** Şut hazırlandıktan sonraki 300 ms içinde gelen düğme ve boşluk basışı sayılmaz. Beklerken başlayıp şut hazırlandıktan sonra biten uzun basış da top atmaz. Basılı tutulan Enter yinelenmez. 300 ms koruması yalnızca düğme ve boşluk içindir: şut hazırlandıktan sonra sahada başlayan ayrı ve bilinçli kaydırma hemen şut atar.
+- **İptal edilen basış:** Yalnızca birincil işaretçi, Enter ve boşluk basış sayılır. Yarıda kesilen, düğmenin dışında bırakılan veya odağı kaybeden basış unutulur; sonraki klavye ya da ekran okuyucu tıklamasını yutmaz.
+- **Duraklama:** Süre, oyunun kareleriyle sayılır; ayrı zamanlayıcı yoktur. Pencere açıkken ve sayfa gizliyken durur. Dönüşteki ilk kare de sayılmaz, kalan süre bir kare payıyla aynen sürer. Düşük kare hızında bekleme uzayabilir, kısalmaz. Eski bekleme yeni seriye veya başka moda taşınamaz.
 - **Nişan ve güç:** Seri boyunca kalır, yeni seri orta nişan ve %68 güçle başlar (K-024).
 - **Değişmeyenler:** Zar sayısı, fizik, skor, ödül ve kayıt. Aynı anda çekilen şutlar otomatik ve elle geçişte aynı sonucu verir.
 - **Kapsam dışı:** Maç zaten kendiliğinden ilerler. Frikik ve maç gücü 7b ve 7c'dedir. 1,2 saniyenin rahatlığı gerçek oyuncu denemesinde değerlendirilir.

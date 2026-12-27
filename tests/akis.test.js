@@ -131,6 +131,42 @@ test("Beklerken başlayan uzun basış, şut hazırlandıktan sonra bırakılır
   }
 });
 
+test("İptal edilen veya ilgisiz basış unutulur: sonraki bağımsız tıklama çalışır", () => {
+  const isaret = (o, tur, ayar = {}) => { const e = new o.w.MouseEvent(tur, {bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: 20, ...ayar}); Object.defineProperty(e, "isPrimary", {value: ayar.birincil ?? true}); return e; };
+  const tus = (o, key) => o.el("kick").dispatchEvent(new o.w.KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
+  const basislar = {
+    "Tab": o => tus(o, "Tab"),
+    "ok tuşu": o => tus(o, "ArrowUp"),
+    "sağ düğme": o => o.el("kick").dispatchEvent(isaret(o, "pointerdown", {button: 2})),
+    "ikinci parmak": o => o.el("kick").dispatchEvent(isaret(o, "pointerdown", {birincil: false})),
+    "pointercancel": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.el("kick").dispatchEvent(isaret(o, "pointercancel")); },
+    "odak kaybı": o => { tus(o, " "); o.el("kick").dispatchEvent(new o.w.FocusEvent("blur")); },
+    "düğmenin dışında bırakma": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.w.document.body.dispatchEvent(isaret(o, "pointerup", {clientX: 400, clientY: 400})); },
+    "dokunup dışına kaydırma": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.el("kick").dispatchEvent(isaret(o, "pointerup", {clientX: 50, clientY: 90})); }
+  };
+  for (const [ad, basis] of Object.entries(basislar)) {
+    const o = ac();
+    o.kutu("kick", {genislik: 200, yukseklik: 40});
+    sut(o);
+    o.ilerlet(200);
+    basis(o);
+    o.ilerlet(2000);
+    assert.equal(o.oyun.state, "ready", ad);
+    o.tikla("kick"); // ekran okuyucu gibi: öncesinde pointerdown veya keydown yok
+    assert.equal(o.oyun.state, "flying", ad);
+    temiz(o);
+  }
+  // Düğmenin içinde bırakılan uzun basış korunmaya devam eder
+  const u = ac();
+  u.kutu("kick", {genislik: 200, yukseklik: 40});
+  sut(u);
+  u.el("kick").dispatchEvent(isaret(u, "pointerdown"));
+  u.ilerlet(2000);
+  u.el("kick").dispatchEvent(isaret(u, "pointerup"));
+  u.tikla("kick");
+  assert.equal(u.oyun.state, "ready");
+});
+
 test("Basılı tutulan Enter ve boşluk şutları kendiliğinden sürdürmez", () => {
   const o = ac();
   sut(o);
@@ -140,6 +176,10 @@ test("Basılı tutulan Enter ve boşluk şutları kendiliğinden sürdürmez", (
   assert.ok(olay.defaultPrevented, "yinelenen Enter düğmeye basmaz");
   o.w.dispatchEvent(new o.w.KeyboardEvent("keydown", {key: " ", code: "Space", repeat: true, bubbles: true, cancelable: true}));
   assert.equal(o.oyun.state, "ready");
+  // Boşluğun yinelenmesi engellenmez: tarayıcı onu tek tıklamaya çevirir, engellemek o tıklamayı da silebilir
+  const bosluk = new o.w.KeyboardEvent("keydown", {key: " ", code: "Space", repeat: true, bubbles: true, cancelable: true});
+  o.el("kick").focus(); o.el("kick").dispatchEvent(bosluk);
+  assert.equal(bosluk.defaultPrevented, false);
   temiz(o);
 });
 
@@ -177,24 +217,52 @@ test("Top havadayken açılan pencerede sonuç bekler; dönünce tam süre gör�
   temiz(o);
 });
 
-test("Gizli sayfada bekleme durur: kareler sürse de dursa da dönünce kalan süreden sürer", () => {
-  // Kareler sürüyor (bazı tarayıcılar gizli sayfada seyrek kare verir)
+// Kalan süreyi tam olarak ayarlar: sonuçtan sonra kare kare ilerler
+const KARE = 1000 / 60;
+const yaklasik = (olculen, beklenen, ad) => assert.ok(olculen >= beklenen - 1 && olculen <= beklenen + 2 * KARE + 1, `${ad}: ${olculen.toFixed(0)} ms, beklenen ${beklenen}`);
+const olay = (o, ad) => o.w.dispatchEvent(new o.w.Event(ad));
+const ARALAR = {
+  "gizle/göster, kareler durdu": o => { o.gizle(true); o.dur(30000); o.gizle(false); },
+  "gizle/göster, kareler seyrek sürdü": o => { o.gizle(true); for (let i = 0; i < 5; i++) o.kare(1000); o.gizle(false); },
+  "kısa gizle/göster": o => { o.gizle(true); o.dur(60); o.gizle(false); },
+  "pagehide/pageshow": o => { olay(o, "pagehide"); o.dur(400); olay(o, "pageshow"); },
+  "gizlenip önbelleğe alındı, geri dönüldü": o => { o.gizle(true); olay(o, "pagehide"); o.dur(30000); o.gizle(false); olay(o, "pageshow"); },
+  "olay gelmeden kareler durdu": o => { o.dur(30000); },
+  "pencere, kareler sürdü": o => { o.tikla("openShop"); o.ilerlet(5000); o.el("shop").close(); },
+  "pencere, kareler yavaşladı": o => { o.tikla("openShop"); for (let i = 0; i < 8; i++) o.kare(90); o.dur(70); o.el("shop").close(); }
+};
+test("Aradan dönünce kalan süre korunur: 500 ms ve 50 ms kala, gizli sayfa, önbellek ve pencere", async () => {
+  for (const [ad, ara] of Object.entries(ARALAR)) for (const kalan of [500, 50]) {
+    const o = ac();
+    while (o.w.document.readyState !== "complete") await new Promise(setImmediate); // jsdom'un kendi pageshow olayı
+    await new Promise(setImmediate);
+    sut(o);
+    o.kare();
+    o.ilerlet(BEKLEME - kalan - 2 * KARE);
+    while (o.oyun.nextShotIn > kalan + 0.01) o.kare(Math.min(KARE, o.oyun.nextShotIn - kalan));
+    yaklasik(o.oyun.nextShotIn, kalan, ad + ", hazırlık");
+    const once = o.oyun.nextShotIn;
+    ara(o);
+    assert.deepEqual([o.oyun.state, o.oyun.results.length], ["scored", 1], ad);
+    assert.equal(o.oyun.nextShotIn, once, `${ad}, ${kalan} ms: ara beklemeden düşmemeli`);
+    yaklasik(beklemeSuresi(o), kalan, `${ad}, ${kalan} ms`);
+    temiz(o);
+  }
+});
+
+test("Düşük kare hızında bekleme uzar, kısalmaz", () => {
   const o = ac();
   sut(o);
-  o.ilerlet(700);
-  o.gizle(true); o.ilerlet(5000);
-  assert.equal(o.oyun.state, "scored");
-  o.gizle(false);
-  assert.ok(Math.abs(beklemeSuresi(o) - 500) < 60);
-  // Kareler tamamen durdu: dönüşte tek kare 30 saniye ileridedir
-  const d = ac();
-  sut(d);
-  d.ilerlet(700);
-  d.kare(30000);
-  assert.equal(d.oyun.state, "scored", "uzun ara beklemeden sayılmaz");
-  const kalan = beklemeSuresi(d);
-  assert.ok(kalan > 350 && kalan < 460, `kalan ${kalan.toFixed(0)} ms`);
-  temiz(o); temiz(d);
+  const t = o.saat();
+  o.bekle("sıradaki şut", () => o.oyun.state === "ready", {adim: 250, enFazla: 6000});
+  assert.ok(o.saat() - t >= BEKLEME);
+  // Tek seferlik takılma sonucu ekrandan silmez
+  const k = ac();
+  sut(k);
+  const once = k.oyun.nextShotIn;
+  k.kare(900);
+  assert.ok(once - k.oyun.nextShotIn <= 100);
+  temiz(o);
 });
 
 test("Eski bekleme yeni seriyi etkilemez", () => {
