@@ -1747,24 +1747,32 @@ function drawFree(progress=null,freeShot=null){
     drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
   }
   if(!moving){
-    // Halka topun gideceği alandır (K-016); küçük artı oyuncunun bastığı yerde kalır.
-    // Koyu kenar, beyaz formaların önünde de okunmasını sağlar. Barajda kalan parça kırmızı dolar.
-    const ring=landingPoint(freeAim,freePower),radius=13+scatterRadius(freePower);
-    const outline=(width,color)=>{fc.lineWidth=width;fc.strokeStyle=color;fc.beginPath();fc.arc(ring.x,ring.y,radius,0,Math.PI*2);fc.stroke();};
+    // Daire tam olarak topun gidebileceği alandır: merkezi landingPoint, yarıçapı scatterRadius (K-016, K-027).
+    // Payı yoktur; %68 ve altında alan tek noktadır ve yalnızca varış noktası görünür. Çizgi kalınlığı sınırın iki yanına eşit taşar.
+    // Artı ve çentikler oyuncunun bastığı yeri, sabit boylu nokta varış alanının ortasını gösterir; ikisi de alan değildir.
+    const area=landingPoint(freeAim,freePower),radius=scatterRadius(freePower),{x,y}=freeAim;
+    const drawLines=(lines,widths=[5,2])=>{
+      for(const [i,color] of ["#12221d","#fff34f"].entries()){
+        fc.lineWidth=widths[i];fc.strokeStyle=color;fc.beginPath();
+        for(const [x1,y1,x2,y2] of lines){fc.moveTo(x1,y1);fc.lineTo(x2,y2);}
+        fc.stroke();
+      }
+    };
     fc.save();
-    if(wallRisk(freeAim,freePower)){
+    // Nişandan uzağa düşen (zayıf veya çok güçlü) şutta ikisini bir çizgi bağlar.
+    if(Math.abs(area.y-y)>10)drawLines([[x,y+Math.sign(area.y-y)*7,area.x,area.y]],[3,1]);
+    if(radius>0&&wallRisk(freeAim,freePower)){
       fc.save();
       fc.beginPath();fc.rect(freeWall.left,freeWall.top,freeWall.right-freeWall.left,H-freeWall.top);fc.clip();
-      fc.fillStyle="#ff4b3ea8";fc.beginPath();fc.arc(ring.x,ring.y,radius,0,Math.PI*2);fc.fill();
+      fc.fillStyle="#ff4b3ea8";fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.fill();
       fc.restore();
     }
-    outline(5,"#12221d");outline(3,"#fff34f");
-    for(const [width,color] of [[5,"#12221d"],[2,"#fff34f"]]){
-      fc.lineWidth=width;fc.strokeStyle=color;fc.beginPath();
-      fc.moveTo(freeAim.x-7,freeAim.y);fc.lineTo(freeAim.x+7,freeAim.y);
-      fc.moveTo(freeAim.x,freeAim.y-7);fc.lineTo(freeAim.x,freeAim.y+7);
-      fc.stroke();
+    if(radius>0)for(const [width,color] of [[4,"#12221d"],[2,"#fff34f"]]){
+      fc.lineWidth=width;fc.strokeStyle=color;fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.stroke();
     }
+    drawLines([[x-7,y,x+7,y],[x,y-7,x,y+7],[x-29,y,x-20,y],[x+20,y,x+29,y],[x,y-29,x,y-20],[x,y+20,x,y+29]]);
+    ellipse(fc,area.x,area.y,5,5,"#12221d");
+    ellipse(fc,area.x,area.y,3.5,3.5,hitsWall(area.x,area.y)?"#ff4b3e":"#fff34f");
     fc.restore();
   }
 }
