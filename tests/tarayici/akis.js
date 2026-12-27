@@ -167,7 +167,7 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.focus("#freePower");
     await sayfa.keyboard.press("ArrowLeft");
     const f = await sayfa.evaluate(() => ({guc: freePower, x: Math.round(freeAim.x), y: Math.round(freeAim.y)}));
-    denetle("Frikikte baraj uyarısı nişanla değişir", /baraja çarpar/.test(barajda) && /yanından veya üzerinden/.test(bos) && f.guc === 67 && Math.abs(f.x - 540) <= 1, JSON.stringify({barajda, bos, ...f}));
+    denetle("Frikikte baraj uyarısı nişanla değişir", /baraja çarpar/.test(barajda) && /yanından veya üzerinden/.test(bos) && f.guc === 67 && Math.abs(f.x - 540) <= 1 / fk.olcek + 1 /* tarayıcı dokunuşu tam ekran pikseline yuvarlayabilir */, JSON.stringify({barajda, bos, ...f}));
     const golCek = () => sayfa.evaluate(() => { // zar 0,5: kaleci öbür yana gider, bu top hep goldür
       const zar = Math.random;
       Math.random = () => .5; freeAim = {x: 560, y: 200}; get("freeKick").click(); Math.random = zar;
