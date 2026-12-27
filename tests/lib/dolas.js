@@ -95,6 +95,8 @@ async function dolas(o) {
   }
   bas("closeMatch");
   bas("openTournament"); bas("startTournament");
+  // Yarım turnuva: devam, yeni turnuva onayı ve vazgeçme
+  bas("closeMatch"); bas("openTournament"); bas("startTournament"); bas("keepTournament"); bas("continueTournament");
   for (let i = 0; i < 4; i++) {
     mac({kazan: true, kurtar: true});
     bas("restartMatch");

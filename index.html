@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0c1717">
 <meta name="description" content="Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.">
 <title>Son Penaltı</title>
-<link rel="stylesheet" href="style.css?v=akis-20261227-3">
-<script defer src="locale.js?v=akis-20261227-3"></script>
-<script defer src="sounds.js?v=akis-20261227-3"></script>
-<script defer src="game-missions-v33.js?v=akis-20261227-3"></script>
+<link rel="stylesheet" href="style.css?v=mac-20261227-3">
+<script defer src="locale.js?v=mac-20261227-3"></script>
+<script defer src="sounds.js?v=mac-20261227-3"></script>
+<script defer src="game-missions-v33.js?v=mac-20261227-3"></script>
 </head>
 <body>
 <main class="page">
@@ -111,9 +111,9 @@
   <div class="play-top">
   <div class="match-head">
     <div><p class="match-kicker">ÖZEL MOD</p><h2 id="matchTitle">Robotla Penaltı Maçı</h2></div>
+    <button type="button" class="shop-close sound-icon" id="matchSoundToggle" aria-pressed="false">🔇</button>
     <button type="button" class="shop-close" id="closeMatch" aria-label="Maçı kapat">×</button>
   </div>
-  <button type="button" class="match-open" id="matchSoundToggle" aria-pressed="false">🔇 Ses Kapalı</button>
   <div class="match-scoreboard">
     <div><span>Sen</span><strong id="matchPlayerScore">0</strong></div>
     <b>—</b>
@@ -130,6 +130,7 @@
     <button type="button" data-match-direction="Orta">↑ Orta</button>
     <button type="button" data-match-direction="Sağ">Sağ →</button>
   </div>
+  <div class="match-power" id="matchPowerRow"><label for="matchPower">Şut gücü</label><input id="matchPower" type="range" min="20" max="100" value="68"><output id="matchPowerText" for="matchPower">%68</output></div>
   <button type="button" class="match-kick" id="matchKick">Şut çek ⚽</button>
   <div class="match-log" id="matchLog" aria-live="polite">Maç başlamak üzere!</div>
   <div class="match-bottom"><p id="matchReward">Kazanan: 30 altın · Beraberlik: 10 altın</p><button type="button" id="restartMatch" hidden>Tekrar oyna</button></div>
@@ -137,9 +138,14 @@
 </dialog>
 <dialog id="tournamentDialog" class="shop" aria-labelledby="tournamentTitle">
  <div class="shop-head"><div><h2 id="tournamentTitle">🏆 Turnuva Modu</h2><p>Çeyrek final → Yarı final → Final</p></div><form method="dialog"><button class="shop-close" aria-label="Kapat">×</button></form></div>
- <p>Üç rakibi yenerek kupayı kazan! Her tur 3 penaltıdan oluşur. Beraberlikte tur tekrar oynanır. Kaybedersen turnuvadan elenirsin.</p>
+ <p id="tournamentRules">Üç rakibi yenerek kupayı kazan! Her tur 3 penaltıdan oluşur. Beraberlikte tur tekrar oynanır. Kaybedersen turnuvadan elenirsin.</p>
  <p>🏆 Şampiyonluk ödülü: <strong>100 altın</strong></p>
+ <p id="tournamentSaved" class="cup-saved" role="status" hidden></p>
+ <button type="button" class="match-kick" id="continueTournament" hidden>Turnuvaya devam et</button>
  <button type="button" class="match-kick" id="startTournament">Turnuvaya başla</button>
+ <button type="button" class="match-kick" id="dropTournament" hidden>Evet, eskisini sil ve başla</button>
+ <button type="button" class="match-kick" id="keepTournament" hidden>Vazgeç</button>
+ <p class="cup-note">Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.</p>
 </dialog>
 </body>
 </html>

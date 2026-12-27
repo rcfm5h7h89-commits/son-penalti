@@ -37,6 +37,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `spiker.test.js` | Doğru sonuç ve doğru an, tek konuşma, hızlı goller, kapat/aç, dil ve mod değişimi, taklit ses motorunda Android ve takılma hâlleri |
 | `ses.test.js` | Seslerin süresi, düzeyi ve frekansı; doğru an, tek düğme, birikme, gizlenen sayfa, ses izni, Web Audio olmayan tarayıcı |
 | `akis.test.js` | Kendiliğinden sıradaki şut, tek basış tek iş, çift ve uzun basış, pencere ve gizli sayfada duraklama, nişan ve gücün kalması, aynı zar ve ödül |
+| `mac.test.js` | Maç gücü ve kaydırma, her aşamada kapatılan turnuvanın aynı zar, sonuç ve ödülle sürmesi, dostluk maçı, yeni turnuva onayı |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
@@ -56,6 +57,8 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 - **Beklenmeyen başarısız:** 0 olmalı.
 
 ## Bilinen hatalar
+
+Şu anda bilinen hata yok; yardımcı, yenisi bulunursa diye durur.
 
 `bilinenHata(no, ad, {kur, hedef, beklenen})` üç parçadan oluşur:
 

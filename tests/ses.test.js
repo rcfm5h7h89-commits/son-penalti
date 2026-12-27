@@ -201,7 +201,8 @@ test("Düğme kapalıyken ses hattı hiç kurulmaz; ilk kez açılınca tribün 
   assert.deepEqual(duyulan(o), ["murmur"]);
   assert.equal(o.w.localStorage.getItem("son-penalti-spiker"), "on");
   o.tikla("languageToggle");
-  assert.equal(o.el("matchSoundToggle").textContent, "🔊 Sound On");
+  for (const id of ["matchSoundToggle", "freeSoundToggle"]) assert.equal(o.el(id).getAttribute("aria-label"), "🔊 Sound On");
+  assert.equal(o.el("soundToggle").textContent, "🔊 Sound On");
   temiz(o);
 });
 

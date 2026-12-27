@@ -151,10 +151,10 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   async function macPenceresi(sayfa, e, ek = "") {
     await bas(sayfa, "#openMatch");
     await sayfa.evaluate(() => { matchState.robotName = "Kaptan Bot"; renderMatch(); });
-    await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", "#matchKick"]});
+    await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", "#matchPower", "#matchKick"]});
     await bas(sayfa, "#matchKick");
     await bekle(sayfa, () => matchState.phase === "defend");
-    await kontrol(sayfa, e, "maç, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", ".match-directions button"]});
+    await kontrol(sayfa, e, "maç, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", ".match-directions button"]});
     await sayfa.evaluate(() => {
       matchState.round = 2;
       matchState.log = Array.from({length: 5}, (_, i) => ({who: i % 2 ? "Kaptan Bot" : "Sen", direction: "Sağ", goal: false}));
@@ -194,6 +194,17 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, ".match-directions button");
     await bekle(sayfa, () => matchState.phase === "done");
     await kontrol(sayfa, e, "turnuva, tur kazanıldı" + ek, {...MAC, gerekli: ["#closeMatch", "#restartMatch"]});
+    // Yarım turnuva: şut sırasında en uzun başlıklarla; sonra devam ve yeni turnuva onayı
+    await bas(sayfa, "#restartMatch");
+    await sayfa.evaluate(() => { matchState.robotName = "Kaptan Bot"; matchState.power = 100; renderMatch(); });
+    await kontrol(sayfa, e, "turnuva, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", "#matchPower", "#matchKick"]});
+    await bas(sayfa, "#closeMatch");
+    await bas(sayfa, "#openTournament");
+    await kontrol(sayfa, e, "yarım turnuva" + ek, {kap: "#tournamentDialog", gerekli: ["#tournamentDialog .shop-close", "#continueTournament", "#startTournament"]});
+    await bas(sayfa, "#startTournament");
+    await kontrol(sayfa, e, "yeni turnuva onayı" + ek, {kap: "#tournamentDialog", gerekli: ["#tournamentDialog .shop-close", "#dropTournament", "#keepTournament"], resim: false});
+    await bas(sayfa, "#keepTournament");
+    await bas(sayfa, "#continueTournament");
     await bas(sayfa, "#closeMatch");
 
     await bas(sayfa, "#openShop");
@@ -254,7 +265,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   }
 
   // Telefon çevrilince oyun kaldığı yerden sürer ve nişan yeni yerleşimde de doğrudur.
-  for (const [saha, ayar, nisan] of [["ana", ANA, () => aim], ["maç", {...MAC, gerekli: ["#matchKick"]}, () => matchState.aim]]) {
+  for (const [saha, ayar, nisan] of [["ana", ANA, () => aim], ["maç", {...MAC, gerekli: ["#matchPower", "#matchKick"]}, () => matchState.aim]]) {
     const dik = EKRANLAR.find(e => e.width === 390), yatay = EKRANLAR.find(e => e.width === 844);
     const {baglam, sayfa} = await ac(dik, {hata});
     await bas(sayfa, "#kick");

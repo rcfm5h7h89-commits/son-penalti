@@ -106,6 +106,57 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.keyboard.press("Escape");
     await bekle("ready");
     denetle("Pencere kapanınca sürer", (await oku()).sut === 3, JSON.stringify(await oku()));
+    // Maç ve turnuva (K-026): gerçek kaydırma, klavyeyle güç, Escape ile çıkış ve kaldığı yerden devam
+    const mac = () => sayfa.evaluate(() => ({asama: matchState.phase, guc: matchState.power, sut: matchState.log.length, turnuva: !!matchState.cup, rakip: matchState.robotName}));
+    const macBekle = d => sayfa.waitForFunction(d => matchState.phase === d, d, {timeout: 15000});
+    await bas("#openTournament");
+    await bas("#startTournament");
+    await sayfa.focus("#matchPower");
+    await sayfa.keyboard.press("ArrowRight");
+    const klavye = await mac();
+    denetle("Maç gücü klavyeyle değişir", klavye.guc === 69 && await sayfa.textContent("#matchPowerText") === "%69", JSON.stringify(klavye));
+    const k = await goruntuYeri(sayfa.locator("#matchField")), yer = (x, y) => [k.sol + x * k.olcek, k.ust + y * k.olcek];
+    await sayfa.mouse.move(...yer(410, 440)); await sayfa.mouse.down();
+    await sayfa.mouse.move(...yer(430, 340), {steps: 4}); await sayfa.mouse.move(...yer(450, 240), {steps: 4}); await sayfa.mouse.up();
+    const kaydi = await mac();
+    denetle("Kaydırma gücü belirler ve şut atar", kaydi.asama === "playerFlight" && Math.abs(kaydi.guc - 86) <= 1, JSON.stringify(kaydi));
+    await sayfa.keyboard.press("Escape"); // top havadayken
+    await sayfa.waitForFunction(() => cupMatch !== null, null, {timeout: 5000});
+    const birakilan = await sayfa.evaluate(() => ({asama: cupMatch.phase, sut: cupMatch.log.length, rakip: cupMatch.robotName}));
+    denetle("Havadaki şutun sonucu çıkışta bir kez işlenir", birakilan.asama === "playerResult" && birakilan.sut === 1, JSON.stringify(birakilan));
+    await bas("#openMatch");
+    denetle("Araya giren dostluk maçı ayrıdır", !(await mac()).turnuva && (await mac()).guc === 68, JSON.stringify(await mac()));
+    await bas("#closeMatch");
+    await bas("#openTournament");
+    await bas("#continueTournament");
+    await macBekle("defend");
+    const donus = await mac();
+    denetle("Turnuva kaldığı yerden sürer", donus.turnuva && donus.sut === 1 && donus.rakip === kaydi.rakip && donus.guc === kaydi.guc, JSON.stringify(donus));
+    // Tarayıcının kendi kapatmasında close olayı sonradan gelir; aynı görevde yeni maç açılırsa eskisi kaybolmamalı
+    const yaris = await sayfa.evaluate(async () => {
+      let olay = 0;
+      matchDialog.addEventListener("close", () => olay++);
+      matchDialog.close();
+      get("openMatch").click();
+      const once = olay, ayri = !matchState.cup && matchDialog.open, sakli = cupMatch && {asama: cupMatch.phase, sut: cupMatch.log.length, guc: cupMatch.power};
+      await new Promise(tamam => setTimeout(tamam, 300));
+      return {once, sonra: olay, ayri: ayri && matchDialog.open && matchState.phase === "player", sakli, kaldi: !!cupMatch && cupMatch.cup === tournament};
+    });
+    denetle("close olayından önce açılan maç turnuvayı kaybettirmez", yaris.once === 0 && yaris.sonra === 1 && yaris.ayri && yaris.kaldi && yaris.sakli?.asama === "defend" && yaris.sakli.sut === 1 && yaris.sakli.guc === kaydi.guc, JSON.stringify(yaris));
+    const odul = await sayfa.evaluate(async () => {
+      const bekle = ms => new Promise(tamam => setTimeout(tamam, ms)), altin = profile.gold;
+      Object.assign(matchState, {round: 2, playerGoals: 2, robotGoals: 0, phase: "defend"});
+      defendMatch("Sol");
+      const asama = matchState.phase;
+      matchDialog.close();
+      get("openMatch").click();
+      await bekle(500);
+      const ilk = profile.gold - altin;
+      closeMatch();
+      await bekle(1500);
+      return {asama, ilk, son: profile.gold - altin, sakli: !!cupMatch};
+    });
+    denetle("Son robot şutunda ödül bir kez yazılır", odul.asama === "robotFlight" && odul.ilk === 30 && odul.son === 30 && odul.sakli, JSON.stringify(odul));
     await baglam.close();
   }
   bitir(satirlar, hatalar);

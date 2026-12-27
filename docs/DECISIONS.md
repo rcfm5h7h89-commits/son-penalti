@@ -230,7 +230,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 - **Durum:** Kod kabulü kesin ([PR #25 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/25#issuecomment-8125447992), [#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24)). Birleşmesiyle yol haritası PR-12 tamamlandı. Gerçek ses kabulü geçicidir: yayın kapısında cihazda dinlenerek verilir.
 - **Özgün ses:** Topa vuruş, kale ağı, düdük, tribün uğultusu, coşku ve iç çekme `sounds.js` içinde hesaplanır. Dış dosya, lisans, indirme, ücretli hizmet yoktur. Aynı kod hep aynı sesi verir ve oyunun zarını kullanmaz.
-- **Tek düğme:** "Ses Açık / Ses Kapalı" düğmesi spikeri, efektleri ve tribünü birlikte yönetir. Ana ekranda ve maçta yazılı, frikikte dar yer yüzünden simge olarak durur. Kapatınca hepsi o anda susar, ses hattı da durur.
+- **Tek düğme:** "Ses Açık / Ses Kapalı" düğmesi spikeri, efektleri ve tribünü birlikte yönetir. Ana ekranda yazılı, maçta (7b'den beri) ve frikikte dar yer yüzünden simge olarak durur. Kapatınca hepsi o anda susar, ses hattı da durur.
 - **Tercih:** Kayıt anahtarı `son-penalti-spiker` aynı kalır; spikeri açmış oyuncuda ses açık gelir, eski sürüme dönülürse tercih kaybolmaz. Yeni oyuncuda ses kapalı başlar (teknik denetleyicinin kararı); gerçek cihaz dinlemesinden sonra yeniden değerlendirilebilir.
 - **Tek merkez:** Oyun yalnızca `shotTaken`, `announce`, `playSound` ve `quiet` çağırır. Hangi olayın hangi sesi verdiği tek tablodadır (`eventSounds`).
 - **Zaman:** Vuruş dokunma anında, güce göre sertleşerek duyulur. Ağ yalnızca golde ve top varınca. Coşku oyuncunun golünde ve kurtarışında; iç çekme kaçan şutta ve robotun golünde. Kısa düdük maçta, frikikte ve yeni seride; uzun düdük bitişte.
@@ -257,7 +257,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-025 — Şut akışı
 
-- **Durum:** Koşullu kabul ([PR #28 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/28#issuecomment-8125975521), [#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). 1,2 saniye ve 300 ms geçici değerlerdir.
+- **Durum:** Kod kabulü kesin ([PR #28 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/28#issuecomment-8126738241), [#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). 1,2 saniye ve 300 ms geçici değerlerdir.
 - **Otomatik hazırlık:** Ana oyunda sonuç 1,2 saniye göründükten sonra sıradaki şut kendiliğinden hazırlanır. Beşinci şuttan sonra yeni seri ancak oyuncu isterse başlar.
 - **Atlama:** Düğme, boşluk tuşu veya sahaya dokunmak beklemeyi atlar ve yalnızca bunu yapar: şut atmaz, nişanı değiştirmez.
 - **İstemsiz şut yok:** Şut hazırlandıktan sonraki 300 ms içinde gelen düğme ve boşluk basışı sayılmaz. Beklerken başlayıp şut hazırlandıktan sonra biten uzun basış da top atmaz. Basılı tutulan Enter yinelenmez. 300 ms koruması yalnızca düğme ve boşluk içindir: şut hazırlandıktan sonra sahada başlayan ayrı ve bilinçli kaydırma hemen şut atar.
@@ -266,3 +266,18 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Nişan ve güç:** Seri boyunca kalır, yeni seri orta nişan ve %68 güçle başlar (K-024).
 - **Değişmeyenler:** Zar sayısı, fizik, skor, ödül ve kayıt. Aynı anda çekilen şutlar otomatik ve elle geçişte aynı sonucu verir.
 - **Kapsam dışı:** Maç zaten kendiliğinden ilerler. Frikik ve maç gücü 7b ve 7c'dedir. 1,2 saniyenin rahatlığı gerçek oyuncu denemesinde değerlendirilir.
+
+## K-026 — Maç gücü ve turnuvaya devam
+
+- **Durum:** Tasarım kabul ([#29](https://github.com/rcfm5h7h89-commits/son-penalti/issues/29), yol haritası 7b, P1-7, P1-8). Kod kabulü PR incelemesindedir.
+- **Maç gücü:** Maç ekranında kendi ayarı vardır (%20–100, yeni maç %68). Ana oyunun ve frikiğin gücünü ne okur ne değiştirir. Halka bu güce göre çizilir (K-016). Ayar oyuncunun şut sırasında görünür; robotun sırasında ve maç sonunda yerini düğmelere bırakır.
+- **Kaydırma:** Maçta da nişanla birlikte gücü belirler; eşleme ana oyunla tek ortak işlevdir. Kaydırınca ayar ve yüzde hemen değişir. Yalnızca dokunmak gücü değiştirmez. Kısa veya yarıda kesilen hareket şut atmaz.
+- **Sabitlenme:** Nişan ve güç şut anında sabitlenir. Maçın sonraki şutunda ve turnuvaya dönüşte son seçim kalır; yeni maç orta nişan ve %68 ile başlar (K-024).
+- **Yarım turnuva:** Tur, rakip, skor, sıra, nişan, güç ve belirlenmiş sonuç, sayfa açık kaldıkça bellekte durur. Turnuva düğmesi kalınan yeri gösterir ve "Turnuvaya devam et" sunar.
+- **Havadaki şut:** Zar şut anında atıldığı için ekran kapanınca sonuç sessizce ve bir kez işlenir. Dönüşte yeni zar, tekrar şut veya ikinci ödül yoktur. Kapalı maçtan ses, anons ve zamanlayıcı kalmaz.
+- **Kapanış anı:** Düğme ve Escape aynı yoldan, beklemeden kapatır. Tarayıcı pencereyi kendi kapatırsa `close` olayı sonradan gelir; o arada yeni maç veya turnuva açılırsa eskisi önce kesinleşir, geç gelen olay yenisine dokunmaz.
+- **Son şutta kapanma:** Maç sonucu ve ödülü o anda bir kez yazılır. Görülmemiş turnuva sonucu dönüşte bir kez gösterilir.
+- **Yeni turnuva:** Yarım turnuva varken ayrı bir onay ister; odak "Vazgeç"tedir.
+- **Dostluk maçı:** Yarıda kapanırsa silinir, sonucu belirlenmişse ödülü yine bir kez yazılır. Saklanan turnuvaya dokunmaz.
+- **Saklama sınırı:** Sayfa kapanır veya yenilenirse turnuva silinir; pencere bunu iki dilde yazar. K-017 kaydına alan eklenmedi.
+- **Denge:** Güç seçimi maça yeni geldiği için %50, %68, %85 ve %100'de maç ve turnuva oranları ölçülür; K-007 sınırları (her sabit noktada mağlubiyet %10'dan çok, turnuva %50'den az) hepsinde geçerlidir.

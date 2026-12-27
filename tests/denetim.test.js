@@ -6,7 +6,6 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {ac, macOyna, yonSec, asama} = require("./lib/oyun");
-const {bilinenHata} = require("./lib/bilinen");
 const {sirayla} = require("./lib/rastgele");
 
 const yeniKayit = ek => ({gold: 0, legacyGold: 0, owned: ["classic"], selected: "classic", ...ek});

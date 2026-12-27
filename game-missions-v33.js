@@ -917,21 +917,53 @@ function renderShop() {
   }
 }
 
+// Maç ve turnuva (K-026). matchState ekrandaki maçtır; turnuva maçıysa cup alanı turnuvasını gösterir.
+// tournament süren turnuvadır, cupMatch ise ondan ayrılırken bırakılan maç ekranı. İkisi yalnızca sayfa açık kaldıkça yaşar.
+// Dostluk maçı ikisine de dokunmaz.
 let matchState=null;
 let tournament=null;
-let tournamentOutcome='';
+let cupMatch=null;
+let matchOpen=false;
 const tournamentStages=["Çeyrek final","Yarı final","Final"];
 function startTournament(){
+ settleClosedMatch();
+ cupMatch=null;
  tournament={stage:0,wins:0};
- tournamentOutcome='';
  get("tournamentDialog").close();
- startMatch();
+ startMatch(tournament);
+}
+// Yarım turnuva yalnızca oyuncu ayrıca onaylarsa bırakılır.
+function renderTournamentDialog(asking=false){
+ const saved=get("tournamentSaved");
+ saved.hidden=!cupMatch;
+ get("tournamentRules").hidden=!!cupMatch; // dar ekranda yer, bilinen kurallar yerine kalan maça ayrılır
+ if(asking)setText(saved,"Yarım turnuvan silinecek. Yeni turnuva başlasın mı?");
+ else if(cupMatch)setText(saved,["Yarım turnuvan: {0} · {1}/3 galibiyet",tournamentStages[cupMatch.cup.stage],cupMatch.cup.wins],["Sen {0} – {1} {2}",cupMatch.playerGoals,cupMatch.robotGoals,cupMatch.robotName]);
+ get("continueTournament").hidden=!cupMatch||asking;
+ get("startTournament").hidden=asking;
+ setText(get("startTournament"),cupMatch?"Yeni turnuva başlat":"Turnuvaya başla");
+ get("dropTournament").hidden=get("keepTournament").hidden=!asking;
+}
+function openTournament(){
+ settleClosedMatch();
+ // Kapanırken biten turnuvanın görülmemiş sonucu önce gösterilir.
+ if(cupMatch&&!tournament){resumeTournament();return;}
+ renderTournamentDialog();
+ get("tournamentDialog").showModal();
+}
+function resumeTournament(){
+ settleClosedMatch();
+ if(!cupMatch)return;
+ matchState=cupMatch;cupMatch=null;
+ get("tournamentDialog").close();
+ showMatch();
+ continueMatch();
 }
 function updateTournamentUI(){
- const banner=get("tournamentBanner");
- banner.hidden=!tournament;
- if(tournament) banner.textContent=tr("🏆 {0} · {1}/3 galibiyet",tournamentStages[tournament.stage],tournament.wins);
- get("matchReward").textContent=tr(tournament?"🏆 Turnuva şampiyonluğu: 100 altın":"Kazanan: 30 altın · Beraberlik: 10 altın");
+ const banner=get("tournamentBanner"),cup=matchState.cup;
+ banner.hidden=!cup;
+ if(cup) banner.textContent=tr("🏆 {0} · {1}/3 galibiyet",tournamentStages[cup.stage],cup.wins);
+ get("matchReward").textContent=tr(cup?"🏆 Turnuva şampiyonluğu: 100 altın":"Kazanan: 30 altın · Beraberlik: 10 altın");
 }
 
 const matchLog=get("matchLog");
@@ -968,7 +1000,7 @@ function renderMatchField() {
   const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
   drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
   if(s.phase==="player"&&!anim){
-    const shotPower=Number(powerInput.value),ring=landingPoint(s.aim,shotPower);
+    const shotPower=s.power,ring=landingPoint(s.aim,shotPower);
     mc.strokeStyle="#e2ff69";mc.lineWidth=2;
     mc.beginPath();mc.arc(ring.x,ring.y,13+scatterRadius(shotPower),0,Math.PI*2);mc.stroke();
   }
@@ -1011,60 +1043,84 @@ function renderMatch() {
   get("matchStatus").textContent=tr(s.status);
   get("matchDirections").hidden=s.phase!=="defend";
   get("matchKick").hidden=s.phase!=="player";
+  get("matchPowerRow").hidden=!s.phase.startsWith("player"); // robotun sırasında ve sonda yeri düğmelere kalır
   get("restartMatch").hidden=s.phase!=="done";
-  get("restartMatch").textContent=tr(tournamentOutcome==="advanced"?(tournament.stage===0?"Yarı Finale Geçiş →":"Finale Geçiş →"):tournamentOutcome==="draw"?"Turu tekrar oyna":tournamentOutcome==="champion"?"🏆 Yeni Turnuvaya Geçiş":"Tekrar oyna");
+  get("matchPower").disabled=s.phase!=="player";
+  get("matchPower").value=s.power;
+  get("matchPowerText").textContent=tr("%{0}",s.power);
+  get("restartMatch").textContent=tr(s.outcome==="advanced"?(s.cup.stage===0?"Yarı Finale Geçiş →":"Finale Geçiş →"):s.outcome==="draw"?"Turu tekrar oyna":s.outcome==="champion"?"🏆 Yeni Turnuvaya Geçiş":"Tekrar oyna");
   matchDirections.forEach(button=>button.disabled=s.phase!=="defend");
   if(!matchAnimation)renderMatchField();
 }
-function startMatch() {
+function startMatch(cup=null) {
+  settleClosedMatch();
   clearMatchTimer();
   matchAnimation=null;
   matchGesture=null;
-  matchState={round:0,playerGoals:0,robotGoals:0,phase:"player",log:[],
+  matchState={cup,outcome:"",power:68,settle:null,round:0,playerGoals:0,robotGoals:0,phase:"player",log:[],
     robotName:robotNames[Math.floor(Math.random()*robotNames.length)],
     aim:{x:410,y:195},keeperZone:"Orta",robotShotZone:"Orta",
     status:"Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek."};
+  showMatch();
+  // Respect the shared commentator preference across all modes.
+  if(cup)announce("cupStart",{args:[tournamentStages[cup.stage]]});else announce("matchStart");
+}
+function showMatch() {
   window.gameSounds?.silence(); // önceki modun veya maçın efektleri
+  matchOpen=true;
   if(!matchDialog.open)matchDialog.showModal();
   fitField(matchField); // ilk kare de doğru çözünürlükte; gözlemcisi olmayan tarayıcıda tek yol budur
   renderMatch();
-  // Respect the shared commentator preference across all modes.
-  if(tournament)announce("cupStart",{args:[tournamentStages[tournament.stage]]});else announce("matchStart");
 }
-function finishMatch() {
+// Maçtan çıkış. Havadaki topun sonucu vuruşta belirlenmişti: burada sessizce ve bir kez işlenir, yeni zar atılmaz.
+// Son şutsa maç da biter ve ödülü yazılır. Turnuva maçı saklanır, dostluk maçı bırakılır.
+function leaveMatch() {
+  if(!matchOpen)return;
+  matchOpen=false;
+  const s=matchState,seen=s.phase==="done";
+  quiet();clearMatchTimer();matchAnimation=null;matchGesture=null;
+  s.settle?.();
+  if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);}
+  if(s.cup)cupMatch=seen&&!tournament?null:s;
+}
+// Tarayıcı pencereyi kendi kapattıysa close olayı biraz sonra gelir. O arada yeni maç veya turnuva açılırsa eskisi önce burada kesinleşir.
+function settleClosedMatch() {
+  if(matchOpen&&!matchDialog.open)leaveMatch();
+}
+function finishMatch(silent=false) {
   const s=matchState;
   if(!s||s.phase==="done")return;
   let reward=0,message=["{0} kazandı. Bir dahaki sefere!",s.robotName];
   if(s.playerGoals>s.robotGoals){reward=30;message="Maçı kazandın! 30 altın senin!";}
   else if(s.playerGoals===s.robotGoals){reward=10;message="Berabere! 10 altın kazandın.";}
   s.phase="done";s.status=message;
-  if(!tournament&&s.playerGoals>s.robotGoals)recordMission("match");
-  tournamentOutcome="";
-  if(tournament){
+  if(!s.cup&&s.playerGoals>s.robotGoals)recordMission("match");
+  if(s.cup){
     if(s.playerGoals>s.robotGoals){
-      tournament.wins++;
-      if(tournament.wins===3){
+      s.cup.wins++;
+      if(s.cup.wins===3){
         recordMission('cup');
         updateProfile(current=>({...current,gold:current.gold+100}));
         s.status="🏆 Şampiyon oldun! 100 altın kazandın!";
         tournament=null;
-        tournamentOutcome="champion";
+        s.outcome="champion";
       } else {
-        tournamentOutcome="advanced";
-        s.status=["🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.",tournamentStages[tournament.stage+1]];
+        s.outcome="advanced";
+        s.status=["🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.",tournamentStages[s.cup.stage+1]];
       }
     }else if(s.playerGoals===s.robotGoals){
       s.status="Berabere! Aynı turu tekrar oyna.";
-      tournamentOutcome="draw";
+      s.outcome="draw";
     }else{
       s.status="Turnuvadan elendin! Yeniden katılabilirsin.";
-      tournamentOutcome="eliminated";
+      s.outcome="eliminated";
       tournament=null;
     }
   } else if(reward)updateProfile(current=>({...current,gold:current.gold+reward}));
   renderMatch();
+  if(silent)return;
   // Son şutun anonsu bitsin, sonra maçın sonucu söylensin.
-  announce({champion:"champion",advanced:"advanced",eliminated:"eliminated",draw:"replay"}[tournamentOutcome]??
+  announce({champion:"champion",advanced:"advanced",eliminated:"eliminated",draw:"replay"}[s.outcome]??
     (s.playerGoals>s.robotGoals?"matchWon":s.playerGoals===s.robotGoals?"matchDrawn":"matchLost"),{follow:true});
 }
 function aimMatch(x,y) {
@@ -1072,29 +1128,45 @@ function aimMatch(x,y) {
   matchState.aim={x:clamp(x,goal.left-25,goal.right+25),y:clamp(y,goal.top-40,goal.bottom+20)};
   renderMatch();
 }
+// Sonuç ekranda kısa süre kalır, sonra maç sıradaki adıma geçer. Yarım maça dönünce de buradan sürer.
+function continueMatch() {
+  const s=matchState;
+  if(s.phase==="playerResult")matchLater(()=>{
+    s.phase="defend";s.keeperZone="Orta";
+    s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
+    renderMatch();
+  },350);
+  else if(s.phase==="robotResult")matchLater(()=>{
+    s.round++;
+    if(s.round===3){finishMatch();return;}
+    s.phase="player";s.keeperZone="Orta"; // nişan ve güç maç boyunca kalır
+    s.status=["{0}. penaltını kullan! Kaleye nişan al.",s.round+1];
+    renderMatch();
+  },950);
+}
 function fireMatch() {
   const s=matchState;
   if(!s||s.phase!=="player")return;
-  const matchPower=Number(powerInput.value);
+  const matchPower=s.power;
   const shot=makeShot(scatter(s.aim,matchPower),matchPower,410,s.round,Math.random());
   const scored=shot.outcome==="goal";
   shotTaken(matchPower);
   const direction=s.aim.x<350?"Sol":s.aim.x>470?"Sağ":"Orta";
   s.phase="playerFlight";s.status="Top kaleye gidiyor…";
-  renderMatch();
-  animateMatch("player",shot.ends,shot.dive,()=>{
-    if(matchState!==s)return;
+  s.settle=()=>{
+    s.settle=null;
     s.playerGoals+=Number(scored);
     s.log.push({who:"Sen",direction,goal:scored});
     s.phase="playerResult";
-    announce(shot.outcome);
     s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
+  };
+  renderMatch();
+  animateMatch("player",shot.ends,shot.dive,()=>{
+    if(matchState!==s||!s.settle)return;
+    s.settle();
+    announce(shot.outcome);
     renderMatch();
-    matchLater(()=>{
-      s.phase="defend";s.keeperZone="Orta";
-      s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
-      renderMatch();
-    },350);
+    continueMatch();
   },shot.duration*1000,shot.height,matchPower,shot.outcome==="post");
 }
 function defendMatch(direction) {
@@ -1108,35 +1180,53 @@ function defendMatch(direction) {
   shotTaken(68);
   const end={x:zoneX[s.robotShotZone],y:onTarget?190:goal.top-30};
   s.phase="robotFlight";s.status=["{0} şut çekiyor…",s.robotName];
-  renderMatch();
-  animateMatch("robot",end,zoneX[direction],()=>{
-    if(matchState!==s)return;
+  s.settle=()=>{
+    s.settle=null;
     s.robotGoals+=Number(scored);
     s.log.push({who:s.robotName,direction:s.robotShotZone,goal:scored});
     s.phase="robotResult";
-    announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
     s.status=scored?"Robot gol attı!":saved?"Kurtardın!":"Robotun şutu dışarı gitti!";
+  };
+  renderMatch();
+  animateMatch("robot",end,zoneX[direction],()=>{
+    if(matchState!==s||!s.settle)return;
+    s.settle();
+    announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
     renderMatch();
-    matchLater(()=>{
-      s.round++;
-      if(s.round===3){finishMatch();return;}
-      s.phase="player";s.aim={x:410,y:195};s.keeperZone="Orta";
-      s.status=["{0}. penaltını kullan! Kaleye nişan al.",s.round+1];
-      renderMatch();
-    },950);
+    continueMatch();
   },mix(.9,.44,(68-20)/80)*1000,200,68);
 }
-get("openMatch").addEventListener("click",()=>{tournament=null;tournamentOutcome="";startMatch();});
-get("openTournament").addEventListener("click",()=>get("tournamentDialog").showModal());
-get("startTournament").addEventListener("click",startTournament);
-get("closeMatch").addEventListener("click",()=>matchDialog.close());
-matchDialog.addEventListener("close",()=>{quiet();clearMatchTimer();matchAnimation=null;matchGesture=null;tournament=null;tournamentOutcome="";});
-get("restartMatch").addEventListener("click",()=>{
- if(tournamentOutcome==="champion"){startTournament();return;}
- if(tournamentOutcome==="advanced"&&tournament){tournament.stage++;}
- tournamentOutcome="";
- startMatch();
+get("openMatch").addEventListener("click",()=>startMatch());
+get("openTournament").addEventListener("click",openTournament);
+get("continueTournament").addEventListener("click",resumeTournament);
+get("startTournament").addEventListener("click",()=>{
+ if(!cupMatch){startTournament();return;}
+ renderTournamentDialog(true);get("keepTournament").focus();
 });
+get("dropTournament").addEventListener("click",startTournament);
+get("keepTournament").addEventListener("click",()=>{renderTournamentDialog();get("continueTournament").focus();});
+function closeMatch(){leaveMatch();matchDialog.close();}
+get("closeMatch").addEventListener("click",closeMatch);
+// Escape de düğmeyle aynı yoldan, beklemeden kapatır.
+matchDialog.addEventListener("cancel",e=>{e.preventDefault();closeMatch();});
+// Kalan yollar (tarayıcının iptal edilemeyen kapatması) yalnızca bu olayı verir. Olay geç gelirse ve maç yeniden açılmışsa ona dokunulmaz.
+matchDialog.addEventListener("close",()=>{if(!matchDialog.open)leaveMatch();});
+get("restartMatch").addEventListener("click",()=>{
+ const {outcome}=matchState;
+ if(matchState.phase!=="done")return;
+ if(outcome==="champion"){startTournament();return;}
+ if(outcome==="advanced")tournament.stage++;
+ startMatch(tournament&&matchState.cup===tournament?tournament:null);
+});
+get("matchPower").addEventListener("input",()=>{
+  if(matchState?.phase!=="player")return;
+  matchState.power=Number(get("matchPower").value);renderMatch();
+});
+// Kaydırmanın uzunluğu ana oyundaki gibi gücü de belirler (#29).
+function swipeMatch(p) {
+  matchState.power=swipePower(matchGesture.origin.y-p.y);
+  aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
+}
 get("matchKick").addEventListener("click",fireMatch);
 matchDirections.forEach(button=>button.addEventListener("click",()=>defendMatch(button.dataset.matchDirection)));
 matchField.addEventListener("pointerdown",event=>{
@@ -1151,14 +1241,15 @@ matchField.addEventListener("pointermove",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
   const p=fieldPoint(matchField,event);
   if(!p)return;
-  if(matchGesture.swipe)aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
+  if(matchState.phase!=="player")return;
+  if(matchGesture.swipe)swipeMatch(p);
   else aimMatch(p.x,p.y);
 });
 matchField.addEventListener("pointerup",event=>{
   if(!matchGesture||matchGesture.id!==event.pointerId)return;
   const p=fieldPoint(matchField,event);
   if(p&&matchGesture.swipe&&matchGesture.origin.y-p.y>=42) {
-    aimMatch(spot.x+(p.x-matchGesture.origin.x)*1.55,267-(matchGesture.origin.y-p.y)*.55);
+    if(matchState.phase==="player")swipeMatch(p);
     fireMatch();
   }
   matchGesture=null;
@@ -1495,9 +1586,10 @@ arrows.forEach(button=>button.addEventListener("click",()=>{
 }));
 powerInput.addEventListener("input",()=>{power=Number(powerInput.value);syncControls();});
 
+function swipePower(dy){return Math.round(clamp(48+dy*.19,20,100));}
 function swipeTarget(point) {
   const dx=point.x-gesture.origin.x,dy=gesture.origin.y-point.y;
-  power=Math.round(clamp(48+dy*.19,20,100));
+  power=swipePower(dy);
   target(spot.x+dx*1.55,267-dy*.55);
 }
 
@@ -1874,8 +1966,8 @@ function syncSoundButtons(){
  for(const id of ["soundToggle","matchSoundToggle","freeSoundToggle"]){
   const button=get(id);
   button.setAttribute("aria-pressed",String(soundOn));
-  // Frikikte yer dar: yalnızca simge görünür, adı etikettedir.
-  if(id==="freeSoundToggle"){button.textContent=soundOn?"🔊":"🔇";button.setAttribute("aria-label",label);}
+  // Pencerelerde yer dar: yalnızca simge görünür, adı etikettedir.
+  if(id!=="soundToggle"){button.textContent=soundOn?"🔊":"🔇";button.setAttribute("aria-label",label);}
   else button.textContent=label;
  }
 }
@@ -1886,7 +1978,7 @@ function toggleSound(){
  window.gameSounds?.setOn(soundOn);
  if(!soundOn){hushCommentary();return;}
  window.gameSounds?.wake();
- commentary(matchDialog.open?(tournament?"cupReady":"matchReady"):freeDialog.open?"matchReady":"welcome");
+ commentary(matchDialog.open?(matchState.cup?"cupReady":"matchReady"):freeDialog.open?"matchReady":"welcome");
 }
 for(const id of ["soundToggle","matchSoundToggle","freeSoundToggle"])get(id).addEventListener("click",toggleSound);
 window.gameSounds?.setOn(soundOn);
@@ -2209,6 +2301,7 @@ function renderBoxes(){
 // Dil düğmesi ana ekrandadır. Pencereler açılırken yeniden yazılır; burada ana ekran ve sabit parçalar yenilenir.
 function renderLanguage(){
  get("freePowerText").textContent=tr("%{0}",freePower);
+ get("matchPowerText").textContent=tr("%{0}",get("matchPower").value);
  get("cornerPowerText").textContent=tr("%{0}",cornerPower);
  renderBoard();renderShop();renderMissions();syncSoundButtons();draw();
 }
