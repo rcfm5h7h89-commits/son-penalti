@@ -95,7 +95,7 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
   return {sorun, enKucukDugme, plan};
 }
 
-const MODLAR = ["#commentaryToggle", "#openFree", "#openTournament", "#openMatch", "#openMissions", "#openShop", "#languageToggle"];
+const MODLAR = ["#soundToggle", "#openFree", "#openTournament", "#openMatch", "#openMissions", "#openShop", "#languageToggle"];
 
 oturum(MOTOR, async ({tarayici, ac}) => {
   const satirlar = [], hatalar = [], planlar = [], hata = h => hatalar.push(h);
@@ -147,7 +147,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   async function macPenceresi(sayfa, e, ek = "") {
     await bas(sayfa, "#openMatch");
     await sayfa.evaluate(() => { matchState.robotName = "Kaptan Bot"; renderMatch(); });
-    await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchCommentaryToggle", "#matchKick"]});
+    await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", "#matchKick"]});
     await bas(sayfa, "#matchKick");
     await bekle(sayfa, () => matchState.phase === "defend");
     await kontrol(sayfa, e, "maç, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", ".match-directions button"]});
@@ -162,12 +162,12 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   }
   async function frikik(sayfa, e, ek = "") {
     await bas(sayfa, "#openFree");
-    await kontrol(sayfa, e, "frikik" + ek, {...FRIKIK, gerekli: ["#freeDialog .shop-close", "#freePower", "#freeKick", "#freeRestart"]});
+    await kontrol(sayfa, e, "frikik" + ek, {...FRIKIK, gerekli: ["#freeDialog form .shop-close", "#freeSoundToggle", "#freePower", "#freeKick", "#freeRestart"]});
     await sayfa.evaluate(() => { freeShots = 4; });
     await bas(sayfa, "#freeKick");
     await bekle(sayfa, () => freeShots === 5);
-    await kontrol(sayfa, e, "frikik, seri bitti" + ek, {...FRIKIK, gerekli: ["#freeDialog .shop-close", "#freeRestart"]});
-    await bas(sayfa, "#freeDialog .shop-close");
+    await kontrol(sayfa, e, "frikik, seri bitti" + ek, {...FRIKIK, gerekli: ["#freeDialog form .shop-close", "#freeSoundToggle", "#freeRestart"]});
+    await bas(sayfa, "#freeDialog form .shop-close", "#freeSoundToggle");
   }
 
   // İki dil de bütün hâlleriyle denenir; ek boyutlardan yalnızca en darı İngilizce de açılır.

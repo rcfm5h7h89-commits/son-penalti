@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#0c1717">
 <meta name="description" content="Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.">
 <title>Son Penaltı</title>
-<link rel="stylesheet" href="style.css?v=spiker-20261227-1">
-<script defer src="locale.js?v=spiker-20261227-1"></script>
-<script defer src="game-missions-v33.js?v=spiker-20261227-1"></script>
+<link rel="stylesheet" href="style.css?v=ses-20261227-1">
+<script defer src="locale.js?v=ses-20261227-1"></script>
+<script defer src="sounds.js?v=ses-20261227-1"></script>
+<script defer src="game-missions-v33.js?v=ses-20261227-1"></script>
 </head>
 <body>
 <main class="page">
@@ -17,7 +18,7 @@
     <div class="mast-actions">
       
       <button class="match-open" id="openCorner" hidden style="display:none!important" aria-haspopup="dialog">🚩 Korner</button>
-      <button class="match-open" id="commentaryToggle" type="button" aria-pressed="false">🔇 Spiker Kapalı</button>
+      <button class="match-open" id="soundToggle" type="button" aria-pressed="false">🔇 Ses Kapalı</button>
       <button class="match-open" id="openFree" aria-haspopup="dialog">🎯 Frikik</button>
       <button class="match-open" id="openTournament" aria-haspopup="dialog">🏆 Turnuva</button>
       <button class="match-open" id="openMatch" aria-haspopup="dialog">🤖 Maç</button>
@@ -75,7 +76,7 @@
 </dialog>
 <dialog id="freeDialog" class="match-dialog play" aria-labelledby="freeTitle">
  <div class="play-top">
- <div class="match-head"><div><p class="match-kicker">YENİ MOD</p><h2 id="freeTitle">🎯 Frikik Modu</h2></div><form method="dialog"><button class="shop-close" aria-label="Frikiği kapat">×</button></form></div>
+ <div class="match-head"><div><p class="match-kicker">YENİ MOD</p><h2 id="freeTitle">🎯 Frikik Modu</h2></div><button type="button" class="shop-close sound-icon" id="freeSoundToggle" aria-pressed="false">🔇</button><form method="dialog"><button class="shop-close" aria-label="Frikiği kapat">×</button></form></div>
  <p id="freeScore" class="match-round">Gol: 0 / 0 · Kalan: 5</p>
  </div>
  <div class="play-field"><canvas id="freeField" width="820" height="510" aria-label="Frikik sahası, kaleye dokunarak nişan al"></canvas><div id="freeOutcome" class="free-outcome" aria-live="polite" hidden></div></div>
@@ -112,7 +113,7 @@
     <div><p class="match-kicker">ÖZEL MOD</p><h2 id="matchTitle">Robotla Penaltı Maçı</h2></div>
     <button type="button" class="shop-close" id="closeMatch" aria-label="Maçı kapat">×</button>
   </div>
-  <button type="button" class="match-open" id="matchCommentaryToggle" aria-pressed="false">🔇 Spiker Kapalı</button>
+  <button type="button" class="match-open" id="matchSoundToggle" aria-pressed="false">🔇 Ses Kapalı</button>
   <div class="match-scoreboard">
     <div><span>Sen</span><strong id="matchPlayerScore">0</strong></div>
     <b>—</b>

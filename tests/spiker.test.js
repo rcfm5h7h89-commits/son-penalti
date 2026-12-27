@@ -127,19 +127,19 @@ test("Kapatınca susar, açınca eski sonuç okunmaz", () => {
   const o = ac({spiker: SESLER, sesMotoru: {sure: 4000}});
   sut(o, "gol"); varan(o);
   o.ilerlet(100);
-  o.tikla("commentaryToggle");
+  o.tikla("soundToggle");
   assert.ok(o.sesler[0].kesildi !== undefined);
   o.ilerlet(3000);
   sut(o, "gol"); varan(o); o.ilerlet(1000);
   assert.equal(o.sesler.length, 1, "kapalıyken konuşmaz");
-  o.tikla("commentaryToggle");
+  o.tikla("soundToggle");
   o.ilerlet(6000);
   assert.deepEqual(metinler(o).slice(1), ["Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor."]);
   // Bekleyen iş de silinir: anons beklerken kapatılırsa hiç söylenmez
   const b = ac({spiker: SESLER, sesMotoru: {sure: 4000, sus: 400}});
   sut(b, "gol"); varan(b); b.ilerlet(300);
-  b.tikla("commentaryToggle"); b.tikla("commentaryToggle"); // karşılama, motorun boşalmasını bekler
-  b.tikla("commentaryToggle");
+  b.tikla("soundToggle"); b.tikla("soundToggle"); // karşılama, motorun boşalmasını bekler
+  b.tikla("soundToggle");
   b.ilerlet(5000);
   assert.equal(b.sesler.length, 1);
   temiz(o); temiz(b);
@@ -246,7 +246,7 @@ test("Yeniden açılışta dil, ses ve açık/kapalı seçimi korunur", () => {
   o.tikla("languageToggle");
   const depo = {"son-penalti-dil": o.w.localStorage.getItem("son-penalti-dil")};
   const y = ac({dil: "tr-TR", spiker: SESLER, depo});
-  assert.equal(y.el("commentaryToggle").getAttribute("aria-pressed"), "true");
+  assert.equal(y.el("soundToggle").getAttribute("aria-pressed"), "true");
   y.ilerlet(3000);
   assert.equal(y.sesler.length, 0, "açılışta kendiliğinden konuşmaz");
   sut(y, "gol"); varan(y);
@@ -307,7 +307,7 @@ test("Zamanlayıcı geç çalışırsa eski olay konuşmaz: bekleyen anons, yeni
 
 test("Son şutun anonsu ve onu bekleyen maç sonucu birlikte iptal olur: kapatma, dil, mod ve yeni maç", () => {
   const iptaller = {
-    kapatma: o => o.tikla("matchCommentaryToggle"),
+    kapatma: o => o.tikla("matchSoundToggle"),
     dil: o => o.tikla("languageToggle"),
     mod: o => o.tikla("closeMatch"),
     "yeni maç": o => o.tikla("restartMatch"),
@@ -339,7 +339,7 @@ test("İzin ilk şutta, dokunma anında ve motor boşken bir kez denenir; spiker
   assert.equal(o.konusmaIzni(), 1, "açılmış izin yeniden denenmez");
   temiz(o);
   const k = ac({spiker: SESLER});
-  k.tikla("commentaryToggle");
+  k.tikla("soundToggle");
   sut(k, "gol");
   assert.equal(k.konusmaIzni(), 0);
 });

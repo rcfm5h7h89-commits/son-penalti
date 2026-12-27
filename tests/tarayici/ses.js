@@ -1,0 +1,61 @@
+"use strict";
+
+// Gerçek tarayıcı motorunda ses hattı: npm run ses -- chromium|firefox|webkit
+//
+// Sesin gerçekten üretildiğini ve düğmeyle sustuğunu, oyunun ses çıkışına takılan bir ölçerle denetler.
+// Kulakla dinleme değildir: gerçekçilik ve ses düzeyi gerçek cihazda onaylanır.
+// CI sunucusunda ses aygıtı yoksa motor ses saatini ilerletmeyebilir; bu durum "ölçülemedi" diye yazılır, geçti sayılmaz.
+
+const {oturum, bitir} = require("./ortak");
+
+const MOTOR = process.argv[2] || "chromium";
+const EKRAN = {ad: "masaüstü", width: 1280, height: 720};
+
+oturum(MOTOR, async ({ac}) => {
+  const satirlar = [`## Ses hattı: ${MOTOR}`, "", "| An | Sonuç |", "|---|---|"], hatalar = [], hata = h => hatalar.push(h);
+  const denetle = (ad, kosul, ayrinti) => { satirlar.push(`| ${ad} | ${ayrinti} ${kosul ? "✓" : "✗"} |`); if (!kosul) hata(`${ad}: ${ayrinti}`); };
+  const {baglam, sayfa} = await ac(EKRAN, {hata});
+  const durum = () => sayfa.evaluate(() => { const {on, failed, state, playing, ambience, ready} = gameSounds.status; return {on, failed, state, playing, ambience, ready}; });
+  const bekle = (is, sure = 15000) => sayfa.waitForFunction(is, null, {timeout: sure}).then(() => true, () => false);
+
+  denetle("Açılışta ses kapalı", (await durum()).state === "yok", (await durum()).state);
+  await sayfa.click("#soundToggle");
+  denetle("Sesler ayrı iş parçacığında hazırlanır", await bekle(() => gameSounds.status.ready.length === 7), JSON.stringify((await durum()).ready));
+  denetle("Ses hattı hatasız kurulur", !(await durum()).failed && (await durum()).state !== "yok", JSON.stringify(await durum()));
+
+  // Ses saati ilerliyor mu?
+  const calisiyor = await sayfa.evaluate(async () => {
+    const c = gameSounds.output?.context, t = c?.currentTime;
+    await new Promise(r => setTimeout(r, 1500));
+    return c?.state === "running" && c.currentTime > t;
+  });
+  if (!calisiyor) satirlar.push(`| Ses saati | ölçülemedi: bu motor sunucuda ses çalıştırmıyor (${(await durum()).state}) |`);
+  else {
+    // Çıkıştaki en yüksek düzeyi ölçer; ses dosyası veya kayıt oluşturulmaz.
+    const enYuksek = sure => sayfa.evaluate(async sure => {
+      const c = gameSounds.output.context;
+      if (!window.__olcer) { window.__olcer = c.createAnalyser(); __olcer.fftSize = 2048; gameSounds.output.connect(__olcer); }
+      const veri = new Float32Array(2048), son = performance.now() + sure;
+      let tepe = 0;
+      while (performance.now() < son) { __olcer.getFloatTimeDomainData(veri); for (const v of veri) tepe = Math.max(tepe, Math.abs(v)); await new Promise(r => setTimeout(r, 15)); }
+      return tepe;
+    }, sure);
+    denetle("Tribün uğultusu başlar", await bekle(() => gameSounds.status.ambience), JSON.stringify(await durum()));
+    await sayfa.waitForTimeout(1500);
+    const ugultu = await enYuksek(1000);
+    denetle("Uğultu duyulur ama hafiftir", ugultu > 0.005 && ugultu < 0.2, `tepe ${ugultu.toFixed(3)}`);
+    await sayfa.click("#kick");
+    const sut = await enYuksek(1800);
+    denetle("Şut ve sonucu uğultudan belirgin yüksek", sut > ugultu * 2 && sut <= 1.5, `tepe ${sut.toFixed(3)}`);
+    await sayfa.click("#soundToggle");
+    await sayfa.waitForTimeout(300);
+    const kapali = await durum();
+    denetle("Kapatınca susar", kapali.state === "suspended" && !kapali.ambience && !kapali.playing.length, JSON.stringify(kapali));
+    await sayfa.click("#soundToggle");
+    denetle("Yeniden açılınca yalnızca tribün döner", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running" && !gameSounds.status.playing.length), JSON.stringify(await durum()));
+    for (let i = 0; i < 4; i++) await sayfa.click("#soundToggle"); // hızlı kapat-aç, sonunda açık
+    denetle("Hızlı kapat-aç sonrası ses sürer", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running"), JSON.stringify(await durum()));
+  }
+  await baglam.close();
+  bitir(satirlar, hatalar);
+}).catch(hata => { console.error(hata); process.exitCode = 1; });

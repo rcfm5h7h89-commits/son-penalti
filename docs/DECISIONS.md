@@ -212,7 +212,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-022 — Spiker
 
-- **Durum:** Koşullu kabul ([PR #23 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/23#issuecomment-8106809417), [#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12). Gerçek seste kabul yayın kapısındadır.
+- **Durum:** Kod kabulü kesin ([PR #23 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/23#issuecomment-8123285589), [#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12). Gerçek ses kabulü geçicidir: yayın kapısında cihazda dinlenerek verilir.
 - **Okunuş:** Ses motoruna "Gol!" ve "Goal!" gider. Uzatılmış "GOOOL" yalnızca ekranda kalır. Coşkuyu kısa cümle, hız ve ton verir; ton 0,85–0,95 arasındadır, çünkü daha düşüğü sesi robotlaştırıyor.
 - **Tek merkez:** Bütün anonslar `commentary()` üzerinden geçer. Aynı anda en çok bir konuşma olur, hiçbir anons kuyruğa girmez. Yeni şut, yeni sonuç, dil, mod ve kapatma süren anonsu keser, bekleyeni siler. Tek istisna: maçın sonucu, son şutun anonsunu en çok 2,5 saniye bekler. Yeni şut, mod, dil ve kapatma ikisini birden iptal eder.
 - **Zaman (P1-9):** Sonuç, top varıp ekranda kesinleşince söylenir. Ana oyunun havadaki şutu başka bir mod açıkken biterse sonucu söylenmez.
@@ -222,6 +222,21 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Dil:** Metin de ses de seçili dildedir. Cihazın `tr_TR` biçimindeki etiketi motora `tr-TR` olarak gider. Bildirilen ters dilin üç olası kaynağı kapatıldı: yalnızca hedef dili gösteren düğme, kuyrukta kalan eski dil anonsları ve etiketin biçimi. Hangisinin yol açtığı gerçek cihazda doğrulanmadı.
 - **Ses seçimi:** Önce kalın, sonra daha doğal adlı ses ("natural", "neural", "Google" gibi) seçilir. Uygun ses yoksa spiker susar (K-018).
 - **Oyundan bağımsız:** Cümleler sırayla değişir, oyunun zarını kullanmaz. Spiker açıkken de kapalıyken de fizik, skor, ödül ve kayıt aynıdır.
-- **Ses efektleri (P1-12):** Tek ses düğmesiyle birlikte, aynı merkez üzerine ayrı bir PR'da gelir. PR-12 ancak ikisi de birleşince tamamlanır.
+- **Ses efektleri (P1-12):** Tek ses düğmesiyle birlikte K-023'tedir. PR-12 ancak ikisi de birleşince tamamlanır.
 - **Sınır:** Sesin doğallığı cihazdaki ses motoruna bağlıdır. Kaydedilmiş gerçek ses veya dış ses hizmeti ürün sahibinin ayrı kararını ister.
 - **Yayın kapısı:** Android, iPhone ve masaüstünde telaffuz, dil ve akış dinlenir (`ROADMAP.md`).
+
+## K-023 — Ses efektleri ve tek ses düğmesi
+
+- **Durum:** Öneri ([#24](https://github.com/rcfm5h7h89-commits/son-penalti/issues/24), yol haritası PR-12'nin ikinci bölümü). Teknik inceleme ve gerçek cihazda dinleme bekliyor.
+- **Özgün ses:** Topa vuruş, kale ağı, düdük, tribün uğultusu, coşku ve iç çekme `sounds.js` içinde hesaplanır. Dış dosya, lisans, indirme, ücretli hizmet yoktur. Aynı kod hep aynı sesi verir ve oyunun zarını kullanmaz.
+- **Tek düğme:** "Ses Açık / Ses Kapalı" düğmesi spikeri, efektleri ve tribünü birlikte yönetir. Ana ekranda ve maçta yazılı, frikikte dar yer yüzünden simge olarak durur. Kapatınca hepsi o anda susar, ses hattı da durur.
+- **Tercih:** Kayıt anahtarı `son-penalti-spiker` aynı kalır; spikeri açmış oyuncuda ses açık gelir, eski sürüme dönülürse tercih kaybolmaz. Yeni oyuncuda ses kapalı başlar (önceki davranış).
+- **Tek merkez:** Oyun yalnızca `shotTaken`, `announce`, `playSound` ve `quiet` çağırır. Hangi olayın hangi sesi verdiği tek tablodadır (`eventSounds`).
+- **Zaman:** Vuruş dokunma anında, güce göre sertleşerek duyulur. Ağ yalnızca golde ve top varınca. Coşku oyuncunun golünde ve kurtarışında; iç çekme kaçan şutta ve robotun golünde. Kısa düdük maçta, frikikte ve yeni seride; uzun düdük bitişte.
+- **Birikme yok:** Aynı anda en çok altı efekt ve tek tribün tepkisi çalar. Mod değişince olay sesleri biter, uğultu sürer. Kapatma ve sayfa gizlenince hepsi biter; dönünce eski olay çalmaz.
+- **Spikerle uyum:** Spiker konuşmaya başlayınca tribün 2,2 saniye kısılır.
+- **Tarayıcı izni:** Ses hattı ancak dokunmayla açılır. İzin 250 ms içinde açılmazsa o olayın sesi atlanır, sonradan çalmaz. Web Audio yoksa veya hata verirse oyun sessiz sürer.
+- **Hız:** Örnekler ayrı iş parçacığında (Worker) bir kez hazırlanır. Worker yoksa küçük adımlarla ana iş parçacığında hazırlanır; bu yolda zayıf telefonda kısa bir takılma olabilir.
+- **Sınır:** iPhone'un sessiz anahtarı efektleri kapatabilir, spikeri kapatmayabilir; cihazda doğrulanmadı. Direk, eldiven ve baraj çarpma sesleri bu PR'da yoktur.
+- **Yayın kapısı:** Gerçekçilik, ses düzeyi ve spikerle denge Android, iPhone ve masaüstünde dinlenerek onaylanır. Kod testleri sesin doğru anda çıktığını gösterir, kulağa nasıl geldiğini göstermez.
