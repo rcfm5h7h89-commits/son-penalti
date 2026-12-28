@@ -225,7 +225,13 @@ html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var
   .match-log{min-height:28px;padding-block:3px}
 }
 /* 320 px genişlikte dört 44 piksellik ok, güç çubuğunu 85 piksele indirir; oklar burada 36 piksel enindedir */
-@media(max-aspect-ratio:109/100) and (max-width:339px){:root{--aim:36px}}
+@media(max-aspect-ratio:109/100) and (max-width:339px){
+  :root{--aim:36px}
+  .mast-actions button{padding-inline:3px;gap:4px}
+  .shop{width:calc(100% - 8px)}
+  .shop-categories{gap:4px}
+  .shop-categories button{padding-inline:1px;letter-spacing:0}
+}
 
 @media(min-aspect-ratio:11/10){
   /* --rest: sahanın dışında kalan dikey pay. Sayfa, saha tam dolacak kadar geniş olur. */
@@ -289,6 +295,9 @@ html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var
   .mast-actions{flex:1}
   .mast-actions button{flex:1 1 auto}
 }
+@media(min-aspect-ratio:11/10) and (max-height:400px){
+  .panel{gap:4px;padding-block:5px}
+}
 /* Çok kısa yatay ekran: 640×360 ve adres çubuğu açık telefon. Ana ekranda 44 piksel sığmaz:
    üst düğmeler ve güç çubuğu 36, oklar 40 piksel yüksektir; aralıklar korunur (K-028). */
 @media(min-aspect-ratio:11/10) and (max-height:370px){
@@ -299,7 +308,6 @@ html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var
   .settings{position:relative}
   .aim-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .aim{gap:4px}
-  .panel{gap:4px;padding-block:5px}
   .hint,.play .match-bottom p{display:none}
   .aim button{min-height:40px}
   .submit{min-height:44px}
