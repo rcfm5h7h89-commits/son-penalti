@@ -298,19 +298,18 @@ html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var
 @media(min-aspect-ratio:11/10) and (max-height:400px){
   .panel{gap:4px;padding-block:5px}
 }
-/* Çok kısa yatay ekran: 640×360 ve adres çubuğu açık telefon. Ana ekranda 44 piksel sığmaz:
-   üst düğmeler ve güç çubuğu 36, oklar 40 piksel yüksektir; aralıklar korunur (K-028). */
+/* Çok kısa yatay ekran: 640×360 ve adres çubuğu açık telefon. 44 piksellik hedefler, "Nişan" satırı
+   ekran okuyucuya bırakılınca ve panel sahanın kullanamadığı eni alınca sığar (K-028).
+   640×360'ta oklar yalnızca enine dardır: 44 piksel, sahayı %5'ten fazla küçültürdü. */
 @media(min-aspect-ratio:11/10) and (max-height:370px){
-  :root{--side:clamp(176px,27.8vw,286px)}
-  .page{--rest:86px}
-  .mast-actions button{min-height:36px}
-  .settings input{height:36px}
+  :root{--side:clamp(176px,calc(100vw - 2px - 3*var(--gap) - (var(--h) - 88px)*1.608),250px)}
+  .page{--rest:84px}
+  .score strong{font-size:20px}
   .settings{position:relative}
+  .settings input{margin-top:-4px}
   .aim-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .aim{gap:4px}
   .hint,.play .match-bottom p{display:none}
-  .aim button{min-height:40px}
-  .submit{min-height:44px}
   .result{line-height:1.25}
   .match-head h2{font-size:14px}
   .match-scoreboard div{flex-direction:row;align-items:center;justify-content:center;gap:6px}

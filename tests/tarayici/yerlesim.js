@@ -22,9 +22,8 @@ const EK = [
 const EN_KUCUK_DUGME = 44; // px, en ve boy (K-028)
 const EN_KUCUK_YAZI = 12; // px
 const ARALIK = 4; // px, 44 pikselden küçük hedefin komşusuna uzaklığı
-// 44 pikselin sığmadığı üç boyut. Yalnızca burada yazan hedefler, yalnızca burada yazan ölçüye kadar küçülür: [seçici, en, boy].
-const KISA_YATAY = [[".mast-actions button", 44, 36], [".aim button", 36, 40], ["#power", 44, 36]];
-const ISTISNA = {"640×360": KISA_YATAY, "750×340": KISA_YATAY, "320×568": [[".aim button", 36, 44]]};
+// 44 pikselin sığmadığı iki boyut. Yalnızca burada yazan hedefler, yalnızca burada yazan ölçüye kadar küçülür: [seçici, en, boy].
+const ISTISNA = {"640×360": [[".aim button", 36, 44]], "320×568": [[".aim button", 36, 44]]};
 // 7d'den önceki saha genişlikleri (ana oyun, seri bitti, maç, frikik); hiçbiri %5'ten fazla küçülmez.
 const ONCEKI_SAHA = {
   "1440×813": [1045, 1045, 1085, 1085], "1031×580": [706, 706, 766, 766], "836×470": [593, 593, 602, 602], "640×360": [448, 448, 406, 406],

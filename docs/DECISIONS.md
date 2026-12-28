@@ -302,7 +302,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Durum:** Tasarım kabul ([#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d). Kod kabulü PR incelemesindedir.
 - **İki PR:** Önce bu karar (küçük ekran). İlk oyun ipuçları ve ana oyun ile maçtaki halka doğruluğu, bu PR birleşince ayrı PR'da yapılır.
 - **Hedef boyutu:** Düğmeler, oklar ve güç çubukları en az 44×44 CSS pikselidir. Çubuğun çizgisi ince kalır, dokunma alanı büyür.
-- **İstisna:** 44 pikselin sığmadığı üç boyutta, yalnızca şu hedefler küçülür. 640×360 ve 750×340: üst düğmeler ve ana ekrandaki güç çubuğu 36, oklar 40 piksel yüksek (oklar 640'ta en az 36 piksel enindedir). 320×568: oklar 36 piksel eninde, 44 yüksek. Komşu hedefler arasında en az 4 piksel kalır. `tarayici/yerlesim.js` her boyutu kendi ölçüsüyle denetler.
+- **İstisna:** Kararda 640×360, 750×340 ve 320×568 için 36 piksele izin verildi. Yalnızca nişan okları ve yalnızca enine kullanıldı: 640×360 ve 320×568'de oklar en az 36 piksel eninde, 44 yüksektir. İlkinde 44 piksel sahayı %5'ten fazla küçültür, ikincisinde güç çubuğunu 85 piksele indirir. 750×340'ta istisna gerekmedi. Komşu hedefler arasında en az 4 piksel kalır. `tarayici/yerlesim.js` her boyutu kendi ölçüsüyle denetler.
 - **En küçük yazı:** 12 CSS pikseli. Tuvale çizilen yazılar bu kuralın dışındadır.
 - **Maç günlüğü:** İlk sonuca kadar görünmez ama yeri ayrılıdır; ilk sonuçla düğmeler ve saha oynamaz. Dik telefonda saha zaten bütün eni kaplar, günlüğün boş yeri sahayı büyütmez.
 - **Dik tablet:** Maç ve frikik penceresi 620 yerine 900 piksele kadar genişler, saha onunla büyür.
