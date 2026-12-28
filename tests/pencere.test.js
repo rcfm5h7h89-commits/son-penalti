@@ -174,3 +174,13 @@ test("Frikikte top havadayken güç değişirse o şut değişmez, sonraki şut 
     }
   }
 });
+
+test("Üst sırada önce üç oyun modu, sonra araçlar gelir; hepsi eski işini yapar (P2-9, K-028)", () => {
+  const o = ac();
+  const dugmeler = [...o.w.document.querySelectorAll(".mast-actions button")].filter(b => !b.hidden);
+  assert.deepEqual(dugmeler.map(b => b.id), ["openMatch", "openTournament", "openFree", "openMissions", "openShop", "soundToggle", "languageToggle"]);
+  assert.deepEqual(dugmeler.filter(b => !b.classList.contains("tool")).map(b => b.id), ["openMatch", "openTournament", "openFree"]);
+  assert.ok(o.el("openCorner").hidden);
+  for (const b of dugmeler) assert.ok((b.getAttribute("aria-label") ?? b.textContent).trim(), b.id + " adsız");
+  assert.deepEqual(o.hatalar, []);
+});

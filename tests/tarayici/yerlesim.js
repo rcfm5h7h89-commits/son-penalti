@@ -4,7 +4,7 @@
 //
 // Her ekranda oyunun bütün hâlleri açılır. Hiçbir şey görünür alana kaydırılmaz.
 // Bakılanlar: sayfa kaymıyor; saha, kale ve top görünüyor; gerekli düğmeler ekranda, üstü örtülmemiş
-// ve basılabilir; yazılar kesilmiyor; denetimler üst üste binmiyor.
+// ve basılabilir; yazılar kesilmiyor; denetimler üst üste binmiyor; dokunma hedefleri ve yazılar yeterince büyük (K-028).
 
 const path = require("node:path");
 const {EKRANLAR, RESIMLER, oturum, goruntuYeri, ikiKare, ekranAdi, bitir} = require("./ortak");
@@ -19,11 +19,24 @@ const EK = [
   {ad: "tablet dik", width: 768, height: 1024, dpr: 2, dokunma: true},
   {ad: "büyük ekran", width: 1920, height: 1080}
 ];
-const EN_KUCUK_DUGME = 24; // px, WCAG 2.2 alt sınırı
+const EN_KUCUK_DUGME = 44; // px, en ve boy (K-028)
+const EN_KUCUK_YAZI = 12; // px
+const ARALIK = 4; // px, 44 pikselden küçük hedefin komşusuna uzaklığı
+// 44 pikselin sığmadığı üç boyut. Yalnızca burada yazan hedefler, yalnızca burada yazan ölçüye kadar küçülür: [seçici, en, boy].
+const KISA_YATAY = [[".mast-actions button", 44, 36], [".aim button", 36, 40], ["#power", 44, 36]];
+const ISTISNA = {"640×360": KISA_YATAY, "750×340": KISA_YATAY, "320×568": [[".aim button", 36, 44]]};
+// 7d'den önceki saha genişlikleri (ana oyun, seri bitti, maç, frikik); hiçbiri %5'ten fazla küçülmez.
+const ONCEKI_SAHA = {
+  "1440×813": [1045, 1045, 1085, 1085], "1031×580": [706, 706, 766, 766], "836×470": [593, 593, 602, 602], "640×360": [448, 448, 406, 406],
+  "390×844": [375, 375, 364, 364], "360×640": [346, 317, 334, 334], "844×390": [497, 497, 579, 579], "390×664": [375, 331, 364, 364],
+  "360×560": [346, 290, 334, 334], "750×340": [416, 416, 498, 498], "320×568": [306, 298, 294, 294], "768×1024": [655, 608, 602, 602],
+  "1920×1080": [1465, 1465, 1129, 1129]
+};
+const SAHA_HALLERI = ["ana oyun", "ana, seri bitti", "maç, şut sırası", "frikik"];
 const NOKTALAR = {kale: [[226, 116], [594, 116], [226, 285], [594, 285]], top: [[388, 435], [432, 435], [410, 457]]};
 
 // Tarayıcının içinde çalışır; sorunları metin olarak döndürür.
-function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
+function incele({kap, gerekli, kayan, enKucuk, enKucukYazi, aralik, istisna, noktalar}) {
   const sorun = [], G = innerWidth, Y = innerHeight, kok = document.scrollingElement;
   if (kok.scrollHeight > Y) sorun.push(`sayfa ${kok.scrollHeight - Y} px dikey taşıyor`);
   if (kok.scrollWidth > G) sorun.push(`sayfa ${kok.scrollWidth - G} px yatay taşıyor`);
@@ -48,7 +61,8 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
       const r = el.getBoundingClientRect();
       const ad = el.id ? "#" + el.id : `${secici} "${el.textContent.trim().slice(0, 12)}"`;
       if (!icinde(r)) { sorun.push(`${ad} ekran dışında (${kisa(r)})`); continue; }
-      if (r.height < enKucuk || r.width < enKucuk) sorun.push(`${ad} çok küçük (${Math.round(r.width)}×${Math.round(r.height)})`);
+      const [, en, boy] = istisna.find(([s]) => el.matches(s)) ?? ["", enKucuk, enKucuk];
+      if (r.height < boy - 0.1 || r.width < en - 0.1) sorun.push(`${ad} çok küçük (${r.width.toFixed(1)}×${r.height.toFixed(1)}, en az ${en}×${boy})`);
       const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (ust !== el && !el.contains(ust)) sorun.push(`${ad} örtülü (${ust?.id || ust?.className || ust?.tagName})`);
       kutular.push([ad, r]);
@@ -57,6 +71,7 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
   kutular.forEach(([a, r], i) => kutular.slice(i + 1).forEach(([b, s]) => {
     const en = Math.min(r.right, s.right) - Math.max(r.left, s.left), boy = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
     if (en > 1 && boy > 1) sorun.push(`${a} ile ${b} üst üste`);
+    else if (Math.min(r.width, r.height, s.width, s.height) < enKucuk - 0.1 && Math.max(-en, -boy) < aralik - 0.1) sorun.push(`${a} ile ${b} çok yakın (${Math.max(-en, -boy).toFixed(1)} px)`);
   }));
 
   // Kesilen yazılar ve taşan kutular
@@ -68,6 +83,7 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
     }
     for (const d of el.childNodes) {
       if (d.nodeType !== 3 || !d.nodeValue.trim()) continue;
+      if (parseFloat(stil.fontSize) < enKucukYazi - 0.01) sorun.push(`yazı küçük: "${d.nodeValue.trim().slice(0, 24)}" (${stil.fontSize})`);
       const aralik = document.createRange();
       aralik.selectNodeContents(d);
       const r = aralik.getBoundingClientRect(), k = el.getBoundingClientRect(), pay = 2 + parseFloat(stil.fontSize) * 0.25; // sık satır aralığı kesilme sayılmaz
@@ -79,7 +95,7 @@ function incele({kap, gerekli, kayan, enKucuk, noktalar}) {
 
   // Kale ve top, sahanın üstünde ve örtülmeden
   let enKucukDugme = Infinity;
-  for (const [, r] of kutular) enKucukDugme = Math.min(enKucukDugme, r.height);
+  for (const [, r] of kutular) enKucukDugme = Math.min(enKucukDugme, r.height, r.width);
   for (const [ad, x, y, tuval] of noktalar) {
     const ust = document.elementFromPoint(x, y);
     if (!(x >= 0 && y >= 0 && x <= G && y <= Y)) sorun.push(`${ad} ekran dışında (${Math.round(x)}, ${Math.round(y)})`);
@@ -111,7 +127,9 @@ oturum(MOTOR, async ({tarayici, ac}) => {
       if (en !== Math.round(820 * kat) || boy !== Math.round(510 * kat)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: tuval ${en}×${boy}, beklenen ${kat} kat`);
       noktalar = Object.entries(NOKTALAR).flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
     }
-    const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, noktalar});
+    const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, enKucukYazi: EN_KUCUK_YAZI, aralik: ARALIK, istisna: ISTISNA[`${e.width}×${e.height}`] ?? [], noktalar});
+    const onceki = ONCEKI_SAHA[`${e.width}×${e.height}`]?.[SAHA_HALLERI.indexOf(ad.replace(" (en)", ""))];
+    if (onceki && genislik < onceki * 0.95) sorun.push(`saha ${Math.round(genislik)} px, önceki ${onceki} px`);
     for (const s of new Set(sorun)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: ${s}`);
     satirlar.push(`| ${ekranAdi(e)} | ${ad} | ${genislik ? Math.round(genislik) + " px" : "—"} | ${Number.isFinite(enKucukDugme) ? Math.round(enKucukDugme) + " px" : "—"} | ${sorun.length ? "KALDI" : "geçti"} |`);
     planlar.push(JSON.stringify({ekran: [e.width, e.height], ad, plan}));
@@ -152,6 +170,20 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#openMatch");
     await sayfa.evaluate(() => { matchState.robotName = "Kaptan Bot"; renderMatch(); });
     await kontrol(sayfa, e, "maç, şut sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", "#matchPower", "#matchKick"]});
+    // Boş günlük görünmez; ilk sonuç yazılınca hiçbir denetim ve saha yerinden oynamaz (K-028)
+    const gunluk = await sayfa.evaluate(() => {
+      const yerler = () => JSON.stringify(["#matchField", "#closeMatch", "#matchStatus", "#matchPower", "#matchKick", "#matchLog"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, r.left, r.top, r.width, r.height].join(" "); }));
+      const cizgi = () => getComputedStyle(get("matchLog")).borderTopColor;
+      const bos = [yerler(), cizgi(), get("matchLog").textContent];
+      matchState.log = [{who: "Sen", direction: "Sağ", goal: true}]; renderMatch();
+      const dolu = [yerler(), cizgi()], boy = get("matchLog").clientHeight, satir = get("matchLog").firstElementChild.offsetHeight;
+      matchState.log = []; renderMatch();
+      return {bos, dolu, boy, satir};
+    });
+    const yer = `${e.ad} ${e.width}×${e.height}${ek}, maç günlüğü`;
+    if (gunluk.bos[0] !== gunluk.dolu[0]) hata(`${yer}: ilk sonuçla yerleşim oynadı\n  ${gunluk.bos[0]}\n  ${gunluk.dolu[0]}`);
+    if (gunluk.bos[2] || !/, 0\)|transparent/.test(gunluk.bos[1]) || gunluk.bos[1] === gunluk.dolu[1]) hata(`${yer}: boşken görünüyor (${gunluk.bos[1]})`);
+    if (gunluk.boy < gunluk.satir) hata(`${yer}: tek satır sığmıyor (${gunluk.boy} / ${gunluk.satir})`);
     await bas(sayfa, "#matchKick");
     await bekle(sayfa, () => matchState.phase === "defend");
     await kontrol(sayfa, e, "maç, kurtarış sırası" + ek, {...MAC, gerekli: ["#closeMatch", "#matchSoundToggle", ".match-directions button"]});
@@ -300,5 +332,5 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   }
 
   console.log("::group::Yerleşim planları\n" + planlar.join("\n") + "\n::endgroup::");
-  bitir([`### Yerleşim, gerçek tarayıcı motoru: ${MOTOR} ${tarayici.version()}`, "", "| Ekran | Durum | Saha genişliği | En kısa düğme | Sonuç |", "|---|---|---:|---:|---|", ...satirlar], hatalar);
+  bitir([`### Yerleşim, gerçek tarayıcı motoru: ${MOTOR} ${tarayici.version()}`, "", "| Ekran | Durum | Saha genişliği | En küçük hedef kenarı | Sonuç |", "|---|---|---:|---:|---|", ...satirlar], hatalar);
 }).catch(h => { console.error(h); process.exit(1); });

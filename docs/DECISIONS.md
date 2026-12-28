@@ -114,7 +114,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlüğün üst sınırı K-021'dedir, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
-- **Ayrılan iş, küçük ekran kullanımı:** 7d'de değerlendirilir. Dikey maçta boş günlük daralıp yerini sahaya bırakır, dokunma hedefleri mümkün olduğunca 44 CSS pikseline çıkar ve 640×360'taki küçük yazılar gözden geçirilir. P2-9'un yönlendirme kısmı da oradadır.
+- **Ayrılan iş, küçük ekran kullanımı:** 7d'de yapıldı, kuralları K-028'dedir. P2-9'un yönlendirme kısmı 7d'nin ikinci PR'ındadır.
 
 ## K-016 — Kaleci ve şut dengesi
 
@@ -284,7 +284,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-027 — Frikikte ortak güç ve isabet
 
-- **Durum:** Tasarım kabul ([#31 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/31), yol haritası 7c). Kod kabulü PR incelemesindedir.
+- **Durum:** Kod kabulü kesin ([PR #32 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/32#issuecomment-8132523771), [#31](https://github.com/rcfm5h7h89-commits/son-penalti/issues/31), yol haritası 7c).
 - **Tek kural:** Frikik, maçla aynı sırayla hesaplanır: `scatter` → `landingPoint` → `makeShot`, kaleci ortadan başlar. %68 ve altında sapma yoktur; frikiğe özel sapma ve kale payları kalktı. Şut başına zar yine dörttür.
 - **Baraj:** Kural aynıdır (y > 225, 322 < x < 488) ve topun gerçek varış noktasına uygulanır. Merkezi 405'tir, çizilen beş oyuncuyla aynı; kalenin merkezi 410 olduğundan barajın iki yanındaki boşluk 5 birim farklıdır. Bu fark 7c'den öncedir ve korunmuştur.
 - **Zayıf ortadan şut:** %33'ün altında top nişandan aşağı düşer; %20 güçle ortaya atılan top baraja gider (kabul edildi). İstisna eklenmedi; oyuncu gücü veya nişanı değiştirerek barajı aşar.
@@ -296,3 +296,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Sağ ve sol:** Barajın dışındaki aynalı noktalarda gol oranı eşittir. Barajın iki kenarındaki birkaç birimlik şerit, yukarıdaki merkez farkı yüzünden bu iddianın dışındadır.
 - **Değişmeyenler:** Uçuş süresi, 2,5 saniyelik sonuç süresi, ödüller, görev hedefleri ve kayıt biçimi (K-017).
 - **Kapsam dışı:** Frikikte kaydırarak şut, baraj animasyonu ve yeni ses. Oranlar simülasyondur; gerçek oyuncu denemesi yayın kapısındadır.
+
+## K-028 — Küçük ekran ve dokunma hedefleri
+
+- **Durum:** Tasarım kabul ([#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d). Kod kabulü PR incelemesindedir.
+- **İki PR:** Önce bu karar (küçük ekran). İlk oyun ipuçları ve ana oyun ile maçtaki halka doğruluğu, bu PR birleşince ayrı PR'da yapılır.
+- **Hedef boyutu:** Düğmeler, oklar ve güç çubukları en az 44×44 CSS pikselidir. Çubuğun çizgisi ince kalır, dokunma alanı büyür.
+- **İstisna:** 44 pikselin sığmadığı üç boyutta, yalnızca şu hedefler küçülür. 640×360 ve 750×340: üst düğmeler ve ana ekrandaki güç çubuğu 36, oklar 40 piksel yüksek (oklar 640'ta en az 36 piksel enindedir). 320×568: oklar 36 piksel eninde, 44 yüksek. Komşu hedefler arasında en az 4 piksel kalır. `tarayici/yerlesim.js` her boyutu kendi ölçüsüyle denetler.
+- **En küçük yazı:** 12 CSS pikseli. Tuvale çizilen yazılar bu kuralın dışındadır.
+- **Maç günlüğü:** İlk sonuca kadar görünmez ama yeri ayrılıdır; ilk sonuçla düğmeler ve saha oynamaz. Dik telefonda saha zaten bütün eni kaplar, günlüğün boş yeri sahayı büyütmez.
+- **Dik tablet:** Maç ve frikik penceresi 620 yerine 900 piksele kadar genişler, saha onunla büyür.
+- **Saha:** Hiçbir boyutta %5'ten fazla küçülmez. Büyüyen düğmelerin yeri aralıklardan ve kısa yatay ekranda "Nişan" başlık satırından gelir; başlık ekran okuyucuda kalır.
+- **Üst sıra:** Maç, Turnuva ve Frikik önce gelir ve renklidir; Görevler, Dükkân, ses ve dil sakin durur. 900 pikselden dar yatay ekranda ses düğmesi yalnızca simgedir; adı ve basılı durumu etikettedir. Yeni görsel dil eklenmez (Aşama 4).
+- **Değişmeyenler:** Şut hesabı, zar, ödül, kayıt ve ses.

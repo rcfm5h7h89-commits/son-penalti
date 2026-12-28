@@ -2006,9 +2006,11 @@ function syncSoundButtons(){
  for(const id of ["soundToggle","matchSoundToggle","freeSoundToggle"]){
   const button=get(id);
   button.setAttribute("aria-pressed",String(soundOn));
-  // Pencerelerde yer dar: yalnızca simge görünür, adı etikettedir.
-  if(id!=="soundToggle"){button.textContent=soundOn?"🔊":"🔇";button.setAttribute("aria-label",label);}
-  else button.textContent=label;
+  // Pencerelerde ve dar yatay ekranda yalnızca simge görünür (K-028); adı hep etikettedir.
+  const [icon]=label.split(" "),text=document.createElement("span");
+  text.className="sound-text";text.textContent=label.slice(icon.length);
+  button.setAttribute("aria-label",label);
+  button.replaceChildren(icon,...(id==="soundToggle"?[text]:[]));
  }
 }
 function toggleSound(){

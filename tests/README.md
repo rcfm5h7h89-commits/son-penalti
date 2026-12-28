@@ -43,7 +43,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te nişanı ekran görüntüsünden ölçer |
-| `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, telefonu çevirme |
+| `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, 44 piksellik dokunma hedefleri ve istisnaları, en küçük yazı, saha genişliği, boş maç günlüğü, telefonu çevirme |
 | `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
 | `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
 | `tarayici/akis.js` | Aynı motorlarda gerçek tıklama ve dokunmayla beş şut, bekleme süresi, atlama, çift basış, pencerede duraklama |
