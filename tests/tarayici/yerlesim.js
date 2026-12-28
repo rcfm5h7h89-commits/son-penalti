@@ -167,6 +167,12 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   async function frikik(sayfa, e, ek = "") {
     await bas(sayfa, "#openFree");
     await kontrol(sayfa, e, "frikik" + ek, {...FRIKIK, gerekli: ["#freeDialog form .shop-close", "#freeSoundToggle", "#freePower", "#freeKick", "#freeRestart"]});
+    // Baraj uyarısının iki yazısı, en geniş halkayla
+    for (const [ad, y, guc] of [["baraj uyarısı", 245, 100], ["barajda kalan şut", 260, 68]]) {
+      await sayfa.evaluate(([y, guc]) => { freeAim = {x: 410, y}; freePower = guc; aimFree(); }, [y, guc]);
+      if (!/baraja/.test(await sayfa.textContent("#freeStatus")) && !ek) hata(`${e.ad}: ${ad} yazısı görünmüyor`);
+      await kontrol(sayfa, e, "frikik, " + ad + ek, {...FRIKIK, gerekli: ["#freeDialog form .shop-close", "#freeSoundToggle", "#freePower", "#freeKick", "#freeRestart"], resim: y === 245});
+    }
     await sayfa.evaluate(() => { freeShots = 4; });
     await bas(sayfa, "#freeKick");
     await bekle(sayfa, () => freeShots === 5);

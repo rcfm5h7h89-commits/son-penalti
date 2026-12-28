@@ -157,6 +157,41 @@ oturum(MOTOR, async ({ac}) => {
       return {asama, ilk, son: profile.gold - altin, sakli: !!cupMatch};
     });
     denetle("Son robot şutunda ödül bir kez yazılır", odul.asama === "robotFlight" && odul.ilk === 30 && odul.son === 30 && odul.sakli, JSON.stringify(odul));
+    // Frikik (K-027): dokunuşla nişan, klavyeyle güç, halkanın yazısı; havadayken Escape ve geç gelen close olayı
+    await bas("#openFree");
+    const fk = await goruntuYeri(sayfa.locator("#freeField"));
+    await sayfa.mouse.click(fk.sol + 410 * fk.olcek, fk.ust + 250 * fk.olcek);
+    const barajda = await sayfa.textContent("#freeStatus");
+    await sayfa.mouse.click(fk.sol + 540 * fk.olcek, fk.ust + 200 * fk.olcek);
+    const bos = await sayfa.textContent("#freeStatus");
+    await sayfa.focus("#freePower");
+    await sayfa.keyboard.press("ArrowLeft");
+    const f = await sayfa.evaluate(() => ({guc: freePower, x: Math.round(freeAim.x), y: Math.round(freeAim.y)}));
+    denetle("Frikikte baraj uyarısı nişanla değişir", /baraja çarpar/.test(barajda) && /yanından veya üzerinden/.test(bos) && f.guc === 67 && Math.abs(f.x - 540) <= 1 / fk.olcek + 1 /* tarayıcı dokunuşu tam ekran pikseline yuvarlayabilir */, JSON.stringify({barajda, bos, ...f}));
+    const golCek = () => sayfa.evaluate(() => { // zar 0,5: kaleci öbür yana gider, bu top hep goldür
+      const zar = Math.random;
+      Math.random = () => .5; freeAim = {x: 560, y: 200}; get("freeKick").click(); Math.random = zar;
+      return profile.missionStats?.free ?? 0;
+    });
+    const once = await golCek();
+    await sayfa.keyboard.press("Escape");
+    const kapali = await sayfa.evaluate(() => ({acik: freeDialog.open, sut: freeShots, gol: freeGoals}));
+    await sayfa.waitForTimeout(1500);
+    const kapaninca = await sayfa.evaluate(() => profile.missionStats?.free ?? 0);
+    denetle("Havadaki frikik golü Escape ile çıkınca bir kez sayılır", !kapali.acik && kapali.sut === 1 && kapali.gol === 1 && kapaninca === once + 1, JSON.stringify({...kapali, once, kapaninca}));
+    await bas("#openFree");
+    await golCek();
+    const gec = await sayfa.evaluate(async () => {
+      let olay = 0;
+      freeDialog.addEventListener("close", () => olay++);
+      freeDialog.close();
+      get("openMatch").click();
+      const once = olay;
+      await new Promise(tamam => setTimeout(tamam, 1500));
+      return {once, sonra: olay, gol: profile.missionStats.free, mac: matchDialog.open && matchState.phase === "player"};
+    });
+    denetle("close olayından önce maç açılırsa frikik golü kaybolmaz", gec.once === 0 && gec.sonra === 1 && gec.gol === once + 2 && gec.mac, JSON.stringify(gec));
+    await bas("#closeMatch");
     await baglam.close();
   }
   bitir(satirlar, hatalar);

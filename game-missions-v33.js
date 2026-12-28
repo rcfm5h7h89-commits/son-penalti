@@ -938,7 +938,7 @@ function renderTournamentDialog(asking=false){
  saved.hidden=!cupMatch;
  get("tournamentRules").hidden=!!cupMatch; // dar ekranda yer, bilinen kurallar yerine kalan maça ayrılır
  if(asking)setText(saved,"Yarım turnuvan silinecek. Yeni turnuva başlasın mı?");
- else if(cupMatch)setText(saved,["Yarım turnuvan: {0} · {1}/3 galibiyet",tournamentStages[cupMatch.cup.stage],cupMatch.cup.wins],["Sen {0} – {1} {2}",cupMatch.playerGoals,cupMatch.robotGoals,cupMatch.robotName]);
+ else if(cupMatch)setText(saved,["Yarım turnuvan: {0} · {1}/3 galibiyet",tournamentStages[cupMatch.cup.stage],cupMatch.cup.wins],["· Sen {0} – {1} {2}",cupMatch.playerGoals,cupMatch.robotGoals,cupMatch.robotName]);
  get("continueTournament").hidden=!cupMatch||asking;
  get("startTournament").hidden=asking;
  setText(get("startTournament"),cupMatch?"Yeni turnuva başlat":"Turnuvaya başla");
@@ -1078,7 +1078,7 @@ function leaveMatch() {
   if(!matchOpen)return;
   matchOpen=false;
   const s=matchState,seen=s.phase==="done";
-  quiet();clearMatchTimer();matchAnimation=null;matchGesture=null;
+  quietMode();clearMatchTimer();matchAnimation=null;matchGesture=null;
   s.settle?.();
   if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);}
   if(s.cup)cupMatch=seen&&!tournament?null:s;
@@ -1649,6 +1649,18 @@ requestAnimationFrame(frame);
 const freeDialog=get("freeDialog"),freeCanvas=get("freeField"),fc=freeCanvas.getContext("2d");
 let freeShots=0,freeGoals=0,freeAim={x:410,y:185},freePower=68,freeBusy=false;
 let freeAnimation=null;
+let freeOpen=false,freeSettle=null; // havadaki şutun bir kez işlenecek sonucu
+// Barajın kapattığı alan: topun gerçek varış noktası buradaysa şut baraja çarpar.
+const freeWall={left:322,right:488,top:225};
+const hitsWall=(x,y)=>y>freeWall.top&&x>freeWall.left&&x<freeWall.right;
+// Halkanın (topun gidebileceği alanın) barajla ilişkisi: "" yok, "part" bir kısmı, "all" tamamı barajda.
+function wallRisk(aim,power){
+  const {x,y}=landingPoint(aim,power),r=scatterRadius(power),w=freeWall;
+  if(r===0)return hitsWall(x,y)?"all":"";
+  if(x-r>=w.left&&x+r<=w.right&&y-r>=w.top)return "all";
+  const dx=x-clamp(x,w.left,w.right),dy=y-Math.max(y,w.top);
+  return dx*dx+dy*dy<r*r?"part":"";
+}
 let freeView=[]; // son çizilen kare; boyut değişince aynısı yeniden çizilir
 function drawFreeWallPlayer(ctx,x,ground,index,jumping=false){
   // Same detailed footballer proportions and white kit as the corner header.
@@ -1735,19 +1747,32 @@ function drawFree(progress=null,freeShot=null){
     drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
   }
   if(!moving){
-    // High-contrast aim marker, rendered on the free-kick canvas itself.
+    // Daire tam olarak topun gidebileceği alandır: merkezi landingPoint, yarıçapı scatterRadius (K-016, K-027).
+    // Payı yoktur; %68 ve altında alan tek noktadır ve yalnızca varış noktası görünür. Çizgi kalınlığı sınırın iki yanına eşit taşar.
+    // Artı ve çentikler oyuncunun bastığı yeri, sabit boylu nokta varış alanının ortasını gösterir; ikisi de alan değildir.
+    const area=landingPoint(freeAim,freePower),radius=scatterRadius(freePower),{x,y}=freeAim;
+    const drawLines=(lines,widths=[5,2])=>{
+      for(const [i,color] of ["#12221d","#fff34f"].entries()){
+        fc.lineWidth=widths[i];fc.strokeStyle=color;fc.beginPath();
+        for(const [x1,y1,x2,y2] of lines){fc.moveTo(x1,y1);fc.lineTo(x2,y2);}
+        fc.stroke();
+      }
+    };
     fc.save();
-    fc.lineWidth=5;fc.strokeStyle="#12221d";
-    fc.beginPath();fc.arc(freeAim.x,freeAim.y,19,0,Math.PI*2);fc.stroke();
-    fc.lineWidth=3;fc.strokeStyle="#fff34f";
-    fc.beginPath();fc.arc(freeAim.x,freeAim.y,19,0,Math.PI*2);fc.stroke();
-    fc.beginPath();
-    fc.moveTo(freeAim.x-29,freeAim.y);fc.lineTo(freeAim.x-9,freeAim.y);
-    fc.moveTo(freeAim.x+9,freeAim.y);fc.lineTo(freeAim.x+29,freeAim.y);
-    fc.moveTo(freeAim.x,freeAim.y-29);fc.lineTo(freeAim.x,freeAim.y-9);
-    fc.moveTo(freeAim.x,freeAim.y+9);fc.lineTo(freeAim.x,freeAim.y+29);
-    fc.stroke();
-    fc.fillStyle="#fff34f";fc.beginPath();fc.arc(freeAim.x,freeAim.y,3.5,0,Math.PI*2);fc.fill();
+    // Nişandan uzağa düşen (zayıf veya çok güçlü) şutta ikisini bir çizgi bağlar.
+    if(Math.abs(area.y-y)>10)drawLines([[x,y+Math.sign(area.y-y)*7,area.x,area.y]],[3,1]);
+    if(radius>0&&wallRisk(freeAim,freePower)){
+      fc.save();
+      fc.beginPath();fc.rect(freeWall.left,freeWall.top,freeWall.right-freeWall.left,H-freeWall.top);fc.clip();
+      fc.fillStyle="#ff4b3ea8";fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.fill();
+      fc.restore();
+    }
+    if(radius>0)for(const [width,color] of [[4,"#12221d"],[2,"#fff34f"]]){
+      fc.lineWidth=width;fc.strokeStyle=color;fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.stroke();
+    }
+    drawLines([[x-7,y,x+7,y],[x,y-7,x,y+7],[x-29,y,x-20,y],[x+20,y,x+29,y],[x,y-29,x,y-20],[x,y+20,x,y+29]]);
+    ellipse(fc,area.x,area.y,5,5,"#12221d");
+    ellipse(fc,area.x,area.y,3.5,3.5,hitsWall(area.x,area.y)?"#ff4b3e":"#fff34f");
     fc.restore();
   }
 }
@@ -1758,7 +1783,23 @@ function freeStatus(message){
  get("freeScore").textContent=tr("Gol: {0} / {1} · Kalan: {2}",freeGoals,freeShots,5-freeShots);
  get("freeStatus").textContent=tr(message);
 }
+// Nişan veya güç değişince halka hemen yenilenir; baraj riski yazıyla da söylenir.
+function aimFree(){
+ if(freeBusy||freeShots>=5)return;
+ drawFree();
+ const text=tr({"":"Barajın yanından veya üzerinden nişan al.",part:"Dikkat: halka baraja değiyor, top baraja çarpabilir.",all:"Bu şut baraja çarpar. Gücü veya nişanı değiştir."}[wallRisk(freeAim,freePower)]);
+ if(get("freeStatus").textContent!==text)get("freeStatus").textContent=text;
+}
+// Frikikten çıkış: havadaki topun sonucu vuruşta belirlenmişti, burada sessizce ve bir kez işlenir (K-026 ile aynı ilke).
+function leaveFree(){
+ if(!freeOpen)return;
+ freeOpen=false;
+ quietMode();
+ if(freeAnimation!==null){cancelAnimationFrame(freeAnimation);freeAnimation=null;}
+ freeSettle?.();
+}
 function startFree(){
+ leaveFree(); // yeniden başlatınca veya close olayı henüz gelmemişken açılınca eski şut önce kesinleşir
  if(freeAnimation!==null){cancelAnimationFrame(freeAnimation);freeAnimation=null;}
  quiet();
  playSound("whistle");
@@ -1767,39 +1808,36 @@ function startFree(){
  get("freeKick").disabled=false;
  freeStatus("Barajın yanından veya üzerinden nişan al.");
  // Open the dialog before rendering; rendering errors must never prevent opening.
+ freeOpen=true;
  if(!freeDialog.open)freeDialog.showModal();
  fitField(freeCanvas);
- try{drawFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
+ try{aimFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);
-freeDialog.addEventListener("close",quiet);
-get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent=tr("%{0}",freePower);});
+function closeFree(){leaveFree();freeDialog.close();}
+get("closeFree").addEventListener("click",closeFree);
+freeDialog.addEventListener("cancel",e=>{e.preventDefault();closeFree();});
+freeDialog.addEventListener("close",()=>{if(!freeDialog.open)leaveFree();}); // geç gelirse yeni seriye dokunmaz
+get("freePower").addEventListener("input",e=>{freePower=Number(e.target.value);get("freePowerText").textContent=tr("%{0}",freePower);aimFree();});
 freeCanvas.addEventListener("pointerdown",e=>{
  if(freeBusy||freeShots>=5)return;
  const p=fieldPoint(freeCanvas,e);
  if(!p?.inside)return;
  freeAim={x:clamp(p.x,goal.left+12,goal.right-12),y:clamp(p.y,goal.top+12,goal.bottom-12)};
- drawFree();
+ aimFree();
 });
 get("freeKick").addEventListener("click",()=>{
  if(freeBusy||freeShots>=5)return;
  freeBusy=true;get("freeKick").disabled=true;
  shotTaken(freePower,freeShots===4?"lastFreeKick":null);
  get("freeOutcome").hidden=true;
- const x=freeAim.x+(Math.random()-.5)*(105-freePower)*1.05;
- const y=freeAim.y+(Math.random()-.5)*(105-freePower)*.72;
- const wallBlocked=y>225&&x>322&&x<488;
- // Frikik kalecisi: slightly better at reading the shot, but still beatable.
- // React to the incoming ball's actual direction, not a random prediction.
- // The keeper starts in the centre and dives toward the shot as it approaches.
- const keeperShot=makeShot({x,y},clamp(freePower,33,93),410,freeShots,Math.random());
- const keeperX=keeperShot.dive;
- const saved=keeperShot.outcome==="save";
- const goalIn=x>goal.left+12&&x<goal.right-12&&y>goal.top+10&&y<goal.bottom-10;
- const postHit=!wallBlocked&&hitsFrame(x,y);
- const scored=goalIn&&!wallBlocked&&!saved&&!postHit;
- const shot={x,y,power:freePower,keeperX,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
- const duration=mix(.9,.44,(freePower-20)/80)*1000/(postHit?postMoment:1);
+ // Ana oyun ve maçla aynı sıra: sapma, varış noktası, kaleci (K-027). Baraj, topun gerçek varış noktasına bakar.
+ const live=makeShot(scatter(freeAim,freePower),freePower,410,freeShots,Math.random());
+ const {x,y}=live.ends,wallBlocked=hitsWall(x,y);
+ const result=wallBlocked?"wall":live.outcome,scored=result==="goal",saved=result==="save",postHit=result==="post";
+ const shot={x,y,power:freePower,keeperX:live.dive,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
+ const duration=live.duration*1000;
+ freeSettle=()=>{freeSettle=null;freeShots++;if(scored){freeGoals++;recordMission('free');}};
  const start=performance.now();
  freeStatus("⚽ Top kaleye gidiyor...");
  function animate(){
@@ -1809,9 +1847,9 @@ get("freeKick").addEventListener("click",()=>{
    drawFree(progress,shot);
    if(progress<1){freeAnimation=requestAnimationFrame(animate);return;}
    freeAnimation=null;
-   freeShots++;if(scored){freeGoals++;recordMission('free');}
+   freeSettle?.();
    freeStatus(wallBlocked?"🧱 Top baraja çarptı!":postHit?"🥅 Direkten döndü!":scored?"⚽ GOL!":saved?"🧤 Kaleci kurtardı!":"Şut dışarı gitti!");
-   announce(wallBlocked?"wall":postHit?"post":scored?"goal":saved?"save":"miss");
+   announce(result);
    const outcome=get("freeOutcome");
    outcome.textContent=tr(wallBlocked?"🧱 BARAJ!":postHit?"🥅 DİREK!":scored?"⚽ GOOOL!":saved?"🧤 KURTARIŞ!":"❌ DIŞARI!");
    outcome.hidden=false;
@@ -1834,7 +1872,7 @@ get("freeKick").addEventListener("click",()=>{
  }
  freeAnimation=requestAnimationFrame(animate);
 });
-get("freeRestart").addEventListener("click",()=>{freeDialog.close();startFree();});
+get("freeRestart").addEventListener("click",()=>{closeFree();startFree();});
 
 
 // Spiker (K-022). Bütün anonslar buradan geçer: aynı anda en çok bir konuşma olur ve hiçbir anons kuyruğa girmez.
@@ -1961,6 +1999,8 @@ function shotTaken(shotPower,event=null) {
 }
 // Mod değişimi: süren anons ve efektler biter, tribün uğultusu kalır.
 function quiet(){hushCommentary();window.gameSounds?.silence();}
+// Moddan çıkınca susar. close olayı geç gelir ve o arada başka mod açılırsa yenisinin sesine dokunmaz.
+function quietMode(){if(!(matchOpen&&matchDialog.open||freeOpen&&freeDialog.open||cornerDialog.open))quiet();}
 function syncSoundButtons(){
  const label=tr(soundOn?"🔊 Ses Açık":"🔇 Ses Kapalı");
  for(const id of ["soundToggle","matchSoundToggle","freeSoundToggle"]){

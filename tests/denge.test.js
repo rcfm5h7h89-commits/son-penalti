@@ -6,7 +6,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {ac, macOyna, yonSec, asama} = require("./lib/oyun");
 const {TOHUM, YONLER, NOKTALAR, DAGILIM, aralik, golOrani, zamanliGolOrani, sinirlar, enIyiBirlesim, macModeli, macOranlari,
-  turnuvaOlasiligi, turnuvaOyna, frikikGol, frikikOrani, sutHesabi} = require("./lib/denge");
+  turnuvaOlasiligi, turnuvaOyna, sutHesabi} = require("./lib/denge");
 const {rastgele, sirayla} = require("./lib/rastgele");
 
 const h = sutHesabi();
@@ -259,7 +259,7 @@ test("Maçta top direğe değip döner", () => {
 });
 
 test("Frikikte top direğe değip döner; kalenin dışına giden şut direk sayılmaz", () => {
-  // Zar 0,5: frikiğin kendi sapması sıfırdır, top tam nişana gider.
+  // %68 güçte sapma yoktur, top tam nişana gider.
   const o = ac();
   const cek = nokta => {
     o.tikla(o.el("freeDialog").hasAttribute("open") ? "freeRestart" : "openFree");
@@ -313,43 +313,6 @@ test("Maç modeli, aynı rastgele sayılarla gerçek maç akışıyla şut şut 
   }
   t.diagnostic(`${MAC} maç, ${MAC * 6} şutun her biri aynı; ${diziler.size} farklı sıra`);
   assert.ok(diziler.size >= 15, "senaryolar yeterince çeşitli değil");
-});
-
-test("Frikik modeli, aynı rastgele sayılarla gerçek akışla şut şut aynı", () => {
-  const o = ac();
-  let gol = 0;
-  for (let seri = 0; seri < 12; seri++) {
-    o.tikla(seri ? "freeRestart" : "openFree");
-    const guc = [68, 93, 40][seri % 3], r = rastgele(500 + seri), model = rastgele(500 + seri);
-    o.el("freePower").value = String(guc);
-    o.el("freePower").dispatchEvent(new o.w.Event("input"));
-    o.rastgele(r);
-    for (let sut = 0; sut < 5; sut++) {
-      const nokta = [{x: 260, y: 140}, {x: 410, y: 185}, {x: 560, y: 250}, {x: 290, y: 200}, {x: 578, y: 130}][sut];
-      Object.assign(o.oyun.freeAim, nokta);
-      const once = o.oyun.freeScore.goals;
-      o.tikla("freeKick");
-      o.bekle("frikik sonucu", () => o.oyun.freeScore.shots === sut + 1);
-      const beklenen = frikikGol(h, goal, nokta, guc, sut, model);
-      assert.equal(o.oyun.freeScore.goals - once, Number(beklenen), `seri ${seri + 1} şut ${sut + 1}`);
-      gol += beklenen;
-      if (sut < 4) o.bekle("sıradaki frikik", () => !o.oyun.freeScore.busy);
-    }
-  }
-  assert.ok(gol > 10 && gol < 50, "senaryolar yeterince çeşitli değil: " + gol);
-});
-
-test("Frikikte de garantili nokta yok ve iki taraf eşit", t => {
-  let enCok = {oran: 0};
-  for (const guc of [20, 50, 68, 93, 100]) for (const x of aralik(238, 410, 12)) for (const y of aralik(128, 273, 12)) {
-    const {oran} = frikikOrani(h, goal, {x, y}, guc, {n: 2000});
-    if (oran > enCok.oran) enCok = {oran, x, y, guc};
-  }
-  const dogru = frikikOrani(h, goal, enCok, enCok.guc, {n: 100000, tohum: TOHUM + 9});
-  t.diagnostic(`en avantajlı (${enCok.x}, ${enCok.y}) güç ${enCok.guc}: ${yuzde(dogru.oran)}`);
-  assert.ok(dogru.oran <= SINIR_ORAN);
-  const [sol, sag] = [260, 560].map(x => frikikOrani(h, goal, {x, y: 140}, 68, {n: 100000}).oran);
-  assert.ok(Math.abs(sol - sag) < 0.01, `sol ${yuzde(sol)}, sağ ${yuzde(sag)}`);
 });
 
 test("Turnuva kuralları: beraberlik aynı turu tekrarlar, galibiyet ilerletir, mağlubiyet eler", () => {

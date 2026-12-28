@@ -8,7 +8,7 @@
 //   - Ana oyunda şut anı, salınımda düzgün dağılır. Yani "zamanlama yapmayan oyuncu"; K-007'deki
 //     temsilî dağılım budur. Zamanlayan oyuncu ayrıca ölçülür (zamanliGolOrani).
 //   - Maçta kaleci hep ortadan başlar; bu gerçek davranıştır (fireMatch).
-//   - Robotun şutu (robotSutu) ve frikik (frikikGol), oyundaki kuralları ve rastgele sayı sırasını izler.
+//   - Robotun şutu (robotSutu) ve frikik (frikikSonuc), oyundaki kuralları ve rastgele sayı sırasını izler.
 //     denge.test.js ikisini de gerçek akışla şut şut karşılaştırır; oyun değişirse test düşer.
 //   - Oyuncunun kurtarış yönü rastgele kabul edilir.
 
@@ -42,7 +42,7 @@ function pay(oran, n) {
 function sutHesabi() {
   const o = ac(), {scatter, makeShot, keeperAt} = o.oyun;
   return {
-    keeperAt, makeShot, hitsFrame: o.oyun.hitsFrame, kurallar: o.oyun.keeperRules,
+    keeperAt, makeShot, hitsFrame: o.oyun.hitsFrame, kurallar: o.oyun.keeperRules, kale: o.oyun.goal,
     sapma: o.oyun.scatterRadius, varis: o.oyun.landingPoint,
     // Oyundaki sıra: önce sapma (2 sayı), sonra kaleci (1 sayı).
     sut(nokta, guc, kaleci, tur, r) {
@@ -155,21 +155,35 @@ function turnuvaOyna(h, nokta, guc, r, yon, enFazlaTekrar = 200) {
   return true;
 }
 
-// freeKick düğmesiyle aynı kurallar ve aynı rastgele sayı sırası.
-function frikikGol(h, goal, nokta, guc, sut, r) {
-  const x = nokta.x + (r() - 0.5) * (105 - guc) * 1.05, y = nokta.y + (r() - 0.5) * (105 - guc) * 0.72;
-  const baraj = y > 225 && x > 322 && x < 488;
-  const kurtardi = h.makeShot({x, y}, Math.min(93, Math.max(33, guc)), 410, sut, r()).outcome === "save";
-  const direk = !baraj && h.hitsFrame(x, y);
-  r(); // barajdan sekme yönü
-  return x > goal.left + 12 && x < goal.right - 12 && y > goal.top + 10 && y < goal.bottom - 10 && !baraj && !kurtardi && !direk;
+// freeKick düğmesiyle aynı kurallar ve aynı rastgele sayı sırası: sapma (2), kaleci (1), barajdan sekme yönü (1).
+const barajda = ({x, y}) => y > 225 && x > 322 && x < 488;
+function frikikSonuc(h, nokta, guc, sut, r) {
+  const s = h.sut(nokta, guc, 410, sut, r);
+  r();
+  return barajda(s.ends) ? "wall" : s.outcome;
 }
-function frikikOrani(h, goal, nokta, guc, {n = 40000, tohum = TOHUM} = {}) {
+// 7c'den önceki kural (K-027): düşük güç daha çok sapardı. Yalnızca önce/sonra ölçümü için durur.
+function eskiFrikikSonuc(h, nokta, guc, sut, r, goal = h.kale) {
+  const x = nokta.x + (r() - 0.5) * (105 - guc) * 1.05, y = nokta.y + (r() - 0.5) * (105 - guc) * 0.72;
+  const kurtardi = h.makeShot({x, y}, Math.min(93, Math.max(33, guc)), 410, sut, r()).outcome === "save";
+  r();
+  if (barajda({x, y})) return "wall";
+  if (h.hitsFrame(x, y)) return "post";
+  const icerde = x > goal.left + 12 && x < goal.right - 12 && y > goal.top + 10 && y < goal.bottom - 10;
+  return icerde && !kurtardi ? "goal" : kurtardi ? "save" : "miss";
+}
+// sec(r) her şutta {nokta, guc} verir. Sonuç: oran nesnesi (gol, kurtarış, baraj, direk, dışarı).
+function frikikDagilimi(h, kural, sec, {n = 200000, tohum = TOHUM} = {}) {
+  const r = rastgele(tohum), secim = rastgele(tohum + 1), say = {goal: 0, save: 0, wall: 0, post: 0, miss: 0};
+  for (let i = 0; i < n; i++) { const {nokta, guc} = sec(secim); say[kural(h, nokta, guc, i % 5, r)]++; }
+  return Object.fromEntries(Object.entries(say).map(([ad, k]) => [ad, k / n]));
+}
+function frikikOrani(h, nokta, guc, {n = 40000, tohum = TOHUM} = {}) {
   const r = rastgele(tohum);
   let gol = 0;
-  for (let i = 0; i < n; i++) if (frikikGol(h, goal, nokta, guc, i % 5, r)) gol++;
+  for (let i = 0; i < n; i++) if (frikikSonuc(h, nokta, guc, i % 5, r) === "goal") gol++;
   return {oran: gol / n, pay: pay(gol / n, n), n};
 }
 
 module.exports = {TOHUM, YONLER, NOKTALAR, DAGILIM, aralik, golOrani, zamanliGolOrani, sinirlar, enIyiBirlesim, robotSutu, macModeli, macOranlari,
-  turnuvaOlasiligi, turnuvaOyna, frikikGol, frikikOrani, pay, sutHesabi};
+  turnuvaOlasiligi, turnuvaOyna, barajda, frikikSonuc, eskiFrikikSonuc, frikikDagilimi, frikikOrani, pay, sutHesabi};
