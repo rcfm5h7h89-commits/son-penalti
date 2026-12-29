@@ -146,12 +146,31 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   const MAC = {kap: "#matchDialog", tuval: "#matchField"};
   const FRIKIK = {kap: "#freeDialog", tuval: "#freeField"};
 
+  // İlk oyun ipucu (K-029): kale ile topun arasındaki çimde, sahanın içinde; dokunma ve kaydırma altındaki tuvale gider
+  async function ipucu(sayfa, e, ek, sira) {
+    const yer = `${e.ad} ${e.width}×${e.height}${ek}, ${sira}. ipucu`, k = await goruntuYeri(sayfa.locator("#field"));
+    const i = await sayfa.evaluate(() => {
+      const el = get("tip"), r = el.getBoundingClientRect(), altinda = [];
+      for (const x of [r.left + 2, r.left + r.width / 2, r.right - 2]) for (const y of [r.top + 2, r.top + r.height / 2, r.bottom - 2]) altinda.push(document.elementFromPoint(x, y)?.id);
+      return {gizli: el.hidden, yazi: el.textContent, sol: r.left, sag: r.right, ust: r.top, alt: r.bottom, altinda: [...new Set(altinda)].join(), sigar: el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1};
+    });
+    const olcu = `${Math.round(i.sol)},${Math.round(i.ust)}–${Math.round(i.sag)},${Math.round(i.alt)}`;
+    if (i.gizli || !i.yazi) return hata(`${yer}: görünmüyor`);
+    if (i.altinda !== "field") hata(`${yer}: dokunmayı engelliyor (${i.altinda})`);
+    if (!i.sigar) hata(`${yer}: yazı sığmıyor`);
+    if (i.ust < k.ust + 285 * k.olcek || i.alt > k.ust + 413 * k.olcek) hata(`${yer}: kaleye veya topa taşıyor (${olcu}; çim ${Math.round(k.ust + 285 * k.olcek)}–${Math.round(k.ust + 413 * k.olcek)})`);
+    if (i.sol < k.sol || i.sag > k.sol + 820 * k.olcek) hata(`${yer}: sahadan taşıyor (${olcu})`);
+  }
+
   async function anaOyun(sayfa, e, ek = "") {
     await kontrol(sayfa, e, "ana oyun" + ek, ANA);
+    await ipucu(sayfa, e, ek, 1);
     await bas(sayfa, "#kick");
     await sonuctaDur(sayfa);
     await kontrol(sayfa, e, "ana, şuttan sonra" + ek, {...ANA, resim: false});
     await siradaki(sayfa);
+    await kontrol(sayfa, e, "ana, ikinci şut" + ek, ANA);
+    await ipucu(sayfa, e, ek, 2);
     await sayfa.evaluate(() => { results = ["goal", "goal", "goal", "goal"]; });
     await bas(sayfa, "#kick");
     await bekle(sayfa, () => state === "done");

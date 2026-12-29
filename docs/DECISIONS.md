@@ -114,7 +114,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Frikik:** Nişan artık `fieldPoint` ile hesaplanıyor. Boş alana basmak burada da nişanı değiştirmez (K-014).
 - **Alt sınır:** Yatayda 300 px, dikeyde 500 px'ten kısa pencerede sayfa kayabilir. Bu kadar küçük alanda denetimler kaybolmaz, kaydırarak erişilir.
 - **Ayrılan iş, tuval çözünürlüğü (P1-14):** PR-8'de stadyum önbelleğiyle birlikte yapılır; stadyum bugün her golde baştan çiziliyor (P1-10). Çözünürlüğün üst sınırı K-021'dedir, mantıksal koordinatlar değişmez. DPR ve yeniden boyutlandırma testleri, gerçek cihazda performans ve bellek ölçümü gerekir.
-- **Ayrılan iş, küçük ekran kullanımı:** 7d'de yapıldı, kuralları K-028'dedir. P2-9'un yönlendirme kısmı 7d'nin ikinci PR'ındadır.
+- **Ayrılan iş, küçük ekran kullanımı:** 7d'de yapıldı, kuralları K-028'dedir. P2-9'un yönlendirme kısmı K-029'dadır.
 
 ## K-016 — Kaleci ve şut dengesi
 
@@ -299,8 +299,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-028 — Küçük ekran ve dokunma hedefleri
 
-- **Durum:** Tasarım kabul ([#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d). Kod kabulü PR incelemesindedir.
-- **İki PR:** Önce bu karar (küçük ekran). İlk oyun ipuçları ve ana oyun ile maçtaki halka doğruluğu, bu PR birleşince ayrı PR'da yapılır.
+- **Durum:** Kod kabulü kesin ([PR #34 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/34#issuecomment-8162612957), [#33](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-1). İlk oyun ipuçları ve halka doğruluğu K-029'dadır.
 - **Hedef boyutu:** Düğmeler, oklar ve güç çubukları en az 44×44 CSS pikselidir. Çubuğun çizgisi ince kalır, dokunma alanı büyür.
 - **İstisna:** Kararda 640×360, 750×340 ve 320×568 için 36 piksele izin verildi. Yalnızca nişan okları ve yalnızca enine kullanıldı: 640×360 ve 320×568'de oklar en az 36 piksel eninde, 44 yüksektir. İlkinde 44 piksel sahayı %5'ten fazla küçültür, ikincisinde güç çubuğunu 85 piksele indirir. 750×340'ta istisna gerekmedi. Komşu hedefler arasında en az 4 piksel kalır. `tarayici/yerlesim.js` her boyutu kendi ölçüsüyle denetler.
 - **En küçük yazı:** 12 CSS pikseli. Tuvale çizilen yazılar bu kuralın dışındadır.
@@ -309,3 +308,13 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Saha:** Hiçbir boyutta %5'ten fazla küçülmez. Büyüyen düğmelerin yeri aralıklardan ve kısa yatay ekranda "Nişan" başlık satırından gelir; başlık ekran okuyucuda kalır.
 - **Üst sıra:** Maç, Turnuva ve Frikik önce gelir ve renklidir; Görevler, Dükkân, ses ve dil sakin durur. 900 pikselden dar yatay ekranda ses düğmesi yalnızca simgedir; adı ve basılı durumu etikettedir. Yeni görsel dil eklenmez (Aşama 4).
 - **Değişmeyenler:** Şut hesabı, zar, ödül, kayıt ve ses.
+
+## K-029 — İlk oyun ipuçları ve ortak nişan çizimi
+
+- **Durum:** Tasarım kabul ([#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-2). Kod kabulü PR incelemesindedir.
+- **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
+- **Yazının #33'teki taslaktan farkı:** Taslaktaki "Kaleye dokun, sonra topu yukarı kaydır" yanıltıyordu: kaydırma nişanı ve gücü kendisi belirler, önceki dokunuşu siler. "Güç arttıkça top sapar" da %68'in altında doğru değildir.
+- **Kim görür:** Rekoru, altını ve görev ilerlemesi sıfır olan oyuncu. Kayda alan eklenmez (K-017); hangi ipucunda olunduğu yalnızca sayfa boyunca tutulur. İlk şut gol olursa ikinci ipucu yine görünür, sayfa yeniden açılınca hiçbiri görünmez. Hiç ilerlemeden çıkan oyuncu yeniden görür. İlk şuttan önce başka modda ilerleyen oyuncuda birinci ipucu kalkar.
+- **Yeri:** Kale ile topun arasındaki boş çim. Dokunmayı, kaydırmayı ve klavyeyi engellemez, odak almaz, kapatma düğmesi yoktur. `role="status"` ile ekran okuyucuya da ulaşır.
+- **Tek nişan çizimi:** Ana oyun, maç ve frikik aynı `drawAim` işlevini kullanır. Dairenin merkezi `landingPoint`, yarıçapı tam `scatterRadius` değeridir; ana oyundaki 12 birimlik pay ve nabız ile maçtaki 13 birimlik pay kalktı. %68 ve altında daire yerine sabit varış noktası görünür. Kırmızı dolgu ve nokta yalnızca barajı olan frikiktedir (K-027).
+- **Değişmeyenler:** Şut hesabı, zar sayısı ve sırası, ödül, kayıt ve ses.

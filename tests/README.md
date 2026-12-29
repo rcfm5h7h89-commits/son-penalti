@@ -39,11 +39,12 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `akis.test.js` | Kendiliğinden sıradaki şut, tek basış tek iş, çift ve uzun basış, pencere ve gizli sayfada duraklama, nişan ve gücün kalması, aynı zar ve ödül |
 | `mac.test.js` | Maç gücü ve kaydırma, her aşamada kapatılan turnuvanın aynı zar, sonuç ve ödülle sürmesi, dostluk maçı, yeni turnuva onayı |
 | `frikik.test.js` | Ortak güç kuralı, eski ve yeni sonuç oranları, sık nokta taraması, baraj sınırları, halka ve uyarı, kapanışta havadaki şut |
+| `ipucu.test.js` | İlk oyun ipuçları: kimin, ne zaman gördüğü, kayda dokunmaması, klavye, kaydırma, dil |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te nişanı ekran görüntüsünden ölçer |
-| `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, 44 piksellik dokunma hedefleri ve istisnaları, en küçük yazı, saha genişliği, boş maç günlüğü, telefonu çevirme |
+| `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, 44 piksellik dokunma hedefleri ve istisnaları, en küçük yazı, saha genişliği, boş maç günlüğü, ilk oyun ipucunun yeri, telefonu çevirme |
 | `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
 | `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
 | `tarayici/akis.js` | Aynı motorlarda gerçek tıklama ve dokunmayla beş şut, bekleme süresi, atlama, çift basış, pencerede duraklama |
