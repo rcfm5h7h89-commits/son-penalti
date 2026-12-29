@@ -427,3 +427,20 @@ test("Kaydırma ana oyunla aynı gücü verir ve tek şut atar; dokunma gücü d
   assert.equal(s(o).phase, "player");
   temiz(o);
 });
+
+test("Maç günlüğü ilk sonuca kadar boştur, sonra sonucu yazar; yeni maçta yeniden boşalır (K-028)", () => {
+  const o = ac(), gunluk = o.el("matchLog");
+  o.rastgele(sirayla([0.5]));
+  o.tikla("openMatch");
+  assert.equal(gunluk.childNodes.length, 0, "görünmezliği CSS :empty sağlar; boşluk karakteri bile kalmamalı");
+  assert.equal(gunluk.getAttribute("aria-live"), "polite");
+  assert.ok(!gunluk.hidden, "canlı bölge erişilebilirlik ağacında kalır");
+  o.tikla("matchKick");
+  assert.equal(gunluk.childNodes.length, 0);
+  o.bekle("kurtarış sırası", () => s(o).phase === "defend");
+  assert.equal(gunluk.children.length, 1);
+  assert.match(gunluk.textContent, /^Sen · /);
+  o.tikla("closeMatch"); o.tikla("openMatch");
+  assert.equal(gunluk.childNodes.length, 0);
+  temiz(o);
+});
