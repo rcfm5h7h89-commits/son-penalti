@@ -784,6 +784,7 @@ function updateProfile(change) {
     if(profile!==current) persist(profile);
     renderShop();
     if(typeof renderMissions==='function')renderMissions();
+    showTip(); // ilk şuttan önce başka modda ilerleme kazanan oyuncu artık yeni değildir
   };
   withSaveLock(update);
 }
@@ -999,11 +1000,7 @@ function renderMatchField() {
   const keeperY=anim?mix(241,anim.diveHeight+15,dive):241;
   const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
   drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
-  if(s.phase==="player"&&!anim){
-    const shotPower=s.power,ring=landingPoint(s.aim,shotPower);
-    mc.strokeStyle="#e2ff69";mc.lineWidth=2;
-    mc.beginPath();mc.arc(ring.x,ring.y,13+scatterRadius(shotPower),0,Math.PI*2);mc.stroke();
-  }
+  if(s.phase==="player"&&!anim) drawAim(mc,s.aim,s.power);
   const ball=anim?ballPath(anim.end,travel,anim.power,anim.post):{...spot,t:0,size:22};
   ellipse(mc,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
   drawBall(mc,ball.x,ball.y,ball.size,travel*13,balls.get(profile.selected));
@@ -1298,6 +1295,7 @@ window.addEventListener("storage",event=>{
   if([profileKey,backupKey,goldKey,null].includes(event.key)) {
     profile=readProfile(event.key===null?initialProfile:profile);
     renderShop();
+    showTip();
   }
 });
 const powerInput=get("power");
@@ -1357,9 +1355,23 @@ function countWait(time,elapsed) {
   if(nextShotIn<=0) nextShot();
 }
 
+// İlk oyunda iki kısa ipucu (P2-9, K-029): birincisi ilk şuttan, ikincisi hemen ardından gelen şuttan önce görünür.
+// Yeni oyuncu: rekoru, altını ve görev ilerlemesi olmayan. Kayda alan eklenmez; ipucu sırası yalnızca sayfa boyunca tutulur.
+const tips=["Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.",
+  "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir."];
+let tipsSeen=0;
+const newPlayer=()=>best===0&&profile.gold===0&&!profile.missionGoals&&!profile.missionClaimed?.length&&
+  !Object.values(profile.missionStats??{}).some(Boolean);
+function showTip() {
+  const due=state==="ready"&&results.length===tipsSeen&&tipsSeen<tips.length&&(tipsSeen>0||newPlayer());
+  get("tip").hidden=!due;
+  setText(get("tip"),...(due?[tips[tipsSeen]]:[]));
+}
+
 function prepare() {
   state="ready";shot=null;gesture=null;
   get("flash").hidden=true;
+  showTip();
   setText(get("fieldStatus"),"Top sende");
   setText(get("result"));
   renderBoard();
@@ -1393,7 +1405,7 @@ const keeperRules={
 const keeperAt=t=>410+Math.sin(t*2.4)*keeperRules.sway;
 const keeperHeight=y=>clamp(y,154,246);
 
-// Topun gerçekten gittiği alan: nişan halkası da bu merkez ve yarıçapla çizilir (K-016).
+// Topun gerçekten gittiği alan: drawAim de bu merkez ve yarıçapla çizer (K-016).
 // Zayıf şut nişanın altına, %93'ün üstündeki şut nişanın üstüne gider.
 const landingPoint=(aim,power)=>({x:aim.x,y:aim.y+Math.max(0,33-power)*5-Math.max(0,power-93)*3.6});
 // Güçlü şutun bedeli: %68'in üstünde top, o merkezin çevresinde bu yarıçapta bir yere gider.
@@ -1437,6 +1449,38 @@ function makeShot(target,power,keeper,round,random) {
   return {ends,keeper,dive,height,lean,outcome,duration:postHit?flight/postMoment:flight};
 }
 
+// Nişan (K-016, K-027, K-029). Ana oyun, maç ve frikik aynı çizimi kullanır.
+// Daire tam olarak topun gidebileceği alandır: merkezi landingPoint, yarıçapı scatterRadius.
+// Payı yoktur; %68 ve altında alan tek noktadır ve yalnızca varış noktası görünür. Çizgi kalınlığı sınırın iki yanına eşit taşar.
+// Artı ve çentikler oyuncunun bastığı yeri, sabit boylu nokta varış alanının ortasını gösterir; ikisi de alan değildir.
+// wall verilirse alanın barajda kalan parçası kırmızı dolar.
+function drawAim(ctx,aim,power,wall=null) {
+  const area=landingPoint(aim,power),radius=scatterRadius(power),{x,y}=aim;
+  const drawLines=(lines,widths=[5,2])=>{
+    for(const [i,color] of ["#12221d","#fff34f"].entries()){
+      ctx.lineWidth=widths[i];ctx.strokeStyle=color;ctx.beginPath();
+      for(const [x1,y1,x2,y2] of lines){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}
+      ctx.stroke();
+    }
+  };
+  ctx.save();
+  // Nişandan uzağa düşen (zayıf veya çok güçlü) şutta ikisini bir çizgi bağlar.
+  if(Math.abs(area.y-y)>10)drawLines([[x,y+Math.sign(area.y-y)*7,area.x,area.y]],[3,1]);
+  if(wall&&radius>0&&wallRisk(aim,power)){
+    ctx.save();
+    ctx.beginPath();ctx.rect(wall.left,wall.top,wall.right-wall.left,H-wall.top);ctx.clip();
+    ctx.fillStyle="#ff4b3ea8";ctx.beginPath();ctx.arc(area.x,area.y,radius,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  if(radius>0)for(const [width,color] of [[4,"#12221d"],[2,"#fff34f"]]){
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();ctx.arc(area.x,area.y,radius,0,Math.PI*2);ctx.stroke();
+  }
+  drawLines([[x-7,y,x+7,y],[x,y-7,x,y+7],[x-29,y,x-20,y],[x+20,y,x+29,y],[x,y-29,x,y-20],[x,y+20,x,y+29]]);
+  ellipse(ctx,area.x,area.y,5,5,"#12221d");
+  ellipse(ctx,area.x,area.y,3.5,3.5,wall&&hitsWall(area.x,area.y)?"#ff4b3e":"#fff34f");
+  ctx.restore();
+}
+
 // Topun ekrandaki yolu. Direkten dönen top uçuşun postMoment anında direğe değer, sonra sahaya seker.
 const postMoment=.78;
 function ballPath(end,travel,power,post=false) {
@@ -1457,6 +1501,7 @@ function fire() {
   const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
   shot={...live,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
+  if(!get("tip").hidden) {tipsSeen++;showTip();}
   shotTaken(power,results.length===4?"lastShot":null);
   setText(get("fieldStatus"),results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi");
   syncControls();
@@ -1534,11 +1579,7 @@ function draw() {
     if(gesture?.swipe) {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
     }
-    c.strokeStyle="#e2ff69";c.lineWidth=2;
-    const ring=landingPoint(aim,power); // artı nişanda kalır, halka topun gideceği yerdedir
-    c.beginPath();c.arc(ring.x,ring.y,12+scatterRadius(power)+Math.sin(clock*5)*2,0,Math.PI*2);c.stroke();
-    polygon(c,[[aim.x-6,aim.y],[aim.x+6,aim.y]],null,"#f7ffaf");
-    polygon(c,[[aim.x,aim.y-6],[aim.x,aim.y+6]],null,"#f7ffaf");
+    drawAim(c,aim,power);
   }
   const ball=shot?ballPath(shot.ends,travel,power,shot.outcome==="post"):{...spot,t:0,size:22};
   ellipse(c,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
@@ -1747,33 +1788,7 @@ function drawFree(progress=null,freeShot=null){
     drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
   }
   if(!moving){
-    // Daire tam olarak topun gidebileceği alandır: merkezi landingPoint, yarıçapı scatterRadius (K-016, K-027).
-    // Payı yoktur; %68 ve altında alan tek noktadır ve yalnızca varış noktası görünür. Çizgi kalınlığı sınırın iki yanına eşit taşar.
-    // Artı ve çentikler oyuncunun bastığı yeri, sabit boylu nokta varış alanının ortasını gösterir; ikisi de alan değildir.
-    const area=landingPoint(freeAim,freePower),radius=scatterRadius(freePower),{x,y}=freeAim;
-    const drawLines=(lines,widths=[5,2])=>{
-      for(const [i,color] of ["#12221d","#fff34f"].entries()){
-        fc.lineWidth=widths[i];fc.strokeStyle=color;fc.beginPath();
-        for(const [x1,y1,x2,y2] of lines){fc.moveTo(x1,y1);fc.lineTo(x2,y2);}
-        fc.stroke();
-      }
-    };
-    fc.save();
-    // Nişandan uzağa düşen (zayıf veya çok güçlü) şutta ikisini bir çizgi bağlar.
-    if(Math.abs(area.y-y)>10)drawLines([[x,y+Math.sign(area.y-y)*7,area.x,area.y]],[3,1]);
-    if(radius>0&&wallRisk(freeAim,freePower)){
-      fc.save();
-      fc.beginPath();fc.rect(freeWall.left,freeWall.top,freeWall.right-freeWall.left,H-freeWall.top);fc.clip();
-      fc.fillStyle="#ff4b3ea8";fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.fill();
-      fc.restore();
-    }
-    if(radius>0)for(const [width,color] of [[4,"#12221d"],[2,"#fff34f"]]){
-      fc.lineWidth=width;fc.strokeStyle=color;fc.beginPath();fc.arc(area.x,area.y,radius,0,Math.PI*2);fc.stroke();
-    }
-    drawLines([[x-7,y,x+7,y],[x,y-7,x,y+7],[x-29,y,x-20,y],[x+20,y,x+29,y],[x,y-29,x,y-20],[x,y+20,x,y+29]]);
-    ellipse(fc,area.x,area.y,5,5,"#12221d");
-    ellipse(fc,area.x,area.y,3.5,3.5,hitsWall(area.x,area.y)?"#ff4b3e":"#fff34f");
-    fc.restore();
+    drawAim(fc,freeAim,freePower,freeWall);
   }
 }
 
