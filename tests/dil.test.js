@@ -11,13 +11,14 @@ const {dolas, sayfaMetinleri} = require("./lib/dolas");
 
 const KOK = path.resolve(__dirname, "..");
 const DIL = "son-penalti-dil";
-const {en, es} = ac().w.gameText.dictionaries;
+const {en, es, de} = ac().w.gameText.dictionaries;
 const TURKCE = /[çğışöüÇĞİŞÖÜ]/;
 // Türkçe dışında da Türkçe harfle yazılanlar: oyunun adı, İngilizcede ülke adı ve dil penceresindeki "Türkçe"
 const SERBEST = /Son Penaltı|Türkiye|Türkçe/g;
 const secili = o => [o.w.gameText.language, o.w.document.documentElement.lang, o.el("languageToggle").getAttribute("aria-label")];
-const TR = ["tr", "tr", "Dil / Language: Türkçe"], EN = ["en", "en", "Language: English"], ES = ["es", "es", "Idioma / Language: Español"];
-const MAC = new Map([[TR, "🤖 Maç"], [EN, "🤖 Match"], [ES, "🤖 Partido"]]);
+const TR = ["tr", "tr", "Dil / Language: Türkçe"], EN = ["en", "en", "Language: English"], ES = ["es", "es", "Idioma / Language: Español"],
+  DE = ["de", "de", "Sprache / Language: Deutsch"];
+const MAC = new Map([[TR, "🤖 Maç"], [EN, "🤖 Match"], [ES, "🤖 Partido"], [DE, "🤖 Spiel"]]);
 // Eksiksiz diller. yabanci: o dilde kullanılmayan Türkçe harfler; beklenenler: gezintinin uğraması gereken yerler
 const DILLER = [
   {cihaz: "en-US", sozluk: en, yabanci: TURKCE, gol: /\bgoal!/i, basla: /^The match begins/, ses: [["Samantha", "en-US"], ["Daniel", "en-GB"]],
@@ -27,11 +28,15 @@ const DILLER = [
   {cihaz: "es-MX", sozluk: es, yabanci: /[çğışöÇĞİŞÖ]/, gol: /\bgol!/i, basla: /^¡Empieza el partido/, ses: [["Mónica", "es-ES"], ["Jorge", "es-ES"]],
     beklenenler: ["🏆 ¡Eres el campeón! ¡Has ganado 100 monedas!", "¡Has quedado fuera de la copa! Puedes volver a participar.", "🧱 ¡BARRERA!", "🧤 ¡Paró el portero!", "Tiro 3, fuera",
       "🔥 ÚLTIMO TIRO DECISIVO", "¡NO LE DISTE!", "Toca para recoger el premio", "Estadio nuevo", "¡El partido termina en empate!"],
-    urunler: ["Balón especial Zafiro", "Arena Horizonte 6", "Balón de serie especial 122"]}
+    urunler: ["Balón especial Zafiro", "Arena Horizonte 6", "Balón de serie especial 122"]},
+  {cihaz: "de-DE", sozluk: de, yabanci: /[çğışÇĞİŞ]/, gol: /\btor!/i, basla: /^Das Spiel beginnt/, ses: [["Anna", "de-DE"], ["Markus", "de-DE"]],
+    beklenenler: ["Du bist aus dem Pokal ausgeschieden! Du kannst wieder mitmachen.", "🧱 MAUER!", "🧤 Gehalten!", "Schuss 3, daneben",
+      "🔥 LETZTER SCHUSS", "NICHT GETROFFEN!", "Tippe, um die Belohnung abzuholen", "Neues Stadion", "Das Spiel endet unentschieden!"],
+    urunler: ["Besonderer Ball Saphir", "Arena Horizont 6", "Ball Sonderserie 122"]}
 ];
 const adi = d => d.cihaz.slice(0, 2);
 
-for (const [cihaz, beklenen] of [["tr-TR", TR], ["tr", TR], ["TR-tr", TR], ["en-US", EN], ["es-ES", ES], ["es", ES], ["ES_419", ES], ["est-EE", EN], ["de-DE", EN], ["fr-FR", EN], ["trv-TW", EN], ["xx", EN], ["constructor", EN], ["", EN]]) {
+for (const [cihaz, beklenen] of [["tr-TR", TR], ["tr", TR], ["TR-tr", TR], ["en-US", EN], ["es-ES", ES], ["es", ES], ["ES_419", ES], ["est-EE", EN], ["de-DE", DE], ["de_AT", DE], ["del", EN], ["fr-FR", EN], ["trv-TW", EN], ["xx", EN], ["constructor", EN], ["", EN]]) {
   test(`Cihaz dili ${cihaz || "bilinmiyor"}: oyun ${beklenen[0]} açılır`, () => {
     const o = ac({dil: cihaz});
     assert.deepEqual(secili(o), beklenen);
@@ -41,7 +46,7 @@ for (const [cihaz, beklenen] of [["tr-TR", TR], ["tr", TR], ["TR-tr", TR], ["en-
 }
 
 test("Elle seçim yeniden açılışta kalır ve cihaz dilinin önüne geçer", () => {
-  for (const [cihaz, sonra] of [["tr-TR", EN], ["en-US", TR], ["de-DE", ES], ["es-ES", EN], ["es-ES", TR]]) {
+  for (const [cihaz, sonra] of [["tr-TR", EN], ["en-US", TR], ["fr-FR", ES], ["es-ES", EN], ["de-DE", EN], ["en-US", DE], ["es-ES", TR]]) {
     const o = ac({dil: cihaz});
     o.dilSec(sonra[0]);
     assert.deepEqual(secili(o), sonra);
@@ -52,14 +57,14 @@ test("Elle seçim yeniden açılışta kalır ve cihaz dilinin önüne geçer", 
 });
 
 test("Bitmemiş veya tanınmayan dil seçilemez; eski tercih İngilizceye düşer ama silinmez", () => {
-  for (const eski of ["de", "fr", "xx", "", "constructor"]) {
+  for (const eski of ["fr", "xx", "", "constructor"]) {
     const o = ac({dil: "tr-TR", depo: {[DIL]: eski}});
     assert.deepEqual(secili(o), EN, eski);
     assert.equal(o.w.localStorage.getItem(DIL), eski);
     o.w.gameText.setLanguage(eski);
     assert.deepEqual(secili(o), EN, eski);
   }
-  assert.deepEqual(Object.keys(ac().w.gameText.dictionaries), ["tr", "en", "es"]);
+  assert.deepEqual(Object.keys(ac().w.gameText.dictionaries), ["tr", "en", "es", "de"]);
   assert.ok(!ac().dosyalar.includes("locale-drafts.js"));
 });
 
@@ -67,17 +72,17 @@ test("Dil penceresi yalnız eksiksiz dilleri kendi adlarıyla gösterir; seçinc
   const o = ac(), pencere = o.el("languageDialog"), kod = () => o.el("languageCode").textContent;
   const dugmeler = [...o.el("languageList").children];
   const basili = () => dugmeler.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.lang).join();
-  assert.deepEqual(dugmeler.map(b => [b.lang, b.textContent]), [["tr", "Türkçe"], ["en", "English"], ["es", "Español"]]);
+  assert.deepEqual(dugmeler.map(b => [b.lang, b.textContent]), [["tr", "Türkçe"], ["en", "English"], ["es", "Español"], ["de", "Deutsch"]]);
   assert.deepEqual([pencere.open, basili(), kod()], [false, "tr", "TR"]);
   o.tikla("languageToggle");
   assert.ok(pencere.open);
   assert.equal(o.w.document.activeElement.lang, "tr", "odak seçili dilde açılır");
   pencere.close();
   assert.deepEqual([basili(), o.w.localStorage.getItem(DIL)], ["tr", null], "kapatmak seçim sayılmaz");
-  for (const dil of ["es", "en", "tr"]) {
+  for (const dil of ["es", "de", "en", "tr"]) {
     o.dilSec(dil);
     assert.deepEqual([pencere.open, basili(), kod(), o.w.localStorage.getItem(DIL)], [false, dil, dil.toUpperCase(), dil]);
-    assert.deepEqual(dugmeler.map(b => b.textContent), ["Türkçe", "English", "Español"], "dil adları çevrilmez");
+    assert.deepEqual(dugmeler.map(b => b.textContent), ["Türkçe", "English", "Español", "Deutsch"], "dil adları çevrilmez");
   }
   assert.deepEqual(o.hatalar, []);
 });
@@ -119,7 +124,7 @@ for (const d of DILLER) test(`Bütün ürün adları, sonradan üretilenler dahi
   const o = ac({dil: d.cihaz, kayit: {gold: 0, owned: ["classic", "box-ball-120", "box-auto-ball-4"], ownedShirts: ["box-auto-shirt-2"], ownedStadiums: ["classic", "box-auto-stadium-3"]}});
   const adlar = [o.oyun.balls, o.oyun.shirts, o.oyun.stadiums].flatMap(m => [...m.values()].map(u => o.w.gameText.tr(u.name)));
   assert.ok(adlar.length > 300);
-  for (const ad of adlar) assert.match(ad, /^[^{}\[\]çğışöÇĞİŞÖ]+$/);
+  for (const ad of adlar) { assert.match(ad, /^[^{}\[\]]+$/); assert.doesNotMatch(ad.replace(SERBEST, ""), d.yabanci); }
   for (const ad of d.urunler) assert.ok(adlar.includes(ad), ad);
   assert.deepEqual([...o.w.gameText.missing], []);
 });
@@ -222,6 +227,8 @@ for (const [dil, sesler, beklenen] of [
   ["tr-TR", [SESLER[1]], null],
   ["es-MX", SESLER, ["es-ES", "Jorge"]],
   ["es-MX", SESLER.slice(0, 3), null],
+  ["de-DE", SESLER, ["de-DE", "Markus"]],
+  ["de-DE", SESLER.slice(0, 5), null],
   ["en-US", [], null],
   ["tr-TR", [], null]
 ]) {
