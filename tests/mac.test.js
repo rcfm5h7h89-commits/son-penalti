@@ -24,7 +24,7 @@ function don(o) {
 const basla = o => { o.tikla("openTournament"); o.tikla("startTournament"); };
 // Turnuvanın oyuncuyu ilgilendiren bütün durumu
 const durum = m => JSON.stringify([m.cup, m.outcome, m.round, m.playerGoals, m.robotGoals, m.phase, m.log, m.robotName, m.aim, m.power, m.status]);
-const profil = o => { const {saveTime, ...p} = JSON.parse(JSON.stringify(o.oyun.profile)); return p; };
+const profil = o => { const {saveTime, lastCup, ...p} = JSON.parse(JSON.stringify(o.oyun.profile)); return p; // lastCup: ödülü verilen turnuvanın kimliği, saatten gelir (K-034) };
 
 // Turnuvayı sabit kararlarla baştan sona oynar. ara(o, aşama) her aşamaya girildiğinde bir kez çağrılır.
 function oyna(tohum, ara = () => {}, ayar = {}) {
@@ -185,24 +185,24 @@ test("Yeni turnuva yalnızca onayla başlar; vazgeçmek ve çift basış eskisin
   temiz(o);
 });
 
-test("Saklama sınırı iki dilde yazar; yenilenen sayfada turnuva yoktur ve kayıt biçimi değişmez", () => {
-  for (const [dil, sinir, devam] of [["tr-TR", /yalnızca bu sayfa açık kaldıkça saklanır/, "Turnuvaya devam et"], ["en-US", /kept only while this page stays open/, "Continue the cup"]]) {
+test("Turnuva penceresi saklamayı iki dilde yazar; oyun kaydının biçimi değişmez (K-017)", () => {
+  for (const [dil, not_, devam] of [["tr-TR", /bu cihazda saklanır/, "Turnuvaya devam et"], ["en-US", /saved on this device/, "Continue the cup"]]) {
     const o = ac({dil});
     o.oyun.updateProfile(p => ({...p, gold: p.gold + 1}));
-    const anahtarlar = Object.keys(o.w.localStorage).sort();
-    // K-017 kaydının bilinen alanları; turnuva için yeni alan eklenmez
+    const anahtarlar = Object.keys(o.w.localStorage);
+    // K-017 kaydının bilinen alanları; yarım turnuva buraya yazılmaz
     const ALANLAR = new Set(["gold", "legacyGold", "missionClaimed", "missionGoals", "missionSlots", "missionStats", "owned", "ownedShirts", "ownedStadiums",
       "saveRevision", "saveTime", "selected", "selectedShirt", "selectedStadium", "version"]);
     basla(o);
     macOyna(o, {oyuncuGol: true, robotGol: false});
     o.tikla("closeMatch");
     o.tikla("openTournament");
-    assert.match(o.el("tournamentDialog").textContent, sinir);
+    assert.match(o.el("tournamentDialog").textContent, not_);
     assert.equal(o.el("continueTournament").textContent, devam);
     o.oyun.updateProfile(p => ({...p, gold: p.gold + 1}));
     assert.deepEqual(Object.keys(JSON.parse(o.kaydedilen())).filter(ad => !ALANLAR.has(ad)), []);
-    assert.deepEqual(Object.keys(o.w.localStorage).sort(), anahtarlar);
-    const y = ac({dil, kayit: o.kaydedilen()});
+    assert.deepEqual(Object.keys(o.w.localStorage).sort(), [...anahtarlar, "son-penalti-ekipman-turnuva"].sort());
+    const y = ac({dil, kayit: o.kaydedilen()}); // turnuva anahtarı olmayan cihaz: eski oyuncu
     assert.deepEqual([y.oyun.tournament, y.oyun.cupMatch], [null, null]);
     temiz(o); temiz(y);
   }

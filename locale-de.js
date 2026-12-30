@@ -66,6 +66,7 @@
  "🏆 Şampiyonluk ödülü:":"🏆 Preis für den Sieger:","100 altın":"100 Münzen","Turnuvaya başla":"Pokal starten",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Dein offener Pokal: {0} · {1}/3 Siege","· Sen {0} – {1} {2}":"· Du {0} – {1} {2}","Turnuvaya devam et":"Pokal fortsetzen","Yeni turnuva başlat":"Neuen Pokal starten",
  "Yarım turnuvan silinecek. Yeni turnuva başlasın mı?":"Dein offener Pokal wird gelöscht. Neuen starten?","Evet, eskisini sil ve başla":"Ja, löschen und starten","Vazgeç":"Abbrechen",
+ "Turnuvan bu cihazda saklanır. Sayfayı kapatsan da kaldığın yerden devam edersin.":"Dein Pokal wird auf diesem Gerät gespeichert. Auch wenn du die Seite schließt, machst du dort weiter, wo du warst.",
  "Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.":"Dein Pokal bleibt nur gespeichert, solange diese Seite offen ist. Beim Schließen oder Neuladen wird er gelöscht.",
  "Kapat":"Schließen",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 Siege","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Pokalsieg: 100 Münzen",

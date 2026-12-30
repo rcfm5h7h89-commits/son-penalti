@@ -51,6 +51,7 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 2. **Yeni içerik:** Refleksle kaleci oynama, falsolu frikik, günlük meydan okuma. Sıra, oyuncu denemelerine göre seçilir. Yayın kapısından sonradır (#42).
 3. **Koleksiyon ödülleri (PR-16, #43):** Kutuların yerine, sıradaki ürünü alımdan önce gösteren koleksiyon (P2-10, K-011).
 4. **Poki hazırlığı (PR-15, K-031, #41):** Duraklatma, sesi kapatma ve girişi durdurma altyapısı; SDK olaylarının yerleri. SDK'nın kendisi ve reklam çağrıları ürün sahibinin onayı olmadan eklenmez.
+5. **Yarım turnuva kalıcı (PR-19, K-034, #ISSUE):** Sayfa kapanınca da kalınan yerden sürer. Ürün sahibinin isteği.
 
 ## Yayın kapısı
 
