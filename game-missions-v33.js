@@ -626,6 +626,8 @@ const shopCards={
   stadiums:makeShopCards(stadiums,"ownedStadiums","selectedStadium",previewStadium)
 };
 
+// Ürün resimleri dükkân ilk açılınca çizilir; sayfa açılışı onları beklemez (K-021).
+let shopSeen=false;
 function renderShop() {
   get("gold").textContent=profile.gold;
   get("shopGold").textContent=profile.gold;
@@ -636,7 +638,7 @@ function renderShop() {
     card.hidden=!!skin.boxOnly&&!owned;
     card.style.display=card.hidden?'none':'';
     if(card.hidden)continue;
-    ensurePreview();
+    if(shopSeen)ensurePreview();
     const selected=profile[selectedKey]===id;
     const affordable=profile.gold>=skin.price;
     card.dataset.selected=selected;
@@ -1093,6 +1095,7 @@ starterShirt.addEventListener("click",()=>{
 
 get("openShop").addEventListener("click",()=>{
   profile=readProfile(profile);
+  shopSeen=true;
   showCategory(category);
   shop.showModal();
 });
