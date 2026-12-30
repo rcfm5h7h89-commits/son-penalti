@@ -18,6 +18,7 @@
  
  "Sol":"Izquierda","Orta":"Centro","Sağ":"Derecha",
  
+ "Yumuşak":"Suave","İyi":"Bien","Sert":"Fuerte","Bomba!":"¡Bomba!","BOMBA!":"¡BOMBA!",
  "Şut gücü":"Potencia del tiro","%{0}":"{0} %",
  "Yeniden oyna":"Jugar otra vez",
  "Şut {0} / {1}":"Tiro {0} / {1}","Top sende":"Te toca","Şut çekildi":"Tiro lanzado",

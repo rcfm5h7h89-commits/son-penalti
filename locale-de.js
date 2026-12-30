@@ -18,6 +18,7 @@
  
  "Sol":"Links","Orta":"Mitte","Sağ":"Rechts",
  
+ "Yumuşak":"Sanft","İyi":"Gut","Sert":"Hart","Bomba!":"Rakete!","BOMBA!":"RAKETE!",
  "Şut gücü":"Schusskraft","%{0}":"{0} %",
  "Yeniden oyna":"Noch mal spielen",
  "Şut {0} / {1}":"Schuss {0} / {1}","Top sende":"Du bist dran","Şut çekildi":"Geschossen",

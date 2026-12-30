@@ -20,21 +20,22 @@ function burstShape(g,x,y,outer,inner,points,turn,fill,line) {
 // Kamera: uçuşta kaleye yaklaşır, sonuçtan sonra yerine döner; direkte ve golde kısa sarsılır.
 // ctx.save() ile çağrılır. Görüntü hiç küçülmez, kenarda boşluk açılmaz.
 const cameraEnd=1;
-function camera(ctx,travel,after,outcome) {
+function camera(ctx,travel,after,outcome,force=.6) {
   if(after>=cameraEnd)return;
-  const near=smooth(travel/.9)*(1-smooth((after-.5)/(cameraEnd-.5))),scale=1+.075*near,cx=410,cy=215;
-  const force=after>0?{post:3.4,goal:2.6,save:1.8}[outcome]??0:0,shake=force*Math.exp(-after*9);
+  const near=smooth(travel/.9)*(1-smooth((after-.5)/(cameraEnd-.5))),scale=1+mix(.035,.105,force)*near,cx=410,cy=215;
+  const hit=after>0?({post:3.4,goal:2.6,save:1.8}[outcome]??0)*mix(.4,2,force):0,shake=hit*Math.exp(-after*9);
   const limit=(scale-1)*100; // sarsıntı, yaklaşmanın açtığı paydan büyük olamaz
   const dx=clamp(shake*Math.sin(after*95),-limit,limit),dy=clamp(shake*Math.cos(after*78),-limit,limit);
   ctx.transform(scale,0,0,scale,cx*(1-scale)+dx,cy*(1-scale)+dy);
 }
 
-// Top izi: arkaya doğru incelen şerit. %88 ve üstü güçte alev rengi.
+// Top izi: arkaya doğru incelen şerit. Yumuşak şutta kısa ve silik, sertte uzun ve sarı, bombada alev (K-036).
+const trails=[[.07,[.5,"#ffffff2e"]],[.13,[.75,"#ffffff59"]],[.2,[.85,"#fff3a870"],[.45,"#ffffffa0"]],[.3,[1.05,"#ff4b1f8c"],[.75,"#ff9a2bb3"],[.4,"#fff3a8d9"]]];
 function trail(ctx,at,travel,power) {
-  const from=Math.max(0,travel-(power>=88?.2:.15));
+  const [length,...layers]=trails[powerTier(power)],from=Math.max(0,travel-length);
   if(travel<.03||travel-from<.02)return;
   const points=Array.from({length:6},(_,i)=>at(mix(from,travel,i/5)));
-  for(const [wide,color] of power>=88?[[.95,"#ff6a2b8c"],[.6,"#ffd24ab3"]]:[[.8,"#ffffff59"]]) {
+  for(const [wide,color] of layers) {
     ctx.beginPath();
     const side=s=>points.map((p,i)=>{
       const q=points[Math.min(5,i+1)],o=points[Math.max(0,i-1)],dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1,r=p.size*wide*(i/5);
@@ -48,15 +49,16 @@ function trail(ctx,at,travel,power) {
 // Vuruş anı: topun kalktığı yerde çim ve toz
 function kick(ctx,x,y,age,power) {
   if(age<0||age>.32)return;
-  const t=age/.32,out=1-(1-t)**3;
-  if(age<.1)burstShape(ctx,x,y,mix(18,40,age/.1)*(.7+power/250),13,9,.3,"#fff6c9e6");
+  const t=age/.32,out=1-(1-t)**3,strong=mix(.45,1.35,clamp((power-20)/80,0,1));
+  if(age<.1)burstShape(ctx,x,y,mix(18,40,age/.1)*strong,13*strong,9,.3,"#fff6c9e6");
+  if(powerTier(power)===3){ctx.globalAlpha=1-t;ctx.strokeStyle="#ffd35c";ctx.lineWidth=mix(9,1,t);ctx.beginPath();ctx.ellipse(x,y+10,mix(20,120,out),mix(8,42,out),0,0,TAU);ctx.stroke();}
   ctx.globalAlpha=1-t;
   for(let i=0;i<5;i++) {
-    const a=-Math.PI*(.12+.19*i),far=mix(8,46,out)*(.7+.5*pick(i,3));
+    const a=-Math.PI*(.12+.19*i),far=mix(8,46,out)*strong*(.7+.5*pick(i,3));
     oval(ctx,x+Math.cos(a)*far*1.3,y+8+Math.sin(a)*far*.45,mix(9,4,t),mix(7,3,t),"#e9f7d8");
   }
   ctx.strokeStyle="#2f9e44";ctx.lineWidth=2.6;ctx.lineCap="round";ctx.beginPath();
-  for(let i=0;i<6;i++){const a=-Math.PI*(.15+.14*i),far=mix(10,62,out),fx=x+Math.cos(a)*far,fy=y+Math.sin(a)*far*.9+60*t*t;ctx.moveTo(fx,fy);ctx.lineTo(fx+Math.cos(a+t*5)*6,fy+Math.sin(a+t*5)*6);}
+  for(let i=0;i<6;i++){const a=-Math.PI*(.15+.14*i),far=mix(10,62,out)*strong,fx=x+Math.cos(a)*far,fy=y+Math.sin(a)*far*.9+60*t*t;ctx.moveTo(fx,fy);ctx.lineTo(fx+Math.cos(a+t*5)*6,fy+Math.sin(a+t*5)*6);}
   ctx.stroke();ctx.globalAlpha=1;
 }
 
@@ -119,14 +121,30 @@ function critical(ctx,time,text) {
 
 // --- Parmakla oynama (K-035) ---
 // Kaydırırken topun sağında dolan güç çubuğu. Renkler sayfadaki göstergeyle aynıdır.
-const powerColor=p=>p<=68?"#46d39a":p<80?"#ffd35c":p<90?"#ff8a3d":"#ff4b3e";
+// Güç basamağı: 0 yumuşak, 1 iyi, 2 sert (top sapabilir), 3 bomba (K-036)
+const powerTier=p=>p<45?0:p<=68?1:p<88?2:3;
+const powerColor=p=>["#6fd3ff","#46d39a","#ffb52e","#ff4b3e"][powerTier(p)];
 function pill(ctx,x,y,w,h,r,fill) {ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
-function powerBar(ctx,power) {
+function comic(ctx,text,x,y,size,fill) {
+  ctx.font=`900 ${size}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";
+  ctx.strokeStyle=edge;ctx.lineWidth=size*.3;ctx.strokeText(text,x,y);ctx.fillStyle=fill;ctx.fillText(text,x,y);
+}
+// En sert şutta topun yanında patlayan söz
+function shout(ctx,text,age) {
+  if(age<0||age>.8)return;
+  const pop=1-(1-clamp(age/.14,0,1))**3,size=pop*(1+.12*Math.sin(age*40)*Math.exp(-age*7)),leave=smooth((age-.5)/.3);
+  if(size<.05)return;
+  ctx.save();ctx.globalAlpha=1-leave;ctx.transform(size,-.16*size,.02,size,560,352-26*leave);
+  burstShape(ctx,0,0,88,62,14,.2,"#ff4b3e",6);comic(ctx,text,0,1,32,"#fff3a8");
+  ctx.restore();
+}
+function powerBar(ctx,power,name) {
   const x=492,top=318,tall=132,fill=tall*clamp(power/100,.06,1);
   pill(ctx,x-5,top-5,34,tall+10,13,edge);pill(ctx,x,top,24,tall,9,"#24324a");
   pill(ctx,x,top+tall-fill,24,fill,9,powerColor(power));
   pill(ctx,x+4,top+tall-fill+4,5,Math.max(0,fill-9),3,"#ffffff66");
   ctx.fillStyle="#ffffff";ctx.fillRect(x-5,top+tall*.32-1,34,2); // %68: buradan sonra top sapabilir
+  if(name)comic(ctx,name,x+12,top-22,24,powerColor(power));
 }
 // Robotun şutunda kalecinin gidebileceği üç yer. active: parmağın seçtiği yer, yoksa -1
 function zones(ctx,places,active,time) {
@@ -162,5 +180,5 @@ function hand(ctx,time,sideways) {
   pill(ctx,-1,76,26,13,5,edge);pill(ctx,1,78,22,9,4,"#ff5a4d");
   ctx.restore();
 }
-window.matchFx={powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
+window.matchFx={powerTier,shout,powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
 })();
