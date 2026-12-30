@@ -178,19 +178,21 @@ test("Hareketi azalt: koşu ve savrulma yok, şutör vuruş duruşunda sabit; oy
 
 // --- Kaleci (PR-17a, K-032) ---
 test("Kaleci: boyu, ayakları ve elleri eski yerinde; her formada çizim çağrısı artmaz", () => {
-  const o = ac(), g = o.oyun, {createCanvas} = require("@napi-rs/canvas");
+  const o = ac(), g = o.oyun;
   const eskiCagri = {sade: 129, turkey: 155, diger: 138}; // PR-16'daki kaleciden ölçüldü
   for (const id of [null, ...g.shirts.keys()]) {
     const skin = id && g.shirts.get(id);
     if (skin?.boxOnly) continue;
     g.updateProfile(p => ({...p, ownedShirts: id ? [id] : [], selectedShirt: id}));
+    g.drawKeeper(410, 241, 0, 0, o.el("field").getContext("2d")); // forma bir kez çizilip saklanır
     const once = o.cizim.toplam;
     g.drawKeeper(410, 241, 0, 0, o.el("field").getContext("2d"));
     const cagri = o.cizim.toplam - once, sinir = eskiCagri[skin?.national === "turkey" ? "turkey" : skin?.national ? "diger" : "sade"];
     assert.ok(cagri <= sinir, `${id}: ${cagri} / ${sinir} çağrı`);
   }
   // Çizilen alan: gölge dışında, gerçek pikselden
-  const t = createCanvas(820, 510), c = t.getContext("2d");
+  const t = Object.assign(o.w.document.createElement("canvas"), {width: 820, height: 510}), c = t.getContext("2d");
+  g.updateProfile(p => ({...p, selectedShirt: null}));
   g.drawKeeper(410, 241, 0, 0, c);
   const {data} = c.getImageData(0, 0, 820, 510);
   let [sol, sag, ust, alt] = [820, 0, 510, 0];

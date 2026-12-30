@@ -8,13 +8,14 @@ const W=820,H=510,TAU=Math.PI*2;
 const mix=(a,b,t)=>a+(b-a)*t,clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const seeded=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 
-// --- Renk: "#rgb", "#rrggbb" ve "hsl(h,s%,l%)" ---
+// --- Renk: "#rgb", "#rrggbb", "rgb(r,g,b)" ve "hsl(h,s%,l%)" ---
 function parse(color) {
   const hsl=color.match(/^hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/);
   if(hsl) {
     const [h,s,l]=[Number(hsl[1])%360,hsl[2]/100,hsl[3]/100],a=s*Math.min(l,1-l);
     return [0,8,4].map(n=>{const k=(n+h/30)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)));});
   }
+  if(color.startsWith("rgb"))return color.match(/[\d.]+/g).slice(0,3).map(Number);
   const hex=color.length===4?[...color.slice(1)].map(x=>x+x).join(""):color.slice(1,7);
   return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
 }

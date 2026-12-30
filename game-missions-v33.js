@@ -345,148 +345,13 @@ function buildStadium() {
   }});
 }
 
-// Kaleci, şutör ve baraj aynı ölçüde ve aynı hatla çizilir (K-032): koyu dış çizgi, düz renk, aynı baş ve gövde oranı.
-const figureEdge="#15222c";
-function strokeLines(ctx,list,width,color) {
-  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
-  for(const [a,...rest] of list){ctx.moveTo(a[0],a[1]);for(const p of rest)ctx.lineTo(p[0],p[1]);}
-  ctx.stroke();
-}
-const along=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+// Oyuncuların ve topun resmi players.js'tedir (K-033). Buradaki işlevler oyunun ölçülerini ve seçilen formayı verir.
 // y, kalecinin orta noktasıdır; ayakları 39 birim altındadır. Ellerin yeri keeperRules'taki kurtarış alanına uyar.
-const keeperScale=.74;
-function drawKeeper(x,y,lean,t,ctx=c) {
-  const shirt=shirts.get(profile.selectedShirt)??defaultShirt;
-  ellipse(ctx,x,goal.bottom-4,30,6,"#07121b55");
-  ctx.save();ctx.translate(x,y);ctx.rotate(lean);ctx.translate(0,39);ctx.scale(keeperScale,keeperScale);
-  ctx.lineCap="round";ctx.lineJoin="round";
-  const step=Math.sin(t*10)*4*(1-Math.min(1,Math.abs(lean)));
-  const legs=[[[-7,-37],[-16+step,-19],[-23+step,-3]],[[7,-37],[16-step,-19],[23-step,-3]]];
-  const arms=[[[-12,-71],[-26,-61],[-38,-71]],[[12,-71],[26,-61],[38,-72]]];
-  strokeLines(ctx,legs,10,figureEdge);
-  strokeLines(ctx,arms,10,figureEdge);
-  strokeLines(ctx,legs.map(([hip,knee])=>[hip,knee]),7,"#e0ad86");
-  strokeLines(ctx,legs.map(([,knee,foot])=>[along(knee,foot,.2),foot]),7.5,shirt.sleeves);
-  strokeLines(ctx,legs.map(([hip,knee])=>[hip,along(hip,knee,.65)]),10,"#223343");
-  strokeLines(ctx,legs.map(([,,foot],i)=>[foot,[foot[0]+(i?5:-5),foot[1]+1]]),6.5,"#f4f7ee");
-  strokeLines(ctx,arms,7.5,shirt.sleeves);
-  for(const [,,hand] of arms){
-    ellipse(ctx,hand[0],hand[1],8,9,figureEdge);
-    ellipse(ctx,hand[0],hand[1],6.7,7.7,"#f5eee3");
-  }
-  const torso=[[-14,-76],[14,-76],[17,-63],[12,-37],[-12,-37],[-17,-63]];
-  polygon(ctx,torso,shirt.body);
-  if(shirt.national){
-    ctx.save();ctx.beginPath();torso.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.clip();
-    drawNationalKit(ctx,shirt,-17,-76,34,39);ctx.restore();
-  }else polygon(ctx,[[-4,-76],[4,-76],[4,-37],[-4,-37]],shirt.stripe);
-  strokeLines(ctx,[[...torso,torso[0]]],2,figureEdge);
-  ellipse(ctx,0,-78,4.5,5,"#c98a62");
-  ellipse(ctx,0,-91,12.2,14.2,figureEdge);
-  ellipse(ctx,0,-91,11,13,"#e0ad86");
-  polygon(ctx,[[-11,-93],[-11,-101],[-5,-105.5],[5,-105.5],[11,-100],[11,-93],[6,-98],[-6,-98]],"#3c2e28");
-  ellipse(ctx,-4,-90,1.3,1.5,"#26303a");ellipse(ctx,4,-90,1.3,1.5,"#26303a");
-  ctx.restore();
+function drawKeeper(x,y,lean,t,ctx=c,view={}) {
+  window.playerArt.keeper(ctx,{x,y,lean,time:t,shirt:shirts.get(profile.selectedShirt)??null,ground:goal.bottom-4,...view});
 }
-
-function drawBallPattern(ctx,r,skin) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(0,0,r*.97,0,Math.PI*2);
-  ctx.clip();
-  ctx.scale(r,r);
-  const mark=(points,fill=skin.patch)=>polygon(ctx,points,fill);
-  switch(skin.pattern) {
-    case "stripes":
-      mark([[-1,-.56],[-.62,-.76],[.93,.03],[.83,.27],[-.2,-.17]]);
-      mark([[-1,-.05],[-.38,-.11],[.82,.51],[.56,.78],[-.15,.28]]);
-      mark([[-.63,.43],[-.25,.47],[.42,.96],[-.32,1]],skin.accent);
-      break;
-    case "wave":
-      mark([[-1,.18],[-.72,-.25],[-.32,-.4],[.12,-.21],[.49,-.29],[.95,-.63],[1,-.22],[.6,.21],[.14,.33],[-.33,.13],[-.69,.23],[-1,.66]]);
-      mark([[-1,.8],[-.61,.47],[-.3,.41],[.23,.55],[.62,.4],[1,.09],[1,.55],[.47,.89],[.06,.96],[-.43,.73]],skin.accent);
-      break;
-    case "star":
-      mark(Array.from({length:10},(_,i)=>{
-        const angle=i*Math.PI/5-Math.PI/2;
-        const radius=i%2?.29:.70;
-        return [Math.cos(angle)*radius,Math.sin(angle)*radius];
-      }));
-      for(const [x,y] of [[-.68,-.45],[.69,-.3],[-.38,.75],[.51,.62]]) ellipse(ctx,x,y,.10,.10,skin.accent);
-      break;
-    case "bolt":
-      mark([[-.17,-1],[.46,-1],[.15,-.25],[.67,-.24],[-.42,.98],[-.07,.13],[-.58,.14]],skin.accent);
-      polygon(ctx,[[-.96,-.24],[-.66,-.21],[-.46,-.46]],null,skin.patch,.07);
-      break;
-    case "crystal":
-      for(let i=0;i<6;i++) {
-        ctx.rotate(Math.PI/3);
-        polygon(ctx,[[0,0],[0,-.77]],null,skin.patch,.085);
-        polygon(ctx,[[-.15,-.59],[0,-.43],[.15,-.59]],null,skin.patch,.075);
-      }
-      ellipse(ctx,0,0,.13,.13,skin.accent);
-      break;
-    case "orbit":
-      ctx.beginPath();ctx.ellipse(0,0,1.08,.35,-.48,0,Math.PI*2);
-      ctx.strokeStyle=skin.patch;ctx.lineWidth=.09;ctx.stroke();
-      for(const [x,y,size] of [[-.62,-.3,.09],[.57,-.47,.08],[.19,.24,.13],[-.31,.63,.055],[.68,.38,.06]]) {
-        mark([[x,y-size],[x+size*.55,y],[x,y+size],[x-size*.55,y]],skin.accent);
-      }
-      break;
-    case "rainbow":
-      ctx.rotate(-.36);
-      ["#ed5277","#f39551","#fbe478","#60d2a9","#6ea0f9","#9d73d8"].forEach((color,i)=>{
-        ctx.fillStyle=color;
-        ctx.fillRect(-1.1,-.72+i*.25,2.2,.255);
-      });
-      break;
-  }
-  ctx.restore();
-}
-
 function drawBall(ctx,x,y,r,spin,skin) {
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(spin);
-  // Layered spherical shading shared by every ball skin.
-  const base=ctx.createRadialGradient(-r*.3,-r*.4,r*.05,0,0,r);
-  base.addColorStop(0,skin.glow);
-  base.addColorStop(.68,skin.base);
-  base.addColorStop(1,skin.edge);
-  ctx.save();
-  ctx.shadowColor="#ffffff55";
-  ctx.shadowBlur=Math.min(9,r*.4)*detailOf(ctx); // gölge dönüşümle büyümez
-  ellipse(ctx,0,0,r,r,base);
-  ctx.restore();
-  if(skin.pattern) {
-    drawBallPattern(ctx,r,skin);
-  } else {
-    const patches=[[0,0,.36],[-.76,.25,.23],[.71,.41,.22],[.2,-.77,.24],[-.26,.76,.21]];
-    patches.forEach(([px,py,size])=>{
-      const points=Array.from({length:5},(_,i)=>{
-        const angle=i*Math.PI*2/5-Math.PI/2;
-        return [(px+Math.cos(angle)*size)*r,(py+Math.sin(angle)*size)*r];
-      });
-      polygon(ctx,points,skin.patch);
-    });
-  }
-  ctx.save();
-  ctx.beginPath();ctx.arc(0,0,r*.98,0,Math.PI*2);ctx.clip();
-  const sheen=ctx.createRadialGradient(-r*.48,-r*.57,0,-r*.23,-r*.31,r*.9);
-  sheen.addColorStop(0,"#ffffffa8");
-  sheen.addColorStop(.35,"#ffffff22");
-  sheen.addColorStop(1,"#ffffff00");
-  ellipse(ctx,0,0,r,r,sheen);
-  const lowerShade=ctx.createLinearGradient(0,-r,0,r);
-  lowerShade.addColorStop(0,"#ffffff00");
-  lowerShade.addColorStop(.62,"#00000000");
-  lowerShade.addColorStop(1,"#03140b52");
-  ellipse(ctx,0,0,r,r,lowerShade);
-  ctx.restore();
-  ctx.strokeStyle="#ffffff66";
-  ctx.lineWidth=Math.max(.65,r*.055);
-  ctx.beginPath();ctx.arc(0,0,r*.9,Math.PI*1.12,Math.PI*1.72);ctx.stroke();
-  ctx.restore();
+  window.playerArt.ball(ctx,x,y,r,spin,skin);
 }
 
 function loadBest() {
@@ -721,30 +586,7 @@ function previewBall(context,skin) {
   drawBall(context,76,61,48,-.22,skin);
 }
 
-function drawNationalKit(ctx,skin,x,y,w,h){
-  ctx.save();ctx.translate(x,y);ctx.scale(w,h);
-  ctx.fillStyle=skin.stripe;
-  switch(skin.national){
-    case "argentina":
-      for(const u of [.08,.42,.76])ctx.fillRect(u,0,.17,1);
-      break;
-    case "turkey":
-      ctx.fillRect(0,.27,1,.27);
-      ellipse(ctx,.43,.405,.075,.075,"#fff");
-      ellipse(ctx,.455,.385,.059,.059,skin.stripe);
-      polygon(ctx,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?.022:.05;return [.56+Math.cos(a)*r,.405+Math.sin(a)*r]}),"#fff");
-      break;
-    case "portugal":
-      ctx.fillRect(0,.84,1,.16);ctx.fillRect(0,0,.12,.14);ctx.fillRect(.88,0,.12,.14);
-      break;
-    case "france":
-      ctx.fillRect(.42,0,.16,.075);ctx.fillStyle="#fff";ctx.fillRect(.42,.075,.16,.04);
-      break;
-    default:
-      ctx.fillRect(0,0,.12,.13);ctx.fillRect(.88,0,.12,.13);ctx.fillRect(.38,0,.24,.065);
-  }
-  ctx.restore();
-}
+const drawNationalKit=window.playerArt.nationalKit;
 
 function previewShirt(context,skin) {
   ellipse(context,76,112,42,8,"#0918127a");
@@ -1539,10 +1381,17 @@ function drawNetRipple(ctx,{x,y,time}) {
   ctx.strokeStyle=threads.color;ctx.lineWidth=threads.width;ctx.beginPath();eachThread(goal,thread);ctx.stroke();
   ctx.restore();
 }
+// Kalecinin yüzü ve elleri: topu gözler, uçarken ona uzanır, sonuca tepki verir.
+function keeperView(shot,{keeper,ball},travel,after) {
+  const {outcome,ends}=shot,done=travel>=1&&after>0,dx=ball.x-keeper.x,dy=ball.y-keeper.y,far=Math.hypot(dx,dy)||1;
+  const mood=travel<.12?"focus":outcome==="wall"?done?"relief":"focus":!done?"strain":outcome==="goal"?"sad":outcome==="save"?"happy":"relief";
+  const amount=outcome==="wall"?0:smooth(clamp((travel-.12)/.6,0,1))*(done?1-smooth(clamp((after-.1)/.4,0,1)):1);
+  return {mood,look:[dx/far,dy/far],reach:amount>0?{x:ends.x,y:ends.y,amount,short:outcome!=="save"}:null};
+}
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
 // between, kale ile şutör arasında duranları (barajı) çizer.
 function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
-  const still=!!stillMotion?.matches,scene=shotScene(shot,travel,after>0&&still?Infinity:after),{keeper,ball,shadow}=scene;
+  const still=!!stillMotion?.matches,seen=after>0&&still?Infinity:after,scene=shotScene(shot,travel,seen),{keeper,ball,shadow}=scene;
   const drawTheBall=()=>{
     if(shadow.w>0)ellipse(ctx,shadow.x,shadow.y,shadow.w,shadow.h,"#142f2478");
     // Soft ball trail adds motion without affecting trajectory or scoring.
@@ -1559,7 +1408,7 @@ function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   };
   if(scene.net&&!still&&scene.net.time<rippleLength)drawNetRipple(ctx,scene.net);
   if(scene.place==="net")drawTheBall();
-  drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx);
+  drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx,keeperView(shot,scene,travel,seen));
   if(scene.place==="goal")drawTheBall();
   between?.();
   const beyond=scene.place==="field"&&travel>.05&&travel<wallMoment; // ayaktan çıkan top şutörün önünde, kameradan uzaktadır
@@ -1576,8 +1425,8 @@ const strikerPoses={
   watch:[[0,-46],[0,-79],[-8,-23],[-10,0],[8,-23],[10,0],[-17,-62],[-18,-46],[17,-62],[18,-46]]
 };
 const strikerKits={
-  player:{body:"#dfff69",sleeves:"#b6dc3f",stripe:"#1d3d2c",shorts:"#1d3d2c",socks:"#dfff69",number:"10",hair:"#2a211d",skin:"#c98a62"},
-  robot:{body:"#2879dc",sleeves:"#25304b",stripe:"#d8faff",shorts:"#25304b",socks:"#d8faff",number:"9",hair:"#17202a",skin:"#e0ad86"}
+  player:{body:"#dfff69",sleeves:"#b6dc3f",stripe:"#1d3d2c",shorts:"#1d3d2c",socks:"#dfff69",number:"10",hair:"#2a211d",skin:"#c98a62",band:"#ff5a4d",boots:"#ff5a4d"},
+  robot:{body:"#2879dc",sleeves:"#25304b",stripe:"#d8faff",shorts:"#25304b",socks:"#d8faff",number:"9",robot:true}
 };
 const strikerSpot={x:365,y:452},strikerScale=1.42;
 const runLength=.4;      // hazırlık koşusu; nişanı ve şutu bekletmez
@@ -1597,26 +1446,8 @@ function strikerScene(run,kick=null) {
     [-14,-63],[-14-9*swing,-52],[18,-63],[18+9*swing,-52]];
   return {...at,x:mix(292,at.x,t),y:mix(486,at.y,t),pose:mixPose(running,ready,smooth(clamp((t-.6)/.4,0,1)))};
 }
-function drawStrikerPose(ctx,pose,kit) {
-  const [hip,shoulder,kneeL,footL,kneeR,footR,elbowL,handL,elbowR,handR]=pose;
-  const hipL=[hip[0]-6,hip[1]],hipR=[hip[0]+6,hip[1]],armL=[shoulder[0]-12,shoulder[1]+4],armR=[shoulder[0]+12,shoulder[1]+4];
-  ctx.lineCap="round";ctx.lineJoin="round";
-  strokeLines(ctx,[[hipL,kneeL,footL],[hipR,kneeR,footR]],10.5,figureEdge);
-  strokeLines(ctx,[[armL,elbowL,handL],[armR,elbowR,handR]],8.5,figureEdge);
-  strokeLines(ctx,[[hipL,kneeL],[hipR,kneeR],[armL,elbowL,handL],[armR,elbowR,handR]],7,kit.skin);
-  strokeLines(ctx,[[along(kneeL,footL,.25),footL],[along(kneeR,footR,.25),footR]],7.5,kit.socks);
-  strokeLines(ctx,[[hipL,along(hipL,kneeL,.6)],[hipR,along(hipR,kneeR,.6)]],10,kit.shorts);
-  strokeLines(ctx,[[armL,along(armL,elbowL,.8)],[armR,along(armR,elbowR,.8)]],8,kit.sleeves);
-  strokeLines(ctx,[[footL,[footL[0]+3,footL[1]+1]],[footR,[footR[0]+3,footR[1]+1]]],6.5,"#f4f7ee");
-  const [sx,sy]=shoulder,[hx,hy]=hip;
-  polygon(ctx,[[sx-14,sy],[sx+14,sy],[hx+11,hy+3],[hx-11,hy+3]],kit.body,figureEdge,1.6);
-  ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillStyle=kit.stripe;ctx.fillText(kit.number,(sx+hx)/2,(sy+hy)/2-2);
-  ellipse(ctx,sx,sy-6,4.5,6,kit.skin);
-  ellipse(ctx,sx,sy-15,9.5,11,kit.hair);
-}
 // Duran duruşlar bir kez çizilip saklanır; kare başına tek çağrıdır.
-const strikerImages=new Map(),strikerBox={x:-46,y:-112,w:92,h:120};
+const strikerImages=new Map(),strikerBox={x:-48,y:-124,w:96,h:134};
 function drawStriker(ctx,kitName,run,kick=null) {
   const still=!!stillMotion?.matches,scene=still?strikerScene(runLength):strikerScene(run,kick),kit=strikerKits[kitName],b=strikerBox;
   ctx.save();
@@ -1630,11 +1461,11 @@ function drawStriker(ctx,kitName,run,kick=null) {
       canvas.width=Math.ceil(b.w*detail);canvas.height=Math.ceil(b.h*detail);
       const g=canvas.getContext("2d");
       g.setTransform(detail,0,0,detail,-b.x*detail,-b.y*detail);
-      drawStrikerPose(g,scene.pose,kit);
+      window.playerArt.striker(g,scene.pose,kit,kitName);
       strikerImages.set(key,image={canvas,detail});
     }
     ctx.drawImage(image.canvas,b.x,b.y,b.w,b.h);
-  } else drawStrikerPose(ctx,scene.pose,kit);
+  } else window.playerArt.striker(ctx,scene.pose,kit,kitName);
   ctx.restore();
 }
 // Maç ve frikik sahası yalnızca değişince çizilir; koşu sürerken kare kare yenilenir.
@@ -1652,6 +1483,7 @@ function playRun(dialog,waiting,redraw) {
 function drawRestingBall(ctx,skin) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
   drawBall(ctx,spot.x,spot.y,22,0,skin);
+  window.playerArt.warm(ctx,skin,strikerKits.robot);
 }
 function draw() {
   c.drawImage(background,0,0,W,H);
@@ -1809,49 +1641,6 @@ function wallRisk(aim,power){
   return dx*dx+dy*dy<r*r?"part":"";
 }
 let freeView=[]; // son çizilen kare; boyut değişince aynısı yeniden çizilir
-function drawFreeWallPlayer(ctx,x,ground,index,jumping=false){
-  // Same detailed footballer proportions and white kit as the corner header.
-  ctx.save();
-  ctx.translate(x,ground);
-  ctx.scale(.94,.94);
-  ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.save();ctx.globalAlpha=.3;
-  ellipse(ctx,0,3,17,4,"#07121b");ctx.restore();
-  const limb=(points,width,color,edge="#15222c")=>{
-    ctx.beginPath();ctx.moveTo(points[0],points[1]);
-    for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
-    ctx.strokeStyle=edge;ctx.lineWidth=width+2;ctx.stroke();
-    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
-  };
-  limb([-7,-38,-10,-20,-12,-3],8,"#263f74");
-  limb([7,-38,10,-20,12,-3],8,"#263f74");
-  limb([-10,-17,-12,-4],6,"#f5f5f4");
-  limb([10,-17,12,-4],6,"#f5f5f4");
-  limb([-12,-4,-17,-2],7,"#f0bb33");
-  limb([12,-4,17,-2],7,"#f0bb33");
-  limb([-12,-72,-18,-59,-13,-45],8,"#c98a62");
-  limb([12,-72,18,-59,13,-45],8,"#c98a62");
-  const shirt=ctx.createLinearGradient(-15,-76,15,-39);
-  shirt.addColorStop(0,"#ffffff");shirt.addColorStop(.55,"#e6f0fa");shirt.addColorStop(1,"#9db7ce");
-  polygon(ctx,[[-13,-76],[13,-76],[17,-63],[11,-38],[-11,-38],[-17,-63]],shirt,"#23354b",2);
-  polygon(ctx,[[-11,-39],[11,-39],[10,-33],[-10,-33]],"#1d477a");
-  ctx.strokeStyle="#2c6aa2";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(-13,-74);ctx.lineTo(-16,-62);ctx.moveTo(13,-74);ctx.lineTo(16,-62);ctx.stroke();
-  ctx.font="900 16px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillStyle="#183c69";ctx.fillText(String(index+2),0,-57);
-  ctx.fillStyle="#c98a62";ctx.fillRect(-4,-81,8,8);
-  const skin=ctx.createLinearGradient(-12,-102,12,-79);
-  skin.addColorStop(0,"#f3c8a4");skin.addColorStop(1,"#b97954");
-  ellipse(ctx,0,-91,11,13,skin);
-  ellipse(ctx,-11,-90,2.7,3.5,"#d69b76");
-  ellipse(ctx,11,-90,2.7,3.5,"#d69b76");
-  polygon(ctx,[[-11,-95],[-10,-103],[-4,-106],[5,-105],[11,-100],[10,-95],[4,-100],[-5,-99]],index%2?"#252a32":"#17202a");
-  ctx.fillStyle="#26303a";
-  ellipse(ctx,-4,-91,1,1,"#26303a");ellipse(ctx,4,-91,1,1,"#26303a");
-  ctx.strokeStyle="#9b6248";ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(-3,-84);ctx.quadraticCurveTo(0,-82,3,-84);ctx.stroke();
-  ctx.restore();
-}
 function drawFree(progress=null,freeShot=null,after=0){
   freeView=[progress,freeShot,after];
   fc.clearRect(0,0,W,H);
@@ -1859,11 +1648,10 @@ function drawFree(progress=null,freeShot=null,after=0){
   const moving=progress!==null&&freeShot!==null;
   const travel=moving?clamp(progress,0,1):0,now=gameNow()/1000;
   const skin=balls.get(profile.selected)||balls.get("classic");
-  // Detailed five-player defensive wall, styled like the corner-mode footballer.
   const drawWall=()=>{
     for(const [i,x] of [335,370,405,440,475].entries()){
       const jump=moving&&travel>.18&&travel<.7?Math.sin((travel-.18)/.52*Math.PI)*15:0;
-      drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
+      window.playerArt.wall(fc,x,347-jump,i,jump>0);
     }
   };
   if(moving){

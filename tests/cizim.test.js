@@ -241,6 +241,7 @@ test("Son şut havadayken açılan pencere seri ödülünü kesmez", () => {
 
 test("Yüz boyut değişimi yeni tuval açmaz ve toplam piksel büyümez", () => {
   const o = ac();
+  o.ilerlet(2000); // saklanan parçalar ana ekranda bir kez hazırlanır (K-033)
   o.tikla("openFree");
   let yeni = 0;
   const asil = o.w.document.createElement;
