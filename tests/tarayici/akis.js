@@ -106,6 +106,21 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.keyboard.press("Escape");
     await bekle("ready");
     denetle("Pencere kapanınca sürer", (await oku()).sut === 3, JSON.stringify(await oku()));
+    // Duraklatma (K-031): top havadayken Escape; oyun, ekrandaki görüntü ve süre donar, "Devam et" ile aynı yerden sürer
+    await bas("#kick");
+    await sayfa.keyboard.press("Escape");
+    const duran = () => sayfa.evaluate(() => JSON.stringify([state, results.length, gameNow(), field.toDataURL().length]));
+    const durdu = [await sayfa.evaluate(() => pauseDialog.open && gamePaused() && state === "flying"), await duran()];
+    await sayfa.waitForTimeout(1500);
+    denetle("Escape havadaki topu durdurur", durdu[0] && await duran() === durdu[1], JSON.stringify(await oku()));
+    await bas("#resumeGame");
+    await bekle("scored");
+    denetle("Devam edince aynı şut sonuçlanır", (await oku()).sut === 4 && !await sayfa.evaluate(() => pauseDialog.open || gamePaused()), JSON.stringify(await oku()));
+    await bekle("ready");
+    await sayfa.keyboard.press("Escape");
+    await sayfa.keyboard.press("Escape");
+    await sayfa.waitForFunction(() => !gamePaused(), null, {timeout: 5000}).catch(() => {});
+    denetle("İkinci Escape oyunu sürdürür", !await sayfa.evaluate(() => pauseDialog.open || gamePaused()), "");
     // Maç ve turnuva (K-026): gerçek kaydırma, klavyeyle güç, Escape ile çıkış ve kaldığı yerden devam
     const mac = () => sayfa.evaluate(() => ({asama: matchState.phase, guc: matchState.power, sut: matchState.log.length, turnuva: !!matchState.cup, rakip: matchState.robotName}));
     const macBekle = d => sayfa.waitForFunction(d => matchState.phase === d, d, {timeout: 15000});

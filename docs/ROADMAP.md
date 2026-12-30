@@ -50,7 +50,7 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 1. **Görsel yenileme:** Stadyum, kaleci ve arayüz için tek bir özgün görsel dil. Canvas 2D üzerinde (K-002).
 2. **Yeni içerik:** Refleksle kaleci oynama, falsolu frikik, günlük meydan okuma. Sıra, oyuncu denemelerine göre seçilir.
 3. **Koleksiyon ödülleri:** Kutuların yerine, ne kazanılacağını baştan gösteren ödüllerin değerlendirilmesi (P2-10, K-011).
-4. **Poki hazırlığı:** Duraklatma, sesi kapatma ve girişi durdurma altyapısı; SDK olaylarının yerleri. SDK'nın kendisi ve reklam çağrıları ürün sahibinin onayı olmadan eklenmez.
+4. **Poki hazırlığı (PR-15, K-031, #41):** Duraklatma, sesi kapatma ve girişi durdurma altyapısı; SDK olaylarının yerleri. SDK'nın kendisi ve reklam çağrıları ürün sahibinin onayı olmadan eklenmez.
 
 ## Yayın kapısı
 

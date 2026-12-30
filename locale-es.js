@@ -7,6 +7,7 @@
  "Son Penaltı":"Son Penaltı",
  "Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.":"Son Penaltı. Un juego de fútbol de cinco tiros, sin registro.",
  "Dil":"Idioma","Dil seçimini kapat":"Cerrar la selección de idioma",
+ "Oyun durdu":"Juego en pausa","Devam et":"Continuar",
  "🔇 Ses Kapalı":"🔇 Sin sonido","🔊 Ses Açık":"🔊 Con sonido",
  "🎯 Frikik":"🎯 Tiro libre","🏆 Turnuva":"🏆 Copa","🤖 Maç":"🤖 Partido","🚩 Korner":"🚩 Córner","🎯 Görevler":"🎯 Misiones","Dükkân":"Tienda",
  "Penaltı sahası":"Campo de penaltis",

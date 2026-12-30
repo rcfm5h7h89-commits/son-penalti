@@ -276,10 +276,12 @@ test("Sayfa gizlenince her şey susar; dönünce yalnızca tribün sürer, kapal
   o.gizle(true); o.gizle(false);
   o.ilerlet(1500);
   assert.deepEqual(duyulan(o), []);
-  // Gizliyken gelen sonuç sonradan duyulmaz
+  // Havadaki şut gizliyken durur (K-031): sesi, dönünce top varınca duyulur
   o.tikla("soundToggle"); o.ilerlet(1500);
-  sut(o); o.gizle(true); varan(o); o.gizle(false); o.ilerlet(300);
-  assert.deepEqual(duyulan(o), ["murmur"]);
+  sut(o); o.gizle(true); o.ilerlet(3000); o.gizle(false); o.ilerlet(100);
+  assert.deepEqual([o.oyun.state, duyulan(o)], ["flying", ["murmur"]]);
+  varan(o); o.ilerlet(200);
+  assert.ok(duyulan(o).length > 1);
   temiz(o);
 });
 
@@ -333,7 +335,7 @@ test("Ses izni kapalıyken veya gizliyken geç açılırsa ses hattı yeniden du
   }
 });
 
-test("Spiker gizli sayfada hiç konuşmaz: top gizliyken varır, dönünce eski anons gelmez", () => {
+test("Spiker gizli sayfada hiç konuşmaz: havadaki top bekler, sonucu dönünce vardığında bir kez söylenir", () => {
   const modlar = {
     ana: o => { sut(o); return () => o.oyun.state !== "flying"; },
     maç: o => { o.tikla("openMatch"); o.ilerlet(2500); o.oyun.matchState.aim = {x: 565, y: 200}; o.rastgele(sirayla(0.5)); o.tikla("matchKick"); return () => o.oyun.matchState.phase !== "playerFlight"; },
@@ -344,13 +346,16 @@ test("Spiker gizli sayfada hiç konuşmaz: top gizliyken varır, dönünce eski 
     const soz = o.sesler.length, efekt = o.efektler.calanlar.length;
     o.gizle(true);
     if (cikis === "pagehide") o.w.dispatchEvent(new o.w.Event("pagehide"));
-    o.bekle("topun varması", vardi);
-    o.ilerlet(200);
+    o.ilerlet(5000);
+    assert.ok(!vardi(), `${mod}: top gizliyken varmamalı (K-031)`);
     assert.equal(o.sesler.length, soz, `${mod}: gizliyken anons`);
     assert.equal(o.efektler.calanlar.length, efekt, `${mod}: gizliyken efekt`);
     o.gizle(false);
-    o.ilerlet(5000);
+    if (cikis === "pagehide") o.w.dispatchEvent(new o.w.Event("pageshow"));
     assert.equal(o.sesler.length, soz, `${mod}: dönünce eski anons`);
+    o.bekle("topun varması", vardi);
+    o.ilerlet(400);
+    assert.equal(o.sesler.length, soz + 1, `${mod}: sonuç bir kez söylenmeli`);
     temiz(o);
   }
 });

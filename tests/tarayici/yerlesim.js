@@ -238,6 +238,9 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#languageToggle");
     await kontrol(sayfa, e, "dil seçimi" + ek, {kap: "#languageDialog", gerekli: ["#languageDialog .shop-close", "#languageList button"], resim: ek === ""});
     await bas(sayfa, "#languageDialog .shop-close");
+    await sayfa.keyboard.press("Escape");
+    await kontrol(sayfa, e, "duraklatma" + ek, {kap: "#pauseDialog", gerekli: ["#resumeGame"], resim: ek === ""});
+    await bas(sayfa, "#resumeGame");
     await anaOyun(sayfa, e, ek);
     await macPenceresi(sayfa, e, ek);
     await frikik(sayfa, e, ek);

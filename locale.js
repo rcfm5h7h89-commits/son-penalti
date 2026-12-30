@@ -11,6 +11,7 @@ const en={
  "Son Penaltı":"Son Penaltı",
  "Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.":"Son Penaltı. A five-shot football game, no sign-in needed.",
  "Dil":"Language","Dil seçimini kapat":"Close language selection",
+ "Oyun durdu":"Game paused","Devam et":"Resume",
  "🔇 Ses Kapalı":"🔇 Sound Off","🔊 Ses Açık":"🔊 Sound On",
  "🎯 Frikik":"🎯 Free Kick","🏆 Turnuva":"🏆 Cup","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Shop",
  "Penaltı sahası":"Penalty pitch",
