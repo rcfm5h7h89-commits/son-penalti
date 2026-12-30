@@ -15,11 +15,12 @@ const {sesHatti, sahteWorker} = require("./seshatti");
 const KOK = path.resolve(__dirname, "..", "..");
 const KAYIT = "son-penalti-ekipman";
 const KARE = 1000 / 60;
+const SUTOR_OLCEGI = 1.42; // game-missions-v33.js, strikerScale
 
 // Oyunun üst düzey değişkenleri dışarıdan görünmez. Bu satır yalnızca bellekteki
 // kopyanın sonuna eklenir; depodaki dosya değişmez.
 const KOPRU = `
-;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,wallRisk,hitsWall,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,shotScene,drawShot,drawNetRipple,updateProfile,renderShop,target,
+;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,wallRisk,hitsWall,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,shotScene,drawShot,drawNetRipple,drawStriker,strikerScene,strikerPoses,updateProfile,renderShop,target,
 goal,spot,balls,shirts,stadiums,shopCards,
 get state(){return state},get nextShotIn(){return nextShotIn},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament},get cupMatch(){return cupMatch}};`;
@@ -82,6 +83,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   }
 
   // Tuval
+  let onceki = null;
   const cizim = {toplam: 0, cagrilar: {}, sonKonum: null, konumlar: [], yaylar: [], yazilar: new Set()};
   // Oyun tuvalin çözünürlüğünü değiştirince arkadaki gerçek tuval de değişir.
   for (const [ad, ilk] of [["width", 300], ["height", 150]]) Object.defineProperty(w.HTMLCanvasElement.prototype, ad, {
@@ -102,7 +104,8 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
         return (...a) => {
           cizim.toplam++;
           cizim.cagrilar[k] = (cizim.cagrilar[k] || 0) + 1;
-          if (k === "translate") cizim.konumlar.push(cizim.sonKonum = {x: a[0], y: a[1]});
+          if (k === "translate") { onceki = cizim.sonKonum; cizim.konumlar.push(cizim.sonKonum = {x: a[0], y: a[1]}); }
+          if (k === "scale" && a[0] === SUTOR_OLCEGI) { cizim.konumlar.pop(); cizim.sonKonum = onceki; } // şutörün yeri top veya kaleci sayılmaz
           if (k === "arc") cizim.yaylar.push({x: a[0], y: a[1], r: a[2]});
           if (k === "fillText") cizim.yazilar.add(String(a[0]));
           return v.apply(t, a.map(x => x?.__tuval ?? x));

@@ -41,6 +41,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `frikik.test.js` | Ortak güç kuralı, eski ve yeni sonuç oranları, sık nokta taraması, baraj sınırları, halka ve uyarı, kapanışta havadaki şut |
 | `ipucu.test.js` | İlk oyun ipuçları: kimin, ne zaman gördüğü, kayda dokunmaması, klavye, kaydırma, dil |
 | `animasyon.test.js` | Sonuç animasyonu: sonucu, zarı ve sesi değiştirmemesi, topun ve kalecinin durduğu yer, süreklilik, atlama ve kapatma, çizim bütçesi, az hareket |
+| `sutor.test.js` | Şutör: kaleyi örtmemesi, koşu, düğmeye basınca vuruş, robotun şutörü, boşta çizim olmaması, az hareket |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |

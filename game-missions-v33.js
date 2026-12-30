@@ -601,7 +601,7 @@ function loadBest() {
 }
 
 let state="ready", results=[], aim={x:410,y:195}, power=68, best=loadBest();
-let shot=null, gesture=null, clock=0;
+let shot=null, gesture=null, clock=0, runStart=0; // runStart: şutörün hazırlık koşusunun başı
 const shop=get("shop");
 const matchDialog=get("matchDialog");
 const shopNote=get("shopNote");
@@ -990,6 +990,7 @@ let matchGesture=null;
 let matchTimer=null;
 let matchAnimation=null; // havadaki şut
 let matchShot=null; // ekrandaki son şut
+let matchRun=0;     // şutörün hazırlık koşusunun başı
 
 function clearMatchTimer() {
   if(matchTimer!==null) {clearTimeout(matchTimer);matchTimer=null;}
@@ -999,10 +1000,16 @@ function matchLater(callback,delay=850) {
   matchTimer=setTimeout(()=>{matchTimer=null;if(matchDialog.open) callback();},delay);
 }
 
-// Son şut, sıradaki şut hazırlanırken de ekranda kalır; sıra oyuncuya gelince top noktaya döner (K-030).
+// Sıradaki şutun sahası: top noktada, şutör koşup yerini alır. Yön seçmek veya şut atmak koşuyu beklemez.
+function prepareMatchField() {
+  const s=matchState,phase=s.phase;
+  matchShot=null;
+  matchRun=playRun(matchDialog,()=>matchState===s&&s.phase===phase&&!matchAnimation,renderMatchField);
+}
+// Son şut, robotun sırasında da en az 1,2 saniye ekranda kalır; sonra saha sıradaki şuta hazırlanır (K-030).
 function renderMatchField() {
   if(!matchState)return;
-  const s=matchState,shot=s.phase==="player"?null:matchShot,now=performance.now();
+  const s=matchState,shot=matchShot,now=performance.now();
   mc.drawImage(background,0,0,W,H);
   if(shot) {
     const since=(now-shot.start)/1000;
@@ -1010,6 +1017,7 @@ function renderMatchField() {
     return;
   }
   drawKeeper(410,241,0,now/1000,mc);
+  drawStriker(mc,s.phase==="defend"?"robot":"player",(now-matchRun)/1000);
   if(s.phase==="player") drawAim(mc,s.aim,s.power);
   drawRestingBall(mc,balls.get(profile.selected));
 }
@@ -1023,7 +1031,7 @@ function animateMatch(shot,done) {
     const since=(performance.now()-animation.start)/1000-animation.duration;
     if(since>=0&&matchAnimation){matchAnimation=null;done();}
     else renderMatchField();
-    if(since<afterLength&&matchState.phase!=="player")requestAnimationFrame(tick);
+    if(since<afterLength&&matchShot===animation)requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 }
@@ -1075,6 +1083,7 @@ function showMatch() {
   window.gameSounds?.silence(); // önceki modun veya maçın efektleri
   matchOpen=true;
   if(!matchDialog.open)matchDialog.showModal();
+  prepareMatchField();
   fitField(matchField); // ilk kare de doğru çözünürlükte; gözlemcisi olmayan tarayıcıda tek yol budur
   renderMatch();
 }
@@ -1141,12 +1150,14 @@ function continueMatch() {
     s.phase="defend";s.keeperZone="Orta";
     s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
     renderMatch();
+    matchLater(()=>{if(s.phase==="defend")prepareMatchField();},850);
   },350);
   else if(s.phase==="robotResult")matchLater(()=>{
     s.round++;
     if(s.round===3){finishMatch();return;}
     s.phase="player";s.keeperZone="Orta"; // nişan ve güç maç boyunca kalır
     s.status=["{0}. penaltını kullan! Kaleye nişan al.",s.round+1];
+    prepareMatchField();
     renderMatch();
   },950);
 }
@@ -1195,7 +1206,7 @@ function defendMatch(direction) {
   };
   renderMatch();
   const dive=zoneX[direction];
-  animateMatch({ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:mix(.9,.44,(68-20)/80)},()=>{
+  animateMatch({kit:"robot",ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:mix(.9,.44,(68-20)/80)},()=>{
     if(matchState!==s||!s.settle)return;
     s.settle();
     announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
@@ -1379,7 +1390,7 @@ function showTip() {
 }
 
 function prepare() {
-  state="ready";shot=null;gesture=null;
+  state="ready";shot=null;gesture=null;runStart=clock;
   get("flash").hidden=true;
   showTip();
   setText(get("fieldStatus"),"Top sende");
@@ -1656,7 +1667,7 @@ function drawNetRipple(ctx,{x,y,time}) {
   ctx.restore();
 }
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
-// between, kale ile topun başlangıcı arasında duranları (barajı) çizer.
+// between, kale ile şutör arasında duranları (barajı) çizer.
 function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   const still=!!stillMotion?.matches,scene=shotScene(shot,travel,after>0&&still?Infinity:after),{keeper,ball,shadow}=scene;
   const drawTheBall=()=>{
@@ -1678,7 +1689,98 @@ function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx);
   if(scene.place==="goal")drawTheBall();
   between?.();
-  if(scene.place==="field")drawTheBall();
+  const beyond=scene.place==="field"&&travel>.05&&travel<wallMoment; // ayaktan çıkan top şutörün önünde, kameradan uzaktadır
+  if(beyond)drawTheBall();
+  drawStriker(ctx,shot.kit??"player",runLength,travel<1?travel*shot.duration:shot.duration+Math.max(0,after));
+  if(scene.place==="field"&&!beyond)drawTheBall();
+}
+// Şutör (K-030). Topun solunda, sırtı dönük durur; en üstü kale çizgisinin altındadır ve nişan hep onun üstüne çizilir.
+// Duruşlar eklem noktalarıdır: önce kalça, omuz; sonra sol ve sağ diz, ayak, dirsek, el. Birim, 1,42 ile büyür.
+const strikerPoses={
+  ready:[[0,-45],[-5,-77],[7,-23],[8,0],[-13,-27],[-31,-13],[-20,-64],[-28,-50],[13,-62],[19,-48]],
+  contact:[[2,-45],[-6,-76],[6,-23],[8,0],[14,-27],[22,-7],[-22,-68],[-32,-60],[9,-60],[4,-45]],
+  follow:[[4,-46],[-3,-79],[6,-23],[8,0],[20,-40],[34,-46],[-19,-66],[-24,-52],[13,-66],[23,-60]],
+  watch:[[0,-46],[0,-79],[-8,-23],[-10,0],[8,-23],[10,0],[-17,-62],[-18,-46],[17,-62],[18,-46]]
+};
+const strikerKits={
+  player:{body:"#dfff69",sleeves:"#b6dc3f",stripe:"#1d3d2c",shorts:"#1d3d2c",socks:"#dfff69",number:"10",hair:"#2a211d",skin:"#c98a62"},
+  robot:{body:"#2879dc",sleeves:"#25304b",stripe:"#d8faff",shorts:"#25304b",socks:"#d8faff",number:"9",hair:"#17202a",skin:"#e0ad86"}
+};
+const strikerSpot={x:365,y:452},strikerScale=1.42;
+const runLength=.4;      // hazırlık koşusu; nişanı ve şutu bekletmez
+const swingLength=.4;    // vuruştan sonra bacağın savrulup durulması; en hızlı uçuştan kısadır
+const mixPose=(a,b,t)=>a.map((p,i)=>[mix(p[0],b[i][0],t),mix(p[1],b[i][1],t)]);
+// run: hazırlığın, kick: vuruşun üstünden geçen saniye. Vuruş varsa koşu bitmiş sayılır; ilk kare ayağın topa değdiği andır.
+function strikerScene(run,kick=null) {
+  const {ready,contact,follow,watch}=strikerPoses,at={...strikerSpot,resting:null};
+  if(kick!==null) {
+    if(kick>=swingLength)return {...at,pose:watch,resting:"watch"};
+    return {...at,pose:kick<.13?mixPose(contact,follow,easeOut(kick,.13)):mixPose(follow,watch,smooth((kick-.13)/(swingLength-.13)))};
+  }
+  const t=clamp(run/runLength,0,1);
+  if(t>=1)return {...at,pose:ready,resting:"ready"};
+  const step=t*Math.PI*3,swing=Math.sin(step),lift=Math.cos(step);
+  const running=[[0,-46],[5,-78],[7*swing-3,-26],[15*swing-4,Math.min(0,-9+9*lift)],[-7*swing+3,-26],[-15*swing+4,Math.min(0,-9-9*lift)],
+    [-14,-63],[-14-9*swing,-52],[18,-63],[18+9*swing,-52]];
+  return {...at,x:mix(292,at.x,t),y:mix(486,at.y,t),pose:mixPose(running,ready,smooth(clamp((t-.6)/.4,0,1)))};
+}
+function drawStrikerPose(ctx,pose,kit) {
+  const [hip,shoulder,kneeL,footL,kneeR,footR,elbowL,handL,elbowR,handR]=pose;
+  const hipL=[hip[0]-6,hip[1]],hipR=[hip[0]+6,hip[1]],armL=[shoulder[0]-12,shoulder[1]+4],armR=[shoulder[0]+12,shoulder[1]+4];
+  const lines=(list,width,color)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+    for(const [a,...rest] of list){ctx.moveTo(a[0],a[1]);for(const p of rest)ctx.lineTo(p[0],p[1]);}
+    ctx.stroke();
+  };
+  const near=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+  ctx.lineCap="round";ctx.lineJoin="round";
+  lines([[hipL,kneeL,footL],[hipR,kneeR,footR]],10.5,"#15222c");
+  lines([[armL,elbowL,handL],[armR,elbowR,handR]],8.5,"#15222c");
+  lines([[hipL,kneeL],[hipR,kneeR],[armL,elbowL,handL],[armR,elbowR,handR]],7,kit.skin);
+  lines([[near(kneeL,footL,.25),footL],[near(kneeR,footR,.25),footR]],7.5,kit.socks);
+  lines([[hipL,near(hipL,kneeL,.6)],[hipR,near(hipR,kneeR,.6)]],10,kit.shorts);
+  lines([[armL,near(armL,elbowL,.8)],[armR,near(armR,elbowR,.8)]],8,kit.sleeves);
+  lines([[footL,[footL[0]+3,footL[1]+1]],[footR,[footR[0]+3,footR[1]+1]]],6.5,"#f4f7ee");
+  const [sx,sy]=shoulder,[hx,hy]=hip;
+  polygon(ctx,[[sx-14,sy],[sx+14,sy],[hx+11,hy+3],[hx-11,hy+3]],kit.body,"#15222c",1.6);
+  ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=kit.stripe;ctx.fillText(kit.number,(sx+hx)/2,(sy+hy)/2-2);
+  ellipse(ctx,sx,sy-6,4.5,6,kit.skin);
+  ellipse(ctx,sx,sy-15,9.5,11,kit.hair);
+}
+// Duran duruşlar bir kez çizilip saklanır; kare başına tek çağrıdır.
+const strikerImages=new Map(),strikerBox={x:-46,y:-112,w:92,h:120};
+function drawStriker(ctx,kitName,run,kick=null) {
+  const still=!!stillMotion?.matches,scene=still?strikerScene(runLength):strikerScene(run,kick),kit=strikerKits[kitName],b=strikerBox;
+  ctx.save();
+  ellipse(ctx,scene.x,scene.y+3,31,6,"#07121b55");
+  ctx.translate(scene.x,scene.y);ctx.scale(strikerScale,strikerScale);
+  if(scene.resting) {
+    const detail=detailOf(ctx)*strikerScale,key=kitName+scene.resting;
+    let image=strikerImages.get(key);
+    if(image?.detail!==detail) {
+      const canvas=image?.canvas??document.createElement("canvas");
+      canvas.width=Math.ceil(b.w*detail);canvas.height=Math.ceil(b.h*detail);
+      const g=canvas.getContext("2d");
+      g.setTransform(detail,0,0,detail,-b.x*detail,-b.y*detail);
+      drawStrikerPose(g,scene.pose,kit);
+      strikerImages.set(key,image={canvas,detail});
+    }
+    ctx.drawImage(image.canvas,b.x,b.y,b.w,b.h);
+  } else drawStrikerPose(ctx,scene.pose,kit);
+  ctx.restore();
+}
+// Maç ve frikik sahası yalnızca değişince çizilir; koşu sürerken kare kare yenilenir.
+function playRun(dialog,waiting,redraw) {
+  const start=performance.now();
+  if(stillMotion?.matches)return start;
+  function tick(){
+    if(!dialog.open||!waiting())return;
+    redraw();
+    if((performance.now()-start)/1000<runLength)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return start;
 }
 function drawRestingBall(ctx,skin) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
@@ -1710,6 +1812,7 @@ function draw() {
     return;
   }
   drawKeeper(keeperAt(clock),241,0,clock);
+  drawStriker(c,"player",clock-runStart);
   if(state==="ready") {
     if(gesture?.swipe) {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
@@ -1823,6 +1926,7 @@ requestAnimationFrame(frame);
 const freeDialog=get("freeDialog"),freeCanvas=get("freeField"),fc=freeCanvas.getContext("2d");
 let freeShots=0,freeGoals=0,freeAim={x:410,y:185},freePower=68,freeBusy=false;
 let freeAnimation=null;
+let freeRun=0; // şutörün hazırlık koşusunun başı
 let freeOpen=false,freeSettle=null; // havadaki şutun bir kez işlenecek sonucu
 // Barajın kapattığı alan: topun gerçek varış noktası buradaysa şut baraja çarpar.
 const freeWall={left:322,right:488,top:225};
@@ -1909,6 +2013,7 @@ function drawFree(progress=null,freeShot=null,after=0){
   }else{
     drawKeeper(410,241,0,now,fc);
     drawWall();
+    drawStriker(fc,"player",now-freeRun/1000);
     drawRestingBall(fc,skin);
   }
   if(!moving){
@@ -1928,6 +2033,10 @@ function aimFree(){
  drawFree();
  const text=tr({"":"Barajın yanından veya üzerinden nişan al.",part:"Dikkat: halka baraja değiyor, top baraja çarpabilir.",all:"Bu şut baraja çarpar. Gücü veya nişanı değiştir."}[wallRisk(freeAim,freePower)]);
  if(get("freeStatus").textContent!==text)get("freeStatus").textContent=text;
+}
+function prepareFreeField(){
+ freeRun=playRun(freeDialog,()=>!freeBusy&&freeShots<5,()=>drawFree());
+ drawFree();
 }
 // Frikikten çıkış: havadaki topun sonucu vuruşta belirlenmişti, burada sessizce ve bir kez işlenir (K-026 ile aynı ilke).
 function leaveFree(){
@@ -1949,8 +2058,9 @@ function startFree(){
  // Open the dialog before rendering; rendering errors must never prevent opening.
  freeOpen=true;
  if(!freeDialog.open)freeDialog.showModal();
+ freeRun=performance.now();
  fitField(freeCanvas);
- try{aimFree();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
+ try{aimFree();prepareFreeField();}catch(error){console.error("Frikik çizimi:",error);get("freeStatus").textContent=tr("Frikik açıldı. Şut çekmeyi deneyebilirsin.");}
 }
 get("openFree").addEventListener("click",startFree);
 function closeFree(){leaveFree();freeDialog.close();}
@@ -2001,7 +2111,7 @@ get("freeKick").addEventListener("click",()=>{
        freeAnimation=requestAnimationFrame(holdResult);
      }else{
        freeAnimation=null;
-       if(freeShots<5){freeBusy=false;get("freeKick").disabled=false;outcome.hidden=true;drawFree();}
+       if(freeShots<5){freeBusy=false;get("freeKick").disabled=false;outcome.hidden=true;prepareFreeField();}
      }
    }
    freeAnimation=requestAnimationFrame(holdResult);
