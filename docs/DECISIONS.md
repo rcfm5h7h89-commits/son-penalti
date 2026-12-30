@@ -349,3 +349,9 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Maçta ve frikikte Escape:** K-026 ve K-027'deki gibi moddan çıkar; #41 bunu değiştirmeyi istemedi. Çıkışta havadaki şut bir kez işlenir, turnuva kalır.
 - **Oyun durumu:** `play`, `stop` ve `break` olayları `window.gameControl` içindedir. İlk oyuncu hareketinden önce olay yoktur, aynı olay art arda gelmez. Bugün dinleyen yoktur; ileride bir platform yalnızca buraya bağlanır.
 - **Değişmeyen:** Aynı tohumla duraklatmalı ve duraklatmasız oyun aynı sonucu, skoru, altını ve zarı verir (`tests/duraklat.test.js`).
+
+## K-032 — Görsel tutarlılık
+
+- **Durum:** Tasarım kabul, seçenek A ([#42 kararı](https://github.com/rcfm5h7h89-commits/son-penalti/issues/42), [#44](https://github.com/rcfm5h7h89-commits/son-penalti/issues/44), yol haritası PR-17). Kod kabulü kendi PR incelemelerindedir. Baştan yeni görsel dil yayın kapısından sonradır.
+- **Sınır:** Yerleşim, fizik, zar, ses ve çizim bütçesi değişmez (K-021).
+- **Oyuncular (PR-17a):** Kaleci, şutör ve baraj aynı oranla ve hatla çizilir: koyu dış çizgi, düz renk, aynı baş ve gövde ölçüsü. Kalecinin boyu, ayaklarının ve ellerinin yeri eskisiyle aynıdır; eller `keeperRules` kurtarış alanının içinde kalır. Alınan formalar ve millî desenler görünür, çorap formanın kol rengindedir.
