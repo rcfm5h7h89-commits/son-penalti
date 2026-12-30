@@ -279,3 +279,15 @@ test("Ağ dalgası stadyumu yeniden çizmez ve dairenin dışına dokunmaz", () 
   assert.ok(icte > 300, icte + " nokta oynadı");
   assert.equal(dista, 0);
 });
+
+test("Derinlik: ağdaki top kalecinin, kaledeki top barajın arkasında; sahaya dönen top hepsinin önünde", () => {
+  const o = ac(), {shotScene, goal} = o.oyun;
+  for (const s of sutlar(o, 600)) {
+    const yer = (yol, an = 0) => shotScene(s, yol, an).place;
+    assert.equal(yer(0.1), "field");
+    assert.equal(yer(1, 1), {goal: "net", save: "goal", miss: "goal", post: "field", wall: "field"}[s.outcome]);
+    // Barajı aşan top, barajın üstüne çıkmadan arkasına geçmez.
+    if (s.outcome !== "wall") for (let y = 0.05; y < 0.75; y += 0.05) if (shotScene(s, y).ball.y > 247) assert.equal(yer(y), "field", `${y} ${JSON.stringify(s)}`);
+  }
+  assert.ok(goal.bottom < 347);
+});

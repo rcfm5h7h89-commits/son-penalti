@@ -325,6 +325,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Yalnızca görüntü:** `shotScene`, şutun zaten belli olan sonucundan ve geçen süreden hesaplanır. Zar atmaz; skora, kayda, sese ve bekleme sürelerine dokunmaz. Hiçbir şey animasyonu beklemez: oyuncu atlarsa veya kapatırsa kesilir.
 - **Ortak çizim:** Ana oyun, maç ve frikik aynı `drawShot` işlevini kullanır. Hareketler en geç 0,9 saniyede durur.
 - **Topun durduğu yer:** Golde ağın dibi; kurtarışta çizginin önü, eldivenden yana; direkte ve barajda sahanın içi. Dışarı giden top uzakta kaybolur, kaleye varamayan zayıf top çizginin önünde kalır. Golde top, yatan kalecinin arkasında kalmasın diye dipte ondan uzağa yuvarlanır.
+- **Derinlik:** Ağdaki top kalecinin, kaledeki top barajın arkasında çizilir. Barajı aşan top üstünden geçene kadar öndedir; direkten ve barajdan dönen top hepsinin önündedir. Eskiden top hep barajın arkasındaydı.
 - **Kaleci:** Yarım boydan uzağa atladıysa yere iner, yoksa ayakta kalır. Frikikte de eğilme atlama mesafesinden hesaplanır; sabit 1,05 radyan kalktı.
 - **Ağ:** Yalnızca golde, topun çevresinde 62 birimlik dairede ve 0,6 saniye dalgalanır. Kalenin ipsiz hali stadyumla birlikte bir kez küçük bir tuvalde saklanır (en çok 570×270 piksel); stadyum yeniden çizilmez. K-021 sınırları değişmez.
 - **Maç:** Son görüntü, robotun sırasında oyuncu yön seçene kadar ve maç bitince de kalır. Sıra oyuncuya gelince top noktaya döner, çünkü nişan oradan alınır.

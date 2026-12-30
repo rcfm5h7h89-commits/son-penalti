@@ -1574,7 +1574,9 @@ function shotScene(shot,travel,after=0) {
   const ball={alpha:1,spin:travel*(blocked?16:13),...(blocked?wallPath(shot,travel):ballPath(ends,travel,power,outcome==="post"))};
   const shadow=blocked?{x:ball.x,y:Math.min(H-15,ball.y+12),w:ball.size,h:4}:
     {x:ball.x,y:mix(spot.y+8,goal.bottom,ball.t),w:mix(25,8,ball.t),h:mix(6,2,ball.t)};
-  const scene={keeper,ball,shadow,net:null,inNet:false};
+  // Topun derinliği: sahada (barajın ve oyuncuların önünde), kalede (arkalarında) veya ağda (kalecinin de arkasında).
+  // Havadaki top barajın üstünden geçene kadar önde, sonra arkadadır.
+  const scene={keeper,ball,shadow,net:null,place:blocked||travel<1&&ball.y>240||outcome==="post"&&ball.y+ball.size>347?"field":"goal"};
   if(travel<1||after<=0)return scene;
   // Atlayan kaleci yere iner, ayakta kalan ayaklarının üstüne basar.
   if(!blocked) {
@@ -1593,7 +1595,7 @@ function shotScene(shot,travel,after=0) {
     ball.x=mix(mix(ends.x,back.x,sink),rest,roll);ball.size=mix(7,6,sink);
     ball.y=after<.09?mix(ends.y,back.y,sink):fall(back.y,273,after-.09);
     shadow.x=ball.x;shadow.y=mix(goal.bottom,278,sink);
-    scene.net={...back,time:after};scene.inNet=true;
+    scene.net={...back,time:after};scene.place="net";
   } else if(outcome==="save") {
     // Eldivenden yana ve sahaya doğru seker; çizgiye yaklaşmaz.
     const side=ends.x<shot.dive?-1:1,ground=mix(goal.bottom,332,roll);
@@ -1604,7 +1606,7 @@ function shotScene(shot,travel,after=0) {
     // Sekmeyi sürdürür, yere iner ve yuvarlanıp durur.
     const side=blocked?shot.bounceDirection:ends.x<410?1:-1,ground=Math.max(start.y,blocked?440:352);
     ball.x+=side*(blocked?40:70)*roll;ball.size+=blocked?0:3*roll;
-    ball.y=fall(start.y,ground,after,800);
+    ball.y=fall(start.y,ground,after,800);scene.place="field";
     Object.assign(shadow,{x:ball.x,y:mix(shadow.y,Math.min(H-15,ground+ball.size*.8),easeOut(after,.15)),w:ball.size,h:mix(shadow.h,3.5,roll)});
   } else if(ends.y>goal.bottom-6) {
     // Kaleye varamayan zayıf şut çizginin önünde durur.
@@ -1654,7 +1656,8 @@ function drawNetRipple(ctx,{x,y,time}) {
   ctx.restore();
 }
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
-function drawShot(ctx,shot,travel,after,time,skin,trail=false) {
+// between, kale ile topun başlangıcı arasında duranları (barajı) çizer.
+function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   const still=!!stillMotion?.matches,scene=shotScene(shot,travel,after>0&&still?Infinity:after),{keeper,ball,shadow}=scene;
   const drawTheBall=()=>{
     if(shadow.w>0)ellipse(ctx,shadow.x,shadow.y,shadow.w,shadow.h,"#142f2478");
@@ -1671,9 +1674,11 @@ function drawShot(ctx,shot,travel,after,time,skin,trail=false) {
     ctx.globalAlpha=1;
   };
   if(scene.net&&!still&&scene.net.time<rippleLength)drawNetRipple(ctx,scene.net);
-  if(scene.inNet)drawTheBall(); // ağdaki top kalecinin arkasındadır
+  if(scene.place==="net")drawTheBall();
   drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx);
-  if(!scene.inNet)drawTheBall();
+  if(scene.place==="goal")drawTheBall();
+  between?.();
+  if(scene.place==="field")drawTheBall();
 }
 function drawRestingBall(ctx,skin) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
@@ -1881,8 +1886,15 @@ function drawFree(progress=null,freeShot=null,after=0){
   const moving=progress!==null&&freeShot!==null;
   const travel=moving?clamp(progress,0,1):0,now=performance.now()/1000;
   const skin=balls.get(profile.selected)||balls.get("classic");
+  // Detailed five-player defensive wall, styled like the corner-mode footballer.
+  const drawWall=()=>{
+    for(const [i,x] of [335,370,405,440,475].entries()){
+      const jump=moving&&travel>.18&&travel<.7?Math.sin((travel-.18)/.52*Math.PI)*15:0;
+      drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
+    }
+  };
   if(moving){
-    drawShot(fc,freeShot,travel,after,now,skin,!freeShot.wallBlocked);
+    drawShot(fc,freeShot,travel,after,now,skin,{trail:!freeShot.wallBlocked,between:drawWall});
     const bounced=(travel-wallMoment)/(1-wallMoment);
     if(freeShot.wallBlocked&&bounced>=0&&bounced<.23){
       const hit=wallPath(freeShot,wallMoment);
@@ -1896,14 +1908,8 @@ function drawFree(progress=null,freeShot=null,after=0){
     }
   }else{
     drawKeeper(410,241,0,now,fc);
+    drawWall();
     drawRestingBall(fc,skin);
-  }
-  // The wall is closer to the camera than the keeper: render it in front,
-  // so the goalkeeper's boots never appear on a defender's head.
-  // Detailed five-player defensive wall, styled like the corner-mode footballer.
-  for(const [i,x] of [335,370,405,440,475].entries()){
-    const jump=moving&&travel>.18&&travel<.7?Math.sin((travel-.18)/.52*Math.PI)*15:0;
-    drawFreeWallPlayer(fc,x,347-jump,i,jump>0);
   }
   if(!moving){
     drawAim(fc,freeAim,freePower,freeWall);
