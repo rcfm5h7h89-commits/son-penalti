@@ -116,6 +116,12 @@ function shirtBody(g,size,shirt,pattern) {
 // (x, y) kalecinin orta noktasıdır; ayaklar 39 birim altında, eller 28 birim yanlardadır (keeperRules'taki kurtarış alanı).
 // reach: eldivenlerin uzandığı yer {x, y, amount}. Kol boyu sınırlıdır, yetişemediği topa uzanır ama değmez (short).
 const keeperTorso=[11.4,12.6,9.6,24],keeperBox={x:-16,y:-6,w:32,h:36},gloveBox={x:-9,y:-10,w:18,h:20};
+function keeperShirt(g,kit) {
+  shirtBody(g,keeperTorso,kit,(c,b,h)=>{
+    if(kit.national)nationalKit(c,kit,-b,-2,2*b,h+3);
+    else{c.fillStyle=kit.stripe;c.fillRect(-b,h*.44,2*b,5.4);c.fillStyle=tint(kit.stripe,.35);c.fillRect(-b,h*.44,2*b,1.4);poly(c,[[-4.6,-3],[4.6,-3],[0,3.6]],kit.sleeves);}
+  });
+}
 const starterShirt={body:"#ffb34e",sleeves:"#e98b43",stripe:"#f7d06f"};
 function glove(g) {
   g.beginPath();g.moveTo(-4.4,6.6);g.lineTo(-5.8,.6);g.quadraticCurveTo(-8,-1.6,-6.6,-3.4);g.quadraticCurveTo(-5,-4.4,-4,-2.4);g.lineTo(-4,-6);g.quadraticCurveTo(-2.8,-8.4,-1.4,-6.6);g.quadraticCurveTo(0,-9.2,1.6,-6.8);
@@ -156,10 +162,7 @@ function keeper(ctx,{x,y,lean=0,time=0,shirt=null,mood="focus",reach=null,look=[
   lines(ctx,arms,8.8,edge);lines(ctx,arms,6.2,kit.sleeves);
   ctx.save();shift(ctx,0,-13+bob);
   const id=[kit.body,kit.sleeves,kit.stripe,kit.national??""].join();
-  stamp(ctx,"kaleci:"+id,keeperBox,g=>shirtBody(g,keeperTorso,kit,(c,b,h)=>{
-    if(kit.national)nationalKit(c,kit,-b,-2,2*b,h+3);
-    else{c.fillStyle=kit.stripe;c.fillRect(-b,h*.44,2*b,5.4);c.fillStyle=tint(kit.stripe,.35);c.fillRect(-b,h*.44,2*b,1.4);poly(c,[[-4.6,-3],[4.6,-3],[0,3.6]],kit.sleeves);}
-  }));
+  stamp(ctx,"kaleci:"+id,keeperBox,g=>keeperShirt(g,kit));
   ctx.restore();
   arms.forEach(([,elbow,hand],i)=>{
     ctx.save();shift(ctx,hand[0],hand[1]);ctx.rotate(Math.atan2(hand[1]-elbow[1],hand[0]-elbow[0])+Math.PI/2);if(i)ctx.scale(-1,1);
@@ -368,24 +371,22 @@ function warm(ctx,skin,robot) {
   for(let i=0;i<wallMen.length;i++)for(const jumping of [false,true])if(!stamped("baraj:"+i+jumping)){away(()=>wall(ctx,0,0,i,jumping));return false;}
   return warm.done=true;
 }
-// Dükkândaki forma: 152×128'lik kartta, askıda duruyormuş gibi
-function shirtCard(g,skin) {
-  const body=()=>{g.beginPath();g.moveTo(48,20);g.quadraticCurveTo(58,15,62,14);g.quadraticCurveTo(76,27,90,14);g.quadraticCurveTo(94,15,104,20);g.lineTo(106,60);g.quadraticCurveTo(105,84,108,108);g.quadraticCurveTo(76,115,44,108);g.quadraticCurveTo(47,84,46,60);g.closePath();};
-  const sleeves=()=>{for(const s of [-1,1]){g.beginPath();g.moveTo(76+s*28,20);g.quadraticCurveTo(76+s*42,27,76+s*58,52);g.lineTo(76+s*40,67);g.lineTo(76+s*28,52);g.closePath();g.fill();if(g.lineWidth>4)g.stroke();}};
-  g.save();g.lineJoin="round";g.lineCap="round";
-  oval(g,76,119,40,5,"#00000040");
-  g.strokeStyle=edge;g.fillStyle=edge;g.lineWidth=7;sleeves();body();g.stroke();
-  g.lineWidth=1;g.fillStyle=skin.sleeves;sleeves();
-  g.strokeStyle=skin.stripe;g.lineWidth=3.4;for(const s of [-1,1]){g.beginPath();g.moveTo(76+s*54.5,48.5);g.lineTo(76+s*38.4,62);g.stroke();}
-  body();g.fillStyle=skin.body;g.fill();g.save();body();g.clip();
-  if(skin.national)nationalKit(g,skin,44,14,64,96);
-  else{g.fillStyle=skin.stripe;g.fillRect(40,56,72,15);g.fillStyle=tint(skin.stripe,.35);g.fillRect(40,56,72,4);poly(g,[[60,12],[92,12],[76,36]],skin.sleeves);}
-  const f=g.createLinearGradient(44,0,108,0);f.addColorStop(0,"#ffffff47");f.addColorStop(.3,"#ffffff00");f.addColorStop(.62,"#00000000");f.addColorStop(1,"#0010204d");g.fillStyle=f;g.fillRect(40,10,72,110);
-  g.strokeStyle="#00102033";g.lineWidth=2;for(const [x,y,x2,y2] of [[56,104,60,84],[97,104,93,80],[84,108,83,96]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2+2,(y+y2)/2,x2,y2);g.stroke();}
+// Dükkândaki forma: kalecinin üstünde, belden yukarı. Birimler sahadaki kaleciyle aynıdır; orta nokta (0, 0), baş -44, bel 23.
+function portrait(g,skin) {
+  g.save();g.lineCap="round";g.lineJoin="round";
+  const arms=[-1,1].map(s=>[[s*10.4,-9.6],[s*21,-1],[s*24.5,-16]]);
+  poly(g,[[-10.4,8],[10.4,8],[12,26],[-12,26]],"#26324a",edge,1.9);
+  lines(g,arms,10.4,edge);lines(g,arms,7.4,skin.sleeves);
+  lines(g,arms.map(([,e,h])=>[along(e,h,.42),along(e,h,.52)]),7.4,skin.stripe);
+  g.save();shift(g,0,-13);keeperShirt(g,skin);
+  // kırışıklar, arma ve yaka
+  g.strokeStyle="#0010202b";g.lineWidth=1;for(const [x,y,x2,y2] of [[-7,22,-5.4,16],[6.6,22,5.2,14.6],[2.4,23,2.2,19]]){g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();}
+  g.strokeStyle=edge;g.lineWidth=3.1;g.beginPath();g.moveTo(-5.4,-1.5);g.quadraticCurveTo(0,4.6,5.4,-1.5);g.stroke();g.strokeStyle=skin.stripe;g.lineWidth=1.6;g.stroke();
+  poly(g,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?1.15:2.6;return [6.8+Math.cos(a)*r,6+Math.sin(a)*r];}),"#ffd35c",edge,.7);
   g.restore();
-  g.strokeStyle=edge;g.lineWidth=7;g.beginPath();g.moveTo(62,14);g.quadraticCurveTo(76,29,90,14);g.stroke();g.strokeStyle=skin.stripe;g.lineWidth=3.6;g.stroke();
-  poly(g,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?2.7:6;return [92+Math.cos(a)*r,44+Math.sin(a)*r];}),"#ffd35c",edge,1.6);
+  arms.forEach(([,,hand],i)=>{g.save();shift(g,hand[0],hand[1]-4);g.rotate(i?.16:-.16);if(i)g.scale(-1,1);g.scale(1.12,1.12);glove(g);g.restore();});
+  g.save();shift(g,0,-25.4);face(g,"happy","#e9b88f","#4a2f22","quiff");g.restore();
   g.restore();
 }
-window.playerArt={shirtCard,keeper,keeperArms,striker,wall,ball,warm,nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
+window.playerArt={portrait,keeper,keeperArms,striker,wall,ball,warm,nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
 })();

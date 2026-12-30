@@ -495,17 +495,19 @@ function fanStamps(p,seed,detail) {
   stampCache={key,list};
   return list;
 }
-// Dükkân kartındaki küçük resim: aynı manzara ve renkler, kalenin çevresi; seyirciler yalnızca renkli başlardır.
-function preview(g,theme,{goal,spot}) {
+// Dükkân kartındaki küçük resim: aynı manzara, renkler ve ışıklar; seyirciler yalnızca renkli başlardır.
+function preview(g,theme,{goal,spot},{width,height}) {
   const p=paletteOf(theme),rand=seeded(9);
-  g.save();g.scale(152/500,152/500);g.translate(-160,-22);
-  g.fillStyle=vertical(g,0,140,[[0,p.skyTop],[.55,p.sky],[1,p.low]]);g.fillRect(0,0,W,150);
-  scenes[sceneOf(theme)](g,seeded(4),p);stands(g,p);
+  g.save();g.beginPath();g.rect(0,0,width,height);g.clip();g.scale(width/690,width/690);g.translate(-65,34);
+  g.fillStyle=vertical(g,-34,140,[[0,p.skyTop],[.55,p.sky],[1,p.low]]);g.fillRect(0,-34,W,184);
+  scenes[sceneOf(theme)](g,seeded(4),p);tower(g,86);tower(g,734);stands(g,p);
   for(const color of [p.accent,p.shirt,"#ffffff",p.gold,"#e0a578"]) {
     g.beginPath();for(const row of rows)for(let i=0;i<12;i++){const x=165+rand()*490,y=rowY(row,x)-5;g.moveTo(x+6,y);g.arc(x,y,6,0,TAU);}
     g.fillStyle=color;g.fill();
   }
   boards(g,p);pitch(g,rand,p,0);pitchLines(g,spot);netCloth(g,goal);frame(g,goal);
+  beams(g);bulbs(g,86);bulbs(g,734);
+  g.globalCompositeOperation="lighter";for(const x of [86,734])glow(g,x,40,120,[[0,"#fff0b88c"],[.5,"#ffe9a02e"],[1,"#ffe59000"]]);
   g.restore();
 }
 window.stadiumArt={paint,paintCheer,preview,eachThread,threads,paletteOf,sceneOf,sceneNames,aisles,colors:{vivid,blend,fade}};

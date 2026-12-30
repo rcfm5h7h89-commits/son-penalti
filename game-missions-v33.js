@@ -594,23 +594,27 @@ function chooseItem(item,id,ownedKey,selectedKey) {
   });
 }
 
-function previewBall(context,skin) {
-  ellipse(context,76,113,38,7,"#00000040");
-  drawBall(context,76,61,48,-.22,skin);
+const {ball:previewBall,shirt:previewShirt}=window.shopArt;
+const previewStadium=(ctx,skin)=>window.shopArt.scene(ctx,skin,{goal,spot});
+// Ürünün resmi: logical ölçüsü shopArt'tadır, tuval scale kat keskindir (K-037).
+function productCanvas(scale) {
+  const canvas=document.createElement("canvas");
+  canvas.className="product";canvas.setAttribute("aria-hidden","true");
+  canvas.width=window.shopArt.W*scale;canvas.height=window.shopArt.H*scale;
+  return canvas;
 }
-
-const previewShirt=(ctx,skin)=>window.playerArt.shirtCard(ctx,skin);
-const previewStadium=(ctx,skin)=>window.stadiumArt.preview(ctx,skin,{goal,spot});
+function paintProduct(canvas,draw,skin) {
+  const ctx=canvas.getContext("2d"),scale=canvas.width/window.shopArt.W;
+  ctx.setTransform(scale,0,0,scale,0,0);draw(ctx,skin);
+}
 function makeShopCards(items,ownedKey,selectedKey,drawPreview) {
   return Array.from(items,([id,skin])=>{
     const card=document.createElement("article");
     card.className="shop-card";
     card.tabIndex=-1;
-    const preview=document.createElement("canvas");
-    preview.width=152;preview.height=128;
-    preview.setAttribute("aria-hidden","true");
+    const preview=productCanvas(1.5);
     let previewReady=false;
-    const ensurePreview=()=>{if(!previewReady){drawPreview(preview.getContext("2d"),skin);previewReady=true;}};
+    const ensurePreview=()=>{if(!previewReady){paintProduct(preview,drawPreview,skin);previewReady=true;}};
     const title=document.createElement("h3");
     const price=document.createElement("p");
     const button=document.createElement("button");
@@ -644,6 +648,7 @@ function renderShop() {
     const affordable=profile.gold>=skin.price;
     card.dataset.selected=selected;
     title.textContent=tr(skin.name);
+    price.className=skin.price>0&&!owned?"priced":"";
     price.textContent=skin.price===0?tr("Ücretsiz"):owned?tr("Sahipsin"):tr("{0} altın",skin.price);
     const action=tr(selected?"Seçili":owned?"Kullan":affordable?"Satın al":"Altın eksik");
     button.textContent=action;
@@ -2227,7 +2232,7 @@ get('closeMissions').onclick=()=>missionDialog.close();
 function showBoxReward(items){
  const dialog=document.createElement("dialog");
  dialog.id="boxReward";dialog.setAttribute("aria-label",tr("Yeni ürün"));
- Object.assign(dialog.style,{position:"fixed",inset:"0",margin:"0",width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",border:"0",padding:"0",background:"rgba(0,0,0,.36)",color:"#fff",boxSizing:"border-box"});
+ Object.assign(dialog.style,{position:"fixed",inset:"0",margin:"0",width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",border:"0",padding:"0",color:"#fff",boxSizing:"border-box"});
  const panel=document.createElement("div");
  Object.assign(panel.style,{display:"flex",height:"100%",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"14px",textAlign:"center"});
  dialog.append(panel);document.body.append(dialog);
@@ -2235,7 +2240,7 @@ function showBoxReward(items){
  function draw(){
  const [key,id,map,preview]=items[index],skin=map.get(id);
  const title=document.createElement("h2");title.textContent=tr(key==="owned"?"Yeni Top":key==="ownedShirts"?"Yeni Forma":"Yeni Stadyum");
- const canvas=document.createElement("canvas");canvas.width=304;canvas.height=256;canvas.style.width="min(70vw, 56vh, 304px)";canvas.style.height="auto";const ctx=canvas.getContext("2d");ctx.scale(2,2);preview(ctx,skin);
+ const canvas=productCanvas(2.5);paintProduct(canvas,preview,skin);
  const name=document.createElement("p");name.textContent=tr(skin.name);
  const button=document.createElement("button");button.type="button";button.textContent=tr(index+1<items.length?"Devam etmek için dokun":"Oyuna dönmek için dokun");
  button.className="match-kick";Object.assign(button.style,{width:"auto",padding:"0 18px"});
@@ -2265,8 +2270,8 @@ function renderBoxes(){
  // Alımdan önce görünen ürün, alınacak ürünün kendisidir (K-011).
  const previews=document.createElement("div");previews.className="previews";
  for(const [,id,map,preview] of fresh){
-  const figure=document.createElement("div"),canvas=document.createElement("canvas"),name=document.createElement("h3");
-  canvas.width=152;canvas.height=128;canvas.setAttribute("aria-hidden","true");preview(canvas.getContext("2d"),map.get(id));
+  const figure=document.createElement("div"),canvas=productCanvas(1.5),name=document.createElement("h3");
+  paintProduct(canvas,preview,map.get(id));
   name.textContent=tr(map.get(id).name);
   figure.append(canvas,name);previews.append(figure);
  }

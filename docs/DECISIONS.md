@@ -423,3 +423,12 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Bedel:** %68'in üstünde sapma her puan için 1 birimdir (eskiden 0,5). Bu yüzden en sert şut kenarda en iyi, üst köşede en kötü seçimdir.
 - **Ölçüm (60.000 şut):** Kenara (530, 200) gol %38 / %56 / %68. K-007 hedefleri %68 güçte aynı kaldı. En avantajlı birleşim 22.880 noktalık taramada %87,0; sınır %90'dır.
 - **Bütçe:** En pahalı kare 400 çağrı sınırının altındadır (K-021). "Hareketi azalt" açıkken iz, sarsıntı ve söz yoktur; uçuş süresi ve yolu aynıdır.
+
+## K-037 — Dükkân ve koleksiyon resimleri
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #49). Kod kabulü PR incelemesindedir (yol haritası PR-22).
+- **Kart:** Resim kartın üstünü kaplar. Top parlak bir kaidede, forma kalecinin üstünde, stadyum ışıkları ve manzarasıyla görünür. Seçili üründe onay işareti vardır.
+- **Değer:** Arka plan ve yıldız sayısı fiyattan gelir: başlangıç ürünü yıldızsız, 50 altına kadar bir, 150'ye kadar iki, üstü üç, koleksiyona özel ürün dört yıldız. Yeni bir kural veya şans yoktur.
+- **Değişmeyenler:** Ürünler, fiyatlar, kayıt kimlikleri, alım kuralı ve koleksiyon sırası (K-011).
+- **Çizim:** `shop.js` içindedir, zar atmaz: aynı ürün hep aynı görünür. Resimler yalnızca bölümü ilk açılınca ve bir kez çizilir (K-021).
+- **Alınan ürün:** Tam ekran, dönen ışınların önünde büyür; "Hareketi azalt" açıkken kıpırdamaz.
