@@ -36,9 +36,9 @@ const en={
  "+{0} altın":"+{0} coins","Seri bitti":"Series finished",
  "Seri tamamlandı. {0} / {1} gol.":"Series complete. {0} / {1} goals.","{0} altın kazandın!":"You earned {0} coins!",
 
- // Dükkân ve kutular
+ // Dükkân ve koleksiyon
  "Altının":"Your coins","Dükkânı kapat":"Close shop","Dükkân bölümleri":"Shop sections",
- "Toplar":"Balls","Kaleci Forması":"Keeper Jerseys","Stadyum":"Stadiums","📦 Kutular":"📦 Boxes","İlk formaya dön":"Default jersey",
+ "Toplar":"Balls","Kaleci Forması":"Keeper Jerseys","Stadyum":"Stadiums","🏅 Koleksiyon":"🏅 Collection","İlk formaya dön":"Default jersey",
  "Aldığın top hemen oyuna girer.":"The ball you buy is used right away.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Each jersey costs 40 coins. Your keeper wears the one you pick.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"The stadium you buy is used right away.",
@@ -47,8 +47,8 @@ const en={
  "{0} seçildi.":"{0} selected.","{0} alındı ve seçildi!":"{0} bought and selected!",
  "Bu ürün için {0} altın daha gerekiyor.":"Coins still needed for this item: {0}.",
  "Kaleci ilk formasını giydi.":"The keeper is back in the default jersey.",
- "📦 Küçük kutu":"📦 Small box","🎁 Büyük kutu":"🎁 Big box","⚽ Özel top":"⚽ Special ball","👕 Forma + 🏟️ Stadyum":"👕 Jersey + 🏟️ Stadium",
- "Yeni modeller sırayla açılır":"New models unlock in order","{0} altın · Kutuyu al":"{0} coins · Get the box","Tüm modeller sende":"You own every model",
+ "Sıradaki top":"Next ball","Sıradaki forma ve stadyum":"Next jersey and stadium",
+ "{0} altın · Satın al":"{0} coins · Buy",
  "Koleksiyonuna eklendi:":"Added to your collection:","Yeni ürün":"New item","Yeni Top":"New Ball","Yeni Forma":"New Jersey","Yeni Stadyum":"New Stadium",
  "Devam etmek için dokun":"Tap to continue","Oyuna dönmek için dokun":"Tap to return to the game",
 

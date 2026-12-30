@@ -101,6 +101,10 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .shop-card button{width:100%;padding:5px;font-size:13px;font-weight:750}
 .shop-card button:enabled{background:var(--lime);border-color:var(--lime);color:var(--ink)}
 .shop-card button:enabled:hover{background:#ecff9e}
+/* Koleksiyon: sıradaki ürünün resmi ve adı, alımdan önce (K-011) */
+.next-item{grid-column:span 2;justify-content:space-between}
+.previews{display:flex;justify-content:center;gap:14px;width:100%;margin-bottom:8px}
+.previews>div{flex:0 1 130px;min-width:0;display:flex;flex-direction:column;align-items:center}
 .shop-footer{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 12px}
 .shop-note{flex:1 1 185px;min-height:19px;color:#e2efc8;font-size:13px}
 .shop-footer button{padding:0 9px;font-size:12px}

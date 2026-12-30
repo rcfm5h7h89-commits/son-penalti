@@ -2641,9 +2641,11 @@ function showBoxReward(items){
  draw();dialog.showModal();
 }
 
+// Koleksiyon (K-011): sıradaki ürünler adı, resmi ve fiyatıyla satılır. Sıra sabittir, rastgelelik yoktur.
+// Ürün anahtarlarındaki "box-" eski kayıtlardan kalmadır; değişirse oyuncular ürünlerini kaybeder.
 function renderBoxes(){
  shopItems.replaceChildren();
- for(const box of [{name:"📦 Küçük kutu",cost:100},{name:"🎁 Büyük kutu",cost:200}]){
+ for(const box of [{cost:100},{cost:200}]){
  const nextSet=p=>{
  let i=box.cost===100&&p.owned.includes("box-emerald")?1:box.cost===200&&p.ownedShirts.includes("box-royal")&&p.ownedStadiums.includes("box-aurora")?1:0;
  if(box.cost===100){while(p.owned.includes("box-ball-"+i)||p.owned.includes("box-auto-ball-"+i))i++;return [["owned",ensureExtraModel("ball",i,true),balls,previewBall]];}
@@ -2651,13 +2653,21 @@ function renderBoxes(){
  return [["ownedShirts",ensureExtraModel("shirt",i,true),shirts,previewShirt],["ownedStadiums",ensureExtraModel("stadium",i,true),stadiums,previewStadium]];
  };
  const items=nextSet(profile);
- const card=document.createElement("article");card.className="shop-card";
- const title=document.createElement("h3");title.textContent=tr(box.name);card.append(title);
- const info=document.createElement("p");info.textContent=tr(box.cost===200?"👕 Forma + 🏟️ Stadyum":"⚽ Özel top");card.append(info);
- const remaining=document.createElement("p");remaining.textContent=tr("Yeni modeller sırayla açılır");card.append(remaining);
-
- const b=document.createElement("button");b.type="button";b.textContent=!items?tr("Tüm modeller sende"):tr("{0} altın · Kutuyu al",box.cost);b.disabled=!items||profile.gold<box.cost;
- b.onclick=()=>updateProfile(p=>{const set=nextSet(p);if(!set||set.map(x=>x[1]).join()!==items.map(x=>x[1]).join()||p.gold<box.cost)return p;const next={...p,gold:p.gold-box.cost};for(const [key,id] of set)next[key]=[...new Set([...p[key],id])];setText(shopNote,"Koleksiyonuna eklendi:",[set.length>1?"{0} + {1}":"{0}",...set.map(([key,id,map])=>map.get(id).name)]);const added=set.filter(([key,id])=>!p[key].includes(id));if(added.length)queueMicrotask(()=>showBoxReward(added));return next;});
+ const fresh=items.filter(([key,id])=>!profile[key].includes(id)); // eski bir kayıtta ikiliden biri zaten alınmış olabilir
+ const card=document.createElement("article");card.className="shop-card next-item";
+ const info=document.createElement("p");info.textContent=tr(items.length>1?"Sıradaki forma ve stadyum":"Sıradaki top");
+ // Alımdan önce görünen ürün, alınacak ürünün kendisidir (K-011).
+ const previews=document.createElement("div");previews.className="previews";
+ for(const [,id,map,preview] of fresh){
+  const figure=document.createElement("div"),canvas=document.createElement("canvas"),name=document.createElement("h3");
+  canvas.width=152;canvas.height=128;canvas.setAttribute("aria-hidden","true");preview(canvas.getContext("2d"),map.get(id));
+  name.textContent=tr(map.get(id).name);
+  figure.append(canvas,name);previews.append(figure);
+ }
+ card.append(info,previews);
+ const b=document.createElement("button");b.type="button";b.textContent=tr("{0} altın · Satın al",box.cost);b.disabled=profile.gold<box.cost;
+ b.setAttribute("aria-label",[...fresh.map(([,id,map])=>tr(map.get(id).name)),b.textContent].join(" · "));
+ b.onclick=()=>updateProfile(p=>{const set=nextSet(p);if(set.map(x=>x[1]).join()!==items.map(x=>x[1]).join()||p.gold<box.cost)return p;const next={...p,gold:p.gold-box.cost};for(const [key,id] of set)next[key]=[...new Set([...p[key],id])];setText(shopNote,"Koleksiyonuna eklendi:",[set.length>1?"{0} + {1}":"{0}",...set.map(([key,id,map])=>map.get(id).name)]);const added=set.filter(([key,id])=>!p[key].includes(id));if(added.length)queueMicrotask(()=>showBoxReward(added));return next;});
  card.append(b);shopItems.append(card);
  }
 }
