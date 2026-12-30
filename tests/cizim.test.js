@@ -32,7 +32,7 @@ test("Gol, ödül ve alışveriş stadyumu yeniden çizmez; stadyum değişince 
 
 test("Açılışta stadyum bir kez, kayıttaki seçimle çizilir", () => {
   const o = ac({kayit: {gold: 0, ownedStadiums: ["classic", "night"], selectedStadium: "night"}});
-  const n = o.cizim.toplam; // dükkân önizlemeleri dahil; iki stadyum 18.000'i geçer
+  const n = o.cizim.toplam; // dükkân resimleri sayılmaz, onlar dükkân açılınca çizilir; iki stadyum 18.000'i geçer
   assert.ok(n > STADYUM && n < 15000, `${n} çağrı`);
 });
 
