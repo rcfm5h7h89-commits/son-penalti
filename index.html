@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#0a1122">
 <meta name="description" content="Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.">
 <title>Son Penaltı</title>
-<link rel="stylesheet" href="style.css?v=turnuva-20261231-1">
-<script defer src="locale-es.js?v=turnuva-20261231-1"></script>
-<script defer src="locale-de.js?v=turnuva-20261231-1"></script>
-<script defer src="locale-fr.js?v=turnuva-20261231-1"></script>
-<script defer src="locale.js?v=turnuva-20261231-1"></script>
-<script defer src="sounds.js?v=turnuva-20261231-1"></script>
-<script defer src="stadium.js?v=turnuva-20261231-1"></script>
-<script defer src="players.js?v=turnuva-20261231-1"></script>
-<script defer src="effects.js?v=turnuva-20261231-1"></script>
-<script defer src="game-missions-v33.js?v=turnuva-20261231-1"></script>
+<link rel="stylesheet" href="style.css?v=parmak-20261231-1">
+<script defer src="locale-es.js?v=parmak-20261231-1"></script>
+<script defer src="locale-de.js?v=parmak-20261231-1"></script>
+<script defer src="locale-fr.js?v=parmak-20261231-1"></script>
+<script defer src="locale.js?v=parmak-20261231-1"></script>
+<script defer src="sounds.js?v=parmak-20261231-1"></script>
+<script defer src="stadium.js?v=parmak-20261231-1"></script>
+<script defer src="players.js?v=parmak-20261231-1"></script>
+<script defer src="effects.js?v=parmak-20261231-1"></script>
+<script defer src="game-missions-v33.js?v=parmak-20261231-1"></script>
 </head>
 <body>
 <main class="page">
@@ -37,14 +37,14 @@
     <section class="pitch" aria-label="Penaltı sahası">
       <div class="pitch-head"><strong id="counter"></strong><span id="fieldStatus">Top sende</span></div>
       <div class="view">
-        <canvas id="field" width="820" height="510" aria-label="Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin."></canvas>
+        <canvas id="field" width="820" height="510" aria-label="Penaltı sahası. Topu parmağınla kaleye doğru kaydırarak şut çek."></canvas>
         <div id="flash" class="flash" aria-hidden="true" hidden></div>
         <p id="tip" class="tip" role="status" hidden></p>
         <p id="saveWarning" class="save-warning" role="alert" hidden>Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.</p>
       </div>
-      <div class="pitch-foot">Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek.</div>
+      <div class="pitch-foot">Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!</div>
     </section>
-    <section class="panel" aria-label="Skor ve şut ayarları">
+    <section class="panel" aria-label="Skor">
       <div class="score">
         <div><h2>Gol</h2><strong id="goals">0</strong><span class="total"> / 5</span></div>
         <div class="record"><h2>Rekor</h2><strong id="best">0</strong></div>
@@ -52,19 +52,8 @@
       </div>
       <ol class="attempts" id="attempts" aria-label="Penaltı sonuçları"></ol>
       <p class="reward-rule">5 şutta 3 veya daha fazla gol at, 10 altın kazan.</p>
-      <div class="settings" id="settings">
-        <div class="aim-heading"><h2>Nişan</h2><output id="direction">Orta</output></div>
-        <div class="aim" aria-label="Nişanı ayarla">
-          <button type="button" data-x="-1" data-y="0" aria-label="Sola nişan al">←</button>
-          <button type="button" data-x="0" data-y="-1" aria-label="Yukarı nişan al">↑</button>
-          <button type="button" data-x="0" data-y="1" aria-label="Aşağı nişan al">↓</button>
-          <button type="button" data-x="1" data-y="0" aria-label="Sağa nişan al">→</button>
-        </div>
-        <label for="power">Şut gücü <output id="powerText" for="power">%68</output></label>
-        <input id="power" type="range" min="20" max="100" value="68">
-      </div>
-      <button class="submit" id="kick">Şut çek <span aria-hidden="true">→</span></button>
-      <p class="hint" id="hint">Ok tuşlarıyla nişan al, boşlukla şut çek.</p>
+      <div class="power-read" id="powerRead"><span>Şut gücü</span><b class="power-bar" aria-hidden="true"><i></i></b><output id="powerText">—</output></div>
+      <button class="submit" id="playAgain" hidden>Yeniden oyna <span aria-hidden="true">→</span></button>
       <p id="result" class="result" role="status"></p>
     </section>
   </div>
@@ -81,18 +70,26 @@
  <button type="button" id="cornerRestart" class="reset">↻ Yeniden Oyna</button>
 </dialog>
 <dialog id="freeDialog" class="match-dialog play" aria-labelledby="freeTitle">
- <div class="play-top">
- <div class="match-head"><div><p class="match-kicker">YENİ MOD</p><h2 id="freeTitle">🎯 Frikik Modu</h2></div><button type="button" class="shop-close sound-icon" id="freeSoundToggle" aria-pressed="false">🔇</button><form method="dialog"><button type="button" id="closeFree" class="shop-close" aria-label="Frikiği kapat">×</button></form></div>
- <p id="freeScore" class="match-round">Gol: 0 / 0 · Kalan: 5</p>
- </div>
- <div class="play-field"><canvas id="freeField" width="820" height="510" aria-label="Frikik sahası, kaleye dokunarak nişan al"></canvas><div id="freeOutcome" class="free-outcome" aria-live="polite" hidden></div></div>
- <div class="play-side">
- <p id="freeStatus" class="match-status" role="status">Barajın yanından veya üzerinden nişan al.</p>
- <label class="free-power" for="freePower">Şut gücü <output id="freePowerText">%68</output></label>
- <input id="freePower" type="range" min="20" max="100" value="68">
- <button type="button" id="freeKick" class="match-kick">⚽ Frikik Çek</button>
- <button type="button" id="freeRestart" class="reset">↻ Yeniden Oyna</button>
- </div>
+  <div class="play-top">
+  <div class="match-head">
+    <div><p class="match-kicker">ÖZEL MOD</p><h2 id="freeTitle">🎯 Frikik Modu</h2></div>
+    <button type="button" class="shop-close sound-icon" id="freeSoundToggle" aria-pressed="false">🔇</button>
+    <button type="button" class="shop-close" id="closeFree" aria-label="Frikiği kapat">×</button>
+  </div>
+  <div class="match-scoreboard">
+    <div><span>Gol</span><strong id="freeGoals">0</strong></div>
+    <b>—</b>
+    <div><span>Kalan şut</span><strong id="freeLeft">5</strong></div>
+  </div>
+  <p class="match-round" id="freeRound">Barajı aş, golü bul!</p>
+  </div>
+  <div class="play-field"><canvas id="freeField" width="820" height="510" aria-label="Frikik sahası. Topu parmağınla barajın yanından veya üstünden kaleye kaydır."></canvas><div id="freeOutcome" class="free-outcome" aria-live="polite" hidden></div></div>
+  <div class="play-side">
+  <p id="freeStatus" class="match-status" role="status">Topu barajın yanından veya üstünden kaydır.</p>
+  <div class="power-read" id="freePowerRead"><span>Şut gücü</span><b class="power-bar" aria-hidden="true"><i></i></b><output id="freePowerText">—</output></div>
+  <ol class="attempts" id="freeAttempts" aria-label="Frikik sonuçları"></ol>
+  <div class="match-bottom"><p>Her gol görevlerine sayılır.</p><button type="button" id="freeRestart" hidden>Tekrar oyna</button></div>
+  </div>
 </dialog>
 <dialog id="pauseDialog" class="shop pause" aria-labelledby="pauseTitle">
   <h2 id="pauseTitle">Oyun durdu</h2>
@@ -139,16 +136,10 @@
   <p class="match-round" id="tournamentBanner" hidden></p>
   <p class="match-round" id="matchRound">3 penaltılık karşılaşma</p>
   </div>
-  <div class="play-field"><canvas id="matchField" width="820" height="510" aria-label="Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç."></canvas></div>
+  <div class="play-field"><canvas id="matchField" width="820" height="510" aria-label="Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun."></canvas></div>
   <div class="play-side">
-  <p class="match-status" id="matchStatus">İlk penaltını kullanmak için kaleye nişan al.</p>
-  <div class="match-directions" id="matchDirections">
-    <button type="button" data-match-direction="Sol">← Sol</button>
-    <button type="button" data-match-direction="Orta">↑ Orta</button>
-    <button type="button" data-match-direction="Sağ">Sağ →</button>
-  </div>
-  <div class="match-power" id="matchPowerRow"><label for="matchPower">Şut gücü</label><input id="matchPower" type="range" min="20" max="100" value="68"><output id="matchPowerText" for="matchPower">%68</output></div>
-  <button type="button" class="match-kick" id="matchKick">Şut çek ⚽</button>
+  <p class="match-status" id="matchStatus">İlk penaltın için topu kaleye kaydır.</p>
+  <div class="power-read" id="matchPowerRead"><span>Şut gücü</span><b class="power-bar" aria-hidden="true"><i></i></b><output id="matchPowerText">—</output></div>
   <div class="match-log" id="matchLog" aria-live="polite">Maç başlamak üzere!</div>
   <div class="match-bottom"><p id="matchReward">Kazanan: 30 altın · Beraberlik: 10 altın</p><button type="button" id="restartMatch" hidden>Tekrar oyna</button></div>
   </div>

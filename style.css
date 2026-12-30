@@ -50,7 +50,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .flash[data-outcome="save"]{background:linear-gradient(180deg,#d8f7ff,#86dcf7)}
 .flash[data-outcome="miss"]{background:linear-gradient(180deg,#ffe2bd,#ffb372)}
 .score{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
-.score h2,.settings h2,.settings label{color:var(--muted);font-weight:650}
+.score h2{color:var(--muted);font-weight:650}
 .score strong{line-height:1.1;color:var(--lime);font-weight:850;text-shadow:0 2px 0 var(--edge)}
 .score .record,.score .balance{text-align:right}
 .score .record strong{color:var(--text)}
@@ -62,19 +62,19 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .attempts .miss{background:#8c3f4a;color:#ffe3dc;border-color:#c0606a}
 .attempts .current{border-color:var(--lime);color:var(--lime)}
 .reward-rule{color:var(--gold);font-size:12px;line-height:1.4}
-.aim-heading,.settings label{display:flex;justify-content:space-between;align-items:center}
-.settings output{color:var(--text)}
-.aim{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.aim button{min-width:0;padding:0;font-size:20px;line-height:1}
+/* Son şutun gücü: yalnızca gösterir, basılmaz (K-035). Renkler sahadaki çubukla aynıdır. */
+.power-read{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:650}
+.power-read output{text-align:right;color:var(--text);font-weight:850;font-variant-numeric:tabular-nums}
+.power-bar{position:relative;display:block;height:16px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#46d39a 0 60%,#ffd35c 72%,#ff8a3d 85%,#ff4b3e);box-shadow:0 0 0 2px var(--edge)}
+.power-bar::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:inset 0 3px #ffffff4d,inset 0 -3px #0003}
+.power-bar i{position:absolute;inset:0 0 0 var(--p,0%);background:#0c1733e6;transition:left .28s cubic-bezier(.2,1.4,.4,1)}
 /* Asıl düğme: sarı-yeşil. Aynı görünüm pencerelerdeki asıl düğmelerde de geçerlidir. */
 .submit,.match-kick,.match-bottom button,.shop-card button:enabled,.mission.ready button{color:var(--ink);text-shadow:0 1px #ffffff80;background:linear-gradient(180deg,#efff9f,#c3ec3a);border-color:var(--edge);font-weight:850}
 .submit:enabled:hover,.match-kick:enabled:hover,.match-bottom button:enabled:hover,.shop-card button:enabled:hover{background:linear-gradient(180deg,#f8ffc8,#d3f656)}
 .submit{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 13px}
 .submit span{font-size:20px}
-.hint{color:var(--muted);font-size:12px;line-height:1.45}
 .result{color:var(--lime);line-height:1.35;font-weight:700}
 .result:empty{display:none}
-@media(pointer:coarse){.hint{display:none}}
 
 /* Başlıktaki düğmeler: önce oyun modları, sonra sakin duran araçlar (P2-9, K-028) */
 .match-open,.shop-open{display:inline-flex;align-items:center;justify-content:center;font-weight:800}
@@ -135,9 +135,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .match-scoreboard b{color:var(--muted)}
 .match-round{font-size:12px;color:var(--gold);text-align:center;font-weight:750}
 .match-status{font-size:13px;line-height:1.3;text-align:center;font-weight:750}
-.match-directions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.match-directions[hidden],.match-kick[hidden],.match-power[hidden]{display:none}
-.match-directions button{padding:0 2px;font-weight:800}
+.match-kick[hidden],.submit[hidden]{display:none}
 .match-kick{flex:none;width:100%;min-height:44px}
 .match-log{overflow:auto;padding:5px 8px;border:1px solid var(--line);border-radius:14px;background:var(--inset);font-size:13px;line-height:1.4;color:#dbe8dc}
 .match-log:empty{border-color:transparent;background:none} /* yeri ayrılı kalır, düğmeler oynamaz (K-028) */
@@ -148,9 +146,6 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .match-bottom p{font-size:12px;color:var(--gold)}
 .match-bottom button{padding:0 13px}
 .free-power{display:flex;justify-content:space-between;font-size:13px}
-.match-power{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) 3.1em;align-items:center;gap:8px;font-size:13px}
-.match-power output{text-align:right;font-weight:750}
-.match-power input:disabled{opacity:.45;cursor:default}
 .cup-saved{color:var(--gold);font-weight:700}
 .cup-note{font-size:12px;opacity:.8}
 #continueTournament:not([hidden])~#startTournament,#dropTournament{background:linear-gradient(180deg,#4470c8,#2f51a0);color:inherit;text-shadow:none}
@@ -170,7 +165,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
    denetimler sağda durur. Yer azalınca önce saha küçülür;
    görüntü her zaman kutusuna oranı bozulmadan sığar (K-014).
    ============================================================ */
-:root{--h:100vh;--gap:clamp(6px,1.7vmin,14px);--side:clamp(168px,26vw,286px);--play-side:clamp(196px,22vw,320px);--aim:44px}
+:root{--h:100vh;--gap:clamp(6px,1.7vmin,14px);--side:clamp(168px,26vw,286px);--play-side:clamp(196px,22vw,320px)}
 @supports(height:100dvh){:root{--h:100dvh}}
 html{overscroll-behavior:none}
 .page{display:flex;flex-direction:column;gap:var(--gap);width:100%;height:var(--h);min-height:500px;margin:auto;padding:var(--gap)}
@@ -188,21 +183,19 @@ h1{font-size:1em}
 .layout{flex:1;display:flex;flex-direction:column;gap:var(--gap);min-height:0}
 .pitch{flex:0 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
 .pitch-head,.pitch-foot{flex:none;padding:clamp(3px,1.1vh,10px) 12px;font-size:13px}
-.view{position:relative;flex:0 1 auto;width:100%;min-height:0;aspect-ratio:820/510;overflow:hidden}
-.view canvas,.play-field canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.panel{flex:1 0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px);min-width:0;padding:clamp(7px,1.6vh,16px) clamp(8px,2.4vw,16px);overflow-y:auto}
+/* Dik ekranda saha, denetimlerden kalan boyu doldurur: resim büyür, yanlar kırpılır (K-035).
+   Görünen en, 820 birimin en az 470'idir; kale (226–594) ve top her zaman içindedir. */
+.view,.play-field{--w:calc(100vw - 2*var(--gap));position:relative;width:100%;overflow:hidden;flex:0 1 auto;height:calc(var(--w)*1.085);min-height:calc(var(--w)*.622)}
+.view canvas,.play-field canvas{position:absolute;top:0;left:50%;width:auto;height:100%;aspect-ratio:820/510;transform:translateX(-50%)}
+.panel{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px);min-width:0;padding:clamp(7px,1.6vh,16px) clamp(8px,2.4vw,16px);overflow-y:auto}
 .panel>*{flex:none}
 .score{gap:8px}
 .score>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-.score h2,.settings h2,.settings label,.settings output{font-size:13px}
+.score h2{font-size:13px}
 .score strong{font-size:clamp(24px,4.6vh,40px)}
 .score .record strong,.score .balance strong{font-size:clamp(17px,2.8vh,25px)}
 .total{font-size:clamp(13px,2vh,17px)}
 .attempts li{height:clamp(24px,4.3vh,36px)}
-.settings{display:grid;grid-template-columns:max(calc(4*var(--aim) + 15px),calc(50% - 7px)) minmax(0,1fr);align-items:center;gap:4px 14px;padding-top:clamp(4px,1vh,12px);border-top:1px solid #ffffff24}
-.settings label{grid-area:1/2}
-.settings input{grid-area:2/2}
-.aim button{min-height:clamp(44px,7.4vh,68px)}
 .result{order:1;font-size:13px}
 .submit{order:2;margin-top:auto;min-height:clamp(46px,8vh,72px);font-size:clamp(16px,2.4vh,20px)}
 @media(max-height:700px){.pitch-foot,.reward-rule{display:none}}
@@ -229,11 +222,9 @@ h1{font-size:1em}
 /* Maç ve frikik: .play-top, .play-field, .play-side */
 .play{width:min(900px,calc(100% - 8px))}
 .play-top,.play-side{flex:none;display:flex;flex-direction:column;gap:6px;min-width:0}
-.play-field{position:relative;flex:0 1 auto;width:100%;min-height:0;aspect-ratio:820/510;overflow:hidden;border-radius:12px;background:#0d1c3d}
+.play-field{--w:calc(min(100vw - 8px,900px) - 2*clamp(8px,2vmin,18px));border-radius:12px;background:#0d1c3d}
 .play .match-status{display:grid;place-items:center;min-height:2.7em}
-#matchDialog{height:min(calc(var(--h) - 8px),calc(62vw + 440px),960px)}
-#matchDialog .play-side{flex:1 0 auto}
-.match-log{flex:1 1 34px;min-height:34px}
+.match-log{flex:none;height:76px}
 @media(max-height:700px){.play .match-kicker{display:none}}
 /* Kısa dik telefon: büyüyen düğmelerin yeri sahadan değil, boşluklardan gelir (K-028) */
 @media(max-aspect-ratio:109/100) and (max-height:700px){
@@ -247,9 +238,7 @@ h1{font-size:1em}
   .match-scoreboard div{flex-direction:row;align-items:center;justify-content:center;gap:6px}
   .match-log{min-height:28px;padding-block:3px}
 }
-/* 320 px genişlikte dört 44 piksellik ok, güç çubuğunu 85 piksele indirir; oklar burada 36 piksel enindedir */
 @media(max-aspect-ratio:109/100) and (max-width:339px){
-  :root{--aim:36px}
   .mast-actions button{padding-inline:3px;gap:4px}
   .shop{width:calc(100% - 8px)}
   .shop-categories{gap:4px}
@@ -266,26 +255,26 @@ h1{font-size:1em}
   #languageToggle{flex-direction:row;gap:4px;padding:2px clamp(5px,.9vw,12px)}
   .mast-actions button{min-width:min-content;padding:2px clamp(5px,.9vw,12px);font-size:clamp(12px,1.35vw,15px)}
   .layout{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) var(--side)}
-  .view{flex:1 1 0;aspect-ratio:auto}
+  .view,.play-field{flex:1 1 0;min-height:0;height:auto}
+  .view canvas,.play-field canvas{left:0;width:100%;aspect-ratio:auto;transform:none;object-fit:contain}
   .panel{min-height:0}
   .score>div{display:block}
-  .score h2,.settings h2,.settings label,.settings output{font-size:clamp(12px,2.2vh,13px)}
+  .score h2,.power-read{font-size:clamp(12px,2.2vh,13px)}
   .score strong{font-size:clamp(22px,6.4vh,46px)}
   .score .record strong,.score .balance strong{font-size:clamp(16px,3.8vh,25px)}
   .attempts li{height:clamp(24px,5.4vh,34px)}
-  .settings{grid-template-columns:minmax(0,1fr)}
-  .settings label,.settings input{grid-area:auto}
-  .settings label{margin-top:clamp(0px,1vh,9px)}
-  .aim button{min-height:clamp(44px,8vh,46px)}
+  .power-read{grid-template-columns:1fr auto}
+  .power-bar{grid-area:2/1/3/3}
   .result{font-size:clamp(12px,2.4vh,14px)}
   .submit{min-height:clamp(44px,9vh,52px)}
 
   .play{--ph:min(calc(var(--h) - 12px),720px);width:min(calc(100% - 12px),calc((var(--ph) - 18px)*1.608 + var(--play-side) + 26px))}
   .play[open]{display:grid;grid-template:"field top" auto "field side" minmax(0,1fr)/minmax(0,1fr) var(--play-side);gap:6px 8px}
-  .play,#matchDialog{height:min(var(--ph),max(340px,calc((100vw - var(--play-side) - 38px)*.622 + 18px)));max-height:none}
+  .play{height:min(var(--ph),max(340px,calc((100vw - var(--play-side) - 38px)*.622 + 18px)));max-height:none}
   .play-top{grid-area:top}
-  .play-field{grid-area:field;height:100%;aspect-ratio:auto}
-  .play-side,#matchDialog .play-side{grid-area:side;min-height:0;overflow-y:auto}
+  .play-field{grid-area:field;height:100%}
+  .match-log{flex:1 1 34px;min-height:34px;height:auto}
+  .play-side{grid-area:side;min-height:0;overflow-y:auto}
   .play .match-status{min-height:3.9em;font-size:12px}
 }
 @media(min-aspect-ratio:11/10) and (max-width:900px){
@@ -299,13 +288,11 @@ h1{font-size:1em}
   .page{--rest:94px;max-width:none}
   .layout{width:100%;max-width:calc((var(--h) - var(--rest))*1.608 + var(--side) + 2*var(--gap));align-self:center}
   .panel{padding-inline:clamp(7px,1.2vw,12px)}
-  .settings label{margin-top:0}
   .match-head{gap:8px}
   .match-head h2{font-size:15px}
   .play-top,.play-side{gap:5px}
   .match-log{min-height:28px;padding-block:3px}
   .pitch-foot,.reward-rule,.play .match-kicker{display:none}
-  .match-directions button{font-size:14px}
 }
 @media(min-aspect-ratio:11/10) and (min-height:501px){
   .pitch-foot,.reward-rule{display:block}
@@ -320,18 +307,12 @@ h1{font-size:1em}
 @media(min-aspect-ratio:11/10) and (max-height:400px){
   .panel{gap:4px;padding-block:5px}
 }
-/* Çok kısa yatay ekran: 640×360 ve adres çubuğu açık telefon. 44 piksellik hedefler, "Nişan" satırı
-   ekran okuyucuya bırakılınca ve panel sahanın kullanamadığı eni alınca sığar (K-028).
-   640×360'ta oklar yalnızca enine dardır: 44 piksel, sahayı %5'ten fazla küçültürdü. */
+/* Çok kısa yatay ekran: 640×360 ve adres çubuğu açık telefon. Panel, sahanın kullanamadığı eni alır (K-028). */
 @media(min-aspect-ratio:11/10) and (max-height:370px){
   :root{--side:clamp(176px,calc(100vw - 2px - 3*var(--gap) - (var(--h) - 88px)*1.608),250px)}
   .page{--rest:84px}
   .score strong{font-size:20px}
-  .settings{position:relative}
-  .settings input{margin-top:-4px}
-  .aim-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .aim{gap:4px}
-  .hint,.play .match-bottom p{display:none}
+  .play .match-bottom p{display:none}
   .result{line-height:1.25}
   .match-head h2{font-size:14px}
   .match-scoreboard div{flex-direction:row;align-items:center;justify-content:center;gap:6px}

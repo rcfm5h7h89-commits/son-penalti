@@ -171,7 +171,7 @@ test("Oyun durumu: ilk hareketle başlar, durma ve doğal ara bir kez bildirilir
   const al = () => olaylar.splice(0).join(" ");
   o.ilerlet(500);
   assert.deepEqual([al(), k.playing], ["", false], "oyuncu dokunmadan oyun başlamış sayılmaz");
-  o.isaret("kick", "pointerdown", [1, 1]); o.ilerlet(50);
+  o.isaret("field", "pointerdown", [1, 1]); o.ilerlet(50);
   assert.deepEqual([al(), k.playing], ["play", true]);
   o.gizle(true); o.gizle(true); assert.equal(al(), "stop");
   o.gizle(false); o.ilerlet(50); assert.equal(al(), "play");

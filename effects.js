@@ -116,5 +116,51 @@ function critical(ctx,time,text) {
   ctx.lineJoin="round";ctx.strokeStyle=edge;ctx.lineWidth=5;ctx.strokeText(text,410,y+1);ctx.fillStyle="#fff3a8";ctx.fillText(text,410,y+1);
   ctx.restore();
 }
-window.matchFx={camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
+
+// --- Parmakla oynama (K-035) ---
+// Kaydırırken topun sağında dolan güç çubuğu. Renkler sayfadaki göstergeyle aynıdır.
+const powerColor=p=>p<=68?"#46d39a":p<80?"#ffd35c":p<90?"#ff8a3d":"#ff4b3e";
+function pill(ctx,x,y,w,h,r,fill) {ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+function powerBar(ctx,power) {
+  const x=492,top=318,tall=132,fill=tall*clamp(power/100,.06,1);
+  pill(ctx,x-5,top-5,34,tall+10,13,edge);pill(ctx,x,top,24,tall,9,"#24324a");
+  pill(ctx,x,top+tall-fill,24,fill,9,powerColor(power));
+  pill(ctx,x+4,top+tall-fill+4,5,Math.max(0,fill-9),3,"#ffffff66");
+  ctx.fillStyle="#ffffff";ctx.fillRect(x-5,top+tall*.32-1,34,2); // %68: buradan sonra top sapabilir
+}
+// Robotun şutunda kalecinin gidebileceği üç yer. active: parmağın seçtiği yer, yoksa -1
+function zones(ctx,places,active,time) {
+  places.forEach((x,i)=>{
+    const on=i===active,beat=on?1:.5+.5*Math.sin(time*4-i*.9);
+    ctx.globalAlpha=on?.95:.5+.35*beat;
+    ctx.lineWidth=on?6:4;ctx.strokeStyle=on?"#dfff69":"#ffffff";ctx.setLineDash(on?[]:[12,9]);
+    ctx.beginPath();ctx.ellipse(x,200,on?50:44,on?66:60,0,0,TAU);
+    if(on){ctx.fillStyle="#dfff6940";ctx.fill();}
+    ctx.stroke();ctx.setLineDash([]);
+    const side=i-1,y=200;
+    ctx.beginPath();
+    if(side){ctx.moveTo(x-side*9,y-15);ctx.lineTo(x+side*9,y);ctx.lineTo(x-side*9,y+15);}else{ctx.moveTo(x-14,y+7);ctx.lineTo(x,y-9);ctx.lineTo(x+14,y+7);}
+    ctx.lineCap=ctx.lineJoin="round";ctx.stroke();
+  });
+  ctx.globalAlpha=1;
+}
+// Eldivenli el: topu kaleye, robotun sırasında kaleciyi yana kaydırır. time null ise yolun ortasında durur.
+function hand(ctx,time,sideways) {
+  const t=time===null?.45:(time%1.9)/1.9,go=smooth((t-.12)/.5),show=smooth(t/.1)*(1-smooth((t-.72)/.2));
+  if(show<=0)return;
+  const side=time!==null&&Math.floor(time/1.9)%2?-1:1,from=sideways?[410,262]:[410,440],to=sideways?[410+side*120,250]:[410+side*46,250];
+  const x=mix(from[0],to[0],go),y=mix(from[1],to[1],go),press=t>.08&&t<.68;
+  ctx.save();ctx.globalAlpha=.55*show;ctx.lineCap="round";ctx.strokeStyle="#fff9c4";ctx.lineWidth=13;
+  ctx.beginPath();ctx.moveTo(from[0],from[1]);ctx.lineTo(x,y);ctx.stroke();
+  ctx.globalAlpha=show;
+  if(press){ctx.strokeStyle="#ffffff";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,19,19,0,0,TAU);ctx.stroke();}
+  ctx.transform(press?.95:1.05,0,0,press?.95:1.05,x,y);
+  // işaret parmağı, avuç ve bilek
+  const shape=()=>{ctx.beginPath();ctx.moveTo(-7,3);ctx.bezierCurveTo(-7,-7,7,-7,7,3);ctx.lineTo(7,27);ctx.bezierCurveTo(12,20,20,23,20,29);ctx.bezierCurveTo(26,25,33,29,32,36);ctx.bezierCurveTo(38,34,43,39,41,47);ctx.bezierCurveTo(40,66,33,78,20,78);ctx.lineTo(3,78);ctx.bezierCurveTo(-8,74,-14,62,-23,50);ctx.bezierCurveTo(-28,42,-19,36,-12,43);ctx.lineTo(-7,49);ctx.closePath();};
+  shape();ctx.lineJoin="round";ctx.strokeStyle=edge;ctx.lineWidth=7;ctx.stroke();ctx.fillStyle="#ffffff";ctx.fill();
+  ctx.strokeStyle="#b9c7dd";ctx.lineWidth=2.6;ctx.beginPath();for(const px of [20,31]){ctx.moveTo(px,34);ctx.lineTo(px-1,46);}ctx.stroke();
+  pill(ctx,-1,76,26,13,5,edge);pill(ctx,1,78,22,9,4,"#ff5a4d");
+  ctx.restore();
+}
+window.matchFx={powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
 })();

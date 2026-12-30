@@ -15,20 +15,15 @@ const en={
  "🔇 Ses Kapalı":"🔇 Sound Off","🔊 Ses Açık":"🔊 Sound On",
  "🎯 Frikik":"🎯 Free Kick","🏆 Turnuva":"🏆 Cup","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Shop",
  "Penaltı sahası":"Penalty pitch",
- "Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin.":"Penalty pitch. Tap the goal to aim, or swipe the ball up to shoot.",
- "Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek.":"Tap the goal to aim, or swipe the ball up to shoot.",
+ 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Can't save. New progress will be lost when you close the game.",
- "Skor ve şut ayarları":"Score and shot settings",
  "Gol":"Goals","Rekor":"Best","Altın":"Coins","Penaltı sonuçları":"Penalty results",
  "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Score 3 or more goals in 5 shots to earn 10 coins.",
- "Nişan":"Aim","Nişanı ayarla":"Adjust aim",
- "Sola nişan al":"Aim left","Sağa nişan al":"Aim right","Yukarı nişan al":"Aim up","Aşağı nişan al":"Aim down",
+ 
  "Sol":"Left","Orta":"Center","Sağ":"Right",
- "Sol üst":"Top left","Orta üst":"Top center","Sağ üst":"Top right",
- "Sol alt":"Bottom left","Orta alt":"Bottom center","Sağ alt":"Bottom right",
+ 
  "Şut gücü":"Shot power","%{0}":"{0}%",
- "Ok tuşlarıyla nişan al, boşlukla şut çek.":"Aim with the arrow keys, shoot with Space.",
- "Şut çek":"Shoot","Sıradaki şut":"Next shot","Yeniden oyna":"Play again","Top havada":"Ball in flight",
+ "Yeniden oyna":"Play again",
  "Şut {0} / {1}":"Shot {0} / {1}","Top sende":"Your turn","Şut çekildi":"Shot taken",
  "🔥 KRİTİK SON ŞUT!":"🔥 CRUCIAL LAST SHOT!","🔥 KRİTİK SON ŞUT":"🔥 CRUCIAL LAST SHOT",
  "{0}. şut, gol":"Shot {0}, goal","{0}. şut, kurtarış":"Shot {0}, saved","{0}. şut, dışarı":"Shot {0}, missed","{0}. şut, bekliyor":"Shot {0}, not taken yet",
@@ -54,14 +49,11 @@ const en={
 
  // Maç ve turnuva
  "ÖZEL MOD":"SPECIAL MODE","YENİ MOD":"NEW MODE","Robotla Penaltı Maçı":"Penalty Match vs Robot","Maçı kapat":"Close match",
- "Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç.":"Match pitch. Tap the goal or swipe the ball up to shoot. When the robot shoots, choose the side you want to save.",
  "Sen":"You","Robot":"Robot","Atlas":"Atlas","RoboGol":"RoboGoal","Demir":"Iron","Turbo":"Turbo","Kaptan Bot":"Captain Bot","Şimşek":"Lightning",
  "3 penaltılık karşılaşma":"Three-round match","Penaltı {0} / 3":"Penalty {0} / 3","Maç tamamlandı":"Match finished","Maç başlamak üzere!":"The match is about to start!",
- "İlk penaltını kullanmak için kaleye nişan al.":"Aim at the goal to take your first penalty.",
- "{0}. penaltını kullan! Kaleye nişan al.":"Take penalty {0}! Aim at the goal.",
- "← Sol":"← Left","↑ Orta":"↑ Center","Sağ →":"Right →","Şut çek ⚽":"Shoot ⚽",
+ 
+ 
  "Top kaleye gidiyor…":"Ball on its way to goal…","GOL! Şimdi kaleye geç.":"GOAL! Now get in goal.","Şut dışarı gitti!":"Shot missed!",
- "{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.":"{0} is about to shoot! Choose Left, Center or Right to save it.",
  "{0} şut çekiyor…":"{0} is shooting…","Robot gol attı!":"The robot scored!","Kurtardın!":"You saved it!","Robotun şutu dışarı gitti!":"The robot missed!",
  "GOL":"GOAL","KAÇTI":"MISSED","Tekrar oyna":"Play again","Kazanan: 30 altın · Beraberlik: 10 altın":"Win: 30 coins · Draw: 10 coins",
  "{0} kazandı. Bir dahaki sefere!":"{0} won. Better luck next time!","Maçı kazandın! 30 altın senin!":"You won the match! 30 coins are yours!","Berabere! 10 altın kazandın.":"It's a draw! You earned 10 coins.",
@@ -80,11 +72,11 @@ const en={
  "Yarı Finale Geçiş →":"Go to Semi-final →","Finale Geçiş →":"Go to Final →","Turu tekrar oyna":"Replay the round","🏆 Yeni Turnuvaya Geçiş":"🏆 Start a New Cup",
 
  // Frikik
- "🎯 Frikik Modu":"🎯 Free Kick Mode","Frikiği kapat":"Close free kicks","Frikik sahası, kaleye dokunarak nişan al":"Free kick pitch, tap the goal to aim",
- "Gol: 0 / 0 · Kalan: 5":"Goals: 0 / 0 · Left: 5","Gol: {0} / {1} · Kalan: {2}":"Goals: {0} / {1} · Left: {2}",
- "Barajın yanından veya üzerinden nişan al.":"Aim around or over the wall.","Dikkat: halka baraja değiyor, top baraja çarpabilir.":"Careful: the ring touches the wall, so the ball may hit it.","Bu şut baraja çarpar. Gücü veya nişanı değiştir.":"This shot will hit the wall. Change the power or your aim.","⚽ Frikik Çek":"⚽ Take Free Kick","↻ Yeniden Oyna":"↻ Play Again",
+ "🎯 Frikik Modu":"🎯 Free Kick Mode","Frikiği kapat":"Close free kicks",
+ "Gol: 0 / 0 · Kalan: 5":"Goals: 0 / 0 · Left: 5",
+ "Dikkat: halka baraja değiyor, top baraja çarpabilir.":"Careful: the ring touches the wall, so the ball may hit it.","↻ Yeniden Oyna":"↻ Play Again",
  "Frikik açıldı. Şut çekmeyi deneyebilirsin.":"Free kick is open. You can try a shot.",
- "⚽ Top kaleye gidiyor...":"⚽ Ball on its way to goal...","⚽ Şut hareket ediyor · %{0}":"⚽ Shot in motion · {0}%",
+ "⚽ Top kaleye gidiyor...":"⚽ Ball on its way to goal...",
  "🧱 Top baraja çarptı!":"🧱 The ball hit the wall!","🥅 Direkten döndü!":"🥅 Off the post!","⚽ GOL!":"⚽ GOAL!","🧤 Kaleci kurtardı!":"🧤 Keeper saved it!",
  "🧱 BARAJ!":"🧱 WALL!","🥅 DİREK!":"🥅 POST!","⚽ GOOOL!":"⚽ GOOOAL!","🧤 KURTARIŞ!":"🧤 SAVED!","❌ DIŞARI!":"❌ MISSED!",
  "Seri bitti! {0} gol attın.":"Series finished! Goals: {0}.",
@@ -121,9 +113,29 @@ const en={
  "Robot dışarı attı!":"The robot misses!","Robot kaleyi bulamadı!":"The robot can't find the target!",
  "Harika bir kafa golü!":"A wonderful headed goal!","Harika bir vole golü!":"A wonderful volleyed goal!","Oyuncu topu ıskaladı!":"The player misses the ball!",
  "Şampiyon! Kupayı kazandın!":"Champion! You have won the cup!","Harika! Bir üst tura çıktın!":"Wonderful! You are through to the next round!","Turnuvaya veda ediyoruz!":"We say goodbye to the cup!",
- "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.":"Swipe the ball toward the goal. Or tap the goal and press Shoot.",
- "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir.":"Above 68% power the ball can drift off target. The ring shows where it may land.",
+ 
  "Beraberlik! Tur tekrar oynanacak!":"A draw! The round will be replayed!","Maçı kazandın!":"You have won the match!","Maç berabere bitti!":"The match ends in a draw!","Maçı robot kazandı!":"The robot has won the match!",
+
+ "Gol: {0} / {1} · Kalan: {2}":"Goals: {0} / {1} · Left: {2}",
+ // Parmakla oynama (K-035)
+ "Penaltı sahası. Topu parmağınla kaleye doğru kaydırarak şut çek.":"Penalty pitch. Swipe the ball toward the goal with your finger to shoot.",
+ "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Swipe the ball to the goal. The faster you swipe, the harder it flies!",
+ "Skor":"Score",
+ "Topu parmağınla kaleye doğru kaydır.":"Swipe the ball toward the goal with your finger.",
+ "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.":"A fast swipe makes a hard shot, but the ball can drift anywhere inside the ring.",
+ "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Match pitch. Swipe the ball to the goal to shoot. When the robot shoots, swipe the keeper left or right, or tap the middle to stay.",
+ "İlk penaltın için topu kaleye kaydır.":"Swipe the ball to the goal for your first penalty.",
+ "Topu parmağınla kaleye kaydır!":"Swipe the ball to the goal!",
+ "{0}. penaltın! Topu kaleye kaydır.":"Penalty {0}! Swipe the ball to the goal.",
+ "{0} şut çekecek! Kaleciyi sola veya sağa kaydır; ortada kalmak için ortaya dokun.":"{0} is about to shoot! Swipe the keeper left or right, or tap the middle to stay.",
+ "Kalan şut":"Shots left",
+ "Barajı aş, golü bul!":"Beat the wall, find the goal!",
+ "Frikik sahası. Topu parmağınla barajın yanından veya üstünden kaleye kaydır.":"Free kick pitch. Swipe the ball to the goal around or over the wall.",
+ "Topu barajın yanından veya üstünden kaydır.":"Swipe the ball around or over the wall.",
+ "Yol açık! Bırak ve vur.":"Clear path! Let go to shoot.",
+ "Bu şut baraja çarpar. Daha yukarı veya yana kaydır.":"This shot will hit the wall. Swipe higher or to the side.",
+ "Frikik sonuçları":"Free kick results",
+ "Her gol görevlerine sayılır.":"Every goal counts for your missions.",
 
  // Ürün adları
  "Klasik Top":"Classic Ball","Mavi Top":"Blue Ball","Kırmızı Top":"Red Ball","Mor Top":"Purple Ball","Yeşil Top":"Green Ball","Gün Batımı":"Sunset","Turkuaz Dalga":"Turquoise Wave","Pembe Yıldız":"Pink Star","Kaplan":"Tiger",

@@ -137,7 +137,7 @@ test("Baraj sınırları: dört kenar gerçek akışta, kural barajın çizildi�
   temiz(o);
 });
 
-test("Ortaya zayıf şut baraja gider; güç veya nişan değişince baraj aşılır", () => {
+test("Ortaya zayıf şut baraja gider; güç veya yön değişince baraj aşılır", () => {
   assert.equal(frikikOrani(h, NOKTALAR.orta, 20, {n: 5000}).oran, 0);
   assert.ok(frikikOrani(h, NOKTALAR.orta, 33, {n: 5000}).oran > 0.3);
   assert.ok(frikikOrani(h, NOKTALAR["sağ kenar"], 20, {n: 5000}).oran > 0.3);
@@ -164,9 +164,7 @@ test("Halkanın geometrik yarıçapı bütün güçlerde tam olarak gerçek var�
   o.rastgele(r);
   for (const g of GUCLER) {
     const nokta = {x: 500, y: 190}, merkez = landingPoint(nokta, g), yaricap = scatterRadius(g);
-    guc(o, g);
-    Object.assign(o.oyun.freeAim, nokta);
-    const {daireler, noktalar} = cizimi(o, () => o.oyun.drawFree());
+    const {daireler, noktalar} = cizimi(o, () => o.oyun.goster.freeField({aim: nokta, power: g}));
     const alan = daireler.filter(d => ayni(d, merkez));
     assert.deepEqual(alan.map(d => d.r), g > 68 ? [yaricap, yaricap] : [], `güç ${g}: geometrik yarıçap`);
     assert.deepEqual(alan.map(d => d.kalinlik), g > 68 ? [4, 2] : [], "çizgi sınırın iki yanına en çok 2 birim taşar");
@@ -183,21 +181,21 @@ test("Halkanın geometrik yarıçapı bütün güçlerde tam olarak gerçek var�
   temiz(o);
 });
 
-test("Güç veya nişan değişince halka hemen yenilenir; uçuşta ve seri bitince değişmez", () => {
+test("Kaydırırken halka hemen yenilenir; parmak kalkınca, uçuşta ve seri bitince yoktur", () => {
   const o = ac();
   o.kutu("freeField", {genislik: 820, yukseklik: 510});
   o.tikla("openFree");
-  const son = () => o.cizim.yaylar.splice(0);
-  son();
-  guc(o, 100);
-  assert.ok(son().some(a => a.r === 16), "güç olayında aynı anda çizilir");
-  o.dokun("freeField", 540, 170);
-  assert.ok(son().some(a => a.x === 540 && a.r === 16));
-  o.tikla("freeKick"); o.kare(); son();
-  guc(o, 90);
-  assert.ok(!son().some(a => a.r === 11), "uçuşta halka çizilmez");
-  o.bekle("sıradaki", () => !o.oyun.freeScore.busy);
-  assert.ok(son().some(a => a.r === 11), "sıradaki şutta yeni güç görünür");
+  const son = () => o.cizim.yaylar.splice(0), halka = () => { const {aim, power} = o.oyun.freeSwipe, r = o.oyun.scatterRadius(power); return son().some(a => a.x === aim.x && a.r === r && r > 0); };
+  o.isaret("freeField", "pointerdown", [410, 440]); son();
+  o.dur(50); o.isaret("freeField", "pointermove", [450, 250]);
+  assert.ok(halka(), "hareketle aynı anda çizilir");
+  o.dur(20); o.isaret("freeField", "pointermove", [470, 200]);
+  assert.ok(halka());
+  o.isaret("freeField", "pointercancel", [470, 200]);
+  assert.equal(son().length, 0, "parmak kalkınca");
+  o.surukle("freeField", [[410, 440], [450, 250]], 50); o.kare();
+  assert.equal(o.oyun.freeScore.busy, true);
+  assert.equal(son().length, 0, "uçuşta");
   temiz(o);
 });
 
@@ -222,19 +220,17 @@ test("Baraj riski, topun gidebileceği alanla birebir aynıdır; yazı ve kırm�
   assert.ok(Math.min(...Object.values(say)) > 100, JSON.stringify(say));
   o.kutu("freeField", {genislik: 820, yukseklik: 510});
   o.tikla("openFree");
-  for (const [x, y, g, yazi] of [[540, 170, 68, /yanından veya üzerinden/], [410, 220, 90, /halka baraja değiyor/], [410, 250, 68, /Bu şut baraja çarpar/], [410, 195, 20, /Bu şut baraja çarpar/]]) {
-    guc(o, g);
-    o.dokun("freeField", x, y);
+  assert.match(o.el("freeStatus").textContent, /yanından veya üstünden/);
+  for (const [x, y, g, yazi] of [[540, 170, 68, /Yol açık/], [410, 220, 90, /halka baraja değiyor/], [410, 250, 68, /Bu şut baraja çarpar/], [410, 195, 20, /Bu şut baraja çarpar/]]) {
+    o.oyun.goster.freeField({aim: {x, y}, power: g});
     assert.match(o.el("freeStatus").textContent, yazi);
   }
   // Kesişim: kırmızı dolgu tam alan kadardır ve baraj dikdörtgeniyle kırpılır; varış noktası barajdaysa kırmızıdır
   for (const [y, g, dolgu, noktaRengi] of [[195, 20, 0, "#ff4b3e"], [195, 68, 0, "#fff34f"], [195, 100, 0, "#fff34f"], [245, 100, 1, "#fff34f"], [262, 90, 1, "#ff4b3e"]]) {
-    guc(o, g);
-    Object.assign(o.oyun.freeAim, {x: 410, y});
     const tuval = o.el("freeField").getContext("2d"), on = Object.getPrototypeOf(tuval), kirpma = [];
     Object.defineProperty(tuval, "rect", {configurable: true, value(...a) { kirpma.push(a); return on.rect.apply(this, a); }});
     Object.defineProperty(tuval, "clip", {configurable: true, value(...a) { if (kirpma.length === 1) kirpma.push("kırp"); /* top da kırparak çizilir, o rect kullanmaz */ return on.clip.apply(this, a); }});
-    const m = landingPoint({x: 410, y}, g), {daireler, noktalar} = cizimi(o, () => o.oyun.drawFree());
+    const m = landingPoint({x: 410, y}, g), {daireler, noktalar} = cizimi(o, () => o.oyun.goster.freeField({aim: {x: 410, y}, power: g}));
     delete tuval.rect; delete tuval.clip;
     assert.equal(daireler.filter(d => ayni(d, m) && d.r === scatterRadius(g)).length, scatterRadius(g) ? 2 + dolgu : 0, `güç ${g}, y ${y}`);
     assert.deepEqual(kirpma, dolgu ? [[322, 225, 166, 285], "kırp"] : []);

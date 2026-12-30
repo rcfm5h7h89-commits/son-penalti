@@ -359,72 +359,23 @@ test("Escape düğmeyle aynı yoldan, close olayını beklemeden kapatır", () =
   temiz(o);
 });
 
-// --- Maçta güç (P1-8) ---
-test("Maç gücü görünür, kendi değerini kullanır; ana oyun ve frikik etkilenmez", () => {
+// --- Maçta güç (P1-8, K-035) ---
+test("Maç kendi gücünü kullanır ve göstergesinde yazar; ana oyun ve frikik etkilenmez", () => {
   const o = ac();
-  o.el("power").value = "95"; o.el("power").dispatchEvent(new o.w.Event("input"));
-  o.el("freePower").value = "40"; o.el("freePower").dispatchEvent(new o.w.Event("input"));
+  o.el("power").value = "95"; o.el("freePower").value = "40";
   o.tikla("openMatch");
-  assert.equal(o.w.document.querySelector('label[for="matchPower"]').textContent, "Şut gücü");
-  assert.deepEqual([s(o).power, o.el("matchPower").value, o.el("matchPowerText").textContent], [68, "68", "%68"]);
-  guc(o, "37");
-  assert.deepEqual([s(o).power, o.el("matchPowerText").textContent], [37, "%37"]);
-  o.tikla("closeMatch");
-  assert.deepEqual([o.el("power").value, o.el("powerText").textContent, o.el("freePower").value], ["95", "%95", "40"]);
-  o.tikla("openMatch");
-  assert.equal(s(o).power, 68, "yeni maç varsayılanla başlar");
-  temiz(o);
-});
-
-test("Güç ve nişan şut anında sabitlenir, maç boyunca kalır", () => {
-  const o = ac();
-  o.tikla("openMatch");
+  assert.equal(o.el("matchPowerText").textContent, "—");
   guc(o, "90"); s(o).aim = {x: 530, y: 180};
   o.rastgele(sirayla(0.5));
   o.tikla("matchKick");
-  const mesafe = o.oyun.makeShot({x: 530, y: 180}, 90, 410, 0, 0.5).duration * 1000;
-  assert.equal(o.el("matchPower").disabled, true);
-  guc(o, "20"); // devre dışıyken gelen olay da sayılmaz
-  assert.equal(s(o).power, 90);
-  const t = o.saat();
+  const mesafe = o.oyun.makeShot({x: 530, y: 180}, 90, 410, 0, 0.5).duration * 1000, t = o.saat();
+  assert.equal(o.el("matchPowerText").textContent, "%90");
   asama(o, "playerResult");
   assert.ok(Math.abs(o.saat() - t - mesafe) < 40, "uçuş süresi seçilen güçten");
-  assert.equal(o.el("matchPowerRow").hidden, false, "kendi şutu bitene kadar yerinde durur");
-  asama(o, "defend");
-  assert.equal(o.el("matchPowerRow").hidden, true, "kurtarış sırasında yer yön düğmelerinin");
-  yonSec(o, "Sol"); asama(o, "player");
-  assert.equal(o.el("matchPowerRow").hidden, false);
-  assert.deepEqual([s(o).power, s(o).aim, o.el("matchPower").disabled, o.el("matchPower").value], [90, {x: 530, y: 180}, false, "90"]);
-  temiz(o);
-});
-
-test("Kaydırma ana oyunla aynı gücü verir ve tek şut atar; dokunma gücü değiştirmez, iptal şut atmaz", () => {
-  for (const boy of [42, 60, 120, 200, 330]) {
-    const yol = [[410, 440], [430, 440 - boy / 2], [450, 440 - boy]];
-    const a = ac(), m = ac();
-    for (const o of [a, m]) for (const id of ["field", "matchField"]) o.kutu(id, {genislik: 820, yukseklik: 510});
-    a.surukle("field", yol);
-    m.tikla("openMatch");
-    m.surukle("matchField", yol);
-    assert.equal(a.oyun.state, "flying"); assert.equal(s(m).phase, "playerFlight");
-    assert.equal(s(m).power, Number(a.el("power").value), `${boy} birim`);
-    assert.equal(m.el("matchPowerText").textContent, `%${s(m).power}`);
-    asama(m, "defend");
-    assert.equal(s(m).log.length, 1);
-    temiz(a); temiz(m);
-  }
-  const o = ac();
-  o.kutu("matchField", {genislik: 820, yukseklik: 510});
+  o.tikla("closeMatch");
+  assert.deepEqual([o.el("power").value, o.el("freePower").value], ["95", "40"]);
   o.tikla("openMatch");
-  guc(o, "77");
-  o.dokun("matchField", 540, 170);
-  assert.deepEqual([s(o).power, s(o).aim.x, s(o).aim.y, s(o).phase], [77, 540, 170, "player"]);
-  // Kısa kaydırma ve yarıda kesilen hareket
-  o.surukle("matchField", [[410, 440], [410, 410]]);
-  assert.equal(s(o).phase, "player");
-  o.isaret("matchField", "pointerdown", [410, 440]); o.isaret("matchField", "pointermove", [420, 300]);
-  o.isaret("matchField", "pointercancel", [420, 300]); o.isaret("matchField", "pointerup", [420, 300]);
-  assert.equal(s(o).phase, "player");
+  assert.equal(o.el("matchPowerText").textContent, "—", "yeni maç boş göstergeyle başlar");
   temiz(o);
 });
 

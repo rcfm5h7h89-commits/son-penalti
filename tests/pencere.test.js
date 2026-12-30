@@ -114,19 +114,14 @@ function frikik(o, {x, y}, zar, herKare) {
   o.bekle("frikik", () => { herKare?.(); return !o.el("freeOutcome").hidden; });
 }
 for (const rafGecikmesi of [0, 3000, -3000]) {
-  test(`Frikik ilerlemesi hep 0–100 arasında ve geri gitmez; kare zamanı ${rafGecikmesi} ms kayık`, () => {
-    const o = ac({rafGecikmesi}), gorulen = [];
+  test(`Frikik topu oyunun kendi saatiyle uçar; kare zamanı ${rafGecikmesi} ms kayık`, () => {
+    const o = ac({rafGecikmesi});
     o.ilerlet(3100);
     o.tikla("openFree");
-    const basla = o.saat();
-    frikik(o, {x: 560, y: 200}, 0.5, () => {
-      const m = o.el("freeStatus").textContent.match(/%(-?\d+)$/);
-      if (m) gorulen.push(Number(m[1]));
-    });
-    assert.ok(gorulen.length > 10);
-    assert.ok(gorulen.every((y, i) => y >= (gorulen[i - 1] ?? 0) && y <= 100), gorulen.join());
-    const sure = o.saat() - basla; // %68 güçte uçuş 624 ms
-    assert.ok(sure > 600 && sure < 700, `${sure} ms`);
+    const basla = o.saat(), beklenen = o.oyun.makeShot({x: 560, y: 200}, 68, 410, 0, 0.5).duration * 1000;
+    frikik(o, {x: 560, y: 200}, 0.5);
+    const sure = o.saat() - basla;
+    assert.ok(sure > beklenen - 25 && sure < beklenen + 75, `${sure} ms`);
   });
 }
 
@@ -138,42 +133,43 @@ test("Frikikte sonuç tek yerde yazar ve 2,5 saniye kalır", () => {
     frikik(o, nokta, zar);
     o.ilerlet(2300);
     assert.equal(o.el("freeOutcome").hidden, false);
-    assert.equal(o.el("freeKick").disabled, true);
+    assert.equal(o.oyun.freeScore.busy, true);
     // Tuvalde yalnızca barajın ve şutörün forma numaraları yazar
     assert.deepEqual([...o.cizim.yazilar].filter(m => !/^\d+$/.test(m)), []);
     o.ilerlet(300);
     assert.equal(o.el("freeOutcome").hidden, true);
-    assert.equal(o.el("freeKick").disabled, false);
+    assert.equal(o.oyun.freeScore.busy, false);
   }
 });
 
-test("Frikikte top havadayken güç değişirse o şut değişmez, sonraki şut yeni gücü kullanır", () => {
-  const yol = (nokta, guc) => {
+test("Frikikte top havadayken yapılan kaydırma o şutu değiştirmez, yenisini de atmaz", () => {
+  const yol = kaydir => {
     const o = ac();
+    o.kutu("freeField", {genislik: 820, yukseklik: 510});
     o.tikla("openFree");
     o.cizim.konumlar.length = 0;
     let kare = 0;
-    frikik(o, nokta, 0.5, () => {
-      if (++kare !== 8 || !guc) return;
-      o.el("freePower").value = guc;
-      o.el("freePower").dispatchEvent(new o.w.Event("input"));
-    });
+    frikik(o, {x: 560, y: 200}, 0.5, () => { if (++kare === 8 && kaydir) o.surukle("freeField", [[410, 440], [380, 300], [350, 200]]); });
     o.ilerlet(500);
-    return {o, konumlar: JSON.stringify(o.cizim.konumlar)};
+    assert.equal(o.oyun.freeScore.shots, 1);
+    return JSON.stringify(o.cizim.konumlar);
   };
-  for (const nokta of [{x: 560, y: 200}, {x: 410, y: 270}, {x: 594, y: 200}]) {
-    const sade = yol(nokta);
-    for (const guc of ["20", "100"]) {
-      const {o, konumlar} = yol(nokta, guc);
-      assert.ok(konumlar === sade.konumlar, `(${nokta.x}, ${nokta.y}) güç ${guc}: çizim değişti`);
-      assert.equal(o.el("freePowerText").textContent, "%" + guc);
-      o.bekle("sıradaki frikik", () => !o.el("freeKick").disabled);
-      const basla = o.saat();
-      frikik(o, {x: 560, y: 200}, 0.5);
-      const sure = o.saat() - basla;
-      assert.ok(guc === "20" ? sure > 850 : sure < 500, `${guc}: ${sure} ms`);
-    }
-  }
+  assert.equal(yol(true), yol(false));
+});
+
+test("Frikik penceresi maçla aynı düzendedir: skor, son şutun gücü, şut kutuları ve sonda tekrar oyna", () => {
+  const o = ac();
+  o.tikla("openFree");
+  const parcalar = id => [".play-top .match-head", ".play-top .match-scoreboard", ".play-field canvas", ".play-side .match-status", ".play-side .power-read", ".play-side .match-bottom button"].map(s => !!o.el(id).querySelector(s));
+  assert.deepEqual(parcalar("freeDialog"), parcalar("matchDialog"));
+  assert.ok(parcalar("freeDialog").every(Boolean));
+  assert.equal(o.el("freeRestart").hidden, true);
+  for (let i = 0; i < 5; i++) { frikik(o, i % 2 ? {x: 640, y: 200} : {x: 560, y: 200}, 0.5); o.bekle("sıradaki", () => !o.oyun.freeScore.busy); }
+  assert.deepEqual([o.el("freeGoals").textContent, o.el("freeLeft").textContent, o.el("freeAttempts").textContent, o.el("freeRestart").hidden], ["3", "0", "✓×✓×✓", false]);
+  assert.match(o.el("freeStatus").textContent, /Seri bitti! 3 gol attın/);
+  o.tikla("freeRestart");
+  assert.deepEqual([o.el("freeGoals").textContent, o.el("freeLeft").textContent, o.el("freeRestart").hidden, o.el("freePowerText").textContent], ["0", "5", true, "—"]);
+  assert.deepEqual(o.hatalar, []);
 });
 
 test("Üst sırada önce üç oyun modu, sonra araçlar gelir; hepsi eski işini yapar (P2-9, K-028)", () => {

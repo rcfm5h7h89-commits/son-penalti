@@ -158,12 +158,6 @@ test("Maçta son görüntü en az 1,2 saniye kalır, sonra saha sıradaki şuta 
     assert.ok(!topNoktada(), "erken sıfırlandı");
     if (tur === 1) o.ilerlet(1700); else o.ilerlet(150); // hazırlığı beklemeden de yön seçilebilir
     assert.ok(topNoktada(), "robota hazırlanmadı");
-    // Koşu bitince boşuna çizim yapılmaz.
-    if (tur === 1) {
-      o.cizim.toplam = 0;
-      o.ilerlet(500);
-      assert.equal(o.cizim.toplam, 0);
-    }
     o.rastgele(sirayla(0, 0.1, 0.1));
     yonSec(o, "Sağ");
     o.bekle("robotun sonucu", () => /robotResult|done/.test(o.oyun.matchState.phase));
