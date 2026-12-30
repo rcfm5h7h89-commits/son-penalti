@@ -1213,7 +1213,7 @@ function drawAim(ctx,aim,power,wall=null) {
     ctx.fillStyle="#ff4b3ea8";ctx.beginPath();ctx.arc(area.x,area.y,radius,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
-  if(radius>0)for(const [width,color] of [[5.5,"#12221d"],[2.8,"#fff34f"]]){
+  if(radius>0)for(const [width,color] of [[4,"#12221d"],[2,"#fff34f"]]){
     ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();ctx.arc(area.x,area.y,radius,0,Math.PI*2);ctx.stroke();
   }
   drawLines([[x-7,y,x+7,y],[x,y-7,x,y+7],[x-29,y,x-20,y],[x+20,y,x+29,y],[x,y-29,x,y-20],[x,y+20,x,y+29]]);
