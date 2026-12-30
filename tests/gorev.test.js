@@ -217,7 +217,7 @@ test("Kilit beklerken dil değişir ve pencere yeniden açılır: 110 altın bir
   o.tikla("openMissions");
   for (const yuva of UCU) al(o, yuva);
   o.tikla("closeMissions");
-  o.tikla("languageToggle");
+  o.dilSec();
   o.tikla("openMissions");
   for (const yuva of UCU) al(o, yuva);
   s.birak();
@@ -244,7 +244,7 @@ test("Dönüşen görevlerin ödülü alınırken odak listede kalır, pencere i
     o.tus("ArrowLeft");
     assert.equal(o.oyun.aim.x, x);
     o.tikla("closeMissions");
-    o.tikla("languageToggle");
+    o.dilSec();
     o.tikla("openMissions");
     assert.equal(o.el("missionRows").scrollTop, 0);
     assert.ok(satirlar(o).every(g => !/korner|corner/i.test(g.ad)));

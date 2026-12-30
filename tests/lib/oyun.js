@@ -225,7 +225,8 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     for (const n of noktalar.slice(1)) isaret(id, "pointermove", n);
     isaret(id, "pointerup", noktalar.at(-1));
   }
-  const tikla = id => { hareket = true; try { el(id).click(); } finally { hareket = false; } };
+  const bas = oge => { hareket = true; try { oge.click(); } finally { hareket = false; } };
+  const tikla = id => bas(el(id));
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi, efektler,
@@ -237,6 +238,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     },
     susturma: () => susturma, konusmaIzni: () => izin, ustuste: () => ustuste, erken: () => erken, seslerDegisti: () => sesDinleyen.forEach(f => f()),
     tikla,
+    // Dil penceresinden dil seçer; kod verilmezse Türkçe ile İngilizce arasında geçer (K-018).
+    dilSec(kod = w.gameText.language === "tr" ? "en" : "tr") {
+      tikla("languageToggle");
+      bas(w.document.querySelector(`#languageList [data-language="${kod}"]`));
+    },
     // Beklemeyi atlayıp sıradaki şutu (seri bittiyse yeni seriyi) hazırlar; hemen ardından gelen basış şut atmaz (K-025).
     siradaki: () => { tikla("kick"); ilerlet(300); },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),

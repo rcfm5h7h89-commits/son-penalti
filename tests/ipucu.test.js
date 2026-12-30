@@ -117,7 +117,7 @@ test("İpucu klavyeyi ve kaydırmayı engellemez, odak almaz; dil değişince ç
   const o = ac({dil: "en-US"});
   assert.equal(ipucu(o), "Swipe the ball toward the goal. Or tap the goal and press Shoot.");
   sut(o); assert.equal(ipucu(o), "Above 68% power the ball can drift off target. The ring shows where it may land.");
-  o.tikla("languageToggle"); assert.equal(ipucu(o), IKI);
+  o.dilSec(); assert.equal(ipucu(o), IKI);
   assert.deepEqual([...o.w.gameText.missing], []);
 });
 

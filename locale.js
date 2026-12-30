@@ -2,13 +2,15 @@
 
 // Dil (K-018). Metinlerin anahtarı Türkçesidir: oyun kodu Türkçe yazar, tr() seçili dildekini döndürür.
 // Yalnızca aşağıdaki "languages" listesindeki, yani eksiksiz diller seçilebilir (K-009).
-// Yeni metin eklenince İngilizcesi de buraya eklenir; eksik kalırsa tests/dil.test.js hata verir.
-// Bitmemiş es/de/fr sözlükleri locale-drafts.js içindedir ve oyuna yüklenmez.
+// Türkçe ve İngilizce dışındaki her dil kendi dosyasındadır (locale-es.js) ve index.html'de bu dosyadan önce yüklenir.
+// Yeni metin eklenince her dildeki karşılığı da eklenir; eksik kalırsa tests/dil.test.js hata verir.
+// Bitmemiş dillerin sözlükleri locale-drafts.js içindedir ve oyuna yüklenmez.
 (() => {
 const en={
  // Ana ekran
  "Son Penaltı":"Son Penaltı",
  "Son Penaltı. Beş şutluk, giriş gerektirmeyen futbol oyunu.":"Son Penaltı. A five-shot football game, no sign-in needed.",
+ "Dil":"Language","Dil seçimini kapat":"Close language selection",
  "🔇 Ses Kapalı":"🔇 Sound Off","🔊 Ses Açık":"🔊 Sound On",
  "🎯 Frikik":"🎯 Free Kick","🏆 Turnuva":"🏆 Cup","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Shop",
  "Penaltı sahası":"Penalty pitch",
@@ -136,18 +138,20 @@ const en={
  "Nova":"Nova","Meteor":"Meteor","Prizma":"Prism","Kanyon":"Canyon","Kozmos":"Cosmos","Kristal":"Crystal","Ufuk":"Horizon","Ekinoks":"Equinox"
 };
 
-const languages={tr:null,en};
+const languages={tr:null,en},names={tr:"Türkçe",en:"English"};
+for(const [code,{name,texts}] of Object.entries(window.gameLocales??{})) {languages[code]=texts;names[code]=name;}
 const storageKey="son-penalti-dil";
 const missing=new Set();
 const pageTexts=[];         // index.html'deki sabit metinler: {node, attr, key}
 const gameTexts=new Map();  // oyun sırasında setText ile yazılanlar: öğe → iletiler
 
-// Elle seçim önce gelir; tanınmayan bir seçim İngilizceye düşer ama silinmez. Seçim yoksa cihazın dili: Türkçe → tr, diğerleri → en.
+// Elle seçim önce gelir; tanınmayan bir seçim İngilizceye düşer ama silinmez.
+// Seçim yoksa cihazın dili açılır; o dil eksiksiz değilse İngilizce.
 function firstLanguage() {
  let saved=null;
  try {saved=localStorage.getItem(storageKey);} catch {}
- if(saved!==null) return Object.hasOwn(languages,saved)?saved:"en";
- return /^tr([-_]|$)/i.test(navigator.languages?.[0]||navigator.language||"")?"tr":"en";
+ const wanted=saved??(navigator.languages?.[0]||navigator.language||"").toLowerCase().split(/[-_]/)[0];
+ return Object.hasOwn(languages,wanted)?wanted:"en";
 }
 let language=firstLanguage();
 
@@ -177,31 +181,24 @@ function show({node,attr,key}) {
 function translatePage(root) {
  const first=pageTexts.length,letters=/\p{L}/u;
  for(const element of [root,...root.querySelectorAll("*")]) {
-  if(["SCRIPT","STYLE"].includes(element.tagName)||element.closest("#languageToggle")) continue;
+  if(["SCRIPT","STYLE"].includes(element.tagName)) continue;
   for(const attr of ["aria-label","title"]) if(letters.test(element.getAttribute(attr)??"")) pageTexts.push({node:element,attr,key:element.getAttribute(attr)});
   for(const node of element.childNodes) if(node.nodeType===3&&letters.test(node.nodeValue)) pageTexts.push({node,key:node.nodeValue.trim()});
  }
  pageTexts.slice(first).forEach(show);
 }
 
-// Düğmede iki dil de yazar, seçili olan parlaktır (style.css, html[lang]). Etiketi geçilecek dilde seslendirilir.
-function showLanguage() {
- document.documentElement.lang=language;
- const next=language==="tr"?"en":"tr",button=document.getElementById("languageToggle");
- button.lang=next;
- button.setAttribute("aria-label",next==="en"?"Switch to English":"Türkçeye geç");
-}
 function setLanguage(next) {
  if(!Object.hasOwn(languages,next)) return;
  language=next;
  try {localStorage.setItem(storageKey,next);} catch {}
- showLanguage();
+ document.documentElement.lang=language;
  pageTexts.forEach(show);
  gameTexts.forEach((messages,element)=>setText(element,...messages));
 }
 
-window.gameText={tr,setText,translatePage,setLanguage,missing,dictionaries:languages,get language(){return language;}};
-showLanguage();
+window.gameText={tr,setText,translatePage,setLanguage,missing,dictionaries:languages,names,get language(){return language;}};
+document.documentElement.lang=language;
 const description=document.querySelector('meta[name="description"]');
 pageTexts.push({node:description,attr:"content",key:description.content});
 show(pageTexts[0]);

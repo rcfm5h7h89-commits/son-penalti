@@ -148,20 +148,20 @@ test("Kapatınca susar, açınca eski sonuç okunmaz", () => {
 test("TR→EN→TR: her anons o anki dilde ve o dilin sesiyle; bekleyen eski dil anonsu silinir", () => {
   const o = ac({dil: "tr-TR", spiker: SESLER, sesMotoru: {sure: 4000, sus: 300}});
   for (const dil of ["tr", "en", "tr"]) {
-    if (o.w.gameText.language !== dil) o.tikla("languageToggle");
+    if (o.w.gameText.language !== dil) o.dilSec();
     sut(o, "gol"); varan(o); o.ilerlet(600);
   }
   assert.deepEqual(o.sesler.map(s => [s.dil, s.ses]), [["tr-TR", "Tolga"], ["en-GB", "Daniel"], ["tr-TR", "Tolga"]]);
   assert.match(o.sesler[1].metin, /goal/i);
   // Şut havadayken dil değişirse sonuç yeni dilde söylenir
   sut(o, "gol");
-  o.tikla("languageToggle");
+  o.dilSec();
   varan(o); o.ilerlet(600);
   assert.equal(o.sesler.at(-1).dil, "en-GB");
   // Anons motorun boşalmasını beklerken dil değişirse eski dilde söylenmez
   const n = o.sesler.length;
   o.tikla("openMatch");
-  o.tikla("languageToggle");
+  o.dilSec();
   o.ilerlet(5000);
   assert.equal(o.sesler.length, n);
   temiz(o);
@@ -243,7 +243,7 @@ test("Geç gelen ses listesi eski olayı oynatmaz", () => {
 
 test("Yeniden açılışta dil, ses ve açık/kapalı seçimi korunur", () => {
   const o = ac({dil: "tr-TR", spiker: SESLER});
-  o.tikla("languageToggle");
+  o.dilSec();
   const depo = {"son-penalti-dil": o.w.localStorage.getItem("son-penalti-dil")};
   const y = ac({dil: "tr-TR", spiker: SESLER, depo});
   assert.equal(y.el("soundToggle").getAttribute("aria-pressed"), "true");
@@ -308,7 +308,7 @@ test("Zamanlayıcı geç çalışırsa eski olay konuşmaz: bekleyen anons, yeni
 test("Son şutun anonsu ve onu bekleyen maç sonucu birlikte iptal olur: kapatma, dil, mod ve yeni maç", () => {
   const iptaller = {
     kapatma: o => o.tikla("matchSoundToggle"),
-    dil: o => o.tikla("languageToggle"),
+    dil: o => o.dilSec(),
     mod: o => o.tikla("closeMatch"),
     "yeni maç": o => o.tikla("restartMatch"),
     "yeni maç ve şut": o => { o.tikla("restartMatch"); o.tikla("matchKick"); }

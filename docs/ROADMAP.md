@@ -41,7 +41,7 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 | PR-11b | Şutör, robotun şutörü, koşu ve vuruş (K-030, #36) | P1-13'ün kalanı | PR-11a | Vuruş düğmeye basınca, bugünkü anda; şutör kaleyi ve nişanı örtmüyor; aynı tohumda sonuç aynı |
 | PR-12 | Spiker: doğal okunuş, tek konuşma, sonuçla aynı an, doğru dil (K-022, #22). Özgün ses efektleri ve tek ses düğmesi (K-023, #24). İkisi de birleşti (#23, #25) | P1-9, P1-12 | PR-10 | Bütün ses tek yerden kapanıyor; sonuç sesi topun varışından sonra |
 | PR-13 | Eski dosyaların temizliği ve `chatgpt-app` düzeltmesi | P2-1, P2-3 | PR-1 | K-008 ölçütlerinin tamamı |
-| PR-14 | İspanyolca, Almanca ve Fransızca; her dil ayrı tamamlanıp açılır | — | PR-10, P0 kapısı | K-009'daki "Diğer diller" ölçütleri |
+| PR-14 | İspanyolca, Almanca ve Fransızca; her dil ayrı tamamlanıp açılır. 14a: dil penceresi ve İspanyolca, 14b: Almanca, 14c: Fransızca ([#40](https://github.com/rcfm5h7h89-commits/son-penalti/issues/40)) | — | PR-10, P0 kapısı | K-009'daki "Diğer diller" ölçütleri |
 
 ## Aşama 4 — Büyüme ve Poki hazırlığı
 
@@ -60,7 +60,7 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Orta seviye bir Android telefon ve bir iPhone'da oynandı; p95 kare süresi, takılma ve bellek ölçüldü (çizim p95 en çok 8 ms, 60 FPS). Ekran çevirme ve stadyum seçimi de denendi. Aşılırsa çözünürlük sınırı düşürülür (K-021).
 - [ ] Birkaç gerçek oyuncu denedi (K-007): gol oranları, "neden kaçtı" sorusu, ödül kazanma deneyimi ve maç görevlerinin süresi (K-020) değerlendirildi. Denge o zamana kadar geçicidir (K-016).
 - [ ] Safari ve Firefox'ta denendi.
-- [ ] Spiker Android, iPhone ve masaüstünde iki dilde dinlendi: telaffuz, dil, hızlı şutlarda akış (K-022); İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
+- [ ] Spiker Android, iPhone ve masaüstünde açık olan her dilde dinlendi: telaffuz, dil, hızlı şutlarda akış (K-022); her dilin metinlerini ana dili o olan biri okudu (K-018).
 - [ ] Ses efektleri aynı cihazlarda dinlendi: gerçekçilik, ses düzeyi, spikerle denge, sessiz anahtar, aramadan ve ekran kilidinden dönüş, sayfadan çıkıp dönünce sessizlik (K-023).
 - [ ] Gerçek oyuncular şut akışını denedi: 1,2 saniyelik bekleme sonucu görmeye yetiyor, istemsiz şut olmuyor (K-025).
 - [ ] Maçta güç ayarı ve yarım turnuvaya devam gerçek telefonda denendi: kaydırmayla güç anlaşılıyor, arka plana alınan sayfada turnuva duruyor (K-026).

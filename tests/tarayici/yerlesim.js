@@ -127,7 +127,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
       noktalar = Object.entries(NOKTALAR).flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
     }
     const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, enKucukYazi: EN_KUCUK_YAZI, aralik: ARALIK, istisna: ISTISNA[`${e.width}×${e.height}`] ?? [], noktalar});
-    const onceki = ONCEKI_SAHA[`${e.width}×${e.height}`]?.[SAHA_HALLERI.indexOf(ad.replace(" (en)", ""))];
+    const onceki = ONCEKI_SAHA[`${e.width}×${e.height}`]?.[SAHA_HALLERI.indexOf(ad.replace(/ \(\p{L}{2}\)$/u, ""))];
     if (onceki && genislik < onceki * 0.95) sorun.push(`saha ${Math.round(genislik)} px, önceki ${onceki} px`);
     for (const s of new Set(sorun)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: ${s}`);
     satirlar.push(`| ${ekranAdi(e)} | ${ad} | ${genislik ? Math.round(genislik) + " px" : "—"} | ${Number.isFinite(enKucukDugme) ? Math.round(enKucukDugme) + " px" : "—"} | ${sorun.length ? "KALDI" : "geçti"} |`);
@@ -230,10 +230,14 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bas(sayfa, "#freeDialog form .shop-close");
   }
 
-  // İki dil de bütün hâlleriyle denenir; ek boyutlardan yalnızca en darı İngilizce de açılır.
-  const turlar = [...EKRANLAR, ...EK].flatMap(e => [[e, "tr-TR", ""], ...(e.zorunlu || e.width === 320 ? [[e, "en-US", " (en)"]] : [])]);
+  // Her dil bütün hâlleriyle ve bütün boyutlarda denenir (K-018); İngilizce ek boyutlardan yalnızca en darında açılır.
+  const DILLER = ["es-ES"];
+  const turlar = [...EKRANLAR, ...EK].flatMap(e => [[e, "tr-TR", ""], ...(e.zorunlu || e.width === 320 ? [[e, "en-US", " (en)"]] : []), ...DILLER.map(d => [e, d, ` (${d.slice(0, 2)})`])]);
   for (const [e, dil, ek] of turlar) {
     const {baglam, sayfa} = await ac(e, {dil, hata});
+    await bas(sayfa, "#languageToggle");
+    await kontrol(sayfa, e, "dil seçimi" + ek, {kap: "#languageDialog", gerekli: ["#languageDialog .shop-close", "#languageList button"], resim: ek === ""});
+    await bas(sayfa, "#languageDialog .shop-close");
     await anaOyun(sayfa, e, ek);
     await macPenceresi(sayfa, e, ek);
     await frikik(sayfa, e, ek);

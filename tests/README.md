@@ -27,7 +27,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 |---|---|
 | `denetim.test.js` | Aşama 1 denetimindeki 18 kontrol |
 | `nisan.test.js` | Dokunma ve nişan eşlemesi: farklı oranlar, boşluklar, yoğun ekran, ikinci parmak, kesilen dokunuş |
-| `dil.test.js` | Dil seçimi, eksik çeviri, bütün ekranların İngilizcesi, spiker dili |
+| `dil.test.js` | Dil seçimi, eksik çeviri, bütün ekranlar Türkçe dışındaki her dilde, spiker dili |
 | `birlesik.test.js` | Dil, kayıt ve denge birlikte: iki dilde kayıt uyarısı ve şut sonuçları, dil değişirken tek ödül |
 | `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
 | `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç ve turnuva |
