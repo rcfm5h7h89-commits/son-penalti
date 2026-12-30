@@ -2587,12 +2587,12 @@ function renderMissions(){
   const progress=p=>Math.max(0,missionTotal(p,key)-active.base);
   const label=tr({main:'Ana oyunda {0} gol at',free:'Frikikte {0} gol at',corner:'Kornerde {0} gol at',match:'{0} maç kazan',cup:'{0} turnuva kazan'}[key],target);
   const count=Math.min(target,progress(profile)),claimed=(profile.missionClaimed||[]).includes(id);
-  const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #52776a';
-  row.innerHTML='<strong>'+label+'</strong><div style="margin:6px 0">'+count+' / '+target+' · 🪙 '+tr('{0} altın',reward)+'</div><progress style="width:100%;accent-color:#47c981" max="'+target+'" value="'+count+'"></progress>';
-  const btn=document.createElement('button');btn.textContent=tr(claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor');btn.disabled=claimed||count<target;btn.style.cssText='margin-top:8px;width:100%';
+  const row=document.createElement('div');row.className='mission';
+  row.innerHTML='<strong>'+label+'</strong><div>'+count+' / '+target+' · 🪙 '+tr('{0} altın',reward)+'</div><progress max="'+target+'" value="'+count+'"></progress>';
+  const btn=document.createElement('button');btn.textContent=tr(claimed?'Ödül alındı ✓':count>=target?'Ödülü almak için dokun':'Devam ediyor');btn.disabled=claimed||count<target;
   btn.onclick=()=>updateProfile(current=>{if(currentSlot(current).g!==active.g||progress(current)<target||(current.missionClaimed||[]).includes(id))return current;return {...current,gold:current.gold+reward,missionClaimed:[...(current.missionClaimed||[]),id],missionSlots:{...current.missionSlots,[slot]:{...current.missionSlots?.[slot],...replacement(current,active.g+1,key)}}};});
   if(!claimed&&count>=target){
- row.style.cssText+=';background:#174c32;border:1px solid #4ade80;border-radius:12px;padding:12px;margin:6px 0;cursor:pointer';
+ row.classList.add('ready');
  row.addEventListener('click',e=>{if(e.target!==btn&&!btn.disabled)btn.click();});
  }
  row.append(btn);rows.append(row);
@@ -2618,7 +2618,7 @@ function showBoxReward(items){
  const canvas=document.createElement("canvas");canvas.width=304;canvas.height=256;canvas.style.width="min(70vw, 56vh, 304px)";canvas.style.height="auto";const ctx=canvas.getContext("2d");ctx.scale(2,2);preview(ctx,skin);
  const name=document.createElement("p");name.textContent=tr(skin.name);
  const button=document.createElement("button");button.type="button";button.textContent=tr(index+1<items.length?"Devam etmek için dokun":"Oyuna dönmek için dokun");
- Object.assign(button.style,{background:"transparent",border:"0",color:"#fff",padding:"12px",fontSize:"16px"});
+ button.className="match-kick";Object.assign(button.style,{width:"auto",padding:"0 18px"});
  panel.replaceChildren(title,canvas,name,button);
  }
  function finish(){dialog.close();dialog.remove();const shop=get("shop");if(shop.open)shop.close();}
