@@ -207,6 +207,17 @@ oturum(MOTOR, async ({ac}) => {
     });
     denetle("close olayından önce maç açılırsa frikik golü kaybolmaz", gec.once === 0 && gec.sonra === 1 && gec.gol === once + 2 && gec.mac, JSON.stringify(gec));
     await bas("#closeMatch");
+    // Yarım turnuva sayfa kapanınca da kalır (K-034): top havadayken gerçekten yenile, kaldığı yerden sürdür
+    await sayfa.evaluate(() => startTournament());
+    await bas("#matchKick");
+    const giden = await mac();
+    await sayfa.reload();
+    const gelen = await sayfa.evaluate(() => cupMatch && {asama: cupMatch.phase, sut: cupMatch.log.length, rakip: cupMatch.robotName});
+    denetle("Sayfa yenilenince turnuva ve havadaki şutun sonucu kalır", giden.asama === "playerFlight" && gelen?.asama === "playerResult" && gelen.sut === 1 && gelen.rakip === giden.rakip, JSON.stringify({giden, gelen}));
+    await bas("#openTournament");
+    await bas("#continueTournament");
+    await macBekle("defend");
+    denetle("Yenilenen sayfada turnuva sürer", (await mac()).turnuva && (await mac()).sut === 1, JSON.stringify(await mac()));
     await baglam.close();
   }
   bitir(satirlar, hatalar);
