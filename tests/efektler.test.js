@@ -85,7 +85,7 @@ test("Hareketi azalt: hiçbir efekt çağrılmaz, kritik afiş ve yol gösteren 
   const o = izle(AZ);
   for (let i = 0; i < 4; i++) vur(o, 560, 200, 0.7);
   o.bekle("sıra", () => o.oyun.state === "ready");
-  assert.deepEqual(Object.keys(o.fx), ["hand", "critical"]);
+  assert.deepEqual(Object.keys(o.fx).filter(ad => ad !== "powerTier"), ["hand", "critical"]); // powerTier çizmez, gücün adını söyler
   assert.deepEqual([...new Set(o.fx.hand.map(a => a[1]))], [null]);
   o.ilerlet(600);
   assert.deepEqual([...new Set(o.fx.critical.map(a => a[1]))], [0]);

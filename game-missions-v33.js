@@ -1462,8 +1462,8 @@ function shotScene(shot,travel,after=0) {
 }
 // Golde ağın topun çevresindeki parçası esner: ipsiz zemin, üstüne eğrilmiş ipler. Dairenin kenarında esneme sıfırdır, durgun ağla birleşir.
 const rippleLength=.6;
-function drawNetRipple(ctx,{x,y,time,power}) {
-  const R=mix(40,84,force(power)),{left,right,top,bottom}=goal;
+function drawNetRipple(ctx,{x,y,time,power=68}) {
+  const R=mix(48,71,force(power)),{left,right,top,bottom}=goal;
   const push=mix(6,31,force(power))*Math.exp(-5*time)*Math.sin(time*15+.35)*(1-time/rippleLength);
   ctx.save();
   ctx.beginPath();ctx.rect(left+5.5,top+5.5,right-left-11,bottom-top-5.5);ctx.clip();
