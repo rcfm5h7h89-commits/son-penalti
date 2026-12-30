@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Deneme</title>
+<script>
+// Yalnızca deneme: #dal adındaki daldan oyunu açar ve topun üstüne, fareyle sürüklemeyi başlatmaya yarayan bir işaret koyar.
+// İşarete bir kez basınca 25 saniye saydamlaşır; sürükleme altındaki sahaya gider. Oyunun parçası değildir.
+const dal=location.hash.slice(1)||"duet/pr-20-parmak",kok=new URL(`../${dal.replace(/^duet\//,"")}/`,location.href).href;
+fetch(kok+"index.html").then(r=>r.text()).then(html=>{
+  document.open();
+  document.write(html.replace("<head>",`<head><base href="${kok}">`).replace("</body>",`<script>
+  const isaret=Object.assign(document.createElement("button"),{id:"isaret",textContent:"top",title:"topun yeri"});
+  isaret.style.cssText="position:fixed;z-index:9;width:14px;height:14px;padding:0;border:0;border-radius:50%;background:#f0f3;font-size:0;transform:translate(-50%,-50%)";
+  isaret.onclick=e=>{e.stopPropagation();isaret.style.pointerEvents="none";setTimeout(()=>{isaret.style.pointerEvents="";},25000);};
+  setInterval(()=>{const acik=document.querySelector("dialog[open]"),t=(acik||document).querySelector("canvas[width]"),b=t&&fieldBox(t);if(!b){isaret.hidden=true;return;}
+    isaret.hidden=false;(acik||document.body).append(isaret);isaret.style.left=b.left+410*b.scale-(acik?0:0)+"px";isaret.style.top=b.top+440*b.scale+"px";},300);
+  <\/script></body>`));
+  document.close();
+});
+</script>
