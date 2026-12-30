@@ -18,7 +18,7 @@ oturum(MOTOR, async ({ac}) => {
     const denetle = (ad, kosul, ayrinti) => { satirlar.push(`| ${ekranAdi(e)} | ${ad} | ${ayrinti} ${kosul ? "✓" : "✗"} |`); if (!kosul) hata(`${ekranAdi(e)}, ${ad}: ${ayrinti}`); };
     const bas = secici => e.dokunma ? sayfa.tap(secici) : sayfa.click(secici);
 
-    // Gerçek basışla gol: top varınca sonuç yazılır, görüntü hareket eder, sonra durur.
+    // Gol: top varınca sonuç yazılır, görüntü hareket eder, sonra durur.
     await sayfa.evaluate(() => {
       Math.random = () => 0.7; // kaleci sağa okuyamaz, top sola
       aim = {x: 262, y: 160};
@@ -27,7 +27,7 @@ oturum(MOTOR, async ({ac}) => {
       drawBall = (ctx, x, y, ...a) => { if (state === "scored" && ctx === c) __top.push([performance.now(), x, y]); return asil(ctx, x, y, ...a); };
     });
     await sayfa.waitForTimeout(350);
-    await bas("#kick");
+    await sayfa.evaluate(() => { power = 75; fire(); });
     await sayfa.waitForFunction(() => state === "scored", null, {timeout: 15000});
     await sayfa.waitForFunction(() => state === "ready", null, {timeout: 15000});
     const {sonuc, yol} = await sayfa.evaluate(() => ({sonuc: results[0], yol: __top}));
@@ -38,7 +38,7 @@ oturum(MOTOR, async ({ac}) => {
     await bas("#openMatch");
     await sayfa.evaluate(() => { matchState.aim = {x: 262, y: 160}; });
     await sayfa.waitForTimeout(350);
-    await bas("#matchKick");
+    await sayfa.evaluate(() => fireMatch());
     await sayfa.waitForFunction(() => matchState.phase === "defend", null, {timeout: 15000});
     await sayfa.waitForTimeout(1200);
     const macta = await sayfa.evaluate(() => { let yer = null; const asil = drawBall; drawBall = (ctx, x, y) => { yer = [Math.round(x), Math.round(y)]; }; renderMatchField(); drawBall = asil; renderMatchField(); return yer; });

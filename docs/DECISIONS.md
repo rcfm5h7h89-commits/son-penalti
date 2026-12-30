@@ -100,6 +100,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-014 — Dokunma eşlemesi ve boş alan
 
+> **K-035 ile değişti (31 Aralık 2026):** Kaleye dokunarak nişan kalktı; dokunuş eşlemesi (≤ 2 px) kaydırmaya uygulanır.
+
 - **Durum:** Kabul ([PR #7 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/7#issuecomment-8091767422), yol haritası PR-2)
 - **Karar:** Ana saha ve maç sahası, ekrandaki noktayı sahaya çevirmek için tek işlev kullanır (`fieldPoint`). Hesap, tuvalin kenarlık ve dolgu içindeki gerçek görüntü alanına dayanır; tuvalin piksel çözünürlüğü ve ekran yoğunluğu hesaba girmez.
 - **Boş alan:** Görüntünün dışındaki şeride basmak hiçbir şey yapmaz; nişan değişmez ve şut başlamaz. Sahada başlayan bir sürükleme dışarı taşarsa sürer ve nişan kendi sınırında kalır.
@@ -261,6 +263,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-025 — Şut akışı
 
+> **K-035 ile değişti (31 Aralık 2026):** Şut düğmesi, boşluk ve ok tuşlarıyla şut kalktı. Kendiliğinden sıradaki şut ve bekleme kuralları sürer.
+
 - **Durum:** Kod kabulü kesin ([PR #28 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/28#issuecomment-8126738241), [#27](https://github.com/rcfm5h7h89-commits/son-penalti/issues/27), yol haritası 7a, P1-11). 1,2 saniye ve 300 ms geçici değerlerdir.
 - **Otomatik hazırlık:** Ana oyunda sonuç 1,2 saniye göründükten sonra sıradaki şut kendiliğinden hazırlanır. Beşinci şuttan sonra yeni seri ancak oyuncu isterse başlar.
 - **Atlama:** Düğme, boşluk tuşu veya sahaya dokunmak beklemeyi atlar ve yalnızca bunu yapar: şut atmaz, nişanı değiştirmez.
@@ -272,6 +276,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Kapsam dışı:** Maç zaten kendiliğinden ilerler. Frikik ve maç gücü 7b ve 7c'dedir. 1,2 saniyenin rahatlığı gerçek oyuncu denemesinde değerlendirilir.
 
 ## K-026 — Maç gücü ve turnuvaya devam
+
+> **K-035 ile değişti (31 Aralık 2026):** Güç ayarı çubuğu ve yön düğmeleri kalktı; güç kaydırmanın hızından gelir. Turnuvaya devam kuralları sürer.
 
 - **Durum:** Kod kabulü kesin ([PR #30 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/30#issuecomment-8128513448), [#29](https://github.com/rcfm5h7h89-commits/son-penalti/issues/29), yol haritası 7b, P1-7, P1-8). Gerçek telefon denemesi yayın kapısındadır.
 - **Maç gücü:** Maç ekranında kendi ayarı vardır (%20–100, yeni maç %68). Ana oyunun ve frikiğin gücünü ne okur ne değiştirir. Halka bu güce göre çizilir (K-016). Ayar oyuncunun şut sırasında görünür; robotun sırasında ve maç sonunda yerini düğmelere bırakır.
@@ -288,6 +294,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-027 — Frikikte ortak güç ve isabet
 
+> **K-035 ile değişti (31 Aralık 2026):** Frikikte kaydırma artık kapsamdadır; güç çubuğu ve şut düğmesi kalktı. Güç ve sapma kuralı sürer.
+
 - **Durum:** Kod kabulü kesin ([PR #32 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/32#issuecomment-8132523771), [#31](https://github.com/rcfm5h7h89-commits/son-penalti/issues/31), yol haritası 7c).
 - **Tek kural:** Frikik, maçla aynı sırayla hesaplanır: `scatter` → `landingPoint` → `makeShot`, kaleci ortadan başlar. %68 ve altında sapma yoktur; frikiğe özel sapma ve kale payları kalktı. Şut başına zar yine dörttür.
 - **Baraj:** Kural aynıdır (y > 225, 322 < x < 488) ve topun gerçek varış noktasına uygulanır. Merkezi 405'tir, çizilen beş oyuncuyla aynı; kalenin merkezi 410 olduğundan barajın iki yanındaki boşluk 5 birim farklıdır. Bu fark 7c'den öncedir ve korunmuştur.
@@ -303,6 +311,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-028 — Küçük ekran ve dokunma hedefleri
 
+> **K-035 ile değişti (31 Aralık 2026):** Oklar ve güç çubuğu kalktığı için onların ölçü istisnaları da kalktı. 44 piksel kuralı sürer.
+
 - **Durum:** Kod kabulü kesin ([PR #34 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/34#issuecomment-8162612957), [#33](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-1). İlk oyun ipuçları ve halka doğruluğu K-029'dadır.
 - **Hedef boyutu:** Düğmeler, oklar ve güç çubukları en az 44×44 CSS pikselidir. Çubuğun çizgisi ince kalır, dokunma alanı büyür.
 - **İstisna:** Kararda 640×360, 750×340 ve 320×568 için 36 piksele izin verildi. Yalnızca nişan okları ve yalnızca enine kullanıldı: 640×360 ve 320×568'de oklar en az 36 piksel eninde, 44 yüksektir. İlkinde 44 piksel sahayı %5'ten fazla küçültür, ikincisinde güç çubuğunu 85 piksele indirir. 750×340'ta istisna gerekmedi. Komşu hedefler arasında en az 4 piksel kalır. `tarayici/yerlesim.js` her boyutu kendi ölçüsüyle denetler.
@@ -314,6 +324,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Değişmeyenler:** Şut hesabı, zar, ödül, kayıt ve ses.
 
 ## K-029 — İlk oyun ipuçları ve ortak nişan çizimi
+
+> **K-035 ile değişti (31 Aralık 2026):** İpucu yazıları kaydırmayı anlatır; yazının yanında yol gösteren bir el vardır.
 
 - **Durum:** Kod kabulü kesin ([PR #35 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/35#issuecomment-8196454464), [#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-2). İkinci ipucunun yazısı bu onaydaki öneriyle PR-11a'da düzeltildi.
 - **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
@@ -385,3 +397,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Bozuk kayıt:** Yalnızca oyunun üretebileceği bir maç geri açılır; ötekiler sessizce silinir ve ödül kazandırmaz.
 - **İki sekme:** Turnuva penceresi açılırken cihazdaki son hâl okunur; eski sekme turnuvayı geri saramaz.
 - **Depolama engelliyse** turnuva eskisi gibi sayfa açık kaldıkça sürer ve pencere bunu yazar.
+
+## K-035 — Top yalnızca parmakla
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #47). Kod kabulü PR incelemesindedir (yol haritası PR-20).
+- **Şut:** Ana oyun, maç, turnuva ve frikik aynı hareketi kullanır: top, çimden kaleye doğru kaydırılır. Bilgisayarda aynı hareket fareyle sürüklemedir. Nişan okları, güç çubukları, şut düğmeleri, kaleye dokunarak nişan, ok ve boşluk tuşlarıyla şut kalktı.
+- **Nişan:** Hareketin yönü ve uzunluğu. 42 saha biriminden kısa hareket, kaleden başlayan hareket ve topa geri dönüp bırakmak şut atmaz. Yarıda kesilen hareket (gelen arama, duraklatma, pencere) şuta dönüşmez; ikinci parmak karışmaz.
+- **Güç:** Hareketin en hızlı 70 milisaniyesinden gelir. Eskiden uzunluktan geliyordu ve yükseklikle bağlıydı; alçak sert veya yüksek yumuşak şut atılamıyordu. Hız ekran boyuyla dengelenir. Sınır değerleri tek yerdedir (`swipePower`) ve gerçek telefonda denenene kadar geçicidir.
+- **Kurtarış:** Kaleci sola veya sağa kaydırılır, ortada kalmak için ortaya dokunulur; kale yanlarına dokunmak da yön seçer. Zar ve robotun kuralları değişmez.
+- **Frikik penceresi:** Maçla aynı düzen, skor tablosu ve şut listesi. "Tekrar oyna" yalnızca seri bitince görünür.
+- **Dik telefon:** Kalkan denetimlerin yerini saha alır. Saha ekrandan geniş çizilir, yanları kırpılır; kale ve top hep görünür. K-015 (sayfa kaymaz) sürer.
+- **Yol gösteren el:** Hiç şut atmamış oyuncuya hemen, duraksayan oyuncuya beş saniye sonra topu kaydıran bir el gösterilir. "Hareketi azalt" açıkken kıpırdamaz.
+- **Bedeli:** Şut ve kurtarış klavyeyle yapılamaz. Menüler, pencereler ve duraklatma klavyeyle çalışır.
+- **Çizim:** Oyuncu beklenirken maç ve frikik sahası da ana oyun gibi her karede çizilir; K-021 sınırları kare başına geçerlidir.
