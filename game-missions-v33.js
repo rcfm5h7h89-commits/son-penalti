@@ -594,27 +594,11 @@ function chooseItem(item,id,ownedKey,selectedKey) {
 }
 
 function previewBall(context,skin) {
-  ellipse(context,76,111,41,9,"#0918127a");
+  ellipse(context,76,113,38,7,"#00000040");
   drawBall(context,76,61,48,-.22,skin);
 }
 
-const drawNationalKit=window.playerArt.nationalKit;
-
-function previewShirt(context,skin) {
-  ellipse(context,76,112,42,8,"#0918127a");
-  polygon(context,[[44,22],[60,14],[68,25],[84,25],[92,14],[108,22],[132,42],
-    [114,68],[103,61],[106,105],[46,105],[49,61],[38,68],[20,42]],skin.sleeves,"#101f1e",2);
-  polygon(context,[[44,22],[60,14],[68,25],[84,25],[92,14],[108,22],[103,61],[106,105],[46,105],[49,61]],skin.body);
-  polygon(context,[[61,26],[69,33],[83,33],[91,26]],null,skin.stripe,4);
-  if(skin.national){
-    context.save();context.beginPath();context.moveTo(44,22);context.lineTo(108,22);context.lineTo(103,61);context.lineTo(106,105);context.lineTo(46,105);context.lineTo(49,61);context.closePath();context.clip();
-    drawNationalKit(context,skin,44,22,64,83);context.restore();
-  }else{
-  polygon(context,[[69,35],[82,35],[84,101],[69,101]],skin.stripe);
-  }
-  polygon(context,[[81,38],[92,38],[92,47],[86.5,51],[81,47]],skin.stripe,"#f0f7ed",1);
-}
-
+const previewShirt=(ctx,skin)=>window.playerArt.shirtCard(ctx,skin);
 const previewStadium=(ctx,skin)=>window.stadiumArt.preview(ctx,skin,{goal,spot});
 function makeShopCards(items,ownedKey,selectedKey,drawPreview) {
   return Array.from(items,([id,skin])=>{

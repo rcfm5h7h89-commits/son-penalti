@@ -368,5 +368,24 @@ function warm(ctx,skin,robot) {
   for(let i=0;i<wallMen.length;i++)for(const jumping of [false,true])if(!stamped("baraj:"+i+jumping)){away(()=>wall(ctx,0,0,i,jumping));return;}
   warm.done=true;
 }
-window.playerArt={keeper,keeperArms,striker,wall,ball,warm,nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
+// Dükkândaki forma: 152×128'lik kartta, askıda duruyormuş gibi
+function shirtCard(g,skin) {
+  const body=()=>{g.beginPath();g.moveTo(48,20);g.quadraticCurveTo(58,15,62,14);g.quadraticCurveTo(76,27,90,14);g.quadraticCurveTo(94,15,104,20);g.lineTo(106,60);g.quadraticCurveTo(105,84,108,108);g.quadraticCurveTo(76,115,44,108);g.quadraticCurveTo(47,84,46,60);g.closePath();};
+  const sleeves=()=>{for(const s of [-1,1]){g.beginPath();g.moveTo(76+s*28,20);g.quadraticCurveTo(76+s*42,27,76+s*58,52);g.lineTo(76+s*40,67);g.lineTo(76+s*28,52);g.closePath();g.fill();if(g.lineWidth>4)g.stroke();}};
+  g.save();g.lineJoin="round";g.lineCap="round";
+  oval(g,76,119,40,5,"#00000040");
+  g.strokeStyle=edge;g.fillStyle=edge;g.lineWidth=7;sleeves();body();g.stroke();
+  g.lineWidth=1;g.fillStyle=skin.sleeves;sleeves();
+  g.strokeStyle=skin.stripe;g.lineWidth=3.4;for(const s of [-1,1]){g.beginPath();g.moveTo(76+s*54.5,48.5);g.lineTo(76+s*38.4,62);g.stroke();}
+  body();g.fillStyle=skin.body;g.fill();g.save();body();g.clip();
+  if(skin.national)nationalKit(g,skin,44,14,64,96);
+  else{g.fillStyle=skin.stripe;g.fillRect(40,56,72,15);g.fillStyle=tint(skin.stripe,.35);g.fillRect(40,56,72,4);poly(g,[[60,12],[92,12],[76,36]],skin.sleeves);}
+  const f=g.createLinearGradient(44,0,108,0);f.addColorStop(0,"#ffffff47");f.addColorStop(.3,"#ffffff00");f.addColorStop(.62,"#00000000");f.addColorStop(1,"#0010204d");g.fillStyle=f;g.fillRect(40,10,72,110);
+  g.strokeStyle="#00102033";g.lineWidth=2;for(const [x,y,x2,y2] of [[56,104,60,84],[97,104,93,80],[84,108,83,96]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2+2,(y+y2)/2,x2,y2);g.stroke();}
+  g.restore();
+  g.strokeStyle=edge;g.lineWidth=7;g.beginPath();g.moveTo(62,14);g.quadraticCurveTo(76,29,90,14);g.stroke();g.strokeStyle=skin.stripe;g.lineWidth=3.6;g.stroke();
+  poly(g,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?2.7:6;return [92+Math.cos(a)*r,44+Math.sin(a)*r];}),"#ffd35c",edge,1.6);
+  g.restore();
+}
+window.playerArt={shirtCard,keeper,keeperArms,striker,wall,ball,warm,nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
 })();
