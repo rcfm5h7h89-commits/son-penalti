@@ -17,6 +17,7 @@ function burstShape(g,x,y,outer,inner,points,turn,fill,line) {
   g.fillStyle=fill;g.fill();
 }
 // Patlama ve söz bir kez küçük bir tuvale çizilir, sonra yalnızca büyütülüp basılır (K-021). half: çizimin yarı eni
+const impactColors={goal:["#ffd35c","#fff6c9",34],save:["#8ff0ff","#ffffff",36],post:["#ffb03a","#fff2b0",38],wall:["#ffd35c","#fff6c9",30]};
 const stickers=new Map();
 function sticker(ctx,key,x,y,scale,half,draw) {
   let canvas=stickers.get(key);
@@ -31,6 +32,16 @@ function sticker(ctx,key,x,y,scale,half,draw) {
 }
 const burst=(ctx,x,y,outer,inner,points,turn,fill,line=0)=>
   sticker(ctx,[points,inner,turn,fill,line].join(),x,y,outer/80,100,g=>burstShape(g,0,0,80,80*inner,points,turn,fill,line));
+
+// Patlamaları oyuncu beklenirken birer birer hazırlar; vuruş anında yeni tuval açılmaz. word: en sert şutun sözü
+const bursts=[...["goal","save","post","wall"].flatMap(kind=>[[10,.5,.2,impactColors[kind][0],11],[8,.55,.5,impactColors[kind][1],0]]),[9,.42,.3,"#fff6c9e6",0]];
+function warm(ctx,word) {
+  if(!stickers.has("söz:"+word)){wordSticker(ctx,word,-900,-900,.1);return;}
+  const next=bursts.find(b=>!stickers.has([b[0],b[1],b[2],b[3],b[4]].join()));
+  if(next)burst(ctx,-900,-900,10,next[1],next[0],next[2],next[3],next[4]);
+}
+const wordSticker=(ctx,text,x,y,scale)=>
+  sticker(ctx,"söz:"+text,x,y,scale,230,g=>{burstShape(g,0,0,176,124,14,.2,"#ff4b3e",12);comic(g,text,0,2,Math.min(64,64*250/Math.max(1,text.length*42)),"#fff3a8");});
 
 // Kamera: uçuşta kaleye yaklaşır, sonuçtan sonra yerine döner; direkte ve golde kısa sarsılır.
 // ctx.save() ile çağrılır. Görüntü hiç küçülmez, kenarda boşluk açılmaz.
@@ -78,10 +89,9 @@ function kick(ctx,x,y,age,power) {
 }
 
 // Çarpma: çizgi roman patlaması. kind: goal, save, post, wall
-const impacts={goal:["#ffd35c","#fff6c9",34],save:["#8ff0ff","#ffffff",36],post:["#ffb03a","#fff2b0",38],wall:["#ffd35c","#fff6c9",30]};
 function impact(ctx,kind,x,y,age) {
-  if(!impacts[kind]||age<0||age>.42)return;
-  const [color,core,size]=impacts[kind],grow=1-(1-clamp(age/.12,0,1))**3,leave=smooth((age-.16)/.26);
+  if(!impactColors[kind]||age<0||age>.42)return;
+  const [color,core,size]=impactColors[kind],grow=1-(1-clamp(age/.12,0,1))**3,leave=smooth((age-.16)/.26);
   ctx.globalAlpha=1-leave;
   burst(ctx,x,y,size*grow*(1+leave*.25),.5,10,.2,color,11);
   burst(ctx,x,y,size*.6*grow,.55,8,.5,core);
@@ -150,7 +160,7 @@ function shout(ctx,text,age) {
   const pop=1-(1-clamp(age/.14,0,1))**3,size=pop*(1+.12*Math.sin(age*40)*Math.exp(-age*7)),leave=smooth((age-.5)/.3);
   if(size<.05)return;
   ctx.save();ctx.globalAlpha=1-leave;ctx.transform(size,-.16*size,.02,size,560,352-26*leave);
-  sticker(ctx,"söz:"+text,0,0,.5,230,g=>{burstShape(g,0,0,176,124,14,.2,"#ff4b3e",12);comic(g,text,0,2,Math.min(64,64*250/Math.max(1,text.length*42)),"#fff3a8");});
+  wordSticker(ctx,text,0,0,.5);
   ctx.restore();
 }
 function powerBar(ctx,power,name) {
@@ -195,5 +205,5 @@ function hand(ctx,time,sideways) {
   pill(ctx,-1,76,26,13,5,edge);pill(ctx,1,78,22,9,4,"#ff5a4d");
   ctx.restore();
 }
-window.matchFx={powerTier,shout,powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
+window.matchFx={warm,powerTier,shout,powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
 })();

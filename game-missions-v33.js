@@ -1601,7 +1601,7 @@ function playRun(dialog,waiting,redraw) {
 function drawRestingBall(ctx,skin) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
   drawBall(ctx,spot.x,spot.y,22,0,skin);
-  window.playerArt.warm(ctx,skin,strikerKits.robot);
+  if(window.playerArt.warm(ctx,skin,strikerKits.robot)&&!isStill())fx.warm(ctx,tr("BOMBA!"));
 }
 function draw() {
   const skin=shot?.skin??balls.get(profile.selected),last=results.length===4&&state!=="done",still=isStill();
