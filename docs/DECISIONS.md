@@ -357,3 +357,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Oyuncular (PR-17a):** Kaleci, şutör ve baraj aynı oranla ve hatla çizilir: koyu dış çizgi, düz renk, aynı baş ve gövde ölçüsü. Kalecinin boyu, ayaklarının ve ellerinin yeri eskisiyle aynıdır; eller `keeperRules` kurtarış alanının içinde kalır. Alınan formalar ve millî desenler görünür, çorap formanın kol rengindedir.
 - **Tribün ve panolar (PR-17b):** Pano, seyirci ve bayrak rengi seçili stadyumun kendi renklerinden, ışıklar iki ortak tondan gelir. Önceden bütün stadyumlarda aynı yeşildi. Üst üste çizilen iki sıra pano tek sıraya indi. Panolarda gerçek marka yoktur. Stadyum yine yalnızca değişince çizilir.
 - **Pencereler ve düğmeler (PR-17c):** Dükkân, dil, duraklatma, görevler, maç, turnuva ve frikik aynı zemin, çizgi, köşe ve arka karartmayı kullanır. Pencerede asıl düğme sarı-yeşil, ötekiler koyu yeşildir. Ölçüler ve yerler değişmez; üst sıradaki mod ve araç ayrımı (K-028) kalır.
+
+## K-033 — Çizgi film gece maçı
+
+- **Durum:** Tarz ürün sahibinin kararıdır (31 Aralık 2026, [#45](https://github.com/rcfm5h7h89-commits/son-penalti/issues/45)): çizgi film gibi, yaratıcı ve yapılabileceğin en iyisi. #42'deki "yeni görsel dil yayın kapısından sonra" kararının yerine geçer; yeni içerik yine kapıdan sonradır. Teknik kabul kendi PR incelemelerindedir (PR-18a–18d).
+- **Sınır:** Yerleşim, ölçüler, fizik, zar, ses, kayıt ve K-021 bütçesi değişmez. Bütün resimler kodla üretilir; dış dosya, gerçek takım, marka veya kişi yoktur.
+- **Stadyum (PR-18a):** Resim `stadium.js` içindedir ve stadyum değişince bir kez çizilir. Seyirciler 56 kalıptan tek tek basılır; bloklar arasında merdiven vardır. Kalenin içi koyu kalır, nişan ve top arka plandan her stadyumda en az 4,5:1 karşıtlıkla ayrılır.
+- **Manzara:** Her stadyumun arkasında 14 manzaradan biri durur. Manzarayı stadyumun adı seçer (Lav: yanardağ, Kutup: kutup ışığı); numaralı serilerde sıra addan hesaplanır, bu yüzden aynı stadyum hep aynı görünür. Fiyat, ad ve kayıt kimliği değişmez.
+- **Klasik Stadyum:** Renkleri gece maçına göre canlandırıldı; kimliği ve ücretsiz oluşu aynıdır.
