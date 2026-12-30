@@ -335,8 +335,11 @@ function roundActive() {
   return !pageCovered()&&state!=="done";
 }
 
+// Tribün, pano ve bayraklar her stadyumda aynı dildedir (K-032): renk stadyumun kendisinden, ışık iki ortak tondan gelir.
+const stadiumLight="#fff1c2",stadiumWhite="#e8f1f4";
 function buildStadium() {
   const g=background.getContext("2d");
+  const {stand,crowd,skyEnd}=activeStadium;
   // Stadium-wide ambient illumination, built once rather than each frame.
   g.imageSmoothingEnabled=true;
   const sky=g.createLinearGradient(0,0,0,280);
@@ -346,8 +349,8 @@ function buildStadium() {
     const glow=g.createRadialGradient(x,50,6,x,50,155);
     glow.addColorStop(0,"#e8ffce9e");glow.addColorStop(1,"#dfffbb00");
     g.fillStyle=glow;g.fillRect(x-155,0,310,205);
-    polygon(g,[[x,62],[x,150]],null,"#405d55",5);
-    g.fillStyle="#73897b";g.fillRect(x-34,35,68,22);
+    polygon(g,[[x,62],[x,150]],null,"#46545c",5);
+    g.fillStyle="#7b8990";g.fillRect(x-34,35,68,22);
     for(let i=0;i<8;i++) {
       g.fillStyle="#edfbe0";g.fillRect(x-30+i*8,39,5,5);g.fillRect(x-30+i*8,48,5,5);
     }
@@ -366,17 +369,17 @@ function buildStadium() {
   atmosphere.addColorStop(0,"#ffffff00");atmosphere.addColorStop(.62,"#d9fff40a");atmosphere.addColorStop(1,"#b7e8d81d");
   g.fillStyle=atmosphere;g.fillRect(0,85,W,160);
   g.restore();
-  polygon(g,[[0,99],[146,123],[302,136],[500,136],[682,121],[820,97],[820,239],[0,239]],activeStadium.stand,"#50706a",3);
-  polygon(g,[[0,141],[167,152],[330,158],[490,158],[665,153],[820,138],[820,219],[0,219]],activeStadium.crowd);
+  polygon(g,[[0,99],[146,123],[302,136],[500,136],[682,121],[820,97],[820,239],[0,239]],stand,"#ffffff2e",3);
+  polygon(g,[[0,141],[167,152],[330,158],[490,158],[665,153],[820,138],[820,219],[0,219]],crowd);
   let seed=150;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  const palette=["#79a698","#335f56","#ddd77b","#9c7664","#52746d","#bcc1a8"];
+  const palette=[skyEnd,stand,stadiumLight,"#9c7664",stand,"#c3c9cb"];
   for(let i=0;i<1500;i++) {
     const x=rand()*W, y=129+rand()*80+(1-Math.abs((x-410)/410))*17;
     const size=.6+rand()*1.7;
     ellipse(g,x,y,size,size*.63,palette[Math.floor(rand()*palette.length)]);
   }
-  for(const y of [160,191,219]) polygon(g,[[0,y-14],[410,y],[W,y-14]],null,"#294744",3);
+  for(const y of [160,191,219]) polygon(g,[[0,y-14],[410,y],[W,y-14]],null,"#0a141b80",3);
   // Stadium atmosphere: upper-tier seating, illuminated ribbon boards and depth haze.
   const haze=g.createLinearGradient(0,95,0,250);
   haze.addColorStop(0,"#ffffff00");haze.addColorStop(.75,"#b7e3d012");haze.addColorStop(1,"#e0fff00c");
@@ -384,28 +387,26 @@ function buildStadium() {
   for(let tier=0;tier<3;tier++){
     const y=111+tier*25;
     g.beginPath();g.moveTo(0,y-8);g.quadraticCurveTo(W/2,y+22,W,y-8);
-    g.strokeStyle=tier===2?"#bce9d099":"#e1f3df45";g.lineWidth=tier===2?3:1.5;g.stroke();
+    g.strokeStyle=tier===2?"#ffffff80":"#ffffff3d";g.lineWidth=tier===2?3:1.5;g.stroke();
   }
   for(let x=8;x<W;x+=32){
     const y=208+Math.sin(x/W*Math.PI)*9;
-    g.fillStyle=(Math.floor(x/32)%4===0)?"#d9ff94":"#8fe6cd";
+    g.fillStyle=(Math.floor(x/32)%4===0)?stadiumLight:stadiumWhite;
     g.globalAlpha=.45;g.fillRect(x,y,19,2);
   }
   g.globalAlpha=1;
-  g.fillStyle="#18423b";g.fillRect(0,221,W,26);
-  for(let x=13;x<W;x+=105) {
-    polygon(g,[[x,226],[x+86,226],[x+80,241],[x,241]],x%2?"#314e46":"#394f38");
-    polygon(g,[[x+9,233],[x+71,233]],null,"#c0d68066",2);
-  }
-  // Advertising-board illumination, small spectator flags and layered seats.
+  // Reklam panoları: tek sıra, stadyumun renginde; yazı yerine ışık çizgisi (gerçek marka yok).
+  g.fillStyle=crowd;g.fillRect(0,221,W,26);
+  g.fillStyle="#0000004d";g.fillRect(0,221,W,26);
+  const shade=g.createLinearGradient(0,224,0,245);
+  shade.addColorStop(0,"#00000026");shade.addColorStop(1,"#000000a6");
   g.save();
   for(let i=0;i<14;i++){
-    const x=i*64-6,y=225+Math.sin(i*.48)*2;
-    const panel=g.createLinearGradient(x,y,x,y+18);
-    panel.addColorStop(0,i%3===0?"#2a857b":"#1a504b");
-    panel.addColorStop(1,"#071f24");
-    g.fillStyle=panel;g.fillRect(x,y,62,18);
-    g.fillStyle=i%3===0?"#d8ff81":"#a9f3df";
+    const x=i*64-6,y=225+Math.sin(i*.48)*2,bright=i%3===0;
+    g.globalAlpha=1;
+    g.fillStyle=bright?skyEnd:stand;g.fillRect(x,y,62,18);
+    g.fillStyle=shade;g.fillRect(x,y,62,18);
+    g.fillStyle=bright?stadiumLight:stadiumWhite;
     g.globalAlpha=.85;g.fillRect(x+7,y+6,42,2);
   }
   g.globalAlpha=1;
@@ -413,7 +414,7 @@ function buildStadium() {
     const x=22+i*41,y=172+Math.sin(i*.9)*7;
     g.strokeStyle="#e6ffec55";g.lineWidth=1.2;
     g.beginPath();g.moveTo(x,y);g.lineTo(x,y-9);g.stroke();
-    g.fillStyle=i%3===0?"#f4edaa":i%3===1?"#c5e6d6":"#91bdac";
+    g.fillStyle=i%3===0?stadiumLight:i%3===1?stadiumWhite:skyEnd;
     g.beginPath();g.moveTo(x,y-9);g.lineTo(x+8,y-6);g.lineTo(x,y-3);g.closePath();g.fill();
   }
   g.restore();
