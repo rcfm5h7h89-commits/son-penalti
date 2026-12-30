@@ -47,6 +47,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .save-warning{position:absolute;z-index:1;pointer-events:none;top:2px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);margin:0;padding:2px 8px;border-radius:6px;background:#5a1f1a;color:#ffe9df;font-size:clamp(12px,1.9vh,13px);line-height:1.2;text-align:center}
 /* İlk oyun ipucu, kale ile topun arasındaki boş çimde durur; dokunmayı ve kaydırmayı engellemez (K-029) */
 .tip{position:absolute;z-index:1;pointer-events:none;top:69%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:88%;margin:0;padding:3px 10px;border:1px solid var(--edge);border-radius:12px;box-shadow:0 0 0 2px #ffffffd9;background:#14244fe8;color:var(--text);font-size:clamp(12px,min(1.9vh,3.4vw),16px);font-weight:650;line-height:1.25;text-align:center;text-wrap:balance}
+.flash[data-outcome="save"]{background:linear-gradient(180deg,#d8f7ff,#86dcf7)}
 .flash[data-outcome="miss"]{background:linear-gradient(180deg,#ffe2bd,#ffb372)}
 .score{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .score h2,.settings h2,.settings label{color:var(--muted);font-weight:650}
@@ -77,9 +78,9 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 
 /* Başlıktaki düğmeler: önce oyun modları, sonra sakin duran araçlar (P2-9, K-028) */
 .match-open,.shop-open{display:inline-flex;align-items:center;justify-content:center;font-weight:800}
-#openMatch{background:linear-gradient(180deg,#3f8cf0,#2a62c4)}
-#openTournament{background:linear-gradient(180deg,#a26bf0,#7440c6)}
-#openFree{background:linear-gradient(180deg,#f0714f,#c9452f)}
+#openMatch{background:linear-gradient(180deg,#2a6acb,#1f55b0)}
+#openTournament{background:linear-gradient(180deg,#8a4fd8,#6636b4)}
+#openFree{background:linear-gradient(180deg,#c9442c,#a93522)}
 #openMatch:hover,#openTournament:hover,#openFree:hover{filter:brightness(1.1)}
 .tool{background:linear-gradient(180deg,#2c4685,#203468);box-shadow:0 0 0 1px var(--edge),inset 0 2px #ffffff26;font-weight:650;color:#dfe8fb}
 .shop-open{color:#ffe39a}
@@ -103,6 +104,7 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .language-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .language-list button{min-height:48px;padding:2px 8px;font-size:16px;font-weight:750}
 .language-list button[aria-pressed="true"]{color:var(--ink);text-shadow:none;background:linear-gradient(180deg,#efff9f,#c3ec3a)}
+.shop-grid,.match-log,#missionRows,.panel,.shop{scrollbar-color:#5b7fc7 transparent}
 .shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
 .shop-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px;background:var(--inset);border:1px solid var(--line);border-radius:14px}
 .shop-card[data-selected="true"]{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
