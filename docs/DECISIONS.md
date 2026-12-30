@@ -444,3 +444,15 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Tekrar yok:** Her havuz bitmeden aynı söz yinelenmez; sıranın başı saate göre değişir. Oyunun zarı kullanılmaz.
 - **Ses seçimi:** Cihazdaki en doğal ses (Natural, Neural, Premium, Enhanced, Siri) öne geçer, sonra Google ve çevrim içi sesler gelir; bilinen robotik sesler sona kalır. Eşitlikte kalın ses seçilir.
 - **Sınır:** Ses yine cihazın kendi ses motorudur (K-022). Gerçek insan sesi, kaydedilmiş anonslar ister; bu ürün sahibinin ayrı kararıdır.
+
+## K-039 — Çocuklar için eğlence
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #51). Kod kabulü PR incelemesindedir (yol haritası PR-24). Çocukların gerçekten eğlenip eğlenmediği **denenmedi**; bunu insan denemesi gösterir (K-007).
+- **Balon avı:** Ana oyunda serinin ikinci ve dördüncü şutunda kalede bir balon durur. Topu balona 32 birim veya daha yakın giren gol onu patlatır ve 3 altın verir. Seri başına en çok 6 altın; seri ödülü (10) değişmez. Kaçıran bir şey kaybetmez.
+- **Seri ışıltısı:** Üst üste iki golden sonra top alevle, üçten sonra gökkuşağı iziyle uçar; "SERİ ×3" gibi bir söz çıkar. Yalnızca görünüştür.
+- **Seri sonu:** Bir ile üç yıldız ve bir söz gelir; hiç gol atamayan da bir yıldız alır. Beşte beşte havai fişek atılır.
+- **Sürprizler:** Kalecinin şapkası her seride değişir (yedi şapka), golde fırlar ve başında yıldızlar döner. Üçüncü şuttan önce kedi, ördek ailesi veya kirpi geçer. Altı rakip robotun her birinin rengi, numarası ve başı ayrıdır.
+- **Sınırlar:** Balonun yeri, şapka ve ziyaretçi serinin sırasından gelir; zar atılmaz, saate ve güne bakılmaz, kaydedilmez. Süreli teklif, günlük ödül, "geri gel" baskısı, gerçek para ve reklam yoktur (K-006, K-011).
+- **Değişmeyenler:** Şutun hesabı ve zar sırası. Çizim bütçesi (K-021) sürer: ölçülen en yoğun kare ana oyunda 346, frikikte 405 çağrıdır.
+- **"Hareketi azalt":** Balon kıpırdamaz, yıldızlar durur; ziyaretçi, ışıltı, uçuşan altın, fırlayan şapka ve havai fişek yoktur.
+- Çizim ve kurallar `fun.js` içindedir; şapkalar ve robot başları `players.js` içindedir.

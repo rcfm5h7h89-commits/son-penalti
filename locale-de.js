@@ -18,6 +18,8 @@
 
  "Sol":"Links","Orta":"Mitte","Sağ":"Rechts",
 
+ // Sürprizler (K-039)
+ "SERİ ×{0}":"SERIE ×{0}","İYİ DENEME!":"GUT VERSUCHT!","HARİKA!":"TOLL!","MÜKEMMEL!":"PERFEKT!","🎈 +{0} altın":"🎈 +{0} Münzen","Balonu patlattın: +{0} altın!":"Ballon geplatzt: +{0} Münzen!",
  "Yumuşak":"Sanft","İyi":"Gut","Sert":"Hart","Bomba!":"Rakete!","BOMBA!":"RAKETE!",
  "Şut gücü":"Schusskraft","%{0}":"{0} %",
  "Yeniden oyna":"Noch mal spielen",

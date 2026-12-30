@@ -18,6 +18,8 @@
 
  "Sol":"Izquierda","Orta":"Centro","Sağ":"Derecha",
 
+ // Sürprizler (K-039)
+ "SERİ ×{0}":"RACHA ×{0}","İYİ DENEME!":"¡BUEN INTENTO!","HARİKA!":"¡GENIAL!","MÜKEMMEL!":"¡PERFECTO!","🎈 +{0} altın":"🎈 +{0} monedas","Balonu patlattın: +{0} altın!":"¡Has explotado el globo: +{0} monedas!",
  "Yumuşak":"Suave","İyi":"Bien","Sert":"Fuerte","Bomba!":"¡Bomba!","BOMBA!":"¡BOMBA!",
  "Şut gücü":"Potencia del tiro","%{0}":"{0} %",
  "Yeniden oyna":"Jugar otra vez",

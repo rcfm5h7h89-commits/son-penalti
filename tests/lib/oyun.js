@@ -27,7 +27,7 @@ gucler:{get power(){return power},set power(v){power=v},get matchPower(){return 
 // Süren kaydırmanın ekrandaki hâli: nişan, halka, güç çubuğu (null: parmak kalktı)
 goster:{field(swipe){gesture=swipe;draw();},matchField(swipe){matchSwipe=swipe;renderMatchField();},freeField:aimFree},
 get gesture(){return gesture},get matchSwipe(){return matchSwipe},get freeSwipe(){return freeSwipe},
-goal,spot,balls,shirts,stadiums,shopCards,
+goal,spot,balls,shirts,stadiums,shopCards,strikerKits,robotNames,goalsInRow,get series(){return series},get balloon(){return balloon},
 get state(){return state},get nextShotIn(){return nextShotIn},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament},get cupMatch(){return cupMatch}};`;
 

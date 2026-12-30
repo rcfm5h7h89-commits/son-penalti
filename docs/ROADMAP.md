@@ -56,7 +56,7 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 7. **Şut gücünün hissi (PR-21, K-036, #48):** Yumuşak, orta ve sert şut gözle, sesle ve sonuçla ayrılır.
 8. **Dükkân resimleri (PR-22, K-037, #49):** Ürünler kendi sahnesinde ve daha ayrıntılı çizilir.
 9. **Daha doğal spiker (PR-23, K-038, #50):** Ses seçimi, tonlama ve sohbet gibi cümleler; dış ses hizmeti yok.
-10. **Çocuklar için eğlence (PR-24, K-039, #51):** Balon avı, seri ateşi, kaleci şakaları; gerçek para ve geri gelme baskısı yok.
+10. **Çocuklar için eğlence (PR-24, K-039, #51):** Balon avı, seri ışıltısı, şapkalı kaleci, ziyaretçiler, robotların kendi yüzü, seri sonu yıldızları; gerçek para ve geri gelme baskısı yok.
 
 ## Yayın kapısı
 

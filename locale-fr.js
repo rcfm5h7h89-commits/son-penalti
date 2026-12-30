@@ -18,6 +18,8 @@
 
  "Sol":"Gauche","Orta":"Centre","Sağ":"Droite",
 
+ // Sürprizler (K-039)
+ "SERİ ×{0}":"SÉRIE ×{0}","İYİ DENEME!":"BIEN ESSAYÉ !","HARİKA!":"SUPER !","MÜKEMMEL!":"PARFAIT !","🎈 +{0} altın":"🎈 +{0} pièces","Balonu patlattın: +{0} altın!":"Tu as éclaté le ballon : +{0} pièces !",
  "Yumuşak":"Doux","İyi":"Bien","Sert":"Fort","Bomba!":"Boulet !","BOMBA!":"BOULET !",
  "Şut gücü":"Puissance du tir","%{0}":"{0} %",
  "Yeniden oyna":"Rejouer",
