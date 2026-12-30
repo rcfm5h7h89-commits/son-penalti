@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {ac, KAYIT} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const BIR = "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.", IKI = "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir.";
+const BIR = "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.", IKI = "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir.";
 const ipucu = o => o.el("tip").hidden ? "" : o.el("tip").textContent;
 const temiz = o => assert.deepEqual(o.hatalar, []);
 // Bir şut: gol istenirse kaleci sola atlar, top sağa gider; istenmezse top kalenin üstünden dışarı gider
@@ -116,7 +116,7 @@ test("İpucu klavyeyi ve kaydırmayı engellemez, odak almaz; dil değişince ç
   }
   const o = ac({dil: "en-US"});
   assert.equal(ipucu(o), "Swipe the ball toward the goal. Or tap the goal and press Shoot.");
-  sut(o); assert.equal(ipucu(o), "Above 68% power the ball can stray. The ring shows where it may go.");
+  sut(o); assert.equal(ipucu(o), "Above 68% power the ball can drift off target. The ring shows where it may land.");
   o.tikla("languageToggle"); assert.equal(ipucu(o), IKI);
   assert.deepEqual([...o.w.gameText.missing], []);
 });

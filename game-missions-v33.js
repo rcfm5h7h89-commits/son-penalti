@@ -245,6 +245,9 @@ window.addEventListener("resize",()=>{for(const canvas of fields.keys())fitField
 
 const background=document.createElement("canvas");
 background.width=W;background.height=H;
+// Kalenin ipsiz hali, stadyumla birlikte bir kez saklanır. Golde dalgalanan alan bununla kapanır; stadyum yeniden çizilmez (K-030).
+const netArea={x:220,y:110,w:380,h:180};
+const behindNet=document.createElement("canvas");
 // Stadyum yalnızca seçim değişince veya daha yüksek çözünürlük gerekince çizilir (P1-10).
 let builtStadium=null,stadiumDetail=1;
 function updateStadium(detail=1) {
@@ -252,6 +255,7 @@ function updateStadium(detail=1) {
   stadiumDetail=Math.max(stadiumDetail,detail);
   background.width=Math.round(W*stadiumDetail);background.height=Math.round(H*stadiumDetail);
   background.getContext("2d").setTransform(stadiumDetail,0,0,stadiumDetail,0,0);
+  behindNet.width=Math.round(netArea.w*stadiumDetail);behindNet.height=Math.round(netArea.h*stadiumDetail);
   buildStadium();
   builtStadium=activeStadium;
 }
@@ -386,10 +390,15 @@ function buildStadium() {
   lightPool.addColorStop(0,"#e6ffd00e");lightPool.addColorStop(.6,"#d0ffd000");lightPool.addColorStop(1,"#03160b45");
   g.fillStyle=lightPool;g.fillRect(0,247,W,H-247);
   g.restore();
-  drawNet(g);
+  drawNetCloth(g);
+  const b=behindNet.getContext("2d");
+  b.setTransform(stadiumDetail,0,0,stadiumDetail,-netArea.x*stadiumDetail,-netArea.y*stadiumDetail);
+  b.drawImage(background,0,0,W,H);
+  drawNetThreads(g);
 }
 
-function drawNet(g) {
+// Ağın durgun parçası: bez, yan yüzler ve gölge. İpler bunun üstüne çizilir.
+function drawNetCloth(g) {
   const {left,right,top,bottom}=goal;
   polygon(g,[[left-3,bottom],[253,265],[567,265],[right+3,bottom]],"#c2e5da20","#c2e5da8a");
   polygon(g,[[left,top],[253,top+20],[253,265],[left,bottom]],"#b2ddd83a","#b2ddd8aa");
@@ -406,6 +415,9 @@ function drawNet(g) {
   const netFill=g.createLinearGradient(0,top,0,bottom);
   netFill.addColorStop(0,"#b6e2d226");netFill.addColorStop(1,"#102f2c77");
   g.fillStyle=netFill;g.fillRect(left,top,right-left,bottom-top);
+}
+function drawNetThreads(g) {
+  const {left,right,top,bottom}=goal;
   for(let i=0;i<=24;i++) {
     const x=mix(left,right,i/24),back=mix(253,567,i/24);
     polygon(g,[[x,top],[back,top+20],[back,265],[x,bottom]],null,"#e7f7e84c",1);
@@ -976,7 +988,8 @@ const matchZones=["Sol","Orta","Sağ"];
 const zoneX={Sol:goal.left+65,Orta:410,Sağ:goal.right-65};
 let matchGesture=null;
 let matchTimer=null;
-let matchAnimation=null;
+let matchAnimation=null; // havadaki şut
+let matchShot=null; // ekrandaki son şut
 
 function clearMatchTimer() {
   if(matchTimer!==null) {clearTimeout(matchTimer);matchTimer=null;}
@@ -985,36 +998,32 @@ function matchLater(callback,delay=850) {
   clearMatchTimer();
   matchTimer=setTimeout(()=>{matchTimer=null;if(matchDialog.open) callback();},delay);
 }
-function drawMatchKeeper(x,y,lean,t) {
-  drawKeeper(x,y,lean,t,mc);
-}
 
+// Son şut, sıradaki şut hazırlanırken de ekranda kalır; sıra oyuncuya gelince top noktaya döner (K-030).
 function renderMatchField() {
   if(!matchState)return;
-  const s=matchState,anim=matchAnimation;
-  const travel=anim?clamp((performance.now()-anim.start)/anim.duration,0,1):0;
-  const dive=anim?smooth(clamp((travel-.12)/.88,0,1)):0;
+  const s=matchState,shot=s.phase==="player"?null:matchShot,now=performance.now();
   mc.drawImage(background,0,0,W,H);
-  const keeperEnd=anim?.keeperEnd??410;
-  const keeperX=anim?mix(410,keeperEnd,dive):410;
-  const keeperY=anim?mix(241,anim.diveHeight+15,dive):241;
-  const lean=anim?clamp((keeperEnd-410)/92,-1,1)*dive*.98:0;
-  drawMatchKeeper(keeperX,keeperY,lean,performance.now()/1000);
-  if(s.phase==="player"&&!anim) drawAim(mc,s.aim,s.power);
-  const ball=anim?ballPath(anim.end,travel,anim.power,anim.post):{...spot,t:0,size:22};
-  ellipse(mc,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
-  drawBall(mc,ball.x,ball.y,ball.size,travel*13,balls.get(profile.selected));
+  if(shot) {
+    const since=(now-shot.start)/1000;
+    drawShot(mc,shot,clamp(since/shot.duration,0,1),since-shot.duration,now/1000,balls.get(profile.selected));
+    return;
+  }
+  drawKeeper(410,241,0,now/1000,mc);
+  if(s.phase==="player") drawAim(mc,s.aim,s.power);
+  drawRestingBall(mc,balls.get(profile.selected));
 }
-function animateMatch(kind,end,keeperEnd,done,duration=650,diveHeight=200,shotPower=68,post=false) {
+// done, top varınca bir kez çağrılır. Sonraki kareler yalnızca görüntüdür; hiçbir şey onları beklemez.
+function animateMatch(shot,done) {
   clearMatchTimer();
-  const animation={kind,end,keeperEnd,diveHeight,post,power:shotPower,start:performance.now(),duration};
-  matchAnimation=animation;
+  const animation=matchAnimation=matchShot={...shot,start:performance.now()};
 
   function tick(){
-    if(!matchDialog.open||matchAnimation!==animation)return;
-    renderMatchField();
-    if(performance.now()-animation.start<animation.duration)requestAnimationFrame(tick);
-    else {matchAnimation=null;done();}
+    if(!matchDialog.open||matchShot!==animation)return;
+    const since=(performance.now()-animation.start)/1000-animation.duration;
+    if(since>=0&&matchAnimation){matchAnimation=null;done();}
+    else renderMatchField();
+    if(since<afterLength&&matchState.phase!=="player")requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 }
@@ -1052,7 +1061,7 @@ function renderMatch() {
 function startMatch(cup=null) {
   settleClosedMatch();
   clearMatchTimer();
-  matchAnimation=null;
+  matchAnimation=matchShot=null;
   matchGesture=null;
   matchState={cup,outcome:"",power:68,settle:null,round:0,playerGoals:0,robotGoals:0,phase:"player",log:[],
     robotName:robotNames[Math.floor(Math.random()*robotNames.length)],
@@ -1075,7 +1084,7 @@ function leaveMatch() {
   if(!matchOpen)return;
   matchOpen=false;
   const s=matchState,seen=s.phase==="done";
-  quietMode();clearMatchTimer();matchAnimation=null;matchGesture=null;
+  quietMode();clearMatchTimer();matchAnimation=matchShot=null;matchGesture=null;
   s.settle?.();
   if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);}
   if(s.cup)cupMatch=seen&&!tournament?null:s;
@@ -1158,13 +1167,13 @@ function fireMatch() {
     s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
   };
   renderMatch();
-  animateMatch("player",shot.ends,shot.dive,()=>{
+  animateMatch({...shot,power:matchPower},()=>{
     if(matchState!==s||!s.settle)return;
     s.settle();
     announce(shot.outcome);
     renderMatch();
     continueMatch();
-  },shot.duration*1000,shot.height,matchPower,shot.outcome==="post");
+  });
 }
 function defendMatch(direction) {
   const s=matchState;
@@ -1185,13 +1194,14 @@ function defendMatch(direction) {
     s.status=scored?"Robot gol attı!":saved?"Kurtardın!":"Robotun şutu dışarı gitti!";
   };
   renderMatch();
-  animateMatch("robot",end,zoneX[direction],()=>{
+  const dive=zoneX[direction];
+  animateMatch({ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:mix(.9,.44,(68-20)/80)},()=>{
     if(matchState!==s||!s.settle)return;
     s.settle();
     announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
     renderMatch();
     continueMatch();
-  },mix(.9,.44,(68-20)/80)*1000,200,68);
+  });
 }
 get("openMatch").addEventListener("click",()=>startMatch());
 get("openTournament").addEventListener("click",openTournament);
@@ -1358,7 +1368,7 @@ function countWait(time,elapsed) {
 // İlk oyunda iki kısa ipucu (P2-9, K-029): birincisi ilk şuttan, ikincisi hemen ardından gelen şuttan önce görünür.
 // Yeni oyuncu: rekoru, altını ve görev ilerlemesi olmayan. Kayda alan eklenmez; ipucu sırası yalnızca sayfa boyunca tutulur.
 const tips=["Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.",
-  "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir."];
+  "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir."];
 let tipsSeen=0;
 const newPlayer=()=>best===0&&profile.gold===0&&!profile.missionGoals&&!profile.missionClaimed?.length&&
   !Object.values(profile.missionStats??{}).some(Boolean);
@@ -1499,7 +1509,7 @@ function ballPath(end,travel,power,post=false) {
 function fire() {
   if(state!=="ready") return;
   const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
-  shot={...live,begin:clock,skin:balls.get(profile.selected)};
+  shot={...live,power,begin:clock,skin:balls.get(profile.selected)};
   state="flying";gesture=null;
   if(!get("tip").hidden) {tipsSeen++;showTip();}
   shotTaken(power,results.length===4?"lastShot":null);
@@ -1536,19 +1546,138 @@ function settle() {
   renderBoard();
 }
 
-function drawShotActors(ctx,travel,origin,end,keeperStart,keeperEnd,diveHeight,keeperLean,shotPower,skin,time,post=false){
-  const dive=smooth(clamp((travel-.12)/.88,0,1));
-  drawKeeper(mix(keeperStart,keeperEnd,dive),mix(241,diveHeight+15,dive),keeperLean*dive*.98,time,ctx);
-  const ball=ballPath(end,travel,shotPower,post);
-  ellipse(ctx,ball.x,mix(origin.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
-  // Soft ball trail adds motion without affecting trajectory or scoring.
-  if(travel>.04&&travel<.96){
-    const trail=ballPath(end,Math.max(0,travel-.055),shotPower,post);
-    ctx.save();ctx.globalAlpha=.15*(1-travel*.6);
-    ellipse(ctx,trail.x,trail.y,mix(18,6,ball.t),mix(18,6,ball.t),"#f0fff2");
-    ctx.restore();
+// Sonuçtan sonraki hareket (K-030). Yalnızca şutun belli olan sonucundan ve geçen süreden hesaplanır:
+// zar atmaz; skora, kayda ve bekleme sürelerine dokunmaz. Süreler saniyedir.
+const stillMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const afterLength=.9; // en uzun hareketin süresi; sonrasında görüntü durur
+const easeOut=(t,length)=>1-(1-clamp(t/length,0,1))**2;
+// y'den bırakılan (veya v hızıyla giden) top yere iner ve bir kez seker.
+function fall(y,ground,t,v=0) {
+  const g=1400,lands=(Math.sqrt(v*v+2*g*Math.max(0,ground-y))-v)/g;
+  if(t<lands)return y+v*t+g*t*t/2;
+  const up=(v+g*lands)*.32,since=t-lands;
+  return since<2*up/g?ground-up*since+g*since*since/2:ground;
+}
+// Baraja çarpan top önce yolunu izler, sonra yana ve yere seker. Çok zayıf şutta da ekranda kalır.
+const wallMoment=.57;
+function wallPath(shot,travel) {
+  const before=t=>({x:mix(spot.x,shot.ends.x,t),y:mix(spot.y,shot.ends.y,t)-Math.sin(Math.PI*t)*(shot.power/4)});
+  if(travel<wallMoment)return {...before(travel),size:mix(22,13,travel/wallMoment),t:travel};
+  const hit=before(wallMoment),after=clamp((travel-wallMoment)/(1-wallMoment),0,1);
+  return {x:hit.x+shot.bounceDirection*115*after,y:hit.y-35*Math.sin(Math.PI*after)+Math.min(175,478-hit.y)*after*after,size:mix(13,16,after),t:travel};
+}
+// Şutun travel anındaki (0–1) ve top vardıktan after saniye sonraki görüntüsü: top, gölgesi, kaleci ve ağ.
+function shotScene(shot,travel,after=0) {
+  const {ends,power,outcome}=shot,blocked=outcome==="wall";
+  const dive=blocked?0:smooth(clamp((travel-.12)/.88,0,1));
+  const keeper={x:mix(shot.keeper,shot.dive,dive),y:mix(241,shot.height+15,dive),lean:shot.lean*dive*.98};
+  const ball={alpha:1,spin:travel*(blocked?16:13),...(blocked?wallPath(shot,travel):ballPath(ends,travel,power,outcome==="post"))};
+  const shadow=blocked?{x:ball.x,y:Math.min(H-15,ball.y+12),w:ball.size,h:4}:
+    {x:ball.x,y:mix(spot.y+8,goal.bottom,ball.t),w:mix(25,8,ball.t),h:mix(6,2,ball.t)};
+  const scene={keeper,ball,shadow,net:null,inNet:false};
+  if(travel<1||after<=0)return scene;
+  // Atlayan kaleci yere iner, ayakta kalan ayaklarının üstüne basar.
+  if(!blocked) {
+    const down=clamp(after/.32,0,1)**2,lying=Math.abs(shot.lean)>=.5?Math.sign(shot.lean)*1.32:0;
+    keeper.lean=mix(keeper.lean,lying,down);
+    keeper.y=mix(keeper.y,280-25*Math.abs(Math.sin(lying))-39*Math.cos(lying),down);
   }
-  drawBall(ctx,ball.x,ball.y,ball.size,travel*13,skin);
+  const roll=easeOut(after,.65),start={...ball};
+  ball.spin+=roll*3;
+  if(outcome==="goal") {
+    // Ağın arka yüzünde aynı noktaya gömülür, oradan dibe düşer.
+    const sink=easeOut(after,.09),back={
+      x:mix(253,567,(ends.x-goal.left)/(goal.right-goal.left)),y:mix(goal.top+20,265,(ends.y-goal.top)/(goal.bottom-goal.top))};
+    // Yatan kalecinin arkasında kaybolmasın diye dipte ondan uzağa yuvarlanır.
+    const gap=back.x-shot.dive,rest=clamp(back.x+(gap<0?-1:1)*Math.max(0,56-Math.abs(gap)),240,580);
+    ball.x=mix(mix(ends.x,back.x,sink),rest,roll);ball.size=mix(7,6,sink);
+    ball.y=after<.09?mix(ends.y,back.y,sink):fall(back.y,273,after-.09);
+    shadow.x=ball.x;shadow.y=mix(goal.bottom,278,sink);
+    scene.net={...back,time:after};scene.inNet=true;
+  } else if(outcome==="save") {
+    // Eldivenden yana ve sahaya doğru seker; çizgiye yaklaşmaz.
+    const side=ends.x<shot.dive?-1:1,ground=mix(goal.bottom,332,roll);
+    ball.x+=side*55*roll;ball.size=mix(7,10,roll);
+    ball.y=ground-ball.size+fall(ends.y+7-goal.bottom,0,after,-120);
+    Object.assign(shadow,{x:ball.x,y:ground-1,w:ball.size,h:2.5});
+  } else if(outcome==="post"||blocked) {
+    // Sekmeyi sürdürür, yere iner ve yuvarlanıp durur.
+    const side=blocked?shot.bounceDirection:ends.x<410?1:-1,ground=Math.max(start.y,blocked?440:352);
+    ball.x+=side*(blocked?40:70)*roll;ball.size+=blocked?0:3*roll;
+    ball.y=fall(start.y,ground,after,800);
+    Object.assign(shadow,{x:ball.x,y:mix(shadow.y,Math.min(H-15,ground+ball.size*.8),easeOut(after,.15)),w:ball.size,h:mix(shadow.h,3.5,roll)});
+  } else if(ends.y>goal.bottom-6) {
+    // Kaleye varamayan zayıf şut çizginin önünde durur.
+    ball.y=mix(ends.y,Math.max(ends.y,296),roll);
+    shadow.y=mix(shadow.y,ball.y+6,roll);
+  } else {
+    // Dışarı giden top yoluna devam eder ve uzakta kaybolur.
+    const away=easeOut(after,.55);
+    ball.x+=(ends.x-spot.x)*.3*away;
+    ball.y=Math.min(Math.max(262,ends.y),ends.y+(ends.y-spot.y+Math.PI*power/4)*.3*away);
+    ball.size=mix(7,3,away);ball.alpha=1-clamp((after-.25)/.3,0,1);
+    shadow.w=0;
+  }
+  return scene;
+}
+// Golde ağın topun çevresindeki parçası esner: ipsiz zemin, üstüne eğrilmiş ipler. Dairenin kenarında esneme sıfırdır, durgun ağla birleşir.
+const rippleLength=.6;
+function drawNetRipple(ctx,{x,y,time}) {
+  const R=62,{left,right,top,bottom}=goal;
+  const push=19*Math.exp(-5*time)*Math.sin(time*15+.35)*(1-time/rippleLength);
+  ctx.save();
+  ctx.beginPath();ctx.rect(left+5.5,top+5.5,right-left-11,bottom-top-5.5);ctx.clip();
+  ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.clip();
+  ctx.drawImage(behindNet,netArea.x,netArea.y,netArea.w,netArea.h);
+  // İpin dairede kalan parçası, ortası topa doğru çekilmiş tek eğridir.
+  const thread=(x1,y1,x2,y2)=>{
+    const dx=x2-x1,dy=y2-y1,a=dx*dx+dy*dy,b=((x1-x)*dx+(y1-y)*dy)/a,q=b*b-((x1-x)**2+(y1-y)**2-R*R)/a;
+    if(q<=0)return;
+    const from=clamp(-b-Math.sqrt(q),0,1),to=clamp(-b+Math.sqrt(q),0,1);
+    if(from>=to)return;
+    const mid=(from+to)/2,mx=x1+dx*mid,my=y1+dy*mid,ox=x-mx,oy=y-my,far=Math.hypot(ox,oy);
+    const pull=push*Math.max(0,1-(far/R)**2);
+    ctx.moveTo(x1+dx*from,y1+dy*from);
+    ctx.quadraticCurveTo(mx+2*pull*ox/(far+8),my+2*pull*(oy/(far+8)+.45),x1+dx*to,y1+dy*to);
+  };
+  const draw=(color,width,lines)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();lines();ctx.stroke();};
+  draw("#e7f7e84c",1,()=>{for(let i=0;i<=24;i++){
+    const f=mix(left,right,i/24),b=mix(253,567,i/24);
+    thread(f,top,b,top+20);thread(b,top+20,b,265);thread(b,265,f,bottom);
+  }});
+  draw("#e7f7e850",1,()=>{for(let i=0;i<=11;i++){
+    const f=mix(top,bottom,i/11),b=mix(top+20,265,i/11);
+    thread(left,f,253,b);thread(253,b,567,b);thread(567,b,right,f);
+  }});
+  draw("#ffffff28",.7,()=>{for(let i=0;i<=48;i++)thread(mix(left,right,i/48),top,mix(253,567,i/48),265);});
+  draw("#ffffff28",.7,()=>{for(let i=0;i<=22;i++){const f=mix(top,bottom,i/22);thread(left,f,right,f);}});
+  ctx.restore();
+}
+// Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
+function drawShot(ctx,shot,travel,after,time,skin,trail=false) {
+  const still=!!stillMotion?.matches,scene=shotScene(shot,travel,after>0&&still?Infinity:after),{keeper,ball,shadow}=scene;
+  const drawTheBall=()=>{
+    if(shadow.w>0)ellipse(ctx,shadow.x,shadow.y,shadow.w,shadow.h,"#142f2478");
+    // Soft ball trail adds motion without affecting trajectory or scoring.
+    if(trail&&travel>.04&&travel<.96) {
+      const behind=shotScene(shot,Math.max(0,travel-.055)).ball;
+      ctx.save();ctx.globalAlpha=.15*(1-travel*.6);
+      ellipse(ctx,behind.x,behind.y,mix(18,6,ball.t),mix(18,6,ball.t),"#f0fff2");
+      ctx.restore();
+    }
+    if(ball.alpha<=0)return;
+    ctx.globalAlpha=ball.alpha;
+    drawBall(ctx,ball.x,ball.y,ball.size,ball.spin,skin);
+    ctx.globalAlpha=1;
+  };
+  if(scene.net&&!still&&scene.net.time<rippleLength)drawNetRipple(ctx,scene.net);
+  if(scene.inNet)drawTheBall(); // ağdaki top kalecinin arkasındadır
+  drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx);
+  if(!scene.inNet)drawTheBall();
+}
+function drawRestingBall(ctx,skin) {
+  ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
+  drawBall(ctx,spot.x,spot.y,22,0,skin);
 }
 function draw() {
   c.drawImage(background,0,0,W,H);
@@ -1569,21 +1698,20 @@ function draw() {
     c.font="bold 29px system-ui";c.fillStyle="#fff3b3";c.textAlign="center";
     c.fillText(tr("🔥 KRİTİK SON ŞUT"),W/2,50);c.restore();
   }
-  const travel=shot?clamp((clock-shot.begin)/shot.duration,0,1):0;
-  const dive=shot?smooth(clamp((travel-.12)/.88,0,1)):0;
-  drawKeeper(shot?mix(shot.keeper,shot.dive,dive):keeperAt(clock),
-    shot?mix(241,shot.height+15,dive):241,
-    shot?shot.lean*dive*.98:0,clock);
-
+  const skin=shot?.skin??balls.get(profile.selected);
+  if(shot) {
+    const since=clock-shot.begin;
+    drawShot(c,shot,clamp(since/shot.duration,0,1),since-shot.duration,clock,skin);
+    return;
+  }
+  drawKeeper(keeperAt(clock),241,0,clock);
   if(state==="ready") {
     if(gesture?.swipe) {
       polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
     }
     drawAim(c,aim,power);
   }
-  const ball=shot?ballPath(shot.ends,travel,power,shot.outcome==="post"):{...spot,t:0,size:22};
-  ellipse(c,ball.x,mix(spot.y+8,goal.bottom,ball.t),mix(25,8,ball.t),mix(6,2,ball.t),"#142f2478");
-  drawBall(c,ball.x,ball.y,ball.size,travel*13,shot?.skin??balls.get(profile.selected));
+  drawRestingBall(c,skin);
 }
 
 function frame(time) {
@@ -1746,39 +1874,29 @@ function drawFreeWallPlayer(ctx,x,ground,index,jumping=false){
   ctx.beginPath();ctx.moveTo(-3,-84);ctx.quadraticCurveTo(0,-82,3,-84);ctx.stroke();
   ctx.restore();
 }
-function drawFree(progress=null,freeShot=null){
-  freeView=[progress,freeShot];
+function drawFree(progress=null,freeShot=null,after=0){
+  freeView=[progress,freeShot,after];
   fc.clearRect(0,0,W,H);
   fc.drawImage(background,0,0,W,H);
   const moving=progress!==null&&freeShot!==null;
-  const travel=moving?clamp(progress,0,1):0;
-  if(moving&&freeShot.wallBlocked){
-    // Follow the original shot until the wall, then bounce down and sideways.
-    const hitAt=.57;
-    const hitX=mix(spot.x,freeShot.x,hitAt);
-    const hitY=mix(spot.y,freeShot.y,hitAt)-Math.sin(Math.PI*hitAt)*(freeShot.power/4);
-    const after=clamp((travel-hitAt)/(1-hitAt),0,1);
-    const bx=travel<hitAt?mix(spot.x,freeShot.x,travel):hitX+freeShot.bounceDirection*115*after;
-    const by=travel<hitAt?mix(spot.y,freeShot.y,travel)-Math.sin(Math.PI*travel)*(freeShot.power/4):hitY-35*Math.sin(Math.PI*after)+175*after*after;
-    drawKeeper(410,241,0,performance.now()/1000,fc);
-    const skin=balls.get(profile.selected)||balls.get("classic");
-    const size=travel<hitAt?mix(22,13,travel/hitAt):mix(13,16,after);
-    ellipse(fc,bx,Math.min(H-15,by+12),size,4,"#142f2478");
-    drawBall(fc,bx,by,size,travel*16,skin);
-    if(travel>=hitAt&&after<.23){
+  const travel=moving?clamp(progress,0,1):0,now=performance.now()/1000;
+  const skin=balls.get(profile.selected)||balls.get("classic");
+  if(moving){
+    drawShot(fc,freeShot,travel,after,now,skin,!freeShot.wallBlocked);
+    const bounced=(travel-wallMoment)/(1-wallMoment);
+    if(freeShot.wallBlocked&&bounced>=0&&bounced<.23){
+      const hit=wallPath(freeShot,wallMoment);
       fc.save();fc.strokeStyle="#fff4a2";fc.lineWidth=3;
       for(let i=0;i<5;i++){
         const angle=i*Math.PI*2/5;
-        fc.beginPath();fc.moveTo(hitX+Math.cos(angle)*15,hitY+Math.sin(angle)*15);
-        fc.lineTo(hitX+Math.cos(angle)*29,hitY+Math.sin(angle)*29);fc.stroke();
+        fc.beginPath();fc.moveTo(hit.x+Math.cos(angle)*15,hit.y+Math.sin(angle)*15);
+        fc.lineTo(hit.x+Math.cos(angle)*29,hit.y+Math.sin(angle)*29);fc.stroke();
       }
       fc.restore();
     }
   }else{
-    drawShotActors(fc,travel,spot,moving?{x:freeShot.x,y:freeShot.y}:spot,
-      410,moving?freeShot.keeperX:410,moving?keeperHeight(freeShot.y):241,
-      moving?(freeShot.keeperX<410?-1.05:1.05):0,
-      moving?freeShot.power:freePower,balls.get(profile.selected)||balls.get("classic"),performance.now()/1000,moving&&freeShot.postHit);
+    drawKeeper(410,241,0,now,fc);
+    drawRestingBall(fc,skin);
   }
   // The wall is closer to the camera than the keeper: render it in front,
   // so the goalkeeper's boots never appear on a defender's head.
@@ -1850,7 +1968,7 @@ get("freeKick").addEventListener("click",()=>{
  const live=makeShot(scatter(freeAim,freePower),freePower,410,freeShots,Math.random());
  const {x,y}=live.ends,wallBlocked=hitsWall(x,y);
  const result=wallBlocked?"wall":live.outcome,scored=result==="goal",saved=result==="save",postHit=result==="post";
- const shot={x,y,power:freePower,keeperX:live.dive,wallBlocked,postHit,bounceDirection:Math.random()<.5?-1:1};
+ const shot={...live,outcome:result,power:freePower,wallBlocked,bounceDirection:Math.random()<.5?-1:1};
  const duration=live.duration*1000;
  freeSettle=()=>{freeSettle=null;freeShots++;if(scored){freeGoals++;recordMission('free');}};
  const start=performance.now();
@@ -1872,7 +1990,7 @@ get("freeKick").addEventListener("click",()=>{
    const resultShownAt=performance.now();
    function holdResult(){
      if(!freeDialog.open){freeAnimation=null;return;}
-     drawFree(1,shot);
+     drawFree(1,shot,(performance.now()-resultShownAt)/1000);
      if(performance.now()-resultShownAt<2500){
        freeAnimation=requestAnimationFrame(holdResult);
      }else{

@@ -72,6 +72,9 @@ jobs:
       - name: Gerçek tarayıcıda şut akışını dene
         if: ${{ !cancelled() }}
         run: npm run akis -- ${{ matrix.motor }}
+      - name: Gerçek tarayıcıda sonuç animasyonunu denetle
+        if: ${{ !cancelled() }}
+        run: npm run animasyon -- ${{ matrix.motor }}
       - name: Gerçek tarayıcıda çizim süresini ve belleği ölç
         if: ${{ !cancelled() }}
         run: npm run cizim -- ${{ matrix.motor }}
