@@ -28,9 +28,9 @@ const shift=(g,x,y)=>g.transform(1,0,0,1,x,y); // gövdenin içindeki parçalar�
 // Saklanan parça: ekrandaki gerçek büyüklüğünde bir kez çizilir; daha büyüğü gerekince aynı tuval büyütülür.
 const stamps=new Map();
 function stamp(ctx,key,box,draw) {
-  const m=ctx.getTransform(),need=Math.ceil(Math.hypot(m.a,m.b)*4-.01)/4;
+  const m=ctx.getTransform(),scale=Math.hypot(m.a,m.b),need=Math.ceil(scale*4-.01)/4;
   let entry=stamps.get(key);
-  if(!entry||entry.detail<need) {
+  if(!entry||entry.detail*1.1<scale) { // kameranın kısa yaklaşması parçayı yeniden çizdirmez
     const canvas=entry?.canvas??document.createElement("canvas");
     canvas.width=Math.ceil(box.w*need);canvas.height=Math.ceil(box.h*need);
     const g=canvas.getContext("2d");

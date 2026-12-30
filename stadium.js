@@ -242,6 +242,7 @@ function fan(g,rand,shirt,trim,cheer) {
 }
 
 // --- Tribün ---
+const sides=[219,601];                                    // kalenin iki yanı; sevinçte yalnızca buradaki seyirciler ayağa kalkar
 const rim=x=>129-37*((x-410)/410)**2;                    // en üst sıranın arkası
 const seatFront=223,balcony=x=>rim(x)+(seatFront-rim(x))*.43;
 const aisles=[0,102.5,205,307.5,410,512.5,615,717.5,820]; // bloklar; aradaki merdivende kimse yoktur
@@ -261,7 +262,7 @@ function stands(g,p) {
     for(let y=rim(x);y<seatFront;y+=4.2){g.fillStyle="#ffffff1c";g.fillRect(x-4+lean*(seatFront-y)/90,y,8,1);}
   }
 }
-function crowd(g,rand,p,stamps,cheer) {
+function crowd(g,rand,p,stamps,cheer=false) {
   rows.forEach((row,index)=>{
     const size=.6+index*.052;
     for(let block=0;block<8;block++) {
@@ -270,7 +271,7 @@ function crowd(g,rand,p,stamps,cheer) {
         const x=from+gap*(i+.5)+(rand()-.5)*gap*.3,away=(x-410)/410,scale=size*(1+.16*away*away),skip=rand()<.035;
         // Sağ üst köşe konuk takımın: aynı düzen, karşı renk.
         const side=block>=6&&row.tier===0?1:0,which=Math.floor(rand()*stamps[side][0].length),up=cheer?rand()<.8:rand()<.12,hop=cheer?rand()*3.4:rand()*.8;
-        if(skip)continue;
+        if(skip||cheer&&x>sides[0]+14&&x<sides[1]-14)continue;
         const image=stamps[side][up?1:0][which];
         g.drawImage(image,x+fanBox.x*scale,rowY(row,x)+2-hop+fanBox.y*scale,fanBox.w*scale,fanBox.h*scale);
       }
@@ -297,10 +298,10 @@ function waving(g,x,y,w,h,fill,mark,flip) {
   else if(mark==="ball"){oval(g,x+w*.5,y-h*.5,h*.29,h*.29,"#ffffff");shape(g,Array.from({length:5},(_,i)=>[x+w*.5+Math.cos(i*TAU/5-TAU/4)*h*.13,y-h*.5+Math.sin(i*TAU/5-TAU/4)*h*.13]),"#16212e");}
   else{g.save();g.clip();g.fillStyle="#ffffffd9";g.fillRect(x,y-h*.68,w,h*.34);g.restore();}
 }
-function flags(g,p,cheer) {
+function flags(g,p,cheer=false) {
   const list=[[34,150,26,17,p.accent,"star"],[142,184,30,19,p.shirt,"ball"],[176,142,22,15,p.gold,"band"],[262,176,28,18,p.accent,"band"],[352,170,24,16,p.gold,"star"],
     [450,172,26,17,p.shirt,"star"],[544,178,28,18,p.accent,"ball"],[640,186,30,19,p.shirt,"band"],[664,139,22,15,p.away,"star"],[752,132,26,17,p.away,"band"],[770,190,28,18,p.gold,"ball"]];
-  for(const [i,[x,y,w,h,fill,mark]] of list.entries())waving(g,x,y-(cheer?5:0),w,h,fill,mark,cheer!==(i%2===0));
+  for(const [i,[x,y,w,h,fill,mark]] of list.entries())if(!cheer||x+w<sides[0]||x>sides[1])waving(g,x,y-(cheer?5:0),w,h,fill,mark,cheer!==(i%2===0));
 }
 
 // --- Saha kenarı ---
@@ -444,17 +445,28 @@ function paletteOf(theme) {
     stripe:vivid(theme.turf,.68,1.7,.27),blade:vivid(theme.turf,.7,1.7,.55),bladeDark:vivid(theme.turfEnd,.14,1.2,.4)
   };
 }
-// cheer: tribün ayakta. İki resim yalnızca seyirci ve bayraklarda ayrılır.
-function paint(g,theme,{goal,spot,detail=1,cheer=false,onCloth}={}) {
-  const p=paletteOf(theme),seed=[...[].concat(theme.name).join("")].reduce((n,ch)=>Math.imul(n,31)+ch.codePointAt(0)|0,7),rand=seeded(seed);
+const seedOf=theme=>[...[].concat(theme.name).join("")].reduce((n,ch)=>Math.imul(n,31)+ch.codePointAt(0)|0,7);
+const standsPath=(g,top)=>{g.beginPath();g.moveTo(0,224);for(let x=0;x<=W;x+=20)g.lineTo(x,rim(x)-top);g.lineTo(W,224);g.closePath();};
+const dusk=g=>{g.fillStyle=vertical(g,85,224,[[0,"#050a1666"],[.5,"#050a1622"],[1,"#050a1600"]]);standsPath(g,5);g.fill();};
+// Aynı stadyum, kalenin iki yanındaki tribün ayakta. sitting: paint'in çizdiği resim; geri kalanı ondan alınır.
+function paintCheer(g,theme,sitting,{detail=1}={}) {
+  const p=paletteOf(theme),seed=seedOf(theme);
+  g.save();g.drawImage(sitting,0,0,W,H);
+  g.beginPath();g.rect(0,0,sides[0],219);g.rect(sides[1],0,W-sides[1],219);g.clip();
+  stands(g,p);crowd(g,seeded(seed+1),p,fanStamps(p,seed,detail),true);flags(g,p,true);dusk(g);
+  standsPath(g,5);g.clip();beams(g);lens(g);
+  g.restore();
+}
+function lens(g) {const edge=g.createRadialGradient(410,270,250,410,290,560);edge.addColorStop(0,"#02081400");edge.addColorStop(1,"#02081466");g.fillStyle=edge;g.fillRect(0,0,W,H);}
+function paint(g,theme,{goal,spot,detail=1,onCloth}={}) {
+  const p=paletteOf(theme),seed=seedOf(theme),rand=seeded(seed);
   g.save();
   g.fillStyle=vertical(g,0,140,[[0,p.skyTop],[.55,p.sky],[1,p.low]]);g.fillRect(0,0,W,150);
   scenes[sceneOf(theme)](g,rand,p);
   tower(g,80);tower(g,740);
   stands(g,p);
-  crowd(g,seeded(seed+1),p,fanStamps(p,seed,detail),cheer);
-  flags(g,p,cheer);
-  g.fillStyle=vertical(g,85,224,[[0,"#050a1666"],[.5,"#050a1622"],[1,"#050a1600"]]);g.beginPath();g.moveTo(0,224);for(let x=0;x<=W;x+=20)g.lineTo(x,rim(x)-5);g.lineTo(W,224);g.closePath();g.fill();
+  crowd(g,seeded(seed+1),p,fanStamps(p,seed,detail));
+  flags(g,p);dusk(g);
   boards(g,p);
   pitch(g,rand,p);
   pitchLines(g,spot);
@@ -465,8 +477,7 @@ function paint(g,theme,{goal,spot,detail=1,cheer=false,onCloth}={}) {
   onCloth?.();
   netThreads(g,goal);
   frame(g,goal);
-  beams(g);
-  const edge=g.createRadialGradient(410,270,250,410,290,560);edge.addColorStop(0,"#02081400");edge.addColorStop(1,"#02081466");g.fillStyle=edge;g.fillRect(0,0,W,H);
+  beams(g);lens(g);
   bulbs(g,80);bulbs(g,740);
   g.save();g.globalCompositeOperation="lighter";for(const x of [80,740])glow(g,x,40,95,[[0,"#fff0b870"],[.5,"#ffe9a01f"],[1,"#ffe59000"]]);g.restore();
   g.restore();
@@ -497,5 +508,5 @@ function preview(g,theme,{goal,spot}) {
   boards(g,p);pitch(g,rand,p,0);pitchLines(g,spot);netCloth(g,goal);frame(g,goal);
   g.restore();
 }
-window.stadiumArt={paint,preview,eachThread,threads,paletteOf,sceneOf,sceneNames,aisles,colors:{vivid,blend,fade}};
+window.stadiumArt={paint,paintCheer,preview,eachThread,threads,paletteOf,sceneOf,sceneNames,aisles,colors:{vivid,blend,fade}};
 })();
