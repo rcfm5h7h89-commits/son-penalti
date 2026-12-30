@@ -2,7 +2,7 @@
 <script>
 // Yalnızca deneme: #dal adındaki daldan oyunu açar ve topun üstüne, fareyle sürüklemeyi başlatmaya yarayan bir işaret koyar.
 // Fare üstüne gelince 3 saniye saydamlaşır; basış ve sürükleme altındaki sahaya gider. Oyunun parçası değildir.
-const dal=location.hash.slice(1)||"duet/pr-20-parmak",kok=new URL(`../${dal.replace(/^duet\//,"")}/`,location.href).href;
+const dal=location.hash.slice(1)||"duet/pr-20-parmak",kok=`${location.origin}/rcfm5h7h89-commits/son-penalti/${dal}/`;
 fetch(kok+"index.html").then(r=>r.text()).then(html=>{
   document.open();
   document.write(html.replace("<head>",`<head><base href="${kok}">`).replace("</body>",`<script>
