@@ -153,15 +153,15 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       const is = calan = kuyruk.shift();
       w.setTimeout(() => {
         if (calan !== is) return;
-        is.kayit.basladi = simdi;
+        is.kayit.basladi ??= simdi;
         is.s.onstart?.({});
         w.setTimeout(() => {
           if (calan !== is) return;
-          is.kayit.bitti = simdi;
+          is.kayit.bitti = simdi; // sıradaki parça başlarsa silinir: nefes arasında susan anons da bitmiştir
           calan = null;
           is.s.onend?.({});
           siradaki();
-        }, sure);
+        }, sure / (is.s.parts || 1));
       }, basla);
     };
     w.speechSynthesis = {
@@ -182,8 +182,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       speak(s) {
         if (this.speaking || this.pending) ustuste++;
         if (simdi - iptal < 150) erken++;
-        const kayit = {zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name, hiz: s.rate, ton: s.pitch};
-        if (s.text) sesler.push(kayit); else izin++; // metinsiz çağrı yalnızca konuşma iznini açar
+        let kayit = {zaman: simdi, metin: s.text, dil: s.lang, ses: s.voice?.name, hiz: s.rate, ton: s.pitch};
+        // Parçalı anons (K-038) tek kayıttır: metin bütünüdür, parcalar her parçanın hızı ve tonudur; sure bütün anonsun süresidir.
+        kayit.parcalar = [{metin: s.text, hiz: s.rate, ton: s.pitch, duzey: s.volume, zaman: simdi}];
+        if (s.part > 0) { const bas = sesler.at(-1); delete bas.bitti; bas.metin += " " + s.text; bas.parcalar.push(...kayit.parcalar); kayit = bas; }
+        else if (s.text) sesler.push(kayit); else izin++; // metinsiz çağrı yalnızca konuşma iznini açar
         if (!acik && hareket && izinHatasi-- <= 0) acik = true;
         if (!acik) { kayit.engellendi = true; w.setTimeout(() => s.onerror?.({error: "not-allowed"}), 0); return; }
         if (!s.text) { w.setTimeout(() => { s.onstart?.({}); s.onend?.({}); }, 0); return; }
@@ -211,6 +214,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   const gozlenen = [];
   w.ResizeObserver = class { constructor(f) { this.f = f; } observe(target) { gozlenen.push([target, this.f]); } };
 
+  w.Date.now = () => 1.8e12 + simdi; // sözlerin sırası günün saatine göre başlar; testte hep aynıdır
   hazirla(w);
   w.Math.random = rastgele(tohum);
   const dosyalar = betikler(html);

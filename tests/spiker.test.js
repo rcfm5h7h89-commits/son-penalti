@@ -1,6 +1,6 @@
 "use strict";
 
-// Spiker (P1-9, K-022): doğal okunuş, aynı anda tek konuşma, sonuçtan önce anons yok, dil ve ses eşleşmesi.
+// Spiker (P1-9, K-022, K-038): doğal okunuş, parçalı anons, şuta göre yorum, aynı anda tek konuşma, sonuçtan önce anons yok, dil ve ses eşleşmesi.
 // Ses motoru taklittir (tests/lib/oyun.js, sesMotoru). Gerçek telaffuz ve akış cihazda dinlenerek denenir.
 
 const {test} = require("node:test");
@@ -13,7 +13,7 @@ const metinler = o => o.sesler.map(s => s.metin);
 const varan = o => o.bekle("şut", () => o.oyun.state !== "flying");
 // Ana oyunda verilen sonucu üretir
 const SUT = {gol: [[560, 200], 0.7], kurtaris: [[410, 200], 0.1], disari: [[640, 200], 0.7], direk: [[226, 200], 0.7]};
-const SOZ = {gol: /\bgol\b/i, kurtaris: /^Kurtardı|^Kaleci gole|kurtarış!$/, disari: /dışarı/i, direk: /^Direk/};
+const SOZ = {gol: /\bgol\b/i, kurtaris: /Kurtardı|topu çıkardı|izin vermedi/i, disari: /dışarı|^Eyvah|^Olmadı/i, direk: /^Direk/};
 function sut(o, sonuc) {
   if (o.oyun.state !== "ready") o.siradaki();
   const [[x, y], zar] = SUT[sonuc];
@@ -62,7 +62,7 @@ test("Maçta oyuncunun ve robotun sonucu top varınca söylenir", () => {
 });
 
 test("Frikikte sonuç top varınca söylenir: gol, kurtarış, baraj, direk, dışarı", () => {
-  for (const [aim, zar, kutu, soz] of [[{x: 560, y: 150}, 0.5, /GOOOL/, SOZ.gol], [{x: 410, y: 270}, 0.5, /BARAJ/, /^Baraj/], [{x: 594, y: 200}, 0.5, /DİREK/, /^Direk/], [{x: 620, y: 80}, 0.9, /DIŞARI/, /dışarı/i], [{x: 410, y: 150}, 0.1, /KURTARIŞ/, SOZ.kurtaris]]) {
+  for (const [aim, zar, kutu, soz] of [[{x: 560, y: 150}, 0.5, /GOOOL/, SOZ.gol], [{x: 410, y: 270}, 0.5, /BARAJ/, /^Baraj/], [{x: 594, y: 200}, 0.5, /DİREK/, /^Direk/], [{x: 620, y: 80}, 0.9, /DIŞARI/, SOZ.disari], [{x: 410, y: 150}, 0.1, /KURTARIŞ/, SOZ.kurtaris]]) {
     const o = ac({spiker: SESLER});
     o.tikla("openFree");
     Object.assign(o.oyun.freeAim, aim);
@@ -117,7 +117,7 @@ test("Maçın sonucu son şutun anonsunu kesmeden söylenir; uzarsa en çok 2,5 
     const son = o.sesler.at(-1);
     assert.match(son.metin, /^Kurtardın|^Topu çıkardın/);
     o.ilerlet(3500);
-    assert.equal(o.sesler.at(-1).metin, "Maçı kazandın!");
+    assert.match(o.sesler.at(-1).metin, /^Maçı kazandın!/);
     assert.equal(son.kesildi !== undefined, kesilir);
     temiz(o);
   }
@@ -134,7 +134,7 @@ test("Kapatınca susar, açınca eski sonuç okunmaz", () => {
   assert.equal(o.sesler.length, 1, "kapalıyken konuşmaz");
   o.tikla("soundToggle");
   o.ilerlet(6000);
-  assert.deepEqual(metinler(o).slice(1), ["Son Penaltı maçına hoş geldiniz! Harika bir mücadele bizi bekliyor."]);
+  assert.deepEqual(metinler(o).slice(1), ["Son Penaltı'ya hoş geldiniz! Harika bir gece bizi bekliyor."]);
   // Bekleyen iş de silinir: anons beklerken kapatılırsa hiç söylenmez
   const b = ac({spiker: SESLER, sesMotoru: {sure: 4000, sus: 400}});
   sut(b, "gol"); varan(b); b.ilerlet(300);
@@ -210,7 +210,7 @@ test("Motorun sessizce kaybettiği anons bir kez yeniden denenir, iki kez söyle
   sut(o, "gol"); varan(o); o.ilerlet(5000);
   assert.equal(o.sesler.length, 2);
   assert.ok(o.sesler[0].kayboldu && o.sesler[1].bitti);
-  assert.equal(o.sesler[0].metin, o.sesler[1].metin);
+  assert.equal(o.sesler[0].parcalar[0].metin, o.sesler[1].parcalar[0].metin);
   // Hep kaybediyorsa ısrar etmez; geç başlayan ses ise yinelenmez
   const hep = ac({spiker: SESLER, sesMotoru: {kayip: [0, 1, 2, 3]}});
   sut(hep, "gol"); varan(hep); hep.ilerlet(9000);
@@ -253,11 +253,15 @@ test("Yeniden açılışta dil, ses ve açık/kapalı seçimi korunur", () => {
   assert.deepEqual(y.sesler.map(s => [s.dil, s.ses]), [["en-GB", "Daniel"]]);
 });
 
-test("Dil etiketi motora tr-TR biçiminde gider; ses seçimi kalın ve doğal olanı öne alır", () => {
+test("Dil etiketi motora tr-TR biçiminde gider; ses seçimi önce doğal, sonra kalın olanı öne alır", () => {
   const sec = sesler => { const o = ac({dil: "tr-TR", spiker: sesler}); o.tikla("openMatch"); return [o.sesler[0].dil, o.sesler[0].ses]; };
   assert.deepEqual(sec([{name: "Turkish Turkey", lang: "tr_TR"}]), ["tr-TR", "Turkish Turkey"]);
   const tr = (...adlar) => adlar.map(name => ({name, lang: "tr-TR"}));
-  assert.equal(sec(tr("Yelda", "Google Türkçe", "Microsoft Tolga"))[1], "Microsoft Tolga");
+  assert.equal(sec(tr("Yelda", "Google Türkçe", "Microsoft Tolga"))[1], "Google Türkçe");
+  assert.equal(sec(tr("Microsoft Tolga", "Microsoft Emel Online (Natural)"))[1], "Microsoft Emel Online (Natural)");
+  assert.equal(sec(tr("eSpeak Turkish", "Yelda"))[1], "Yelda", "robotik motor en sona kalır");
+  assert.equal(sec(tr("Eddy (Türkçe (Türkiye))", "Yelda", "Yelda (Enhanced)"))[1], "Yelda (Enhanced)");
+  assert.equal(sec([{name: "Turkish Turkey", lang: "tr_TR", localService: true}, {name: "Turkish Turkey 2", lang: "tr_TR", localService: false}])[1], "Turkish Turkey 2");
   assert.equal(sec(tr("Microsoft Emel Online (Natural)", "Microsoft Tolga", "Microsoft Ahmet Online (Natural)"))[1], "Microsoft Ahmet Online (Natural)");
   assert.equal(sec(tr("Yelda", "Türkçe"))[1], "Türkçe");
   assert.equal(sec(tr("Yelda"))[1], "Yelda");
@@ -397,15 +401,59 @@ test("Ses listesi boş veya geç gelirse izin yine ilk şutta denenir, sonuç li
   temiz(o); temiz(bos);
 });
 
-test("Aynı sonuç art arda aynı cümleyle söylenmez; coşkulu anlar daha hızlı ve canlıdır", () => {
+test("Aynı sonuç art arda aynı cümleyle söylenmez; ilk söz canlı, devamı sakindir, hız ve ton doğal aralıktadır", () => {
   const o = ac({spiker: SESLER});
-  for (let i = 0; i < 5; i++) { sut(o, "gol"); varan(o); o.ilerlet(3000); }
-  const goller = o.sesler.filter(s => SOZ.gol.test(s.metin));
-  for (const [i, s] of goller.slice(1).entries()) assert.notEqual(s.metin, goller[i].metin);
-  sut(o, "disari"); varan(o); o.ilerlet(3000);
-  const kacan = o.sesler.at(-1);
-  assert.ok(goller[0].hiz > kacan.hiz && goller[0].ton > kacan.ton);
-  assert.ok(o.sesler.every(s => s.ton >= 0.8 && s.ton <= 1 && s.hiz <= 1.2), "doğal aralık");
+  for (let i = 0; i < 12; i++) { sut(o, i % 2 ? "disari" : "gol"); varan(o); o.ilerlet(3500); }
+  for (const soz of [SOZ.gol, SOZ.disari]) {
+    const m = metinler(o).filter(x => soz.test(x));
+    assert.ok(m.length >= 6);
+    for (const [i, x] of m.slice(1).entries()) assert.notEqual(x, m[i]);
+    assert.ok(new Set(m).size >= 3, [...new Set(m)].join(" | "));
+  }
+  const parcalar = o.sesler.flatMap(s => s.parcalar);
+  assert.ok(parcalar.length > o.sesler.length * 1.5, "anonslar parçalı olmalı");
+  assert.ok(parcalar.every(p => p.ton >= 0.85 && p.ton <= 1.2 && p.hiz >= 0.8 && p.hiz <= 1.2 && p.duzey > 0.8));
+  const gol = o.sesler.find(s => SOZ.gol.test(s.metin) && s.parcalar.length > 1).parcalar, kacan = o.sesler.find(s => SOZ.disari.test(s.metin) && s.parcalar.length > 1).parcalar;
+  assert.ok(gol[0].ton > gol.at(-1).ton && gol[0].ton > kacan[0].ton && kacan.at(-1).hiz < gol.at(-1).hiz);
+  temiz(o);
+});
+
+test("Yorum şutun kendisini anlatır: güç, köşe, seri; fikstürdeki her söz bir kez olsun duyulur", () => {
+  const {lines, details, compose, split} = ac().w.commentator, goal = {left: 226, right: 594, top: 116, bottom: 285};
+  const yorum = (olay, sut) => { const s = new Set(); for (let i = 0; i < 30; i++) for (const [satir] of compose(olay, [], {tier: 1, x: 500, y: 200, goal, streak: 1, ...sut}).slice(1)) s.add(satir); return [...s].sort(); };
+  for (const [olay, sut, havuz] of [["goal", {}, "goalPlain"], ["goal", {tier: 3}, "goalRocket"], ["goal", {tier: 0}, "goalSoft"], ["goal", {x: 560, y: 140}, "goalHigh"], ["goal", {y: 262}, "goalLow"], ["goal", {tier: 3, streak: 3}, "goalStreak"],
+    ["save", {}, "savePlain"], ["save", {tier: 0}, "saveSoft"], ["save", {tier: 3}, "saveRocket"], ["miss", {y: 90}, "missHigh"], ["miss", {y: 290}, "missShort"], ["miss", {x: 640}, "missPlain"], ["post", {}, null]])
+    assert.deepEqual(yorum(olay, sut), havuz ? [...details[havuz]].sort() : [], `${olay} ${JSON.stringify(sut)}`);
+  for (const olay in lines) { const s = new Set(); for (let i = 0; i < 12; i++) s.add(compose(olay)[0][0]); assert.equal(s.size, lines[olay].length, olay); }
+  for (const satir of [...Object.values(lines), ...Object.values(details)].flat()) assert.ok(split(satir).every(p => p.length <= 60 && /[.!?…,]$/.test(p)), satir);
+  // Gerçek akış: üst üste üçüncü golde seri sayısı söylenir
+  const o = ac({spiker: SESLER});
+  for (let i = 0; i < 3; i++) { sut(o, "gol"); varan(o); o.ilerlet(3500); }
+  assert.match(o.sesler.at(-1).metin, /Üst üste 3 gol|Seri 3 oldu/);
+  temiz(o);
+});
+
+test("Parçalı anons araya giren olayda yarıda kalır; eski parça sonradan gelmez, son parça geç başlamaz", () => {
+  const parca = o => o.sesler.flatMap(s => s.parcalar.map(p => p.metin));
+  const o = ac({spiker: SESLER, sesMotoru: {sure: 3000}});
+  o.tikla("openMatch"); // üç parça
+  o.ilerlet(1200);
+  assert.equal(parca(o).length, 2);
+  o.tikla("closeMatch");
+  o.ilerlet(9000);
+  assert.equal(parca(o).length, 2);
+  // Nefes sırasında kapatılırsa da devamı gelmez
+  const n = ac({spiker: SESLER, sesMotoru: {sure: 3000}});
+  n.tikla("openMatch");
+  n.bekle("ilk parçanın sonu", () => n.sesler[0].parcalar.length === 1 && !n.w.speechSynthesis.speaking && n.sesler[0].basladi !== undefined);
+  n.tikla("matchSoundToggle");
+  n.ilerlet(9000);
+  assert.equal(parca(n).length, 1);
+  const g = ac({spiker: SESLER, sesMotoru: {sure: 30000}});
+  g.tikla("openMatch");
+  g.ilerlet(60000);
+  assert.equal(parca(g).length, 1, "10 saniye süren parçadan sonra devam edilmez");
+  temiz(o); temiz(n); temiz(g);
 });
 
 test("Spiker oyunun zarını, skorunu, ödülünü ve kaydını değiştirmez", () => {

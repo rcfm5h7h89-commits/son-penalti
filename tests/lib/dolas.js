@@ -124,7 +124,7 @@ async function dolas(o) {
     if (o.el("cornerKick").disabled) bas("cornerRestart");
   }
   o.el("cornerDialog").close();
-  return {sayfa: gorulen, tuval: o.cizim.yazilar, spiker: new Set(o.sesler.map(s => s.metin))};
+  return {sayfa: gorulen, tuval: o.cizim.yazilar, spiker: new Set(o.sesler.flatMap(s => s.parcalar.map(p => p.metin)))};
 }
 
 module.exports = {dolas, sayfaMetinleri};

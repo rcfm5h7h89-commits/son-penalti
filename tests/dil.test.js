@@ -23,19 +23,19 @@ const MAC = new Map([[TR, "🤖 Maç"], [EN, "🤖 Match"], [ES, "🤖 Partido"]
 const DILLER = [
   {cihaz: "en-US", sozluk: en, yabanci: TURKCE, gol: /\bgoal!/i, basla: /^The match begins/, ses: [["Samantha", "en-US"], ["Daniel", "en-GB"]],
     beklenenler: ["🏆 You are the champion! You earned 100 coins!", "You are out of the cup! You can enter again.", "🧱 WALL!", "🧤 Keeper saved it!", "Shot 3, missed",
-      "🔥 CRUCIAL LAST SHOT", "YOU MISSED IT!", "Tap to collect the reward", "New Stadium", "The match ends in a draw!"],
+      "🔥 CRUCIAL LAST SHOT", "YOU MISSED IT!", "Tap to collect the reward", "New Stadium", "The match ends in a draw."],
     urunler: ["Sapphire Special Ball", "Horizon 6 Arena", "Special Series 122 Ball"]},
   {cihaz: "es-MX", sozluk: es, yabanci: /[çğışöÇĞİŞÖ]/, gol: /\bgol!/i, basla: /^¡Empieza el partido/, ses: [["Mónica", "es-ES"], ["Jorge", "es-ES"]],
     beklenenler: ["🏆 ¡Eres el campeón! ¡Has ganado 100 monedas!", "¡Has quedado fuera de la copa! Puedes volver a participar.", "🧱 ¡BARRERA!", "🧤 ¡Paró el portero!", "Tiro 3, fuera",
-      "🔥 ÚLTIMO TIRO DECISIVO", "¡NO LE DISTE!", "Toca para recoger el premio", "Estadio nuevo", "¡El partido termina en empate!"],
+      "🔥 ÚLTIMO TIRO DECISIVO", "¡NO LE DISTE!", "Toca para recoger el premio", "Estadio nuevo", "El partido termina en empate."],
     urunler: ["Balón especial Zafiro", "Arena Horizonte 6", "Balón de serie especial 122"]},
   {cihaz: "de-DE", sozluk: de, yabanci: /[çğışÇĞİŞ]/, gol: /\btor!/i, basla: /^Das Spiel beginnt/, ses: [["Anna", "de-DE"], ["Markus", "de-DE"]],
     beklenenler: ["Du bist aus dem Pokal ausgeschieden! Du kannst wieder mitmachen.", "🧱 MAUER!", "🧤 Gehalten!", "Schuss 3, daneben",
-      "🔥 LETZTER SCHUSS", "NICHT GETROFFEN!", "Tippe, um die Belohnung abzuholen", "Neues Stadion", "Das Spiel endet unentschieden!"],
+      "🔥 LETZTER SCHUSS", "NICHT GETROFFEN!", "Tippe, um die Belohnung abzuholen", "Neues Stadion", "Das Spiel endet unentschieden."],
     urunler: ["Besonderer Ball Saphir", "Arena Horizont 6", "Ball Sonderserie 122"]},
   {cihaz: "fr-FR", sozluk: fr, yabanci: /[ğışöüĞİŞÖÜ]/, gol: /\bbut !/i, basla: /^Le match commence/, ses: [["Amélie", "fr-CA"], ["Thomas", "fr-FR"]],
     beklenenler: ["🏆 Tu es champion ! Tu as gagné 100 pièces !", "Tu es éliminé de la coupe ! Tu peux recommencer.", "🧱 MUR !", "🧤 Arrêt du gardien !", "Tir 3, à côté",
-      "🔥 DERNIER TIR DÉCISIF", "TU L’AS RATÉ !", "Touche pour recevoir la récompense", "Nouveau stade", "Le match se termine sur un nul !"],
+      "🔥 DERNIER TIR DÉCISIF", "TU L’AS RATÉ !", "Touche pour recevoir la récompense", "Nouveau stade", "Le match se termine sur un nul."],
     urunler: ["Ballon spécial Saphir", "Arène Horizon 6", "Ballon série spéciale 122"]}
 ];
 const adi = d => d.cihaz.slice(0, 2);
@@ -102,7 +102,7 @@ test("Depolama engelliyken dil oturum boyunca değişir", () => {
 
 // --- Eksik çeviri ---
 test("Koddaki her Türkçe metnin çevirisi var, kullanılmayan çeviri yok", () => {
-  const kod = fs.readFileSync(path.join(KOK, "game-missions-v33.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  const kod = ["game-missions-v33.js", "commentary.js"].map(ad => fs.readFileSync(path.join(KOK, ad), "utf8")).join("\n").replace(/^\s*\/\/.*$/gm, "");
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   // Oyuncuya olduğu gibi gösterilmeyenler: konsol iletileri ve birleştirilen yön ekleri
   const haric = [/^Frikik çizimi:$|^Spiker/, /^ (üst|alt)$/, /^<h2 /];
@@ -149,8 +149,9 @@ for (const d of DILLER) test(`Bütün ekranlar, sonuçlar, tuval yazıları ve s
   assert.ok(hepsi.length > 500);
   for (const beklenen of d.beklenenler) assert.ok(hepsi.includes(beklenen), beklenen);
   // Ne Türkçe ne başka bir dil: kendi metinleriyle aynı olan yazılar dışında öteki dillerin hiçbir metni görünmez
-  const kendi = new Set(Object.values(d.sozluk));
-  const oteki = new Set([...Object.keys(en), ...DILLER.filter(x => x !== d).flatMap(x => Object.values(x.sozluk))].filter(m => !kendi.has(m)));
+  const parcali = m => [m, ...m.split(" | ")]; // anonslar parça parça söylenir (K-038)
+  const kendi = new Set(Object.values(d.sozluk).flatMap(parcali));
+  const oteki = new Set([...Object.keys(en), ...DILLER.filter(x => x !== d).flatMap(x => Object.values(x.sozluk))].flatMap(parcali).filter(m => !kendi.has(m)));
   assert.deepEqual(hepsi.filter(m => d.yabanci.test(m.replace(SERBEST, "")) || oteki.has(m)), []);
   assert.deepEqual([...o.w.gameText.missing], []);
   assert.deepEqual(o.hatalar, []);

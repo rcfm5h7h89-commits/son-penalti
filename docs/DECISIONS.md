@@ -220,6 +220,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-022 — Spiker
 
+> **K-038 ile değişti (31 Aralık 2026):** Anonslar parçalı söylenir, ses seçiminde doğallık kalınlıktan önce gelir, sözler `commentary.js` içindedir. Zaman, kesme, izin ve son tarih kuralları sürer.
+
 - **Durum:** Kod kabulü kesin ([PR #23 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/23#issuecomment-8123285589), [#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12). Gerçek ses kabulü geçicidir: yayın kapısında cihazda dinlenerek verilir.
 - **Okunuş:** Ses motoruna "Gol!" ve "Goal!" gider. Uzatılmış "GOOOL" yalnızca ekranda kalır. Coşkuyu kısa cümle, hız ve ton verir; ton 0,85–0,95 arasındadır, çünkü daha düşüğü sesi robotlaştırıyor.
 - **Tek merkez:** Bütün anonslar `commentary()` üzerinden geçer. Aynı anda en çok bir konuşma olur, hiçbir anons kuyruğa girmez. Yeni şut, yeni sonuç, dil, mod ve kapatma süren anonsu keser, bekleyeni siler. Tek istisna: maçın sonucu, son şutun anonsunu en çok 2,5 saniye bekler. Yeni şut, mod, dil ve kapatma ikisini birden iptal eder.
@@ -432,3 +434,13 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Değişmeyenler:** Ürünler, fiyatlar, kayıt kimlikleri, alım kuralı ve koleksiyon sırası (K-011).
 - **Çizim:** `shop.js` içindedir, zar atmaz: aynı ürün hep aynı görünür. Resimler yalnızca bölümü ilk açılınca ve bir kez çizilir (K-021).
 - **Alınan ürün:** Tam ekran, dönen ışınların önünde büyür; "Hareketi azalt" açıkken kıpırdamaz.
+
+## K-038 — Daha doğal spiker
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #50). Kod kabulü PR incelemesindedir (yol haritası PR-23). Kulağa nasıl geldiği **dinlenmedi**: test ortamında ses yoktur, kabul gerçek cihazda verilir.
+- **Parçalı anons:** Bir anons tek düz cümle değil, iki ile beş kısa parçadır. Her parçanın hızı, tonu ve ardından gelen nefesi ayrıdır: ilk söz canlı, devamı sakin; gergin anda yavaş ve alçak. Hız 0,8–1,2, ton 0,85–1,2 arasındadır.
+- **K-022 sürer:** Aynı anda tek konuşma vardır. Yeni şut, sonuç, dil, mod, kapatma ve duraklatma kalan parçaları siler. Maç sonucu, süren parçayı bekler, kalanını beklemez. İlk parça son tarihe bağlıdır; uzayan anonsun yeni parçası 7 saniyeden sonra başlamaz.
+- **Şutu bilen yorum:** Sonucun ardından gücü (yumuşak, bomba), yeri (üst köşe, yerden, çok yüksek, kısa) ve üst üste golleri anlatan bir söz gelir. Üç sonuçtan birinde yorum yoktur. 75 söz beş dildedir.
+- **Tekrar yok:** Her havuz bitmeden aynı söz yinelenmez; sıranın başı saate göre değişir. Oyunun zarı kullanılmaz.
+- **Ses seçimi:** Cihazdaki en doğal ses (Natural, Neural, Premium, Enhanced, Siri) öne geçer, sonra Google ve çevrim içi sesler gelir; bilinen robotik sesler sona kalır. Eşitlikte kalın ses seçilir.
+- **Sınır:** Ses yine cihazın kendi ses motorudur (K-022). Gerçek insan sesi, kaydedilmiş anonslar ister; bu ürün sahibinin ayrı kararıdır.
