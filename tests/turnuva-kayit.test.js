@@ -118,8 +118,14 @@ test("Elenme görülünce kayıt silinir; yeni turnuva eskisinin yerine geçer",
   o.tikla("closeMatch");
   assert.equal(yenile(o).oyun.cupMatch, null);
   basla(o);
-  const [ilk, ikinci] = [JSON.parse(o.w.localStorage.getItem(ANAHTAR)).cup.id, 0];
-  assert.ok(ilk && ikinci === 0);
+  macOyna(o, {oyuncuGol: true, robotGol: false});
+  o.tikla("closeMatch");
+  const kayit = () => JSON.parse(o.w.localStorage.getItem(ANAHTAR)).cup;
+  assert.equal(kayit().wins, 1);
+  basla(o);
+  assert.equal(kayit().wins, 1, "onaydan önce eski turnuva durur");
+  o.tikla("dropTournament");
+  assert.equal(kayit().wins, 0);
   temiz(o);
 });
 

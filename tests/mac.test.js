@@ -24,7 +24,7 @@ function don(o) {
 const basla = o => { o.tikla("openTournament"); o.tikla("startTournament"); };
 // Turnuvanın oyuncuyu ilgilendiren bütün durumu
 const durum = m => JSON.stringify([m.cup, m.outcome, m.round, m.playerGoals, m.robotGoals, m.phase, m.log, m.robotName, m.aim, m.power, m.status]);
-const profil = o => { const {saveTime, lastCup, ...p} = JSON.parse(JSON.stringify(o.oyun.profile)); return p; // lastCup: ödülü verilen turnuvanın kimliği, saatten gelir (K-034) };
+const profil = o => { const {saveTime, lastCup, ...p} = JSON.parse(JSON.stringify(o.oyun.profile)); return p; }; // lastCup: ödülü verilen turnuvanın kimliği, saatten gelir (K-034)
 
 // Turnuvayı sabit kararlarla baştan sona oynar. ara(o, aşama) her aşamaya girildiğinde bir kez çağrılır.
 function oyna(tohum, ara = () => {}, ayar = {}) {

@@ -378,7 +378,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-034 — Yarım turnuva sayfa kapanınca da kalır
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #ISSUE). Kod kabulü PR incelemesindedir (yol haritası PR-19).
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #46). Kod kabulü PR incelemesindedir (yol haritası PR-19).
 - **Yer:** Turnuva, oyun kaydından (K-017) ayrı bir anahtarda durur. Oyun kaydının biçimi değişmez, eski sürümler yeni anahtarı görmez.
 - **An:** Her şutta, her sıra değişiminde, maç sonunda ve sayfadan çıkarken yazılır. Havadaki şut, vuruş anında belirlenen sonucuyla yazılır; sayfayı yenilemek kötü şutu geri aldırmaz.
 - **Ödül:** 100 altın ve kupa görevi, turnuvanın kimliğiyle bir kez yazılır (oyun kaydındaki `lastCup`). Sayfa tam ödül anında kapansa da ne kaybolur ne ikinci kez verilir.
