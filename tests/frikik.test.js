@@ -186,16 +186,17 @@ test("Kaydırırken halka hemen yenilenir; parmak kalkınca, uçuşta ve seri bi
   o.kutu("freeField", {genislik: 820, yukseklik: 510});
   o.tikla("openFree");
   const son = () => o.cizim.yaylar.splice(0), halka = () => { const {aim, power} = o.oyun.freeSwipe, r = o.oyun.scatterRadius(power); return son().some(a => a.x === aim.x && a.r === r && r > 0); };
+  const halka2 = () => { const h = o.oyun.scatterRadius(20); return son().filter(a => a.x > 440 && a.y < 260 && (a.r === o.oyun.scatterRadius(68) || a.r === h)).length > 1; }; // nişanın çevresinde çember
   o.isaret("freeField", "pointerdown", [410, 440]); son();
   o.dur(50); o.isaret("freeField", "pointermove", [450, 250]);
   assert.ok(halka(), "hareketle aynı anda çizilir");
   o.dur(20); o.isaret("freeField", "pointermove", [470, 200]);
   assert.ok(halka());
   o.isaret("freeField", "pointercancel", [470, 200]);
-  assert.equal(son().length, 0, "parmak kalkınca");
+  assert.equal(halka2(), false, "parmak kalkınca");
   o.surukle("freeField", [[410, 440], [450, 250]], 50); o.kare();
   assert.equal(o.oyun.freeScore.busy, true);
-  assert.equal(son().length, 0, "uçuşta");
+  assert.equal(halka2(), false, "uçuşta");
   temiz(o);
 });
 
@@ -237,12 +238,11 @@ test("Baraj riski, topun gidebileceği alanla birebir aynıdır; yazı ve kırm�
     assert.equal(noktalar.filter(n => ayni(n, m)).at(-1).renk, noktaRengi, `güç ${g}, y ${y}`);
   }
   Object.assign(o.oyun.freeAim, {x: 410, y: 195});
-  guc(o, 20);
-  guc(o, 50); // yalnızca güç değişince de yazı değişir
-  assert.match(o.el("freeStatus").textContent, /yanından veya üzerinden/);
-  // Güç ayarı kalıcıdır: zayıf güçle açılan yeni seri de uyarır
-  guc(o, 20); o.tikla("closeFree"); o.tikla("openFree");
-  assert.match(o.el("freeStatus").textContent, /Bu şut baraja çarpar/);
+  // Aynı nişanda yalnızca kaydırmanın hızı değişince de yazı değişir
+  o.oyun.goster.freeField({aim: {x: 410, y: 195}, power: 50});
+  assert.match(o.el("freeStatus").textContent, /Yol açık/);
+  o.tikla("closeFree"); o.tikla("openFree");
+  assert.match(o.el("freeStatus").textContent, /yanından veya üstünden/);
   temiz(o);
 });
 

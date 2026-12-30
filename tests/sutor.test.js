@@ -117,6 +117,7 @@ test("Maç ve frikik sahası oyuncu beklenirken canlıdır ve bütçenin içinde
     assert.ok(kosu.length > 15 && kosu.at(-1) > 0.3, `${tuval}: ${kosu.length} kare`);
     o.ilerlet(200);
     let enCok = 0, kareler = 0;
+    o.cizim.toplam = 0;
     o.ilerlet(2500, () => { enCok = Math.max(enCok, o.cizim.toplam); kareler += o.cizim.toplam > 0; o.cizim.toplam = 0; });
     assert.ok(kareler > 140 && enCok <= (tuval === "freeField" ? 1000 : 400), `${tuval}: ${kareler} kare, en çok ${enCok} çağrı`); // K-021
     o.tikla(kapat);

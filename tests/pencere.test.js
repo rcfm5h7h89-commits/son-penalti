@@ -30,20 +30,23 @@ const PENCERELER = [
   }, o => o.tikla("boxReward")]
 ];
 for (const [ad, acan, kapatan] of PENCERELER) {
-  test(`${ad} açıkken ok tuşları ve boşluk arkadaki oyuna ulaşmaz, kapanınca yeniden çalışır`, async () => {
+  test(`${ad} açıkken ne tuşlar ne kaydırma arkadaki oyuna ulaşır; kapanınca kaydırma yeniden çalışır`, async () => {
     const o = ac();
+    o.kutu("field", {genislik: 820, yukseklik: 510});
     await acan(o);
     const once = arka(o);
     for (const tus of OKLAR) { o.tus(tus); assert.equal(arka(o), once, tus); }
     o.tus(" ", "Space");
     assert.equal(arka(o), once, "boşluk");
+    const kaydir = () => o.surukle("field", [[410, 440], [470, 200]], 120);
+    kaydir();
+    assert.equal(arka(o), once, "kaydırma");
     kapatan(o);
     assert.equal(o.w.document.querySelector("dialog[open]"), null);
-    o.w.document.activeElement?.blur(); // boşluk, odaktaki düğmeye basmak için de kullanılır
-    const x = o.oyun.aim.x;
-    o.tus("ArrowLeft");
-    assert.equal(o.oyun.aim.x, x - 26);
-    o.tus(" ", "Space");
+    o.w.document.activeElement?.blur();
+    o.tus("ArrowLeft"); o.tus(" ", "Space"); // top yalnızca parmakla (farede sürükleyerek) atılır: K-035
+    assert.equal(arka(o), once);
+    kaydir();
     assert.equal(o.oyun.state, "flying");
     assert.deepEqual(o.hatalar, []);
   });

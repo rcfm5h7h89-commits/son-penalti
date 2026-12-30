@@ -782,7 +782,7 @@ function watchSwipe(canvas,{ready,show,shoot,skip}) {
   }
   const end=()=>{swipe=null;show(null);};
   canvas.addEventListener("pointerdown",event=>{
-    if(event.button!==0||swipe)return;
+    if(event.button!==0||swipe||[...document.querySelectorAll("dialog[open]")].some(open=>!open.contains(canvas)))return;
     const origin=fieldPoint(canvas,event);
     if(!origin?.inside)return;
     if(!ready()){skip?.();return;}
