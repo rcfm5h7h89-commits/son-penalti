@@ -45,14 +45,14 @@ test("Güç adları: dört basamak, sahada ve göstergede aynı; en sert şutta 
   const o = ac(), {powerTier} = o.w.matchFx;
   assert.deepEqual([20, 44, 45, 68, 69, 87, 88, 100].map(powerTier), [0, 0, 1, 1, 2, 2, 3, 3]);
   for (const [g, ad] of [[30, "Yumuşak"], [60, "İyi"], [80, "Sert"], [95, "Bomba!"]]) {
-    o.cizim.yazilar.clear?.();
+    o.cizim.yazilar.clear();
     o.oyun.goster.field({aim: {x: 500, y: 200}, power: g}); o.kare();
     assert.ok(o.cizim.yazilar.has(ad), ad);
     o.oyun.goster.field(null);
+    o.cizim.yazilar.clear();
     o.el("power").value = g; o.tikla("kick");
     assert.equal(o.el("powerRead").querySelector("span").textContent, ad);
     assert.equal(o.el("powerText").textContent, `%${g}`);
-    o.cizim.yazilar.clear?.();
     o.ilerlet(200);
     assert.equal(o.cizim.yazilar.has("BOMBA!"), g >= 88, `${g}`);
     o.bekle("sonuç", () => o.oyun.state !== "flying"); o.siradaki();

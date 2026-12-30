@@ -16,6 +16,21 @@ function burstShape(g,x,y,outer,inner,points,turn,fill,line) {
   if(line){g.strokeStyle=edge;g.lineWidth=line;g.stroke();}
   g.fillStyle=fill;g.fill();
 }
+// Patlama ve söz bir kez küçük bir tuvale çizilir, sonra yalnızca büyütülüp basılır (K-021). half: çizimin yarı eni
+const stickers=new Map();
+function sticker(ctx,key,x,y,scale,half,draw) {
+  let canvas=stickers.get(key);
+  if(!canvas) {
+    canvas=document.createElement("canvas");canvas.width=canvas.height=half*2;
+    const g=canvas.getContext("2d");g.setTransform(1,0,0,1,half,half);draw(g);
+    if(stickers.size>=24)stickers.delete(stickers.keys().next().value);
+    stickers.set(key,canvas);
+  }
+  const r=half*scale;
+  if(r>.5)ctx.drawImage(canvas,x-r,y-r,2*r,2*r);
+}
+const burst=(ctx,x,y,outer,inner,points,turn,fill,line=0)=>
+  sticker(ctx,[points,inner,turn,fill,line].join(),x,y,outer/80,100,g=>burstShape(g,0,0,80,80*inner,points,turn,fill,line));
 
 // Kamera: uçuşta kaleye yaklaşır, sonuçtan sonra yerine döner; direkte ve golde kısa sarsılır.
 // ctx.save() ile çağrılır. Görüntü hiç küçülmez, kenarda boşluk açılmaz.
@@ -50,7 +65,7 @@ function trail(ctx,at,travel,power) {
 function kick(ctx,x,y,age,power) {
   if(age<0||age>.32)return;
   const t=age/.32,out=1-(1-t)**3,strong=mix(.45,1.35,clamp((power-20)/80,0,1));
-  if(age<.1)burstShape(ctx,x,y,mix(18,40,age/.1)*strong,13*strong,9,.3,"#fff6c9e6");
+  if(age<.1)burst(ctx,x,y,mix(18,40,age/.1)*strong,.42,9,.3,"#fff6c9e6");
   if(powerTier(power)===3){ctx.globalAlpha=1-t;ctx.strokeStyle="#ffd35c";ctx.lineWidth=mix(9,1,t);ctx.beginPath();ctx.ellipse(x,y+10,mix(20,120,out),mix(8,42,out),0,0,TAU);ctx.stroke();}
   ctx.globalAlpha=1-t;
   for(let i=0;i<5;i++) {
@@ -68,15 +83,15 @@ function impact(ctx,kind,x,y,age) {
   if(!impacts[kind]||age<0||age>.42)return;
   const [color,core,size]=impacts[kind],grow=1-(1-clamp(age/.12,0,1))**3,leave=smooth((age-.16)/.26);
   ctx.globalAlpha=1-leave;
-  burstShape(ctx,x,y,size*grow*(1+leave*.25),size*.52*grow,10,.2,color,5);
-  burstShape(ctx,x,y,size*.6*grow,size*.33*grow,8,.5,core);
+  burst(ctx,x,y,size*grow*(1+leave*.25),.5,10,.2,color,11);
+  burst(ctx,x,y,size*.6*grow,.55,8,.5,core);
   ctx.strokeStyle=core;ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();
   for(let i=0;i<8;i++){const a=i*TAU/8+.2,r0=size*(1.15+age*2.4),r1=r0+size*.38*(1-leave);ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);}
   ctx.stroke();ctx.globalAlpha=1;
 }
 
 // Konfeti: golde iki yandan sahaya fışkırır, dönerek iner. confettiEnd'den sonra hiç çizilmez.
-const confettiEnd=1.1,papers=["#ffd35c","#ff5a7a","#46d7ff","#7dff8a","#ffffff","#b98aff"],paperCount=48;
+const confettiEnd=1.1,papers=["#ffd35c","#ff5a7a","#46d7ff","#7dff8a","#ffffff","#b98aff"],paperCount=42;
 function confetti(ctx,age) {
   if(age<=.04||age>=confettiEnd)return;
   const t=age-.04,m=ctx.getTransform();
@@ -135,7 +150,7 @@ function shout(ctx,text,age) {
   const pop=1-(1-clamp(age/.14,0,1))**3,size=pop*(1+.12*Math.sin(age*40)*Math.exp(-age*7)),leave=smooth((age-.5)/.3);
   if(size<.05)return;
   ctx.save();ctx.globalAlpha=1-leave;ctx.transform(size,-.16*size,.02,size,560,352-26*leave);
-  burstShape(ctx,0,0,88,62,14,.2,"#ff4b3e",6);comic(ctx,text,0,1,32,"#fff3a8");
+  sticker(ctx,"söz:"+text,0,0,.5,230,g=>{burstShape(g,0,0,176,124,14,.2,"#ff4b3e",12);comic(g,text,0,2,Math.min(64,64*250/Math.max(1,text.length*42)),"#fff3a8");});
   ctx.restore();
 }
 function powerBar(ctx,power,name) {
