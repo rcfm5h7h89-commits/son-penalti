@@ -78,11 +78,12 @@ async function kaydir(sayfa, e, tuval, yol, {ms = 120, birak = true} = {}) {
     await sayfa.waitForTimeout(ms / adim / (yol.length - 1));
     await git(nokta([0, 1].map(n => yol[i - 1][n] + (yol[i][n] - yol[i - 1][n]) * j / adim)));
   }
-  // Chromium son dokunuş hareketini bir sonrakine kadar bekletebilir: parmak son noktada bir piksel oynar.
-  if (parmak) { const [x, y] = nokta(yol.at(-1)); await sayfa.waitForTimeout(30); await git([x + 1, y]); await sayfa.waitForTimeout(30); await git([x, y]); }
+  // Chromium dokunuş hareketini sayfaya bir sonraki karede ulaştırır
+  const ulassin = () => parmak && ikiKare(sayfa);
+  await ulassin();
   if (birak) await kaldir();
   // vazgec: topa dönüp bırakmak şut atmaz.
-  return {k, git: yer => git(nokta(yer)), birak: kaldir, vazgec: async () => { await git(nokta(TOP)); await kaldir(); }};
+  return {k, git: async yer => { await git(nokta(yer)); await ulassin(); }, birak: kaldir, vazgec: async () => { await git(nokta(TOP)); await kaldir(); }};
 }
 const TOP = [410, 440];
 // Bu noktaya nişan aldıran kaydırma (oyundaki swipeAim'in tersi).
