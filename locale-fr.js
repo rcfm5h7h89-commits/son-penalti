@@ -34,7 +34,7 @@
 
  // Dükkân ve koleksiyon
  "Altının":"Tes pièces","Dükkânı kapat":"Fermer la boutique","Dükkân bölümleri":"Rayons de la boutique",
- "Toplar":"Ballons","Kaleci Forması":"Maillots","Stadyum":"Stades","🏅 Koleksiyon":"🏅 Collection","İlk formaya dön":"Maillot de départ",
+ "Toplar":"Ballons","Kaleci Forması":"Maillots","Stadyum":"Stades","Koleksiyon":"Collection","İlk formaya dön":"Maillot de départ",
  "Aldığın top hemen oyuna girer.":"Le ballon acheté est utilisé tout de suite.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Chaque maillot coûte 40 pièces. Ton gardien porte celui que tu choisis.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"Le stade acheté est utilisé tout de suite.",

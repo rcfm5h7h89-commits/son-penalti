@@ -34,7 +34,7 @@
 
  // Dükkân ve koleksiyon
  "Altının":"Deine Münzen","Dükkânı kapat":"Shop schließen","Dükkân bölümleri":"Shop-Bereiche",
- "Toplar":"Bälle","Kaleci Forması":"Trikots","Stadyum":"Stadien","🏅 Koleksiyon":"🏅 Sammlung","İlk formaya dön":"Starttrikot",
+ "Toplar":"Bälle","Kaleci Forması":"Trikots","Stadyum":"Stadien","Koleksiyon":"Sammlung","İlk formaya dön":"Starttrikot",
  "Aldığın top hemen oyuna girer.":"Ein gekaufter Ball ist sofort im Spiel.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Jedes Trikot kostet 40 Münzen. Dein Torwart trägt das, das du auswählst.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"Ein gekauftes Stadion wird sofort benutzt.",
