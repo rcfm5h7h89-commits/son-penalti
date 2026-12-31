@@ -21,6 +21,7 @@ oturum(MOTOR, async ({ac}) => {
     // Gerçek basışla gol: top varınca sonuç yazılır, görüntü hareket eder, sonra durur.
     await sayfa.evaluate(() => {
       Math.random = () => 0.7; // kaleci sağa okuyamaz, top sola
+      keeperRules.sway = 0;    // kaleci ortada durur: sonuç, vuruşun hangi ana denk geldiğine bağlı kalmaz
       aim = {x: 262, y: 160};
       window.__top = [];
       const asil = drawBall;
@@ -54,13 +55,19 @@ oturum(MOTOR, async ({ac}) => {
     satirlar.push(`| ${ekranAdi(e)} | Kare süresi p95 | dalgalı ${p95(sure.dalga).toFixed(1)} ms, durgun ${p95(sure.durgun).toFixed(1)} ms (sunucu, ekran kartı yok) |`);
 
     // Hareketi azalt: top varır varmaz son görüntü.
-    const kare = an => sayfa.evaluate(an => {
+    // Kareler piksel piksel karşılaştırılır; sayı, kaç pikselin gözle görülür biçimde ayrıldığıdır.
+    const kare = (ad, an) => sayfa.evaluate(([ad, an]) => {
       const s = {ends: {x: 300, y: 170}, keeper: 410, dive: 480, height: 170, lean: 0.76, outcome: "goal", power: 75, duration: 0.6};
-      c.drawImage(background, 0, 0, W, H); drawShot(c, s, 1, an, 1, balls.get("classic")); return field.toDataURL();
-    }, an);
-    const [once, sonra] = [await kare(0.05), await kare(5)];
+      c.drawImage(background, 0, 0, W, H); drawShot(c, s, 1, an, 1, balls.get("classic"));
+      (window.__kareler ??= {})[ad] = c.getImageData(0, 0, field.width, field.height).data;
+    }, [ad, an]);
+    const fark = (a, b) => sayfa.evaluate(([a, b]) => { const p = __kareler[a], q = __kareler[b]; let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])) > 24) n++; return n; }, [a, b]);
+    await kare("ilk", 0.05); await kare("son", 5);
     await sayfa.emulateMedia({reducedMotion: "reduce"});
-    denetle("Hareketi azalt", once !== sonra && await kare(0.05) === sonra, "ilk kare son görüntüyle aynı");
+    await sayfa.waitForFunction(() => stillMotion.matches, null, {timeout: 5000}); // Firefox tercihi hemen iletmeyebilir
+    await kare("azalt", 0.05);
+    const [canli, azalt] = [await fark("ilk", "son"), await fark("azalt", "son")];
+    denetle("Hareketi azalt", canli > 300 && azalt === 0, `ilk kare son görüntüyle aynı: ${azalt} piksel ayrı (hareketliyken ${canli})`);
     await sayfa.emulateMedia({reducedMotion: "no-preference"});
 
     if (e === EKRANLAR[0]) {
