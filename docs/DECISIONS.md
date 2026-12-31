@@ -321,7 +321,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-030 — Sonuç animasyonu
 
-- **Durum:** Tasarım kabul ([#36 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/36), yol haritası PR-11a). PR-11a ve PR-11b'nin kod kabulü kendi PR incelemelerindedir. Hareketin doğal görünmesi ve telefondaki akıcılığı yayın kapısında insan denemesidir.
+- **Durum:** Tasarım kabul ([#36 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/36)). PR-11a'nın kod kabulü ve robotun sırası kesin ([PR #37 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/37#issuecomment-8249045901)). PR-11b'nin kod kabulü kendi incelemesindedir. Hareketin doğal görünmesi ve telefondaki akıcılığı yayın kapısında insan denemesidir.
 - **Yalnızca görüntü:** `shotScene`, şutun zaten belli olan sonucundan ve geçen süreden hesaplanır. Zar atmaz; skora, kayda, sese ve bekleme sürelerine dokunmaz. Hiçbir şey animasyonu beklemez: oyuncu atlarsa veya kapatırsa kesilir.
 - **Ortak çizim:** Ana oyun, maç ve frikik aynı `drawShot` işlevini kullanır. Hareketler en geç 0,9 saniyede durur.
 - **Topun durduğu yer:** Golde ağın dibi; kurtarışta çizginin önü, eldivenden yana; direkte ve barajda sahanın içi. Dışarı giden top uzakta kaybolur, kaleye varamayan zayıf top çizginin önünde kalır. Golde top, yatan kalecinin arkasında kalmasın diye dipte ondan uzağa yuvarlanır.
