@@ -66,7 +66,7 @@
  "🏆 Şampiyon oldun! 100 altın kazandın!":"🏆 Tu es champion ! Tu as gagné 100 pièces !",
  "🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.":"🏆 Tour gagné ! Suite : {0}.",
  "Berabere! Aynı turu tekrar oyna.":"Match nul ! Rejoue ce tour.","Turnuvadan elendin! Yeniden katılabilirsin.":"Tu es éliminé de la coupe ! Tu peux recommencer.",
- "Yarı Finale Geçiş →":"Aller en demi-finale →","Finale Geçiş →":"Aller en finale →","Turu tekrar oyna":"Rejouer le tour","🏆 Yeni Turnuvaya Geçiş":"🏆 Commencer une autre coupe",
+ "Yarı Finale Geçiş →":"Demi-finale →","Finale Geçiş →":"Finale →","Turu tekrar oyna":"Rejouer le tour","🏆 Yeni Turnuvaya Geçiş":"🏆 Commencer une autre coupe",
 
  // Frikik
  "🎯 Frikik Modu":"🎯 Mode Coup franc","Frikiği kapat":"Fermer les coups francs",
