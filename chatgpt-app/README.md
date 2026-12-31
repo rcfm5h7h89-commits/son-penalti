@@ -1,6 +1,6 @@
 # Son Penaltı — ChatGPT uygulaması (taslak)
 
-Bu klasör mevcut oyunu değiştirmeden ChatGPT içinde açılabilmesi için MCP sunucusu sağlar. Oyun dosyaları depo kökündeki `index.html`, `style.css`, `game.js` dosyalarından alınır.
+Bu klasör mevcut oyunu değiştirmeden ChatGPT içinde açılabilmesi için MCP sunucusu sağlar. Oyun, depo kökündeki `index.html` dosyasından alınır: `oyun.mjs` orada yazan stil ve betikleri tek sayfaya gömer. Sürüm adı burada tekrarlanmaz.
 
 ## Yerel çalıştırma
 Node.js 22+ ile depo kökünden:
