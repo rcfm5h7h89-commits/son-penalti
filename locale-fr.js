@@ -70,7 +70,7 @@
  "Kapat":"Fermer",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 victoires","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Gagner la coupe : 100 pièces",
  "🏆 Şampiyon oldun! 100 altın kazandın!":"🏆 Tu es champion ! Tu as gagné 100 pièces !",
- "🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.":"🏆 Tour gagné ! Ensuite : {0}. Appuie sur le bouton ci-dessous.",
+ "🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.":"🏆 Tour gagné ! Suite : {0}.",
  "Berabere! Aynı turu tekrar oyna.":"Match nul ! Rejoue ce tour.","Turnuvadan elendin! Yeniden katılabilirsin.":"Tu es éliminé de la coupe ! Tu peux recommencer.",
  "Yarı Finale Geçiş →":"Aller en demi-finale →","Finale Geçiş →":"Aller en finale →","Turu tekrar oyna":"Rejouer le tour","🏆 Yeni Turnuvaya Geçiş":"🏆 Commencer une autre coupe",
 
