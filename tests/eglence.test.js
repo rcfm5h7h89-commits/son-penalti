@@ -7,7 +7,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
 const {ac, KOK} = require("./lib/oyun");
-const {sirayla} = require("./lib/rastgele");
+const {sirayla, rastgele} = require("./lib/rastgele");
 
 const AZ = {hazirla: w => { w.matchMedia = s => ({matches: s.includes("reduce")}); }};
 const altin = o => o.oyun.profile.gold;
@@ -92,4 +92,34 @@ test("Eğlence zar atmaz, süre ve gerçek para içermez; 'hareketi azalt' açı
   assert.ok(hareketli.n.visitor > 0 && hareketli.n.ballGlow > 0);
   assert.deepEqual([az.n.visitor, az.n.ballGlow, az.n.trail], [undefined, undefined, undefined]);
   assert.deepEqual([...hareketli.o.hatalar, ...az.o.hatalar], []);
+});
+
+test("Balonlu ve balonsuz oyun aynı tohumda birebir aynıdır; tek fark, değen gol başına 3 altındır", () => {
+  // Balona nişan alınan ve ondan kaçınılan seriler; her biri balonlu ve balonsuz oynanır.
+  const oyna = (tohum, hedefle, balonlu) => {
+    const o = ac({efekt: {}, spiker: true, kodDegistir: (k, ad) => ad === "fun.js" && !balonlu ? k + "\nwindow.fun.balloonFor=()=>null;" : k});
+    const zar = rastgele(tohum), nisan = rastgele(tohum + 500), {balloonFor} = ac().w.fun; let atilan = 0, degen = 0; const sira = [];
+    o.rastgele(() => { atilan++; return zar(); });
+    for (let i = 0; i < 5; i++) {
+      o.bekle("sıra", () => o.oyun.state === "ready"); o.ilerlet(300);
+      const b = balloonFor(0, i), once = altin(o);
+      o.oyun.target(...(b ? hedefle ? [b.x, b.y] : [820 - b.x, 410 - b.y] : [240 + nisan() * 340, 130 + nisan() * 140])); o.el("power").value = 40 + Math.floor(nisan() * 55);
+      o.tikla("kick"); o.bekle("sonuç", () => o.oyun.results.length === i + 1);
+      const seri = i === 4 && o.oyun.results.filter(s => s === "goal").length >= 3 ? 10 : 0, fark = altin(o) - once - seri;
+      assert.ok(fark === 0 || balonlu && b && hedefle && fark === 3, `tohum ${tohum}, şut ${i + 1}: ${fark}`);
+      degen += fark / 3; sira.push(atilan);
+    }
+    o.ilerlet(2500);
+    assert.deepEqual(o.hatalar, []);
+    return {degen, altin: altin(o), ortak: [[...o.oyun.results], sira, o.el("goals").textContent, o.el("best").textContent, o.oyun.profile.missionGoals, o.efektler.calanlar.map(e => [e.ad, e.zaman, e.guc]), o.sesler.map(s => [s.zaman, s.metin])]};
+  };
+  let toplam = 0;
+  for (let tohum = 1; tohum <= 6; tohum++) for (const hedefle of [true, false]) {
+    const var_ = oyna(tohum, hedefle, true), yok = oyna(tohum, hedefle, false);
+    assert.deepEqual(var_.ortak, yok.ortak, `tohum ${tohum}, ${hedefle}`);
+    assert.equal(var_.altin - yok.altin, 3 * var_.degen);
+    assert.ok(var_.degen <= 2 && yok.degen === 0 && (hedefle || var_.degen === 0));
+    toplam += var_.degen;
+  }
+  assert.ok(toplam >= 4, `yalnızca ${toplam} balon patladı`);
 });

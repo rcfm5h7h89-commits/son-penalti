@@ -1376,7 +1376,6 @@ function settle() {
   results.push(outcome);
   const bonus=shot.popped?fun.balloonGold:0;
   if(outcome==='goal')updateProfile(current=>({...current,gold:current.gold+bonus,missionGoals:(current.missionGoals||0)+1}));
-  if(bonus)playSound("kick",{level:.7,rate:2.4}); // balonun patlaması
   state=results.length===maxShots?"done":"scored";nextShotIn=nextShotDelay;
   const goals=results.filter(result=>result==="goal").length;
   if(goals>best) {
