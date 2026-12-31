@@ -437,7 +437,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-038 — Daha doğal spiker
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #50). Kod kabulü PR incelemesindedir (yol haritası PR-23). Kulağa nasıl geldiği **dinlenmedi**: test ortamında ses yoktur, kabul gerçek cihazda verilir.
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #50), ürün kararı [geçici kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/50#issuecomment-8249052440). Kod kabulü PR incelemesindedir (yol haritası PR-23). Kulağa nasıl geldiği **dinlenmedi**: test ortamında ses yoktur, kabul gerçek cihazda verilir.
 - **Parçalı anons:** Bir anons tek düz cümle değil, iki ile beş kısa parçadır. Her parçanın hızı, tonu ve ardından gelen nefesi ayrıdır: ilk söz canlı, devamı sakin; gergin anda yavaş ve alçak. Hız 0,8–1,2, ton 0,85–1,2 arasındadır.
 - **K-022 sürer:** Aynı anda tek konuşma vardır. Yeni şut, sonuç, dil, mod, kapatma ve duraklatma kalan parçaları siler. Maç sonucu, süren parçayı bekler, kalanını beklemez. İlk parça son tarihe bağlıdır; uzayan anonsun yeni parçası 7 saniyeden sonra başlamaz.
 - **Şutu bilen yorum:** Sonucun ardından gücü (yumuşak, bomba), yeri (üst köşe, yerden, çok yüksek, kısa) ve üst üste golleri anlatan bir söz gelir. Üç sonuçtan birinde yorum yoktur. 75 söz beş dildedir.

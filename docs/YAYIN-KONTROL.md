@@ -30,6 +30,7 @@ Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı.
 
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
+- [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle; hangi sesin konuştuğunu yaz.
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).
