@@ -44,6 +44,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı.
 - [ ] Oyunu iki sekmede aç, ikisinde de altın kazan: hiçbiri kaybolmuyor.
 - [ ] Gizli sekmede oyun açılıyor ve oynanıyor.
 - [ ] Turnuvanın ortasında ana ekrana dön, sonra devam et: skor aynı (K-026).
+- [ ] Turnuvanın ortasında sayfayı kapat, yeniden aç, devam et: skor ve tur aynı (K-034).
 
 ## 5. Yeni oyuncular 👥
 
