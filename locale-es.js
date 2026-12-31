@@ -12,25 +12,25 @@
  "🎯 Frikik":"🎯 Tiro libre","🏆 Turnuva":"🏆 Copa","🤖 Maç":"🤖 Partido","🚩 Korner":"🚩 Córner","🎯 Görevler":"🎯 Misiones","Dükkân":"Tienda",
  "Penaltı sahası":"Campo de penaltis",
 
- "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"No se puede guardar. Si cierras el juego, perderás el progreso nuevo.",
+ "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"No se puede guardar. Si cierras, pierdes lo nuevo.",
  "Gol":"Goles","Rekor":"Récord","Altın":"Monedas","Penaltı sonuçları":"Resultados de los penaltis",
- "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Marca 3 goles o más en 5 tiros y gana 10 monedas.",
+ "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Marca 3 o más de 5 y gana 10 monedas.",
 
  "Sol":"Izquierda","Orta":"Centro","Sağ":"Derecha",
 
  "Yumuşak":"Suave","İyi":"Bien","Sert":"Fuerte","Bomba!":"¡Bomba!","BOMBA!":"¡BOMBA!",
- "Şut gücü":"Potencia del tiro","%{0}":"{0} %",
+ "Şut gücü":"Potencia","%{0}":"{0} %",
  "Yeniden oyna":"Jugar otra vez",
  "Şut {0} / {1}":"Tiro {0} / {1}","Top sende":"Te toca","Şut çekildi":"Tiro lanzado",
  "🔥 KRİTİK SON ŞUT!":"🔥 ¡ÚLTIMO TIRO DECISIVO!","🔥 KRİTİK SON ŞUT":"🔥 ÚLTIMO TIRO DECISIVO",
  "{0}. şut, gol":"Tiro {0}, gol","{0}. şut, kurtarış":"Tiro {0}, parada","{0}. şut, dışarı":"Tiro {0}, fuera","{0}. şut, bekliyor":"Tiro {0}, pendiente",
- "Gol!":"¡Gol!","Kaleci kurtardı!":"¡Paró el portero!","Top dışarıda!":"¡Fuera!","Direkten döndü!":"¡Al poste!",
+ "Gol!":"¡Gol!","Kaleci kurtardı!":"¡Parada!","Top dışarıda!":"¡Fuera!","Direkten döndü!":"¡Al poste!",
  "+{0} altın":"+{0} monedas","Seri bitti":"Serie terminada",
- "Seri tamamlandı. {0} / {1} gol.":"Serie completada. {0} / {1} goles.","{0} altın kazandın!":"¡Has ganado {0} monedas!",
+ "Seri tamamlandı. {0} / {1} gol.":"Serie: {0} / {1} goles.","{0} altın kazandın!":"¡Ganas {0} monedas!",
 
  // Dükkân ve koleksiyon
  "Altının":"Tus monedas","Dükkânı kapat":"Cerrar la tienda","Dükkân bölümleri":"Secciones de la tienda",
- "Toplar":"Balones","Kaleci Forması":"Camisetas de portero","Stadyum":"Estadios","🏅 Koleksiyon":"🏅 Colección","İlk formaya dön":"Camiseta inicial",
+ "Toplar":"Balones","Kaleci Forması":"Camisetas","Stadyum":"Estadios","Koleksiyon":"Colección","İlk formaya dön":"Camiseta inicial",
  "Aldığın top hemen oyuna girer.":"El balón que compres se usa enseguida.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Cada camiseta cuesta 40 monedas. Tu portero lleva la que elijas.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"El estadio que compres se usa enseguida.",
