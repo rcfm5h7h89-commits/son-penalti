@@ -404,7 +404,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-035 — Top yalnızca parmakla
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #47). Kod kabulü PR incelemesindedir (yol haritası PR-20).
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #47), ürün kararı [kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/47#issuecomment-8249050356). Kod kabulü PR incelemesindedir (yol haritası PR-20). Kaydırma eşiği ve nişanın hassasiyeti telefonda ve tablette doğrulanacaktır.
 - **Şut:** Ana oyun, maç, turnuva ve frikik aynı hareketi kullanır: top, çimden kaleye doğru kaydırılır. Bilgisayarda aynı hareket fareyle sürüklemedir. Nişan okları, güç çubukları, şut düğmeleri, kaleye dokunarak nişan, ok ve boşluk tuşlarıyla şut kalktı.
 - **Nişan:** Hareketin yönü ve uzunluğu. 42 saha biriminden kısa hareket, kaleden başlayan hareket ve topa geri dönüp bırakmak şut atmaz. Yarıda kesilen hareket (gelen arama, duraklatma, pencere) şuta dönüşmez; ikinci parmak karışmaz.
 - **Güç:** Hareketin en hızlı 70 milisaniyesinden gelir. Eskiden uzunluktan geliyordu ve yükseklikle bağlıydı; alçak sert veya yüksek yumuşak şut atılamıyordu. Hız ekran boyuyla dengelenir. Sınır değerleri tek yerdedir (`swipePower`) ve gerçek telefonda denenene kadar geçicidir.
@@ -417,7 +417,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-036 — Şut gücünün hissi
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #48: "şut gücü daha hassas olsun, şu an farkı anlaşılmıyor"). Kod kabulü PR incelemesindedir (yol haritası PR-21). Hissin doğru olduğu gerçek telefonda denenmedi.
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #48: "şut gücü daha hassas olsun, şu an farkı anlaşılmıyor"), ürün kararı [geçici kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/48#issuecomment-8249050932). Kod kabulü PR incelemesindedir (yol haritası PR-21). Hız eşikleri ve son denge, gerçek telefon denemesine kadar **geçicidir**. Hissin doğru olduğu gerçek telefonda denenmedi.
 - **Dört basamak:** %45 altı Yumuşak, %68'e kadar İyi, %88'e kadar Sert, üstü Bomba. Ad ve renk kaydırırken topun yanında, sonra göstergede yazar. Basamak yalnızca addır; hesap yüzdeyle yapılır.
 - **Görüntü (sonucu değiştirmez):** Uçuş %35 / %68 / %95'te 1,01 / 0,58 / 0,37 saniye (eskiden 0,81 / 0,62 / 0,47). Yumuşak top yüksekten süzülür, sert top düz gider. İz, vuruş tozu, kamera yaklaşması, sarsıntı ve ağın esnemesi güçle büyür; Bomba'da alevli iz, halka ve "BOMBA!" sözü vardır. Kaleci sert topa geç kalkar.
 - **Ses:** Vuruş ve ağ sesi güçle yükselir ve toklaşır. Yeni ses dosyası yoktur.
@@ -428,7 +428,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-037 — Dükkân ve koleksiyon resimleri
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #49). Kod kabulü PR incelemesindedir (yol haritası PR-22).
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #49), ürün kararı [kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/49#issuecomment-8249051903). Kod kabulü PR incelemesindedir (yol haritası PR-22).
 - **Kart:** Resim kartın üstünü kaplar. Top parlak bir kaidede, forma kalecinin üstünde, stadyum ışıkları ve manzarasıyla görünür. Seçili üründe onay işareti vardır.
 - **Değer:** Arka plan ve yıldız sayısı fiyattan gelir: başlangıç ürünü yıldızsız, 50 altına kadar bir, 150'ye kadar iki, üstü üç, koleksiyona özel ürün dört yıldız. Yeni bir kural veya şans yoktur.
 - **Değişmeyenler:** Ürünler, fiyatlar, kayıt kimlikleri, alım kuralı ve koleksiyon sırası (K-011).
