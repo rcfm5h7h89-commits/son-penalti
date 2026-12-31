@@ -74,7 +74,8 @@ function incele({kap, gerekli, kayan, enKucuk, enKucukYazi, aralik, noktalar}) {
   for (const el of [ana, ...ana.querySelectorAll("*")]) {
     if (!gorunur(el) || serbest(el) || el.tagName === "CANVAS") continue;
     const stil = getComputedStyle(el);
-    if (stil.overflowY !== "visible" && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+    // Saha dik ekranda bilerek büyür, yanları kırpılır (K-035)
+    if (stil.overflowY !== "visible" && !el.matches(".view, .play-field") && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
       sorun.push(`${el.id ? "#" + el.id : el.className || el.tagName} içeriği sığmıyor (${el.scrollWidth}×${el.scrollHeight} / ${el.clientWidth}×${el.clientHeight})`);
     }
     for (const d of el.childNodes) {

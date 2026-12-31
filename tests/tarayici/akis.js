@@ -149,7 +149,7 @@ oturum(MOTOR, async ({ac}) => {
     denetle("Son robot şutunda ödül bir kez yazılır", odul.asama === "robotFlight" && odul.ilk === 30 && odul.son === 30 && odul.sakli, JSON.stringify(odul));
     // Frikik (K-027, K-035): süren kaydırmanın halkası ve yazısı; topa dönünce iptal, bırakınca şut; havadayken Escape ve geç gelen close olayı
     await bas("#openFree");
-    const parmak = await kaydir(sayfa, e, "#freeField", yolu(410, 255), {birak: false}), yazi = () => sayfa.textContent("#freeStatus");
+    const parmak = await kaydir(sayfa, e, "#freeField", yolu(410, 238), {birak: false}), yazi = () => sayfa.textContent("#freeStatus");
     const barajda = await yazi();
     for (const n of [[470, 360], yolu(565, 160)[1]]) await parmak.git(n);
     const bos = await yazi();

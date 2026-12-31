@@ -233,11 +233,13 @@ h1{font-size:1em}
 @media(max-aspect-ratio:109/100) and (max-height:600px){
   .pitch-head{padding-block:3px}
   .panel{gap:5px;padding-block:7px}
-  .match-dialog.play[open]{gap:5px}
+  .match-dialog.play[open]{gap:3px}
+  .play .match-status{min-height:2.3em}
   .play-top,.play-side{gap:4px}
   .match-scoreboard div{flex-direction:row;align-items:center;justify-content:center;gap:6px}
   .match-log{min-height:28px;padding-block:3px}
 }
+@media(max-aspect-ratio:109/100) and (min-width:600px){.panel{gap:8px;padding-block:11px}}
 @media(max-aspect-ratio:109/100) and (max-width:339px){
   .mast-actions button{padding-inline:3px;gap:4px}
   .shop{width:calc(100% - 8px)}
