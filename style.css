@@ -231,7 +231,7 @@ h1{font-size:1em}
 /* 320 px genişlikte dört 44 piksellik ok, güç çubuğunu 85 piksele indirir; oklar burada 36 piksel enindedir */
 @media(max-aspect-ratio:109/100) and (max-width:339px){
   :root{--aim:36px}
-  .mast-actions button{padding-inline:3px;gap:4px}
+  .mast-actions button{padding-inline:3px;gap:4px;font-size:12px}
   .shop{width:calc(100% - 8px)}
   .shop-categories{gap:4px}
   .shop-categories button{padding-inline:1px;letter-spacing:0}
