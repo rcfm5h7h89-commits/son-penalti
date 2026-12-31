@@ -64,7 +64,7 @@
  "Kapat":"Cerrar",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 victorias","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Ganar la copa: 100 monedas",
  "🏆 Şampiyon oldun! 100 altın kazandın!":"🏆 ¡Eres el campeón! ¡Has ganado 100 monedas!",
- "🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.":"🏆 ¡Has ganado la ronda! Siguiente: {0}. Pulsa el botón de abajo.",
+ "🏆 Turu kazandın! {0} için aşağıdaki düğmeye bas.":"🏆 ¡Ronda ganada! Siguiente: {0}.",
  "Berabere! Aynı turu tekrar oyna.":"¡Empate! Repite esta ronda.","Turnuvadan elendin! Yeniden katılabilirsin.":"¡Has quedado fuera de la copa! Puedes volver a participar.",
  "Yarı Finale Geçiş →":"Ir a la semifinal →","Finale Geçiş →":"Ir a la final →","Turu tekrar oyna":"Repetir la ronda","🏆 Yeni Turnuvaya Geçiş":"🏆 Empezar otra copa",
 
