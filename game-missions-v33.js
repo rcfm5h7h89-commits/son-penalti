@@ -1261,7 +1261,7 @@ function countWait(time,elapsed) {
 // İlk oyunda iki kısa ipucu (P2-9, K-029): birincisi ilk şuttan, ikincisi hemen ardından gelen şuttan önce görünür.
 // Yeni oyuncu: rekoru, altını ve görev ilerlemesi olmayan. Kayda alan eklenmez; ipucu sırası yalnızca sayfa boyunca tutulur.
 const tips=["Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.",
-  "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir."];
+  "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir."];
 let tipsSeen=0;
 const newPlayer=()=>best===0&&profile.gold===0&&!profile.missionGoals&&!profile.missionClaimed?.length&&
   !Object.values(profile.missionStats??{}).some(Boolean);
