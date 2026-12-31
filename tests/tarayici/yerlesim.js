@@ -231,7 +231,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   }
 
   // Her dil bütün hâlleriyle ve bütün boyutlarda denenir (K-018); İngilizce ek boyutlardan yalnızca en darında açılır.
-  const DILLER = ["es-ES"];
+  const DILLER = ["es-ES", "de-DE"];
   const turlar = [...EKRANLAR, ...EK].flatMap(e => [[e, "tr-TR", ""], ...(e.zorunlu || e.width === 320 ? [[e, "en-US", " (en)"]] : []), ...DILLER.map(d => [e, d, ` (${d.slice(0, 2)})`])]);
   for (const [e, dil, ek] of turlar) {
     const {baglam, sayfa} = await ac(e, {dil, hata});
