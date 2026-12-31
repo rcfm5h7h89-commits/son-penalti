@@ -426,7 +426,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-037 — Dükkân ve koleksiyon resimleri
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #49). Kod kabulü PR incelemesindedir (yol haritası PR-22).
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #49), ürün kararı [kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/49#issuecomment-8249051903). Kod kabulü PR incelemesindedir (yol haritası PR-22).
 - **Kart:** Resim kartın üstünü kaplar. Top parlak bir kaidede, forma kalecinin üstünde, stadyum ışıkları ve manzarasıyla görünür. Seçili üründe onay işareti vardır.
 - **Değer:** Arka plan ve yıldız sayısı fiyattan gelir: başlangıç ürünü yıldızsız, 50 altına kadar bir, 150'ye kadar iki, üstü üç, koleksiyona özel ürün dört yıldız. Yeni bir kural veya şans yoktur.
 - **Değişmeyenler:** Ürünler, fiyatlar, kayıt kimlikleri, alım kuralı ve koleksiyon sırası (K-011).
