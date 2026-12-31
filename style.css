@@ -241,7 +241,7 @@ h1{font-size:1em}
 }
 @media(max-aspect-ratio:109/100) and (min-width:600px){.panel{gap:8px;padding-block:11px}}
 @media(max-aspect-ratio:109/100) and (max-width:339px){
-  .mast-actions button{padding-inline:3px;gap:4px}
+  .mast-actions button{padding-inline:3px;gap:4px;font-size:12px}
   .shop{width:calc(100% - 8px)}
   .shop-categories{gap:4px}
   .shop-categories button{padding-inline:1px;letter-spacing:0}
