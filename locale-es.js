@@ -53,7 +53,7 @@
  "{0} şut çekiyor…":"{0} está tirando…","Robot gol attı!":"¡Gol del robot!","Kurtardın!":"¡Lo paraste!","Robotun şutu dışarı gitti!":"¡El robot falló!",
  "GOL":"GOL","KAÇTI":"FALLO","Tekrar oyna":"Jugar otra vez","Kazanan: 30 altın · Beraberlik: 10 altın":"Victoria: 30 monedas · Empate: 10 monedas",
  "{0} kazandı. Bir dahaki sefere!":"Ganó {0}. ¡Suerte la próxima vez!","Maçı kazandın! 30 altın senin!":"¡Has ganado el partido! ¡Te llevas 30 monedas!","Berabere! 10 altın kazandın.":"¡Empate! Has ganado 10 monedas.",
- "🏆 Turnuva Modu":"🏆 Modo Copa","Çeyrek final → Yarı final → Final":"Cuartos → Semifinal → Final","Çeyrek final":"Cuartos de final","Yarı final":"Semifinal","Final":"Final",
+ "🏆 Turnuva Modu":"🏆 Modo Copa","Çeyrek final → Yarı final → Final":"Cuartos → Semifinal → Final","Çeyrek final":"Cuartos","Yarı final":"Semifinal","Final":"Final",
  "Üç rakibi yenerek kupayı kazan! Her tur 3 penaltıdan oluşur. Beraberlikte tur tekrar oynanır. Kaybedersen turnuvadan elenirsin.":"¡Vence a tres rivales y gana la copa! Cada ronda tiene 3 penaltis. Si hay empate, la ronda se repite. Si pierdes, quedas eliminado.",
  "🏆 Şampiyonluk ödülü:":"🏆 Premio al campeón:","100 altın":"100 monedas","Turnuvaya başla":"Empezar la copa",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Tu copa sin terminar: {0} · {1}/3 victorias","· Sen {0} – {1} {2}":"· Tú {0} – {1} {2}","Turnuvaya devam et":"Continuar la copa","Yeni turnuva başlat":"Empezar una copa nueva",
