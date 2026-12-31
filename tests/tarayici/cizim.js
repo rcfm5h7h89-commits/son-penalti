@@ -93,7 +93,9 @@ oturum(MOTOR, async ({ac}) => {
     const enBuyuk = () => sayfa.evaluate(() => [field, matchField, freeCanvas, background].map(x => [x.width, x.height]).filter(([en, boy]) => en > 1230 || boy > 765));
     const piksel = () => sayfa.evaluate(() => [field, matchField, freeCanvas, cornerCanvas, background].reduce((t, x) => t + x.width * x.height, 0));
     const tur = async n => { for (let i = 0; i < n; i++) for (const e of [YATAY, {width: 1300, height: 900}, {width: 700, height: 500}, DIK]) { await sayfa.setViewportSize({width: e.width, height: e.height}); await ikiKare(sayfa); } };
+    await sayfa.waitForTimeout(1500); // şutör yerini alsın, saklanan duruşu çizilsin
     await tur(3); // önbellekler dolsun
+    await sayfa.evaluate(() => { window.__tuval = 0; }); // bundan sonra hiç yeni tuval açılmaz
     const once = {yigin: await yigin(), piksel: await piksel()};
     await tur(25);
     const sonra = {yigin: await yigin(), piksel: await piksel()};
