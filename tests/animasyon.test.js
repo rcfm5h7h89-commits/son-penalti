@@ -1,6 +1,6 @@
 "use strict";
 
-// Sonuçtan sonraki top, kaleci ve ağ hareketi (PR-11, P1-13, K-030). Hareketin doğal görünüp görünmediğini insan denemesi gösterir.
+// Sonuçtan sonraki top, kaleci ve ağ hareketi (PR-11a, P1-13, K-030). Şutör: sutor.test.js. Hareketin doğal görünüp görünmediğini insan denemesi gösterir.
 
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
@@ -142,7 +142,7 @@ test("Frikik kalecisi de atladığı kadar eğilir; yerinde kalırsa dik durur",
 // Tuvalde topun son çizildiği yer: gövdesi "arc/ellipse" değil, translate ile konur.
 const topYeri = (o, is) => { o.cizim.konumlar.length = 0; is(); return o.cizim.konumlar.map(k => [Math.round(k.x), Math.round(k.y)].join()); };
 
-test("Maçta son görüntü sıradaki şuta kadar kalır, sıra oyuncuya gelince saha sıfırlanır", () => {
+test("Maçta son görüntü en az 1,2 saniye kalır, sonra saha sıradaki şuta hazırlanır; robotun şutu ve maç sonu da görünür", () => {
   const o = ac(), {renderMatchField, spot} = o.oyun, nokta = `${spot.x},${spot.y}`;
   const topNoktada = () => topYeri(o, renderMatchField).includes(nokta);
   o.tikla("openMatch");
@@ -154,12 +154,16 @@ test("Maçta son görüntü sıradaki şuta kadar kalır, sıra oyuncuya gelince
     o.tikla("matchKick");
     asama(o, "defend");
     assert.ok(!topNoktada());
-    o.ilerlet(2000);
-    assert.ok(!topNoktada(), "beklerken başa döndü");
-    // Hareket bitince boşuna çizim yapılmaz.
-    o.cizim.toplam = 0;
-    o.ilerlet(500);
-    assert.equal(o.cizim.toplam, 0);
+    o.ilerlet(800); // sonuçtan sonra 1,15 sn
+    assert.ok(!topNoktada(), "erken sıfırlandı");
+    if (tur === 1) o.ilerlet(1700); else o.ilerlet(150); // hazırlığı beklemeden de yön seçilebilir
+    assert.ok(topNoktada(), "robota hazırlanmadı");
+    // Koşu bitince boşuna çizim yapılmaz.
+    if (tur === 1) {
+      o.cizim.toplam = 0;
+      o.ilerlet(500);
+      assert.equal(o.cizim.toplam, 0);
+    }
     o.rastgele(sirayla(0, 0.1, 0.1));
     yonSec(o, "Sağ");
     o.bekle("robotun sonucu", () => /robotResult|done/.test(o.oyun.matchState.phase));
@@ -219,6 +223,7 @@ test("En pahalı kare bütçede: penaltı 400, frikik 1.000 çağrıyı geçmez"
   // En pahalı topu bul, sonra o topla gerçek oyunu kare kare say.
   const ilk = ac(), gol = sutlar(ilk, 300).filter(s => s.outcome === "goal")[0], ctx = ilk.el("field").__vekil;
   const say = (o, is) => { o.cizim.toplam = 0; is(); return o.cizim.toplam; };
+  ilk.oyun.drawShot(ctx, gol, 1, 0.1, 1, ilk.oyun.balls.get("classic")); // duran şutörün görüntüsü bir kez hazırlanır
   const pahali = [...ilk.oyun.balls.keys()].map(id => [say(ilk, () => ilk.oyun.drawShot(ctx, gol, 1, 0.1, 1, ilk.oyun.balls.get(id))), id]).sort((a, b) => b[0] - a[0])[0][1];
   const kayit = {gold: 0, legacyGold: 0, owned: ["classic", pahali], selected: pahali};
 

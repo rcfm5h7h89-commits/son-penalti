@@ -138,8 +138,8 @@ test("Frikikte sonuç tek yerde yazar ve 2,5 saniye kalır", () => {
     o.ilerlet(2300);
     assert.equal(o.el("freeOutcome").hidden, false);
     assert.equal(o.el("freeKick").disabled, true);
-    // Tuvalde yalnızca barajın forma numaraları yazar
-    assert.deepEqual([...o.cizim.yazilar].filter(m => !/^\d$/.test(m)), []);
+    // Tuvalde yalnızca barajın ve şutörün forma numaraları yazar
+    assert.deepEqual([...o.cizim.yazilar].filter(m => !/^\d+$/.test(m)), []);
     o.ilerlet(300);
     assert.equal(o.el("freeOutcome").hidden, true);
     assert.equal(o.el("freeKick").disabled, false);

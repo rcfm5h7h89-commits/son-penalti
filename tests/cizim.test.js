@@ -44,6 +44,7 @@ for (const [ad, ac_, kapat] of [
   test(`${ad} açıkken arkadaki saha çizilmez, kapanınca sonraki karede çizilir`, () => {
     const o = ac();
     o.tikla(ac_);
+    o.ilerlet(500); // maç ve frikikte şutörün koşusu kendi sahasında çizilir ve biter
     assert.equal(olc(o, () => o.ilerlet(500)), 0);
     kapat(o);
     assert.ok(olc(o, () => o.kare()) > 100);

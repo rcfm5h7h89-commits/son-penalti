@@ -322,13 +322,16 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-030 — Sonuç animasyonu
 
-- **Durum:** Tasarım kabul ([#36 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/36), yol haritası PR-11a). Kod kabulü PR incelemesindedir. Hareketin doğal görünmesi ve telefondaki akıcılığı yayın kapısında insan denemesidir.
+- **Durum:** Tasarım kabul ([#36 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/36)). PR-11a'nın kod kabulü ve robotun sırası kesin ([PR #37 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/37#issuecomment-8249045901)). PR-11b'nin kod kabulü kendi incelemesindedir. Hareketin doğal görünmesi ve telefondaki akıcılığı yayın kapısında insan denemesidir.
 - **Yalnızca görüntü:** `shotScene`, şutun zaten belli olan sonucundan ve geçen süreden hesaplanır. Zar atmaz; skora, kayda, sese ve bekleme sürelerine dokunmaz. Hiçbir şey animasyonu beklemez: oyuncu atlarsa veya kapatırsa kesilir.
 - **Ortak çizim:** Ana oyun, maç ve frikik aynı `drawShot` işlevini kullanır. Hareketler en geç 0,9 saniyede durur.
 - **Topun durduğu yer:** Golde ağın dibi; kurtarışta çizginin önü, eldivenden yana; direkte ve barajda sahanın içi. Dışarı giden top uzakta kaybolur, kaleye varamayan zayıf top çizginin önünde kalır. Golde top, yatan kalecinin arkasında kalmasın diye dipte ondan uzağa yuvarlanır.
 - **Derinlik:** Ağdaki top kalecinin, kaledeki top barajın arkasında çizilir. Barajı aşan top üstünden geçene kadar öndedir; direkten ve barajdan dönen top hepsinin önündedir. Eskiden top hep barajın arkasındaydı.
 - **Kaleci:** Yarım boydan uzağa atladıysa yere iner, yoksa ayakta kalır. Frikikte de eğilme atlama mesafesinden hesaplanır; sabit 1,05 radyan kalktı.
 - **Ağ:** Yalnızca golde, topun çevresinde 62 birimlik dairede ve 0,6 saniye dalgalanır. Kalenin ipsiz hali stadyumla birlikte bir kez küçük bir tuvalde saklanır (en çok 570×270 piksel); stadyum yeniden çizilmez. K-021 sınırları değişmez.
-- **Maç:** Son görüntü, robotun sırasında oyuncu yön seçene kadar ve maç bitince de kalır. Sıra oyuncuya gelince top noktaya döner, çünkü nişan oradan alınır.
-- **Az hareket:** Cihazda "hareketi azalt" açıksa top varınca doğrudan son görüntü gelir, ağ dalgalanmaz. Topun uçuşu kalır; sonucu o gösterir.
-- **Sırada:** Şutör, robotun şutörü ve vuruş PR-11b'dedir. Koşu şuttan önce, hazırlıkta olur; düğmeye basınca gecikme eklenmez.
+- **Maç:** Son görüntü, robotun sırasında (aşağıya bak) ve maç bitince de kalır. Sıra oyuncuya gelince top noktaya döner, çünkü nişan oradan alınır.
+- **Az hareket:** Cihazda "hareketi azalt" açıksa top varınca doğrudan son görüntü gelir, ağ dalgalanmaz, şutör vuruş duruşunda sabit kalır. Topun uçuşu kalır; sonucu o gösterir.
+- **Şutör (PR-11b):** Topun sol gerisinde, sırtı dönük durur. En üstü kale çizgisinin altındadır; nişan, hazır top ve dönen top hep onun üstüne çizilir. Oyuncunun şutörü sarı-yeşil 10, robotunki mavi 9 numaradır. Gerçek takım, isim veya logo yoktur. Dükkândan alınan forma eskisi gibi kalecidedir.
+- **Koşu ve vuruş (PR-11b):** Koşu 0,4 saniyedir ve şut hazırlanırken olur; nişanı, gücü ve şutu bekletmez. Düğmeye basınca ilk karede ayak topa değer. Top, vuruş sesi ve sonuç bugünkü anda gelir.
+- **Robotun sırası (PR-11b):** Son görüntü en az 1,2 saniye kalır, sonra saha robotun şutuna hazırlanır ve şutörü koşup gelir. Oyuncu bunu beklemeden yön seçebilir.
+- **Çizim yükü (PR-11b):** Duran duruşlar bir kez çizilip saklanır, kare başına tek görüntüdür. Maç ve frikikte koşu bitince çizim durur.
