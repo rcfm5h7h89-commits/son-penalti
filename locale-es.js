@@ -118,7 +118,7 @@
  "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Desliza el balón hacia la portería. ¡Cuanto más rápido, más fuerte sale!",
  "Skor":"Marcador",
  "Topu parmağınla kaleye doğru kaydır.":"Desliza el balón con el dedo hacia la portería.",
- "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.":"Si deslizas rápido, el tiro sale fuerte, pero el balón puede desviarse dentro del círculo.",
+ "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.":"Más rápido, más fuerte, pero puede desviarse en el círculo.",
  "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Campo del partido. Desliza el balón hacia la portería para tirar. Cuando tire el robot, desliza al portero a la izquierda o a la derecha, o toca el centro para quedarte.",
  "İlk penaltın için topu kaleye kaydır.":"Desliza el balón hacia la portería para tu primer penalti.",
  "Topu parmağınla kaleye kaydır!":"¡Desliza el balón hacia la portería!",

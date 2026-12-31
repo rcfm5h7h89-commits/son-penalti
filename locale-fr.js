@@ -118,7 +118,7 @@
  "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Fais glisser le ballon vers le but. Plus tu vas vite, plus il part fort !",
  "Skor":"Score",
  "Topu parmağınla kaleye doğru kaydır.":"Fais glisser le ballon vers le but avec ton doigt.",
- "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.":"Un geste rapide donne un tir puissant, mais le ballon peut dévier dans le cercle.",
+ "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.":"Plus vite, plus fort, mais il peut dévier dans le cercle.",
  "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Terrain du match. Fais glisser le ballon vers le but pour tirer. Quand le robot tire, fais glisser le gardien à gauche ou à droite, ou touche le milieu pour rester.",
  "İlk penaltın için topu kaleye kaydır.":"Fais glisser le ballon vers le but pour ton premier penalty.",
  "Topu parmağınla kaleye kaydır!":"Fais glisser le ballon vers le but !",
