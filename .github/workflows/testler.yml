@@ -3,7 +3,7 @@ name: Testler
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "duet/ci-*"]
 
 permissions:
   contents: read
