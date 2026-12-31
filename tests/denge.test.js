@@ -229,13 +229,13 @@ test("Direk sınırları: üst direk kale genişliğinde, yan direkler kale yük
 });
 
 // Gerçek akış: düğmeye basılır, topun çizildiği her kare izlenir. Karede en son top çizilir;
-// frikikte ondan sonra baraj gelir, ilk baraj oyuncusu x=335'tedir.
+// frikikte barajın beş oyuncusu (ilki x=335) toptan önce veya, top arkalarındaysa, sonra gelir.
 function izle(o, bitti) {
   const yol = [];
   o.bekle("şutun bitmesi", () => {
     const k = o.cizim.konumlar.splice(0), baraj = k.findIndex(p => p.x === 335);
     if (bitti()) return true;
-    if (k.length) yol.push(baraj > 0 ? k[baraj - 1] : k.at(-1));
+    if (k.length) yol.push(baraj > 0 && k.length === baraj + 5 ? k[baraj - 1] : k.at(-1));
     return false;
   });
   return yol;
