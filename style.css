@@ -237,7 +237,7 @@ h1{font-size:1em}
   .play .match-status{min-height:2.1em}
   .play-top,.play-side{gap:4px}
   .match-scoreboard div{flex-direction:row;align-items:center;justify-content:center;gap:6px}
-  .match-log{min-height:28px;padding-block:3px}
+  .match-log{min-height:28px;height:66px;padding-block:3px}
 }
 @media(max-aspect-ratio:109/100) and (min-width:600px){.panel{gap:8px;padding-block:11px}}
 @media(max-aspect-ratio:109/100) and (max-width:339px){
