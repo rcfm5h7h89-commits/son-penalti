@@ -1,1 +1,8 @@
-# son-penalti
+# Son Penaltı
+
+Tarayıcıda oynanan penaltı oyunu: https://rcfm5h7h89-commits.github.io/son-penalti/
+
+- **Oyun:** `index.html`, `style.css`, `game-missions-v33.js`, `locale.js` (metinler), `sounds.js` (sesler). Derleme adımı ve dış kitaplık yoktur. `main` doğrudan yayına gider.
+- **Belgeler:** [yol haritası](docs/ROADMAP.md), [kararlar](docs/DECISIONS.md), [ilk denetim](docs/AUDIT.md).
+- **Testler:** [tests/README.md](tests/README.md).
+- **ChatGPT uygulaması (taslak):** [chatgpt-app/README.md](chatgpt-app/README.md).
