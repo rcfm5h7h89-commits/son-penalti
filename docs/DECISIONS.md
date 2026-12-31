@@ -402,7 +402,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-035 — Top yalnızca parmakla
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #47). Kod kabulü PR incelemesindedir (yol haritası PR-20).
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #47), ürün kararı [kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/47#issuecomment-8249050356). Kod kabulü PR incelemesindedir (yol haritası PR-20). Kaydırma eşiği ve nişanın hassasiyeti telefonda ve tablette doğrulanacaktır.
 - **Şut:** Ana oyun, maç, turnuva ve frikik aynı hareketi kullanır: top, çimden kaleye doğru kaydırılır. Bilgisayarda aynı hareket fareyle sürüklemedir. Nişan okları, güç çubukları, şut düğmeleri, kaleye dokunarak nişan, ok ve boşluk tuşlarıyla şut kalktı.
 - **Nişan:** Hareketin yönü ve uzunluğu. 42 saha biriminden kısa hareket, kaleden başlayan hareket ve topa geri dönüp bırakmak şut atmaz. Yarıda kesilen hareket (gelen arama, duraklatma, pencere) şuta dönüşmez; ikinci parmak karışmaz.
 - **Güç:** Hareketin en hızlı 70 milisaniyesinden gelir. Eskiden uzunluktan geliyordu ve yükseklikle bağlıydı; alçak sert veya yüksek yumuşak şut atılamıyordu. Hız ekran boyuyla dengelenir. Sınır değerleri tek yerdedir (`swipePower`) ve gerçek telefonda denenene kadar geçicidir.
