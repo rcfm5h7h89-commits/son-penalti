@@ -26,8 +26,10 @@ const EKRANLAR = [
 // Tarayıcıyı ve oyunu sunan yerel sunucuyu açar; iş bitince ikisini de kapatır.
 async function oturum(motor, is) {
   fs.mkdirSync(RESIMLER, {recursive: true});
+  const gomulu = await (await import("../../chatgpt-app/oyun.mjs")).gameHtml(); // tek dosyalık sayfa (K-008)
   const sunucu = http.createServer((istek, yanit) => {
     const ad = path.basename(new URL(istek.url, "http://x").pathname) || "index.html";
+    if (ad === "gomulu") { yanit.writeHead(200, {"content-type": TURLER[".html"]}).end(gomulu); return; }
     const dosya = path.join(KOK, ad);
     if (!TURLER[path.extname(ad)] || !fs.existsSync(dosya)) { yanit.writeHead(404).end(); return; }
     yanit.writeHead(200, {"content-type": TURLER[path.extname(ad)]}).end(fs.readFileSync(dosya));
@@ -35,16 +37,16 @@ async function oturum(motor, is) {
   await new Promise(r => sunucu.listen(0, "127.0.0.1", r));
   const tarayici = await playwright[motor].launch();
   try {
-    return await is({tarayici, ac: async (e, {dil = "tr-TR", hata, kodDegistir}) => {
+    return await is({tarayici, ac: async (e, {dil = "tr-TR", hata, kodDegistir, yol = ""}) => {
       const baglam = await tarayici.newContext({viewport: {width: e.width, height: e.height}, deviceScaleFactor: e.dpr ?? 1, hasTouch: !!e.dokunma, locale: dil});
       const sayfa = await baglam.newPage();
       sayfa.on("pageerror", h => hata(`${e.ad}: sayfa hatası: ${h.message}`));
       // Oyun kodunu yalnızca bu sayfaya giderken değiştirir; depodaki dosya aynı kalır.
-      if (kodDegistir) await sayfa.route(/game-[^/]*\.js/, async yol => {
-        const yanit = await yol.fetch();
-        await yol.fulfill({response: yanit, body: kodDegistir(await yanit.text())});
+      if (kodDegistir) await sayfa.route(/game-[^/]*\.js/, async istek => {
+        const yanit = await istek.fetch();
+        await istek.fulfill({response: yanit, body: kodDegistir(await yanit.text())});
       });
-      await sayfa.goto(`http://127.0.0.1:${sunucu.address().port}/`);
+      await sayfa.goto(`http://127.0.0.1:${sunucu.address().port}/${yol}`);
       await ikiKare(sayfa);
       return {baglam, sayfa};
     }});
