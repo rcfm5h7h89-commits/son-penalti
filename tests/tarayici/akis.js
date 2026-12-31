@@ -201,5 +201,20 @@ oturum(MOTOR, async ({ac}) => {
     denetle("Kaleciyi kaydırmak kurtarış yönünü seçer", await sayfa.evaluate(() => matchState.keeperZone) === "Sol", (await mac()).asama);
     await baglam.close();
   }
+  // chatgpt-app'in tek dosyalık sayfası (K-008): aynı oyun, dış dosya istemeden açılır ve oynanır.
+  {
+    const {baglam, sayfa} = await ac(EKRANLAR[0], {hata, yol: "gomulu"}), istekler = [];
+    sayfa.on("request", i => istekler.push(i.url()));
+    await sayfa.reload();
+    await sayfa.waitForTimeout(400);
+    await sayfa.click("#kick");
+    await sayfa.waitForFunction(() => state === "scored", null, {timeout: 15000});
+    await sayfa.click("#openMatch");
+    const sonuc = await sayfa.evaluate(() => ({sut: results.length, mac: matchDialog.open, stil: getComputedStyle(document.body).margin, bicim: document.styleSheets.length}));
+    const disari = istekler.filter(u => !/\/(gomulu|favicon\.ico)$/.test(u)), iyi = sonuc.sut === 1 && sonuc.mac && sonuc.bicim === 1 && !disari.length;
+    satirlar.push(`| ${ekranAdi(EKRANLAR[0])} | Tek dosyalık sayfada şut ve maç | ${JSON.stringify(sonuc)}, dosya isteği ${disari.length} ${iyi ? "✓" : "✗"} |`);
+    if (!iyi) hata(`tek dosyalık sayfa: ${JSON.stringify(sonuc)} ${disari}`);
+    await baglam.close();
+  }
   bitir(satirlar, hatalar);
 }).catch(hata => { console.error(hata); process.exitCode = 1; });
