@@ -123,7 +123,7 @@ const en={
  "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Swipe the ball to the goal. The faster you swipe, the harder it flies!",
  "Skor":"Score",
  "Topu parmağınla kaleye doğru kaydır.":"Swipe the ball toward the goal with your finger.",
- "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.":"A fast swipe makes a hard shot, but the ball can drift anywhere inside the ring.",
+ "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.":"Swipe fast for a hard shot, but it may stray inside the ring.",
  "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Match pitch. Swipe the ball to the goal to shoot. When the robot shoots, swipe the keeper left or right, or tap the middle to stay.",
  "İlk penaltın için topu kaleye kaydır.":"Swipe the ball to the goal for your first penalty.",
  "Topu parmağınla kaleye kaydır!":"Swipe the ball to the goal!",

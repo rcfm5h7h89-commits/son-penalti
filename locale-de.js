@@ -119,7 +119,7 @@
  "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Wische den Ball zum Tor. Je schneller du wischst, desto härter fliegt er!",
  "Skor":"Spielstand",
  "Topu parmağınla kaleye doğru kaydır.":"Wische den Ball mit dem Finger zum Tor.",
- "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.":"Schnelles Wischen gibt einen harten Schuss, aber der Ball kann im Ring abweichen.",
+ "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.":"Schnell gewischt fliegt er hart, kann aber im Ring abweichen.",
  "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Spielfeld. Wische den Ball zum Tor, um zu schießen. Schießt der Roboter, wische den Torwart nach links oder rechts oder tippe in die Mitte, um zu bleiben.",
  "İlk penaltın için topu kaleye kaydır.":"Wische den Ball zum Tor für deinen ersten Elfmeter.",
  "Topu parmağınla kaleye kaydır!":"Wische den Ball zum Tor!",
