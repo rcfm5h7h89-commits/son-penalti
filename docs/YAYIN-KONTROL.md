@@ -17,6 +17,8 @@ Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 - [ ] Yazılar okunuyor.
 - [ ] Telefonu çevirince oyun kaldığı yerden sürüyor. Yarım saniyeyi bulan donma varsa yaz (#21).
 
+- [ ] Kaydırma (K-035): parmak nereye giderse top oraya gidiyor; kısa dokunuş, topa geri dönme ve ikinci parmak şut atmıyor. Dar ekranda kale ve top hep görünüyor. Tablette de dene.
+
 ## 2. Akıcılık 📱
 
 - [ ] Beş penaltı, bir maç ve beş frikik takılmadan oynanıyor.
