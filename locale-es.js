@@ -33,7 +33,7 @@
 
  // Dükkân ve kutular
  "Altının":"Tus monedas","Dükkânı kapat":"Cerrar la tienda","Dükkân bölümleri":"Secciones de la tienda",
- "Toplar":"Balones","Kaleci Forması":"Camisetas","Stadyum":"Estadios","📦 Kutular":"📦 Cajas","İlk formaya dön":"Camiseta inicial",
+ "Toplar":"Balones","Kaleci Forması":"Portero","Stadyum":"Estadios","📦 Kutular":"📦 Cajas","İlk formaya dön":"Camiseta inicial",
  "Aldığın top hemen oyuna girer.":"El balón que compres se usa enseguida.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Cada camiseta cuesta 40 monedas. Tu portero lleva la que elijas.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"El estadio que compres se usa enseguida.",
