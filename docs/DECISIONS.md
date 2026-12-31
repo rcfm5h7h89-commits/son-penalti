@@ -415,7 +415,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-036 — Şut gücünün hissi
 
-- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #48: "şut gücü daha hassas olsun, şu an farkı anlaşılmıyor"). Kod kabulü PR incelemesindedir (yol haritası PR-21). Hissin doğru olduğu gerçek telefonda denenmedi.
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #48: "şut gücü daha hassas olsun, şu an farkı anlaşılmıyor"), ürün kararı [geçici kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/48#issuecomment-8249050932). Kod kabulü PR incelemesindedir (yol haritası PR-21). Hız eşikleri ve son denge, gerçek telefon denemesine kadar **geçicidir**. Hissin doğru olduğu gerçek telefonda denenmedi.
 - **Dört basamak:** %45 altı Yumuşak, %68'e kadar İyi, %88'e kadar Sert, üstü Bomba. Ad ve renk kaydırırken topun yanında, sonra göstergede yazar. Basamak yalnızca addır; hesap yüzdeyle yapılır.
 - **Görüntü (sonucu değiştirmez):** Uçuş %35 / %68 / %95'te 1,01 / 0,58 / 0,37 saniye (eskiden 0,81 / 0,62 / 0,47). Yumuşak top yüksekten süzülür, sert top düz gider. İz, vuruş tozu, kamera yaklaşması, sarsıntı ve ağın esnemesi güçle büyür; Bomba'da alevli iz, halka ve "BOMBA!" sözü vardır. Kaleci sert topa geç kalkar.
 - **Ses:** Vuruş ve ağ sesi güçle yükselir ve toklaşır. Yeni ses dosyası yoktur.
