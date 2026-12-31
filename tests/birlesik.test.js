@@ -10,7 +10,7 @@ const {sirayla} = require("./lib/rastgele");
 
 const YEDEK = KAYIT + "-yedek";
 const DILLER = [["tr-TR", 0], ["en-US", 1]];
-const degistir = o => o.tikla("languageToggle");
+const degistir = o => o.dilSec();
 const altinEkle = (o, n) => o.oyun.updateProfile(p => ({...p, gold: p.gold + n}));
 const profil = (o, anahtar) => { const k = JSON.parse(o.w.localStorage.getItem(anahtar)); return anahtar === YEDEK ? k.profile : k; };
 

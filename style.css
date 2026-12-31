@@ -86,6 +86,10 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .shop-categories{flex:none;display:flex;gap:8px}
 .shop-categories button{flex:1;min-width:0;padding:2px;font-size:clamp(12px,3.4vw,14px);line-height:1.15;font-weight:750}
 .shop-categories button[aria-pressed="true"]{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.shop.language{width:min(340px,calc(100% - 16px))}
+.language-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.language-list button{min-height:48px;padding:2px 8px;font-size:16px;font-weight:750}
+.language-list button[aria-pressed="true"]{color:var(--ink);background:var(--lime);border-color:var(--lime)}
 .shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
 .shop-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px;background:#20332e;border:1px solid #40594e;border-radius:11px}
 .shop-card[data-selected="true"]{border-color:var(--lime)}
@@ -165,10 +169,8 @@ h1{font-size:1em}
 .mast-actions button{gap:5px;min-width:0;padding:2px 6px;font-size:13px;line-height:1.15}
 /* Dil düğmesi: dikeyde iki satırı kaplayan dar sütun, yatayda sıranın son düğmesi */
 #languageToggle{grid-area:1/4/3/5;flex-direction:column;gap:2px;padding:2px;font-size:12px}
-.languages{display:flex;flex-direction:column;gap:1px}
-.languages span{padding:1px 4px;border-radius:4px;color:var(--muted)}
-/* Seçili dil parlaktır: oyun metni ve spiker bu dildedir (K-022) */
-html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var(--lime);color:var(--ink)}
+/* Seçili dilin kısaltması: oyun metni ve spiker bu dildedir (K-022) */
+#languageCode{padding:1px 4px;border-radius:4px;background:var(--lime);color:var(--ink)}
 .layout{flex:1;display:flex;flex-direction:column;gap:var(--gap);min-height:0}
 .pitch{flex:0 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
 .pitch-head,.pitch-foot{flex:none;padding:clamp(3px,1.1vh,10px) 12px;font-size:13px}
@@ -243,7 +245,6 @@ html[lang=tr] [data-language=tr],html[lang=en] [data-language=en]{background:var
   .title h1{white-space:nowrap}
   .mast-actions{display:flex;gap:6px}
   #languageToggle{flex-direction:row;gap:4px;padding:2px clamp(5px,.9vw,12px)}
-  .languages{flex-direction:row}
   .mast-actions button{min-width:min-content;padding:2px clamp(5px,.9vw,12px);font-size:clamp(12px,1.35vw,15px)}
   .layout{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) var(--side)}
   .view{flex:1 1 0;aspect-ratio:auto}

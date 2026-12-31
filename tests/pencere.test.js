@@ -15,6 +15,7 @@ const arka = o => JSON.stringify([o.oyun.aim, o.oyun.state, o.oyun.results]);
 const PENCERELER = [
   ["Görevler", o => o.tikla("openMissions"), o => o.tikla("closeMissions")],
   ["Turnuva", o => o.tikla("openTournament"), o => o.el("tournamentDialog").close()],
+  ["Dil", o => o.tikla("languageToggle"), o => o.el("languageDialog").close()],
   ["Dükkân", o => o.tikla("openShop"), o => o.el("shop").close()],
   ["Maç", o => o.tikla("openMatch"), o => o.tikla("closeMatch")],
   ["Frikik", o => o.tikla("openFree"), o => o.el("freeDialog").close()],

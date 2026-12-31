@@ -2163,8 +2163,8 @@ const commentaryBusy=()=>!!synth&&!!(synth.speaking||synth.pending);
 function chooseCommentatorVoice(){
  const spokenHere=new RegExp("^"+window.gameText.language+"([-_]|$)","i");
  // Web Speech has no standard gender field; prefer explicitly male-named voices, then the more natural engine.
- const maleHints=/(?:^|[^a-zğüşıöç])(male|daniel|david|mark|george|james|ryan|guy|alex|fred|arthur|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz)(?:$|[^a-zğüşıöç])/i;
- const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara|emel|yelda)(?:$|[^a-zğüşıöç])/i;
+ const maleHints=/(?:^|[^a-zğüşıöç])(male|daniel|david|mark|george|james|ryan|guy|alex|fred|arthur|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz|jorge|juan|diego|carlos|pablo|álvaro|alvaro|enrique|andrés|andres)(?:$|[^a-zğüşıöç])/i;
+ const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara|emel|yelda|mónica|monica|paulina|marisol|helena|laura|sabina|elvira|dalia|lucía|lucia|conchita|penélope|penelope)(?:$|[^a-zğüşıöç])/i;
  const natural=/natural|neural|premium|enhanced|online|google/i;
  const score=({name})=>(femaleHints.test(name)?0:maleHints.test(name)?4:2)+Number(natural.test(name));
  return synth.getVoices().filter(voice=>spokenHere.test(voice.lang)).reduce((best,voice)=>!best||score(voice)>score(best)?voice:best,null);
@@ -2589,16 +2589,35 @@ function renderBoxes(){
  }
 }
 
-// Dil düğmesi ana ekrandadır. Pencereler açılırken yeniden yazılır; burada ana ekran ve sabit parçalar yenilenir.
+// Dil düğmesi ana ekrandadır ve seçili dilin kısaltmasını gösterir. Pencere yalnızca eksiksiz dilleri kendi adlarıyla sıralar (K-009, K-018).
+const languageDialog=get("languageDialog"),languageButtons=new Map();
+for(const [code,name] of Object.entries(window.gameText.names)){
+ const button=document.createElement("button");
+ button.type="button";button.lang=code;button.dataset.language=code;button.textContent=name;
+ button.onclick=()=>{
+  languageDialog.close();
+  hushCommentary();
+  window.gameText.setLanguage(code);
+  renderLanguage();
+ };
+ languageButtons.set(code,button);get("languageList").append(button);
+}
+function syncLanguageButtons(){
+ const {language,names}=window.gameText;
+ get("languageCode").textContent=language.toUpperCase();
+ // Bilmediği bir dilde açılan oyuncu da düğmeyi bulsun diye etikette İngilizcesi de vardır.
+ get("languageToggle").setAttribute("aria-label",tr("Dil")+(language==="en"?"":" / Language")+": "+names[language]);
+ for(const [code,button] of languageButtons)button.setAttribute("aria-pressed",code===language);
+}
+// Pencereler açılırken yeniden yazılır; burada ana ekran ve sabit parçalar yenilenir.
 function renderLanguage(){
  get("freePowerText").textContent=tr("%{0}",freePower);
  get("matchPowerText").textContent=tr("%{0}",get("matchPower").value);
  get("cornerPowerText").textContent=tr("%{0}",cornerPower);
- renderBoard();renderShop();renderMissions();syncSoundButtons();draw();
+ syncLanguageButtons();renderBoard();renderShop();renderMissions();syncSoundButtons();draw();
 }
 get("languageToggle").addEventListener("click",()=>{
- hushCommentary();
- window.gameText.setLanguage(window.gameText.language==="tr"?"en":"tr");
- renderLanguage();
+ languageDialog.showModal();
+ languageButtons.get(window.gameText.language).focus();
 });
 renderLanguage();
