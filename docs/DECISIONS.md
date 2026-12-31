@@ -311,10 +311,23 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-029 — İlk oyun ipuçları ve ortak nişan çizimi
 
-- **Durum:** Tasarım kabul ([#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-2). Kod kabulü PR incelemesindedir.
-- **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
+- **Durum:** Kod kabulü kesin ([PR #35 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/35#issuecomment-8196454464), [#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-2). İkinci ipucunun yazısı bu onaydaki öneriyle PR-11a'da düzeltildi.
+- **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
 - **Yazının #33'teki taslaktan farkı:** Taslaktaki "Kaleye dokun, sonra topu yukarı kaydır" yanıltıyordu: kaydırma nişanı ve gücü kendisi belirler, önceki dokunuşu siler. "Güç arttıkça top sapar" da %68'in altında doğru değildir.
 - **Kim görür:** Rekoru, altını ve görev ilerlemesi sıfır olan oyuncu. Kayda alan eklenmez (K-017); hangi ipucunda olunduğu yalnızca sayfa boyunca tutulur. İlk şut gol olursa ikinci ipucu yine görünür, sayfa yeniden açılınca hiçbiri görünmez. Hiç ilerlemeden çıkan oyuncu yeniden görür. İlk şuttan önce başka modda ilerleyen oyuncuda birinci ipucu kalkar.
 - **Yeri:** Kale ile topun arasındaki boş çim. Dokunmayı, kaydırmayı ve klavyeyi engellemez, odak almaz, kapatma düğmesi yoktur. `role="status"` ile ekran okuyucuya da ulaşır.
 - **Tek nişan çizimi:** Ana oyun, maç ve frikik aynı `drawAim` işlevini kullanır. Dairenin merkezi `landingPoint`, yarıçapı tam `scatterRadius` değeridir; ana oyundaki 12 birimlik pay ve nabız ile maçtaki 13 birimlik pay kalktı. %68 ve altında daire yerine sabit varış noktası görünür. Kırmızı dolgu ve nokta yalnızca barajı olan frikiktedir (K-027).
 - **Değişmeyenler:** Şut hesabı, zar sayısı ve sırası, ödül, kayıt ve ses.
+
+## K-030 — Sonuç animasyonu
+
+- **Durum:** Tasarım kabul ([#36 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/36), yol haritası PR-11a). Kod kabulü PR incelemesindedir. Hareketin doğal görünmesi ve telefondaki akıcılığı yayın kapısında insan denemesidir.
+- **Yalnızca görüntü:** `shotScene`, şutun zaten belli olan sonucundan ve geçen süreden hesaplanır. Zar atmaz; skora, kayda, sese ve bekleme sürelerine dokunmaz. Hiçbir şey animasyonu beklemez: oyuncu atlarsa veya kapatırsa kesilir.
+- **Ortak çizim:** Ana oyun, maç ve frikik aynı `drawShot` işlevini kullanır. Hareketler en geç 0,9 saniyede durur.
+- **Topun durduğu yer:** Golde ağın dibi; kurtarışta çizginin önü, eldivenden yana; direkte ve barajda sahanın içi. Dışarı giden top uzakta kaybolur, kaleye varamayan zayıf top çizginin önünde kalır. Golde top, yatan kalecinin arkasında kalmasın diye dipte ondan uzağa yuvarlanır.
+- **Derinlik:** Ağdaki top kalecinin, kaledeki top barajın arkasında çizilir. Barajı aşan top üstünden geçene kadar öndedir; direkten ve barajdan dönen top hepsinin önündedir. Eskiden top hep barajın arkasındaydı.
+- **Kaleci:** Yarım boydan uzağa atladıysa yere iner, yoksa ayakta kalır. Frikikte de eğilme atlama mesafesinden hesaplanır; sabit 1,05 radyan kalktı.
+- **Ağ:** Yalnızca golde, topun çevresinde 62 birimlik dairede ve 0,6 saniye dalgalanır. Kalenin ipsiz hali stadyumla birlikte bir kez küçük bir tuvalde saklanır (en çok 570×270 piksel); stadyum yeniden çizilmez. K-021 sınırları değişmez.
+- **Maç:** Son görüntü, robotun sırasında oyuncu yön seçene kadar ve maç bitince de kalır. Sıra oyuncuya gelince top noktaya döner, çünkü nişan oradan alınır.
+- **Az hareket:** Cihazda "hareketi azalt" açıksa top varınca doğrudan son görüntü gelir, ağ dalgalanmaz. Topun uçuşu kalır; sonucu o gösterir.
+- **Sırada:** Şutör, robotun şutörü ve vuruş PR-11b'dedir. Koşu şuttan önce, hazırlıkta olur; düğmeye basınca gecikme eklenmez.

@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {ac, KAYIT} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const BIR = "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.", IKI = "Güç %68'i geçince top sapabilir. Halka gidebileceği alanı gösterir.";
+const BIR = "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.", IKI = "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir.";
 const ipucu = o => o.el("tip").hidden ? "" : o.el("tip").textContent;
 const temiz = o => assert.deepEqual(o.hatalar, []);
 // Bir şut: gol istenirse kaleci sola atlar, top sağa gider; istenmezse top kalenin üstünden dışarı gider
