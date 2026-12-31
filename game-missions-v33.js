@@ -1207,7 +1207,7 @@ function countWait(time,elapsed) {
 // İlk oyunda iki kısa ipucu (P2-9, K-029): birincisi ilk şuttan, ikincisi hemen ardından gelen şuttan önce görünür.
 // Yeni oyuncu: rekoru, altını ve görev ilerlemesi olmayan. Kayda alan eklenmez; ipucu sırası yalnızca sayfa boyunca tutulur.
 const tips=["Topu parmağınla kaleye doğru kaydır.",
-  "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir."];
+  "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir."];
 let tipsSeen=0;
 const newPlayer=()=>best===0&&profile.gold===0&&!profile.missionGoals&&!profile.missionClaimed?.length&&
   !Object.values(profile.missionStats??{}).some(Boolean);

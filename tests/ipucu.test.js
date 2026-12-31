@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {ac, KAYIT} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const BIR = "Topu parmağınla kaleye doğru kaydır.", IKI = "Hızlı kaydırırsan top sert gider ama halkanın içinde bir yere sapabilir.";
+const BIR = "Topu parmağınla kaleye doğru kaydır.", IKI = "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.";
 const ipucu = o => o.el("tip").hidden ? "" : o.el("tip").textContent;
 const temiz = o => assert.deepEqual(o.hatalar, []);
 // Bir şut: gol istenirse kaleci sola atlar, top sağa gider; istenmezse top kalenin üstünden dışarı gider
@@ -105,7 +105,7 @@ test("İpucu kaydırmayı engellemez, odak almaz; dil değişince çevrilir", ()
   temiz(k);
   const o = ac({dil: "en-US"});
   assert.equal(ipucu(o), "Swipe the ball toward the goal with your finger.");
-  sut(o); assert.equal(ipucu(o), "A fast swipe makes a hard shot, but the ball can drift anywhere inside the ring.");
+  sut(o); assert.equal(ipucu(o), "Swipe fast for a hard shot, but it may stray inside the ring.");
   o.dilSec(); assert.equal(ipucu(o), IKI);
   assert.deepEqual([...o.w.gameText.missing], []);
 });
