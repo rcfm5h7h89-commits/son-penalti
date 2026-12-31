@@ -55,7 +55,7 @@
  "{0} şut çekiyor…":"{0} tire…","Robot gol attı!":"Le robot a marqué !","Kurtardın!":"Tu l’as arrêté !","Robotun şutu dışarı gitti!":"Le robot a raté !",
  "GOL":"BUT","KAÇTI":"RATÉ","Tekrar oyna":"Rejouer","Kazanan: 30 altın · Beraberlik: 10 altın":"Victoire : 30 pièces · Match nul : 10 pièces",
  "{0} kazandı. Bir dahaki sefere!":"Victoire de {0}. Tu feras mieux la prochaine fois !","Maçı kazandın! 30 altın senin!":"Tu as gagné le match ! 30 pièces sont à toi !","Berabere! 10 altın kazandın.":"Match nul ! Tu as gagné 10 pièces.",
- "🏆 Turnuva Modu":"🏆 Mode Coupe","Çeyrek final → Yarı final → Final":"Quart de finale → Demi-finale → Finale","Çeyrek final":"Quart de finale","Yarı final":"Demi-finale","Final":"Finale",
+ "🏆 Turnuva Modu":"🏆 Mode Coupe","Çeyrek final → Yarı final → Final":"Quart de finale → Demi-finale → Finale","Çeyrek final":"Quarts","Yarı final":"Demi-finale","Final":"Finale",
  "Üç rakibi yenerek kupayı kazan! Her tur 3 penaltıdan oluşur. Beraberlikte tur tekrar oynanır. Kaybedersen turnuvadan elenirsin.":"Bats trois adversaires et remporte la coupe ! Chaque tour compte 3 penaltys. En cas de match nul, le tour est rejoué. Si tu perds, tu es éliminé.",
  "🏆 Şampiyonluk ödülü:":"🏆 Prix du vainqueur :","100 altın":"100 pièces","Turnuvaya başla":"Commencer la coupe",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Ta coupe en cours : {0} · {1}/3 victoires","· Sen {0} – {1} {2}":"· Toi {0} – {1} {2}","Turnuvaya devam et":"Continuer la coupe","Yeni turnuva başlat":"Commencer une nouvelle coupe",
