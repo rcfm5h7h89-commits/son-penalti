@@ -60,6 +60,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 - **Durum:** Kabul, PR-13'te (ChatGPT incelemesi)
 - **Karar:** Yalnızca gerçekten kullanılmayan dosyalar silinir.
+- **Yapılan (PR-13):** Kökteki 30 eski betik silindi (1,49 MB); hiçbirine `index.html`, testler, iş akışı veya `chatgpt-app` başvurmuyordu, tek istisna `game.js` idi. `chatgpt-app` artık hangi dosyaların oyun olduğunu `index.html` dosyasından okuyor (`oyun.mjs`), yani sürüm değişince kendiliğinden güncel kalır. `locale-drafts.js` K-009 gereği durur. Kökte başka kullanılmayan betik belirirse `tests/temizlik.test.js` kalır. Uygulama ChatGPT içinde denenmedi, yayımlanmadı.
 - **Kabul ölçütleri:** Önce otomatik testler ve referans/bağımlılık taraması yapılır. `chatgpt-app`, paketleme ve yayın giriş noktaları ayrıca doğrulanır. Temizlik ayrı PR'dır ve geri alma planı vardır.
 
 ## K-009 — Dil seçimi
