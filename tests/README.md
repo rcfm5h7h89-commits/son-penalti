@@ -40,6 +40,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `mac.test.js` | Maç gücü ve kaydırma, her aşamada kapatılan turnuvanın aynı zar, sonuç ve ödülle sürmesi, dostluk maçı, yeni turnuva onayı |
 | `frikik.test.js` | Ortak güç kuralı, eski ve yeni sonuç oranları, sık nokta taraması, baraj sınırları, halka ve uyarı, kapanışta havadaki şut |
 | `ipucu.test.js` | İlk oyun ipuçları: kimin, ne zaman gördüğü, kayda dokunmaması, klavye, kaydırma, dil |
+| `temizlik.test.js` | Kökte kullanılmayan dosya kalmaması; `chatgpt-app` sayfasının yayındaki oyunla aynı olması |
 | `animasyon.test.js` | Sonuç animasyonu: sonucu, zarı ve sesi değiştirmemesi, topun ve kalecinin durduğu yer, süreklilik, atlama ve kapatma, çizim bütçesi, az hareket |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
