@@ -33,7 +33,7 @@ const en={
 
  // Dükkân ve koleksiyon
  "Altının":"Your coins","Dükkânı kapat":"Close shop","Dükkân bölümleri":"Shop sections",
- "Toplar":"Balls","Kaleci Forması":"Keeper Jerseys","Stadyum":"Stadiums","🏅 Koleksiyon":"🏅 Collection","İlk formaya dön":"Default jersey",
+ "Toplar":"Balls","Kaleci Forması":"Keeper Jerseys","Stadyum":"Stadiums","Koleksiyon":"Collection","İlk formaya dön":"Default jersey",
  "Aldığın top hemen oyuna girer.":"The ball you buy is used right away.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Each jersey costs 40 coins. Your keeper wears the one you pick.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"The stadium you buy is used right away.",

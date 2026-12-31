@@ -12,24 +12,24 @@
  "🎯 Frikik":"🎯 Coup franc","🏆 Turnuva":"🏆 Coupe","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Boutique",
  "Penaltı sahası":"Terrain de penalty",
  
- "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Sauvegarde impossible. Tes nouveaux progrès seront perdus si tu fermes le jeu.",
+ "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Sauvegarde impossible. Si tu fermes, tu perds tes progrès.",
  "Gol":"Buts","Rekor":"Record","Altın":"Pièces","Penaltı sonuçları":"Résultats des penaltys",
- "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Marque 3 buts ou plus en 5 tirs et gagne 10 pièces.",
+ "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Marque 3 buts sur 5 et gagne 10 pièces.",
  
  "Sol":"Gauche","Orta":"Centre","Sağ":"Droite",
  
- "Şut gücü":"Puissance du tir","%{0}":"{0} %",
+ "Şut gücü":"Puissance","%{0}":"{0} %",
  "Yeniden oyna":"Rejouer",
  "Şut {0} / {1}":"Tir {0} / {1}","Top sende":"À toi de jouer","Şut çekildi":"Tir effectué",
  "🔥 KRİTİK SON ŞUT!":"🔥 DERNIER TIR DÉCISIF !","🔥 KRİTİK SON ŞUT":"🔥 DERNIER TIR DÉCISIF",
  "{0}. şut, gol":"Tir {0}, but","{0}. şut, kurtarış":"Tir {0}, arrêté","{0}. şut, dışarı":"Tir {0}, à côté","{0}. şut, bekliyor":"Tir {0}, à venir",
- "Gol!":"But !","Kaleci kurtardı!":"Arrêt du gardien !","Top dışarıda!":"À côté !","Direkten döndü!":"Sur le poteau !",
+ "Gol!":"But !","Kaleci kurtardı!":"Arrêté !","Top dışarıda!":"À côté !","Direkten döndü!":"Poteau !",
  "+{0} altın":"+{0} pièces","Seri bitti":"Série terminée",
- "Seri tamamlandı. {0} / {1} gol.":"Série terminée. {0} / {1} buts.","{0} altın kazandın!":"Tu as gagné {0} pièces !",
+ "Seri tamamlandı. {0} / {1} gol.":"Série : {0} / {1} buts.","{0} altın kazandın!":"+{0} pièces !",
 
  // Dükkân ve koleksiyon
  "Altının":"Tes pièces","Dükkânı kapat":"Fermer la boutique","Dükkân bölümleri":"Rayons de la boutique",
- "Toplar":"Ballons","Kaleci Forması":"Maillots de gardien","Stadyum":"Stades","🏅 Koleksiyon":"🏅 Collection","İlk formaya dön":"Maillot de départ",
+ "Toplar":"Ballons","Kaleci Forması":"Maillots","Stadyum":"Stades","Koleksiyon":"Collection","İlk formaya dön":"Maillot de départ",
  "Aldığın top hemen oyuna girer.":"Le ballon acheté est utilisé tout de suite.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Chaque maillot coûte 40 pièces. Ton gardien porte celui que tu choisis.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"Le stade acheté est utilisé tout de suite.",

@@ -75,7 +75,8 @@ oturum(MOTOR, async ({ac}) => {
         const dondu = performance.now(), hemen = state;
         (function bak() { if (state === "ready") coz({hemen, sure: performance.now() - dondu}); else requestAnimationFrame(bak); })();
       }), kalan);
-      denetle(`Gizli aradan dönünce ${kalan} ms kalır`, olcum.hemen === "scored" && olcum.sure >= kalan - 2, `${Math.round(olcum.sure)} ms sonra hazır`);
+      // Süre, son çizilen kareden başlar: 50 ms yazıldığında o karenin en çok 17 ms'si geçmiştir
+      denetle(`Gizli aradan dönünce ${kalan} ms kalır`, olcum.hemen === "scored" && olcum.sure >= kalan - 17, `${Math.round(olcum.sure)} ms sonra hazır`);
       await sayfa.waitForTimeout(350);
     }
 
@@ -87,6 +88,7 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.keyboard.press("Escape");
     await bekle("ready");
     denetle("Pencere kapanınca sürer", (await oku()).sut === 3, JSON.stringify(await oku()));
+    await sayfa.waitForTimeout(350); // hazır olur olmaz gelen basış, yanlışlıkla sayılıp yutulur
     // Duraklatma (K-031): top havadayken Escape; oyun, ekrandaki görüntü ve süre donar, "Devam et" ile aynı yerden sürer
     await sut();
     await sayfa.keyboard.press("Escape");

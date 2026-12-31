@@ -12,24 +12,24 @@
  "🎯 Frikik":"🎯 Freistoß","🏆 Turnuva":"🏆 Pokal","🤖 Maç":"🤖 Spiel","🚩 Korner":"🚩 Ecke","🎯 Görevler":"🎯 Aufgaben","Dükkân":"Shop",
  "Penaltı sahası":"Elfmeterplatz",
  
- "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Speichern nicht möglich. Neuer Fortschritt geht beim Schließen verloren.",
+ "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Speichern geht nicht. Beim Schließen geht Neues verloren.",
  "Gol":"Tore","Rekor":"Rekord","Altın":"Münzen","Penaltı sonuçları":"Elfmeter-Ergebnisse",
- "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Triff mit 5 Schüssen mindestens 3-mal und gewinne 10 Münzen.",
+ "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Triff 3 von 5 Schüssen: 10 Münzen.",
  
  "Sol":"Links","Orta":"Mitte","Sağ":"Rechts",
  
- "Şut gücü":"Schusskraft","%{0}":"{0} %",
+ "Şut gücü":"Kraft","%{0}":"{0} %",
  "Yeniden oyna":"Noch mal spielen",
  "Şut {0} / {1}":"Schuss {0} / {1}","Top sende":"Du bist dran","Şut çekildi":"Geschossen",
  "🔥 KRİTİK SON ŞUT!":"🔥 LETZTER SCHUSS!","🔥 KRİTİK SON ŞUT":"🔥 LETZTER SCHUSS",
  "{0}. şut, gol":"Schuss {0}, Tor","{0}. şut, kurtarış":"Schuss {0}, gehalten","{0}. şut, dışarı":"Schuss {0}, daneben","{0}. şut, bekliyor":"Schuss {0}, offen",
  "Gol!":"Tor!","Kaleci kurtardı!":"Gehalten!","Top dışarıda!":"Daneben!","Direkten döndü!":"Pfosten!",
  "+{0} altın":"+{0} Münzen","Seri bitti":"Runde vorbei",
- "Seri tamamlandı. {0} / {1} gol.":"Runde beendet. {0} / {1} Tore.","{0} altın kazandın!":"Du hast {0} Münzen gewonnen!",
+ "Seri tamamlandı. {0} / {1} gol.":"Runde: {0} / {1} Tore.","{0} altın kazandın!":"+{0} Münzen!",
 
  // Dükkân ve koleksiyon
  "Altının":"Deine Münzen","Dükkânı kapat":"Shop schließen","Dükkân bölümleri":"Shop-Bereiche",
- "Toplar":"Bälle","Kaleci Forması":"Torwarttrikots","Stadyum":"Stadien","🏅 Koleksiyon":"🏅 Sammlung","İlk formaya dön":"Starttrikot",
+ "Toplar":"Bälle","Kaleci Forması":"Trikots","Stadyum":"Stadien","Koleksiyon":"Sammlung","İlk formaya dön":"Starttrikot",
  "Aldığın top hemen oyuna girer.":"Ein gekaufter Ball ist sofort im Spiel.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Jedes Trikot kostet 40 Münzen. Dein Torwart trägt das, das du auswählst.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"Ein gekauftes Stadion wird sofort benutzt.",
