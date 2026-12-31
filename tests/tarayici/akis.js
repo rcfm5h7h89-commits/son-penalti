@@ -65,18 +65,17 @@ oturum(MOTOR, async ({ac}) => {
     for (const kalan of [500, 50]) {
       await sut();
       await bekle("scored");
-      const olcum = await sayfa.evaluate(kalan => new Promise(coz => {
+      const olcum = await sayfa.evaluate(kalan => new Promise(coz => requestAnimationFrame(kare => setTimeout(() => {
         const gorunur = v => { Object.defineProperty(document, "hidden", {value: !v, configurable: true}); document.dispatchEvent(new Event("visibilitychange")); };
         nextShotIn = kalan;
         gorunur(false);
-        const son = performance.now() + 700;
+        const gecen = performance.now() - kare, son = performance.now() + 700; // gecen: süre son kareden sayılır, o karenin çizimi de içindedir
         while (performance.now() < son);
         gorunur(true);
         const dondu = performance.now(), hemen = state;
-        (function bak() { if (state === "ready") coz({hemen, sure: performance.now() - dondu}); else requestAnimationFrame(bak); })();
-      }), kalan);
-      // Süre, son çizilen kareden başlar: 50 ms yazıldığında o karenin en çok 17 ms'si geçmiştir
-      denetle(`Gizli aradan dönünce ${kalan} ms kalır`, olcum.hemen === "scored" && olcum.sure >= kalan - 17, `${Math.round(olcum.sure)} ms sonra hazır`);
+        (function bak() { if (state === "ready") coz({hemen, gecen, sure: performance.now() - dondu}); else requestAnimationFrame(bak); })();
+      }))), kalan);
+      denetle(`Gizli aradan dönünce ${kalan} ms kalır`, olcum.hemen === "scored" && olcum.sure >= kalan - olcum.gecen - 2, `${Math.round(olcum.sure)} ms sonra hazır, aradan önce ${Math.round(olcum.gecen)} ms geçmişti`);
       await sayfa.waitForTimeout(350);
     }
 
