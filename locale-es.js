@@ -117,7 +117,7 @@
  "Harika bir kafa golü!":"¡Un gol de cabeza maravilloso!","Harika bir vole golü!":"¡Un gol de volea maravilloso!","Oyuncu topu ıskaladı!":"¡El jugador no le da al balón!",
  "Şampiyon! Kupayı kazandın!":"¡Campeón! ¡Has ganado la copa!","Harika! Bir üst tura çıktın!":"¡Fantástico! ¡Pasas a la siguiente ronda!","Turnuvaya veda ediyoruz!":"¡Nos despedimos de la copa!",
  "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.":"Desliza el balón hacia la portería. O toca la portería y pulsa Tirar.",
- "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir.":"Con más del 68 % de potencia, el balón puede desviarse. El círculo muestra dónde puede caer.",
+ "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir.":"Con más del 68 % el balón puede desviarse. El círculo muestra dónde.",
  "Beraberlik! Tur tekrar oynanacak!":"¡Empate! ¡La ronda se repite!","Maçı kazandın!":"¡Has ganado el partido!","Maç berabere bitti!":"¡El partido termina en empate!","Maçı robot kazandı!":"¡El robot gana el partido!",
 
  // Ürün adları
