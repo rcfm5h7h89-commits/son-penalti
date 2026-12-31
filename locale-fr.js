@@ -48,7 +48,7 @@
  "Devam etmek için dokun":"Touche pour continuer","Oyuna dönmek için dokun":"Touche pour revenir au jeu",
 
  // Maç ve turnuva
- "ÖZEL MOD":"MODE SPÉCIAL","YENİ MOD":"NOUVEAU MODE","Robotla Penaltı Maçı":"Duel de penaltys contre le robot","Maçı kapat":"Fermer le match",
+ "ÖZEL MOD":"MODE SPÉCIAL","YENİ MOD":"NOUVEAU MODE","Robotla Penaltı Maçı":"Penaltys contre le robot","Maçı kapat":"Fermer le match",
  "Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç.":"Terrain du match. Touche le but ou fais glisser le ballon vers le haut pour tirer. Quand le robot tire, choisis le côté à protéger.",
  "Sen":"Toi","Robot":"Robot","Atlas":"Atlas","RoboGol":"RoboBut","Demir":"Fer","Turbo":"Turbo","Kaptan Bot":"Capitaine Bot","Şimşek":"Éclair",
  "3 penaltılık karşılaşma":"Duel en 3 penaltys","Penaltı {0} / 3":"Penalty {0} / 3","Maç tamamlandı":"Match terminé","Maç başlamak üzere!":"Le match va commencer !",
