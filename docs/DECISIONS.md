@@ -312,7 +312,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 ## K-029 — İlk oyun ipuçları ve ortak nişan çizimi
 
 - **Durum:** Kod kabulü kesin ([PR #35 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/35#issuecomment-8196454464), [#33 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/33#issuecomment-8160524751), yol haritası 7d-2). İkinci ipucunun yazısı bu onaydaki öneriyle PR-11a'da düzeltildi.
-- **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
+- **İki ipucu:** İlk şuttan önce "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas."; ikinci şuttan önce "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir." Şut atılınca kaybolur. Üçüncü şutta ve sonraki serilerde yoktur.
 - **Yazının #33'teki taslaktan farkı:** Taslaktaki "Kaleye dokun, sonra topu yukarı kaydır" yanıltıyordu: kaydırma nişanı ve gücü kendisi belirler, önceki dokunuşu siler. "Güç arttıkça top sapar" da %68'in altında doğru değildir.
 - **Kim görür:** Rekoru, altını ve görev ilerlemesi sıfır olan oyuncu. Kayda alan eklenmez (K-017); hangi ipucunda olunduğu yalnızca sayfa boyunca tutulur. İlk şut gol olursa ikinci ipucu yine görünür, sayfa yeniden açılınca hiçbiri görünmez. Hiç ilerlemeden çıkan oyuncu yeniden görür. İlk şuttan önce başka modda ilerleyen oyuncuda birinci ipucu kalkar.
 - **Yeri:** Kale ile topun arasındaki boş çim. Dokunmayı, kaydırmayı ve klavyeyi engellemez, odak almaz, kapatma düğmesi yoktur. `role="status"` ile ekran okuyucuya da ulaşır.

@@ -118,7 +118,7 @@ const en={
  "Harika bir kafa golü!":"A wonderful headed goal!","Harika bir vole golü!":"A wonderful volleyed goal!","Oyuncu topu ıskaladı!":"The player misses the ball!",
  "Şampiyon! Kupayı kazandın!":"Champion! You have won the cup!","Harika! Bir üst tura çıktın!":"Wonderful! You are through to the next round!","Turnuvaya veda ediyoruz!":"We say goodbye to the cup!",
  "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.":"Swipe the ball toward the goal. Or tap the goal and press Shoot.",
- "Güç %68'i aşınca top hedeften sapabilir. Halka, topun olası varış alanını gösterir.":"Above 68% power the ball can drift off target. The ring shows where it may land.",
+ "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir.":"Above 68% power the ball can stray. The ring shows where it may go.",
  "Beraberlik! Tur tekrar oynanacak!":"A draw! The round will be replayed!","Maçı kazandın!":"You have won the match!","Maç berabere bitti!":"The match ends in a draw!","Maçı robot kazandı!":"The robot has won the match!",
 
  // Ürün adları
