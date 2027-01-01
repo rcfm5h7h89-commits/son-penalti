@@ -253,18 +253,38 @@ test("Yeniden açılışta dil, ses ve açık/kapalı seçimi korunur", () => {
   assert.deepEqual(y.sesler.map(s => [s.dil, s.ses]), [["en-GB", "Daniel"]]);
 });
 
-test("Dil etiketi motora tr-TR biçiminde gider; ses seçimi önce doğal, sonra kalın olanı öne alır", () => {
+test("Dil etiketi motora tr-TR biçiminde gider; ses seçimi erkek sesi, aralarında en doğalını öne alır", () => {
   const sec = sesler => { const o = ac({dil: "tr-TR", spiker: sesler}); o.tikla("openMatch"); return [o.sesler[0].dil, o.sesler[0].ses]; };
   assert.deepEqual(sec([{name: "Turkish Turkey", lang: "tr_TR"}]), ["tr-TR", "Turkish Turkey"]);
   const tr = (...adlar) => adlar.map(name => ({name, lang: "tr-TR"}));
-  assert.equal(sec(tr("Yelda", "Google Türkçe", "Microsoft Tolga"))[1], "Google Türkçe");
-  assert.equal(sec(tr("Microsoft Tolga", "Microsoft Emel Online (Natural)"))[1], "Microsoft Emel Online (Natural)");
+  assert.equal(sec(tr("Yelda", "Google Türkçe", "Microsoft Tolga"))[1], "Microsoft Tolga");
+  // #69 kararı: doğal etiketli kadın sesi, daha az doğal erkek sesinin önüne geçmez; sıra sonucu değiştirmez
+  for (const sira of [["Microsoft Tolga", "Microsoft Emel Online (Natural)"], ["Microsoft Emel Online (Natural)", "Microsoft Tolga"]]) assert.equal(sec(tr(...sira))[1], "Microsoft Tolga");
+  assert.equal(sec(tr("Microsoft Emel Online (Natural)", "Google Türkçe", "Yelda"))[1], "Microsoft Emel Online (Natural)", "erkek sesi yoksa en doğal ses");
+  assert.equal(sec(tr("eSpeak Turkish Male", "Microsoft Emel Online (Natural)"))[1], "Microsoft Emel Online (Natural)", "robotik erkek sesi uygun sayılmaz");
   assert.equal(sec(tr("eSpeak Turkish", "Yelda"))[1], "Yelda", "robotik motor en sona kalır");
   assert.equal(sec(tr("Eddy (Türkçe (Türkiye))", "Yelda", "Yelda (Enhanced)"))[1], "Yelda (Enhanced)");
   assert.equal(sec([{name: "Turkish Turkey", lang: "tr_TR", localService: true}, {name: "Turkish Turkey 2", lang: "tr_TR", localService: false}])[1], "Turkish Turkey 2");
   assert.equal(sec(tr("Microsoft Emel Online (Natural)", "Microsoft Tolga", "Microsoft Ahmet Online (Natural)"))[1], "Microsoft Ahmet Online (Natural)");
   assert.equal(sec(tr("Yelda", "Türkçe"))[1], "Türkçe");
   assert.equal(sec(tr("Yelda"))[1], "Yelda");
+});
+
+test("Beş dilin hepsinde erkek sesi önce gelir, aralarında en doğalı; başka dilin erkek sesi seçilmez", () => {
+  const {choose} = ac().w.commentator;
+  for (const [dil, lang, kadin, erkek, dogalErkek] of [
+    ["tr", "tr-TR", "Microsoft Emel Online (Natural)", "Microsoft Tolga", "Microsoft Ahmet Online (Natural)"],
+    ["en", "en-GB", "Microsoft Sonia Online (Natural) Female", "Daniel", "Microsoft Ryan Online (Natural)"],
+    ["es", "es-ES", "Microsoft Elvira Online (Natural)", "Jorge", "Microsoft Alvaro Online (Natural)"],
+    ["de", "de-DE", "Microsoft Katja Online (Natural)", "Markus", "Microsoft Conrad Online (Natural)"],
+    ["fr", "fr-FR", "Microsoft Denise Online (Natural)", "Thomas", "Microsoft Henri Online (Natural)"],
+  ]) {
+    const ses = (...adlar) => adlar.map(name => ({name, lang})), yabanci = {name: "Microsoft Guy Online (Natural)", lang: dil === "en" ? "de-DE" : "en-US"};
+    assert.equal(choose([yabanci, ...ses(kadin, erkek)], dil).name, erkek, dil);
+    assert.equal(choose([yabanci, ...ses(erkek, kadin, dogalErkek)], dil).name, dogalErkek, dil);
+    assert.equal(choose([yabanci, ...ses(kadin)], dil).name, kadin, dil);
+    assert.equal(choose([yabanci], dil), null, dil);
+  }
 });
 
 test("Zamanlayıcı geç çalışırsa eski olay konuşmaz: bekleyen anons, yeniden deneme ve maç sonucu", () => {
