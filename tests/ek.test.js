@@ -52,6 +52,7 @@ test("Yüklenen betikler index.html'dekilerle aynı ve dış adres değil", () =
 for (const [ad, is, sinir] of [["Penaltı", "draw", 400], ["Frikik", "drawFree", 1000]]) {
   test(`${ad} karesinin çizim çağrısı bütçede (en fazla ${sinir})`, t => {
     const o = ac();
+    o.ilerlet(2000); // yüzler, baraj ve top kareleri ana ekranda birer birer hazırlanıp saklanır (K-033)
     o.cizim.toplam = 0;
     o.oyun[is]();
     t.diagnostic(o.cizim.toplam + " çağrı");

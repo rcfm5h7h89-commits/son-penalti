@@ -242,7 +242,9 @@ test("En pahalı kare bütçede: penaltı 400, frikik 1.000 çağrıyı geçmez"
   assert.equal(o.oyun.results.filter(r => r === "goal").length, 5);
   assert.ok(dalga > 100, dalga + " dalgalı kare"); // beş golün hepsinde; son şut yazısı da ekrandayken
 
-  const f = ac({kayit}), liste = sutlar(f, 300);
+  const f = ac({kayit});
+  f.ilerlet(2000); // baraj ve yüzler, ana ekranda beklerken birer birer hazırlanır
+  const liste = sutlar(f, 300);
   let enFrikik = 0;
   for (const ad of ["goal", "save", "miss", "post", "wall"]) for (const s of liste.filter(x => x.outcome === ad).slice(0, ad === "goal" ? 12 : 3))
     for (const [yol, an] of [[0.5, -0.1], [0.62, -0.1], [1, 0.02], [1, 0.1], [1, 0.3], [1, 0.55], [1, 1]]) enFrikik = Math.max(enFrikik, say(f, () => f.oyun.drawFree(yol, {...s, wallBlocked: ad === "wall"}, an)));
@@ -252,7 +254,7 @@ test("En pahalı kare bütçede: penaltı 400, frikik 1.000 çağrıyı geçmez"
 });
 
 test("Ağ dalgası yalnızca golde ve kısa sürer; az harekette hiç çizilmez, top doğrudan son yerindedir", () => {
-  const goruntu = (o, s, an) => { const n = o.cizim.cagrilar.quadraticCurveTo || 0; const yer = topYeri(o, () => o.oyun.drawShot(o.el("field").__vekil, s, 1, an, 1, o.oyun.balls.get("classic"))); return {ip: (o.cizim.cagrilar.quadraticCurveTo || 0) - n, yer}; };
+  const goruntu = (o, s, an) => { o.oyun.drawShot(o.el("field").__vekil, s, 1, an, 1, o.oyun.balls.get("classic")); /* saklanan parçalar hazırlansın */ const n = o.cizim.cagrilar.quadraticCurveTo || 0; const yer = topYeri(o, () => o.oyun.drawShot(o.el("field").__vekil, s, 1, an, 1, o.oyun.balls.get("classic"))); return {ip: (o.cizim.cagrilar.quadraticCurveTo || 0) - n, yer}; };
   const o = ac(), az = ac(AZ), liste = sutlar(o, 300);
   for (const ad of ["goal", "save", "miss", "post", "wall"]) {
     const s = liste.find(x => x.outcome === ad);
