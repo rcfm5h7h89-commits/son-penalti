@@ -76,6 +76,8 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .submit span{font-size:20px}
 .result{color:var(--lime);line-height:1.35;font-weight:700}
 .result:empty{display:none}
+/* Dik ekranda şutun sonucu sahanın üstünde zaten yazar; seri sürerken bu satır yer kaplamaz, yoksa her şutta saha küçülüp büyür. Ekran okuyucu onu yine okur. */
+@media(max-aspect-ratio:109/100){.panel{position:relative}#playAgain[hidden]~.result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 /* Başlıktaki düğmeler: önce oyun modları, sonra sakin duran araçlar (P2-9, K-028) */
 .match-open,.shop-open{display:inline-flex;align-items:center;justify-content:center;font-weight:800}
