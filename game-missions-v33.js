@@ -102,7 +102,7 @@ const balls = new Map([
 ]);
 
 const stadiums=new Map([
-  ["classic",{name:"Klasik Stadyum",price:0,sky:"#0a2024",skyEnd:"#385d53",stand:"#203b3a",crowd:"#142c2c",turf:"#387954",turfEnd:"#173d2a"}],
+  ["classic",{name:"Klasik Stadyum",price:0,sky:"#143a6e",skyEnd:"#35b6a4",stand:"#1d6f74",crowd:"#123b4a",turf:"#2f8f4e",turfEnd:"#173d2a"}],
   ["night",{name:"Gece Arenası",price:100,sky:"#080e2d",skyEnd:"#202b60",stand:"#252654",crowd:"#141735",turf:"#287253",turfEnd:"#0b382b"}],
   ["sunset",{name:"Gün Batımı",price:150,sky:"#ba5a43",skyEnd:"#e9aa6d",stand:"#8b514b",crowd:"#56343f",turf:"#548a4b",turfEnd:"#214d30"}],
   ["blue",{name:"Mavi Arena",price:220,sky:"#163a69",skyEnd:"#4e83a8",stand:"#26598a",crowd:"#163b69",turf:"#368c69",turfEnd:"#1b5541"}],
@@ -335,186 +335,14 @@ function roundActive() {
   return !pageCovered()&&state!=="done";
 }
 
-// Tribün, pano ve bayraklar her stadyumda aynı dildedir (K-032): renk stadyumun kendisinden, ışık iki ortak tondan gelir.
-const stadiumLight="#fff1c2",stadiumWhite="#e8f1f4";
+// Stadyumun resmi stadium.js'tedir (K-033).
 function buildStadium() {
   const g=background.getContext("2d");
-  const {stand,crowd,skyEnd}=activeStadium;
-  // Stadium-wide ambient illumination, built once rather than each frame.
-  g.imageSmoothingEnabled=true;
-  const sky=g.createLinearGradient(0,0,0,280);
-  sky.addColorStop(0,activeStadium.sky);sky.addColorStop(1,activeStadium.skyEnd);
-  g.fillStyle=sky;g.fillRect(0,0,W,H);
-  for(const x of [80,740]) {
-    const glow=g.createRadialGradient(x,50,6,x,50,155);
-    glow.addColorStop(0,"#e8ffce9e");glow.addColorStop(1,"#dfffbb00");
-    g.fillStyle=glow;g.fillRect(x-155,0,310,205);
-    polygon(g,[[x,62],[x,150]],null,"#46545c",5);
-    g.fillStyle="#7b8990";g.fillRect(x-34,35,68,22);
-    for(let i=0;i<8;i++) {
-      g.fillStyle="#edfbe0";g.fillRect(x-30+i*8,39,5,5);g.fillRect(x-30+i*8,48,5,5);
-    }
-  }
-  // Broadcast floodlight beams and layered atmospheric depth, cached on the stadium canvas.
-  g.save();
-  for(const x of [80,740]){
-    const beam=g.createLinearGradient(x,42,410,345);
-    beam.addColorStop(0,"#f2ffe330");beam.addColorStop(.45,"#d9ffe50d");beam.addColorStop(1,"#d9ffe500");
-    g.fillStyle=beam;
-    g.beginPath();g.moveTo(x-32,60);g.lineTo(x+32,60);
-    g.lineTo(x===80?490:330,410);g.lineTo(x===80?-50:870,410);
-    g.closePath();g.fill();
-  }
-  const atmosphere=g.createLinearGradient(0,85,0,245);
-  atmosphere.addColorStop(0,"#ffffff00");atmosphere.addColorStop(.62,"#d9fff40a");atmosphere.addColorStop(1,"#b7e8d81d");
-  g.fillStyle=atmosphere;g.fillRect(0,85,W,160);
-  g.restore();
-  polygon(g,[[0,99],[146,123],[302,136],[500,136],[682,121],[820,97],[820,239],[0,239]],stand,"#ffffff2e",3);
-  polygon(g,[[0,141],[167,152],[330,158],[490,158],[665,153],[820,138],[820,219],[0,219]],crowd);
-  let seed=150;
-  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-  const palette=[skyEnd,stand,stadiumLight,"#9c7664",stand,"#c3c9cb"];
-  for(let i=0;i<1500;i++) {
-    const x=rand()*W, y=129+rand()*80+(1-Math.abs((x-410)/410))*17;
-    const size=.6+rand()*1.7;
-    ellipse(g,x,y,size,size*.63,palette[Math.floor(rand()*palette.length)]);
-  }
-  for(const y of [160,191,219]) polygon(g,[[0,y-14],[410,y],[W,y-14]],null,"#0a141b80",3);
-  // Stadium atmosphere: upper-tier seating, illuminated ribbon boards and depth haze.
-  const haze=g.createLinearGradient(0,95,0,250);
-  haze.addColorStop(0,"#ffffff00");haze.addColorStop(.75,"#b7e3d012");haze.addColorStop(1,"#e0fff00c");
-  g.fillStyle=haze;g.fillRect(0,95,W,155);
-  for(let tier=0;tier<3;tier++){
-    const y=111+tier*25;
-    g.beginPath();g.moveTo(0,y-8);g.quadraticCurveTo(W/2,y+22,W,y-8);
-    g.strokeStyle=tier===2?"#ffffff80":"#ffffff3d";g.lineWidth=tier===2?3:1.5;g.stroke();
-  }
-  for(let x=8;x<W;x+=32){
-    const y=208+Math.sin(x/W*Math.PI)*9;
-    g.fillStyle=(Math.floor(x/32)%4===0)?stadiumLight:stadiumWhite;
-    g.globalAlpha=.45;g.fillRect(x,y,19,2);
-  }
-  g.globalAlpha=1;
-  // Reklam panoları: tek sıra, stadyumun renginde; yazı yerine ışık çizgisi (gerçek marka yok).
-  g.fillStyle=crowd;g.fillRect(0,221,W,26);
-  g.fillStyle="#0000004d";g.fillRect(0,221,W,26);
-  const shade=g.createLinearGradient(0,224,0,245);
-  shade.addColorStop(0,"#00000026");shade.addColorStop(1,"#000000a6");
-  g.save();
-  for(let i=0;i<14;i++){
-    const x=i*64-6,y=225+Math.sin(i*.48)*2,bright=i%3===0;
-    g.globalAlpha=1;
-    g.fillStyle=bright?skyEnd:stand;g.fillRect(x,y,62,18);
-    g.fillStyle=shade;g.fillRect(x,y,62,18);
-    g.fillStyle=bright?stadiumLight:stadiumWhite;
-    g.globalAlpha=.85;g.fillRect(x+7,y+6,42,2);
-  }
-  g.globalAlpha=1;
-  for(let i=0;i<20;i++){
-    const x=22+i*41,y=172+Math.sin(i*.9)*7;
-    g.strokeStyle="#e6ffec55";g.lineWidth=1.2;
-    g.beginPath();g.moveTo(x,y);g.lineTo(x,y-9);g.stroke();
-    g.fillStyle=i%3===0?stadiumLight:i%3===1?stadiumWhite:skyEnd;
-    g.beginPath();g.moveTo(x,y-9);g.lineTo(x+8,y-6);g.lineTo(x,y-3);g.closePath();g.fill();
-  }
-  g.restore();
-  const turf=g.createLinearGradient(0,233,0,510);
-  turf.addColorStop(0,activeStadium.turf);turf.addColorStop(1,activeStadium.turfEnd);
-  g.fillStyle=turf;g.fillRect(0,246,W,H-246);
-  // Subtle broadcast-style pitch mowing stripes and foreground vignette.
-  g.save();
-  for(let i=0;i<8;i++){
-    const top=248+i*35,bottom=top+35;
-    g.fillStyle=i%2?"#d8ffca08":"#071f140c";
-    g.fillRect(0,top,W,35);
-  }
-  const pitchLight=g.createRadialGradient(410,305,70,410,355,520);
-  pitchLight.addColorStop(0,"#ffffff00");pitchLight.addColorStop(1,"#00180f55");
-  g.fillStyle=pitchLight;g.fillRect(0,246,W,H-246);
-  g.restore();
-  for(let i=-5;i<5;i+=2) polygon(g,[[410+i*72,245],[410+(i+1)*72,245],[410+(i+1)*154,H],[410+i*154,H]],"#7ed06419");
-  for(let i=0;i<650;i++) {
-    const x=rand()*W,y=250+rand()*260;
-    polygon(g,[[x,y],[x+rand()*5,y-2]],null,i%2?"#ace59019":"#0b311e46");
-  }
-  polygon(g,[[5,283],[815,283]],null,"#e6f4e799",2);
-  polygon(g,[[180,284],[116,363],[704,363],[640,284]],null,"#d6f0dbaa",2);
-  polygon(g,[[92,284],[-4,476],[824,476],[728,284]],null,"#d6f0dbaa",2.2);
-  // Foreground blades and pitch texture, generated only when the stadium changes.
-  g.save();
-  for(let i=0;i<260;i++){
-    const x=rand()*W,y=315+rand()*195;
-    g.strokeStyle=i%3===0?"#b6e89d30":"#173d293a";
-    g.lineWidth=.7+rand()*.7;
-    g.beginPath();g.moveTo(x,y);g.lineTo(x+rand()*3-1.5,y-2-rand()*4);g.stroke();
-  }
-  g.restore();
-  ellipse(g,spot.x,spot.y+3,5,2.5,"#c4dbc4");
-  ellipse(g,410,288,210,15,"#112e2480");
-  // Pitch boundary highlights and subtle grass reflections.
-  g.save();
-  g.strokeStyle="#dcffd52b";g.lineWidth=1.5;
-  for(let i=0;i<9;i++){
-    const y=294+i*24;
-    g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
-  }
-  g.restore();
-  // Turf-edge vignette and pitch floodlight spill.
-  g.save();
-  const lightPool=g.createRadialGradient(410,315,45,410,340,510);
-  lightPool.addColorStop(0,"#e6ffd00e");lightPool.addColorStop(.6,"#d0ffd000");lightPool.addColorStop(1,"#03160b45");
-  g.fillStyle=lightPool;g.fillRect(0,247,W,H-247);
-  g.restore();
-  drawNetCloth(g);
-  const b=behindNet.getContext("2d");
-  b.setTransform(stadiumDetail,0,0,stadiumDetail,-netArea.x*stadiumDetail,-netArea.y*stadiumDetail);
-  b.drawImage(background,0,0,W,H);
-  drawNetThreads(g);
-}
-
-// Ağın durgun parçası: bez, yan yüzler ve gölge. İpler bunun üstüne çizilir.
-function drawNetCloth(g) {
-  const {left,right,top,bottom}=goal;
-  polygon(g,[[left-3,bottom],[253,265],[567,265],[right+3,bottom]],"#c2e5da20","#c2e5da8a");
-  polygon(g,[[left,top],[253,top+20],[253,265],[left,bottom]],"#b2ddd83a","#b2ddd8aa");
-  polygon(g,[[right,top],[567,top+20],[567,265],[right,bottom]],"#b2ddd83a","#b2ddd8aa");
-  // Goal-mouth contact shadows emphasize the 3D net depth.
-  g.save();
-  const depthShadow=g.createLinearGradient(left,top,right,bottom);
-  depthShadow.addColorStop(0,"#061c1b24");
-  depthShadow.addColorStop(.55,"#061c1b00");
-  depthShadow.addColorStop(1,"#061c1b38");
-  g.fillStyle=depthShadow;
-  g.fillRect(left,top,right-left,bottom-top);
-  g.restore();
-  const netFill=g.createLinearGradient(0,top,0,bottom);
-  netFill.addColorStop(0,"#b6e2d226");netFill.addColorStop(1,"#102f2c77");
-  g.fillStyle=netFill;g.fillRect(left,top,right-left,bottom-top);
-}
-function drawNetThreads(g) {
-  const {left,right,top,bottom}=goal;
-  for(let i=0;i<=24;i++) {
-    const x=mix(left,right,i/24),back=mix(253,567,i/24);
-    polygon(g,[[x,top],[back,top+20],[back,265],[x,bottom]],null,"#e7f7e84c",1);
-  }
-  for(let i=0;i<=11;i++) {
-    const y=mix(top,bottom,i/11),backY=mix(top+20,265,i/11);
-    polygon(g,[[left,y],[253,backY],[567,backY],[right,y]],null,"#e7f7e850",1);
-  }
-  // Extra goal depth: rear net supports and subtle woven threads.
-  g.save();
-  g.strokeStyle="#ffffff28";g.lineWidth=.7;
-  for(let i=0;i<=48;i++){
-    const x=mix(left,right,i/48);
-    g.beginPath();g.moveTo(x,top);g.lineTo(mix(253,567,i/48),265);g.stroke();
-  }
-  for(let i=0;i<=22;i++){
-    const y=mix(top,bottom,i/22);
-    g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
-  }
-  g.restore();
-  polygon(g,[[left,bottom],[left,top],[right,top],[right,bottom]],null,"#123b37",11);
-  polygon(g,[[left,bottom],[left,top],[right,top],[right,bottom]],null,"#eff6eb",7);
+  window.stadiumArt.paint(g,activeStadium,{goal,spot,detail:stadiumDetail,onCloth(){
+    const b=behindNet.getContext("2d");
+    b.setTransform(stadiumDetail,0,0,stadiumDetail,-netArea.x*stadiumDetail,-netArea.y*stadiumDetail);
+    b.drawImage(background,0,0,W,H);
+  }});
 }
 
 // Kaleci, şutör ve baraj aynı ölçüde ve aynı hatla çizilir (K-032): koyu dış çizgi, düz renk, aynı baş ve gövde oranı.
@@ -933,16 +761,7 @@ function previewShirt(context,skin) {
   polygon(context,[[81,38],[92,38],[92,47],[86.5,51],[81,47]],skin.stripe,"#f0f7ed",1);
 }
 
-function previewStadium(ctx,skin){
-  ctx.fillStyle=skin.sky;ctx.fillRect(0,0,152,70);
-  ctx.fillStyle=skin.stand;ctx.fillRect(0,45,152,38);
-  ctx.fillStyle=skin.crowd;ctx.fillRect(0,61,152,20);
-  ctx.fillStyle=skin.turf;ctx.fillRect(0,81,152,47);
-  ctx.strokeStyle="#f2f7eb";ctx.lineWidth=2;ctx.strokeRect(39,63,74,39);
-  ctx.strokeRect(56,73,40,18);
-  ctx.fillStyle="#f7f8d8";ctx.fillRect(38,60,3,43);ctx.fillRect(111,60,3,43);
-  ctx.fillRect(38,60,76,3);
-}
+const previewStadium=(ctx,skin)=>window.stadiumArt.preview(ctx,skin,{goal,spot});
 function makeShopCards(items,ownedKey,selectedKey,drawPreview) {
   return Array.from(items,([id,skin])=>{
     const card=document.createElement("article");
@@ -953,7 +772,6 @@ function makeShopCards(items,ownedKey,selectedKey,drawPreview) {
     preview.setAttribute("aria-hidden","true");
     let previewReady=false;
     const ensurePreview=()=>{if(!previewReady){drawPreview(preview.getContext("2d"),skin);previewReady=true;}};
-    if(!skin.boxOnly)ensurePreview();
     const title=document.createElement("h3");
     const price=document.createElement("p");
     const button=document.createElement("button");
@@ -1717,17 +1535,8 @@ function drawNetRipple(ctx,{x,y,time}) {
     ctx.moveTo(x1+dx*from,y1+dy*from);
     ctx.quadraticCurveTo(mx+2*pull*ox/(far+8),my+2*pull*(oy/(far+8)+.45),x1+dx*to,y1+dy*to);
   };
-  const draw=(color,width,lines)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();lines();ctx.stroke();};
-  draw("#e7f7e84c",1,()=>{for(let i=0;i<=24;i++){
-    const f=mix(left,right,i/24),b=mix(253,567,i/24);
-    thread(f,top,b,top+20);thread(b,top+20,b,265);thread(b,265,f,bottom);
-  }});
-  draw("#e7f7e850",1,()=>{for(let i=0;i<=11;i++){
-    const f=mix(top,bottom,i/11),b=mix(top+20,265,i/11);
-    thread(left,f,253,b);thread(253,b,567,b);thread(567,b,right,f);
-  }});
-  draw("#ffffff28",.7,()=>{for(let i=0;i<=48;i++)thread(mix(left,right,i/48),top,mix(253,567,i/48),265);});
-  draw("#ffffff28",.7,()=>{for(let i=0;i<=22;i++){const f=mix(top,bottom,i/22);thread(left,f,right,f);}});
+  const {threads,eachThread}=window.stadiumArt;
+  ctx.strokeStyle=threads.color;ctx.lineWidth=threads.width;ctx.beginPath();eachThread(goal,thread);ctx.stroke();
   ctx.restore();
 }
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.

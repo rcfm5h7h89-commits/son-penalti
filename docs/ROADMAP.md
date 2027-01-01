@@ -47,7 +47,7 @@ Sıra yukarıdan aşağıyadır. PR-2 ve PR-6 aynı saha ve tuval boyutlarına d
 
 Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 
-1. **Görsel yenileme:** Yayın öncesinde yalnızca tutarlılık (PR-17, K-032, #44): 17a kaleci ve şutör, 17b tribün ve panolar, 17c düğme ve pencereler. Baştan yeni görsel dil yayın kapısından sonradır (#42). Canvas 2D üzerinde (K-002).
+1. **Görsel yenileme:** Yayın öncesinde yalnızca tutarlılık (PR-17, K-032, #44): 17a kaleci ve şutör, 17b tribün ve panolar, 17c düğme ve pencereler. Ardından ürün sahibinin isteğiyle çizgi film gece maçı (PR-18, K-033, #45): 18a stadyum, 18b oyuncular ve top, 18c hareket ve efektler, 18d arayüz. Canvas 2D üzerinde (K-002).
 2. **Yeni içerik:** Refleksle kaleci oynama, falsolu frikik, günlük meydan okuma. Sıra, oyuncu denemelerine göre seçilir. Yayın kapısından sonradır (#42).
 3. **Koleksiyon ödülleri (PR-16, #43):** Kutuların yerine, sıradaki ürünü alımdan önce gösteren koleksiyon (P2-10, K-011).
 4. **Poki hazırlığı (PR-15, K-031, #41):** Duraklatma, sesi kapatma ve girişi durdurma altyapısı; SDK olaylarının yerleri. SDK'nın kendisi ve reklam çağrıları ürün sahibinin onayı olmadan eklenmez.
