@@ -22,6 +22,15 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 
 **Birleşmeyi bekleyenler:** spiker (#69), balon avı (#70), dik ekranda sahanın sabit kalması (PR-25) ve bu liste (PR-26). Aşağıdaki maddeler bunlar yayına girince denenir; balon ve yeni spiker maddeleri ondan önce denenemez.
 
+**Denenenler:**
+
+| Tarih | Ne | Sonuç | Eksik kalan |
+|---|---|---|---|
+| 2 Ocak 2027'de bildirildi | Ürün sahibi oyunu Android ve iPhone'da denedi | "Sorun yok" | Denenen sürüm, cihaz modelleri, güç yüzdeleri ve spiker sesi yazılmadı |
+| 2 Ocak 2027 | Ürün sahibi bilgisayarda denedi | Balon çıkmadı. Yayındaki sürümde balon yok (`c0ce2cf`); önceki gün görülenler #70'in önizlemesinden olabilir | Balon #70 yayına girince yeniden denenecek |
+
+Bu sonuç genel bir "sorun yok" olduğu için aşağıdaki maddeler tek tek işaretlenmedi.
+
 **Ürün sahibinin yapacağı en kısa deneme, yaklaşık 15 dakika.** Bir iPhone ve bir Android'de:
 
 1. Ana oyunda bir seri, bir maç ve bir frikik serisi oyna (bölüm 1 ve 2).
@@ -44,6 +53,7 @@ Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 - [ ] Telefonu çevirince oyun kaldığı yerden sürüyor. Yarım saniyeyi bulan donma varsa yaz (#21).
 - [ ] Güç (K-036): yavaş, normal ve hızlı kaydırmanın her birini beşer kez dene, ekrandaki yüzdeyi yaz. Aynı hareket yakın yüzde veriyor mu; küçük hareket yanlışlıkla sert şut oluyor mu? Eşikler bu deneme yapılana kadar geçicidir.
 - [ ] Kaydırma (K-035): parmak nereye giderse top oraya gidiyor; kısa dokunuş, topa geri dönme ve ikinci parmak şut atmıyor. Dar ekranda kale ve top hep görünüyor. Tablette de dene.
+- [ ] Balon avı (#70 yayına girince, K-039): ikinci ve dördüncü şutta kalede balon çıkıyor, balona çarpıp giren gol +3 altın yazıyor. Android ve iPhone'da kısa bir seri yeter.
 
 ## 2. Akıcılık 📱
 
