@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const KAYITLAR = path.resolve(__dirname, "..", "..", "sesler");
 const KOD = path.resolve(__dirname, "..", "..", "sounds.js");
 let hazir = null;
 // Sesleri oyundakiyle aynı koddan, Worker'ın yaptığı gibi bir kez hesaplar.
@@ -83,12 +84,21 @@ function sesHatti(w, {saat, hareket, izinGerekli = false, gecikme = 0, askiGecik
     createGain() { const g = new Dugum(); g.gain = new Deger(() => this.currentTime); return g; }
     createDynamicsCompressor() { const d = new Dugum(); d.threshold = {}; d.ratio = {}; return d; }
     createBuffer(kanal, uzunluk, hiz) { const veri = new Float32Array(uzunluk); return {length: uzunluk, sampleRate: hiz, getChannelData: () => veri}; }
+    // Spiker kaydı (K-041): sahte fetch'in verdiği veri dosya adını taşır; süre, dosyanın boyundan gelir (64 kbit/sn).
+    decodeAudioData(veri, tamam, olmadi) {
+      const ad = Buffer.from(veri).toString();
+      w.setTimeout(() => {
+        if (ad === "bozuk") { olmadi(new Error("çözülemedi")); return; }
+        const sure = fs.statSync(path.join(KAYITLAR, ad + ".mp3")).size / 8000;
+        tamam({kayit: ad, duration: sure, length: sure * 44100, sampleRate: 44100});
+      }, 0);
+    }
     createBufferSource() {
       const c = this, s = new Dugum();
       s.playbackRate = {value: 1};
       s.start = t => {
-        const ad = Object.keys(sesler()).find(ad => sesler()[ad].length === s.buffer.length);
-        if (!s.buffer.getChannelData(0).some(v => v)) throw new Error("boş ses: " + ad);
+        const ad = s.buffer.kayit ?? Object.keys(sesler()).find(ad => sesler()[ad].length === s.buffer.length);
+        if (!s.buffer.kayit && !s.buffer.getChannelData(0).some(v => v)) throw new Error("boş ses: " + ad);
         calanlar.push(s.kayit = {ad, zaman: saat(), basla: Math.max(t ?? 0, c.currentTime), bitis: Infinity, hiz: s.playbackRate.value, s, c});
         if (!s.loop) s.kayit.bitis = s.kayit.basla + s.buffer.length / s.buffer.sampleRate / s.playbackRate.value;
       };
@@ -112,4 +122,22 @@ function sesHatti(w, {saat, hareket, izinGerekli = false, gecikme = 0, askiGecik
   };
 }
 
-module.exports = {sesHatti, sahteWorker, sesler};
+// Spiker kayıtlarının sunucusu. gecikme: yanıt süresi (ms); yanit(ad, kacinci): "yok" 404, "kopuk" ağ hatası, "bozuk" çözülemeyen dosya,
+// "asili" hiç gelmeyen yanıt. istekler: istenen adresler, sırayla.
+function kayitSunucusu(w, {gecikme = 20, yanit = () => "tamam"}) {
+  const istekler = [];
+  w.fetch = (adres, {signal} = {}) => new Promise((coz, at) => {
+    const ad = /\/sesler\/(.+)\.mp3$/.exec(String(adres))?.[1], ne = yanit(ad, istekler.filter(i => i.ad === ad).length);
+    istekler.push({ad, adres: String(adres)});
+    signal?.addEventListener("abort", () => at(new Error("bırakıldı")));
+    if (ne === "asili") return;
+    w.setTimeout(() => {
+      if (ne === "kopuk") { at(new TypeError("ağ yok")); return; }
+      const veri = Uint8Array.from(Buffer.from(ne === "bozuk" ? ne : ad)).buffer;
+      coz({ok: ne !== "yok" && fs.existsSync(path.join(KAYITLAR, ad + ".mp3")), status: 404, arrayBuffer: async () => veri});
+    }, gecikme);
+  });
+  return istekler;
+}
+
+module.exports = {sesHatti, kayitSunucusu, sahteWorker, sesler};

@@ -7,7 +7,7 @@ const path = require("node:path");
 const {createHash} = require("node:crypto");
 const {betikler, KOK} = require("./oyun");
 
-const SAYFA = path.join(KOK, "index.html"), DURUM = path.join(KOK, "docs/DURUM.md");
+const SAYFA = path.join(KOK, "index.html"), DURUM = path.join(KOK, "docs/DURUM.md"), SESLER = path.join(KOK, "sesler");
 const ETIKET = /(<small id="surum"[^>]*>v)([^<]*)(<\/small>)/;
 const DAMGA = /(\?v=)([^"]*)(")/g;
 const SATIR = ad => new RegExp(`(\\| ${ad} \\| \`?)([^\`|]*?)(\`? \\|)`);
@@ -18,6 +18,7 @@ const oku = yol => fs.readFileSync(yol, "utf8");
 function parmakIzi() {
   const sayfa = oku(SAYFA), ozet = createHash("sha256");
   ozet.update(sayfa.replace(ETIKET, "$1$3").replace(DAMGA, "$1$3"));
+  for (const ad of fs.readdirSync(SESLER, {recursive: true}).map(a => a.split(path.sep).join("/")).sort()) if (ad.includes(".")) ozet.update("\0" + ad + "\0").update(fs.readFileSync(path.join(SESLER, ad)));
   for (const ad of ["style.css", ...betikler(sayfa)]) ozet.update("\0" + ad + "\0" + oku(path.join(KOK, ad)));
   return ozet.digest("hex").slice(0, 12);
 }

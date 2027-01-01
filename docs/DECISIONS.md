@@ -467,3 +467,17 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Geride kalmaz:** Dosya, oyun dosyalarının parmak izini taşır. Oyun değişip sürüm ve dosya yenilenmezse test kalır. Kontrol listesi oyunda olmayan bir düğmeyi adıyla sorarsa yine kalır.
 - **Sınır:** Test, dosyadaki cümlelerin doğru olduğunu bilemez; yalnızca gözden geçirilmesini zorlar. PR başları ve test sonuçları dosyaya yazılamaz, çünkü her yazış başı değiştirir; onlar #1'deki "GÜNCEL DURUM" notundadır.
 - **Değişmeyenler:** Şut, ödül, kayıt, ses ve çizim.
+
+## K-041 — Kaydedilmiş profesyonel spiker
+
+- **Durum:** İstek ürün sahibinin (2 Ocak 2027, [#74](https://github.com/rcfm5h7h89-commits/son-penalti/issues/74)); Türkçe sesi dört deneme arasından o seçti. Kod ve biçim kabulü PR incelemesindedir. Tonu kulakla **henüz onaylanmadı**.
+- **Kaynak:** ElevenLabs'in hazır seslerinden "Serhan", ücretli dönemde üretildi. Gerçek bir spikerin sesi taklit edilmez. Kayıtlar depodadır; oyun çalışırken hiçbir ses hizmetine bağlanmaz.
+- **Kapsam:** Şimdilik yalnızca Türkçe, 81 kayıt. K-038'deki sözler aynıdır; gol bağırışı kayıtta uzar, ekrandaki yazı değişmez. Tur adı ve seri sayısı ayrı ayrı kaydedildi, parçalar birleştirilmez. Öteki diller, kayıtları gelene kadar cihazın sesiyle konuşur.
+- **Biçim:** `sesler/<dil>/<olay>-<sıra>[-<değer>].mp3`, tek kanal, 64 kbit/sn. Dil başına en çok 2,5 MB; Türkçe 1,72 MB.
+- **İndirme:** Yalnızca ses açıksa ve yalnızca seçili dil, dördü bir arada; sık duyulanlar önce. Sırası gelmeden gereken kayıt beklemeden istenir. Ses kapalıyken hiçbir kayıt inmez.
+- **Zamanlama K-022'dedir:** Aynı anda tek anons; yeni şut, sonuç, dil, mod, kapatma, duraklatma ve gizleme süren kaydı keser. Maç sonucu, süren sözü bekler, sıradaki yorumu beklemez. 1,5 saniyede hazır olmayan anons atlanır.
+- **Yedek:** Bir dosya iki kez inmezse veya çözülemezse o dil, oturum boyunca cihazın sesine döner; aynı dilde iki ses karışmaz. Web Audio yoksa da cihazın sesi, o da yoksa sessizlik.
+- **Tek ses hattı:** Kayıtlar `sounds.js` içindeki hattan çalar; tribün bütün anons boyunca kısılır, anons kesilirse hemen döner.
+- **Bilinen sınır:** "Kritik son şut" ve "Son frikik" şut çekilirken başlar, top 0,3–1,3 saniyede vardığı için sonuç anonsu onu çoğu kez keser. Cihaz sesinde de böyledir. Sözü son şut hazır olunca söylemek ayrı bir karardır.
+- **Gömülü tek sayfa (`chatgpt-app`):** Ses dosyası taşımaz, istek atmaz, cihazın sesiyle konuşur.
+- **Geri alma:** `recordings.js` satırı `index.html`'den, dosya ve `sesler/` depodan silinir; oyun K-038'deki hâline döner.

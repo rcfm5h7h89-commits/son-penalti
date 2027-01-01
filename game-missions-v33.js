@@ -1837,6 +1837,7 @@ get("freeRestart").addEventListener("click",()=>{closeFree();startFree();});
 
 
 // Spiker (K-022). Bütün anonslar buradan geçer: aynı anda en çok bir konuşma olur ve hiçbir anons kuyruğa girmez.
+// Seçili dilin kayıtları varsa onlar çalınır (K-041), yoksa cihazın sesi konuşur; zamanlama ve susma kuralları ikisinde aynıdır.
 // Sözler, tonlama ve ses seçimi commentary.js içindedir (K-038). Bir anons parçalar hâlinde söylenir; araya yeni olay girerse kalanı söylenmez.
 const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() çağrısını sessizce yutabiliyor
  lateLimit=1500,       // ms: olaydan bu kadar sonra anons ve yeniden denemesi artık başlatılmaz
@@ -1850,13 +1851,16 @@ let soundOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}
 let commentaryTurn=0,commentaryTimer=null,cancelledAt=-Infinity,commentaryUnlocked=false,currentSpeech=null;
 const synth="speechSynthesis" in window?window.speechSynthesis:null;
 // Gizli sayfada hiçbir konuşma başlamaz: sonuç, yeniden deneme ve izin denemesi de dahil.
-const canSpeak=()=>soundOn&&!!synth&&!document.hidden&&!gamePaused();
-const commentaryBusy=()=>!!synth&&!!(synth.speaking||synth.pending);
+const recordedVoice=()=>!!window.recordings?.active(window.gameText.language);
+const canSpeak=()=>soundOn&&(!!synth||recordedVoice())&&!document.hidden&&!gamePaused();
+const synthBusy=()=>!!synth&&!!(synth.speaking||synth.pending);
+const commentaryBusy=()=>synthBusy()||!!window.gameSounds?.talking;
 const chooseCommentatorVoice=()=>window.commentator.choose(synth.getVoices(),window.gameText.language);
 // Süren anonsu keser, bekleyeni siler.
 function hushCommentary(){
  commentaryTurn++;clearTimeout(commentaryTimer);currentSpeech=null;
- if(!commentaryBusy())return;
+ window.gameSounds?.hush();
+ if(!synthBusy())return;
  cancelledAt=performance.now();
  try{synth.cancel();}catch(error){console.warn("Spiker:",error);}
 }
@@ -1866,7 +1870,7 @@ function hushCommentary(){
 function newShotCommentary(event=null){
  hushCommentary();
  if(event)commentary(event);
- if(!canSpeak()||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
+ if(!canSpeak()||recordedVoice()||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
  attemptSpeech(()=>{
   const silent=currentSpeech=new SpeechSynthesisUtterance("");
   silent.volume=0;silent.lang=window.gameText.language;
@@ -1898,20 +1902,36 @@ function speakPart(event,parts,index,turn,deadline,retry){
  synth.speak(speech);
  if(!retry)commentaryTimer=setTimeout(()=>{if(!seen&&!commentaryBusy())attemptSpeech(()=>speakPart(event,parts,index,turn,deadline,true));},startCheck);
 }
+// Kayıttan konuşur. Kayıt son tarihe kadar inmediyse bu anons atlanır; çözülemeyen kayıtta bu dil için cihazın sesine geçilir.
+async function playRecorded(event,args,shot,turn,deadline){
+ const {recordings,gameSounds}=window,language=window.gameText.language;
+ const names=window.commentator.compose(event,args,shot).map(([line,values])=>recordings.clipOf(line,values));
+ const late=()=>turn!==commentaryTurn||performance.now()>deadline||!canSpeak();
+ const [awake,files]=await Promise.all([gameSounds.wake(),recordings.take(language,names)]);
+ if(!awake||!files||late())return;
+ try {
+  const clips=await Promise.all(files.map(gameSounds.decode));
+  if(!late())gameSounds.say(clips);
+ } catch(error) {recordings.giveUp(language,error);}
+}
 const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
 // follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.
 function commentary(event,{args=[],shot=null,follow=false}={}){
  if(!canSpeak())return;
- if(follow){commentaryTurn++;clearTimeout(commentaryTimer);}else hushCommentary();
+ if(follow){commentaryTurn++;clearTimeout(commentaryTimer);window.gameSounds?.finishClip();}else hushCommentary();
  const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
  const attempt=()=>{
   const now=performance.now(),gap=cancelledAt+cancelGap-now;
   if(turn!==commentaryTurn||now>deadline||!canSpeak())return;
   if(!commentaryBusy()&&gap<=0){
+   if(recordedVoice()){playRecorded(event,args,shot,turn,deadline);return;}
    const {compose,split}=window.commentator,parts=compose(event,args,shot).flatMap(([line,values])=>split(tr(line,...values)));
    attemptSpeech(()=>speakPart(event,parts,0,turn,deadline,false));return;
   }
-  if(follow&&now-born>=followLimit){follow=false;cancelledAt=now;attemptSpeech(()=>synth.cancel());}
+  if(follow&&now-born>=followLimit){
+   follow=false;
+   if(synthBusy()){cancelledAt=now;attemptSpeech(()=>synth.cancel());}else window.gameSounds?.hush();
+  }
   commentaryTimer=setTimeout(attempt,Math.max(50,gap));
  };
  attempt();
@@ -1960,17 +1980,20 @@ function syncSoundButtons(){
   button.replaceChildren(icon,...(id==="soundToggle"?[text]:[]));
  }
 }
+// Ses açıkken seçili dilin spiker kayıtları arka planda iner; ses kapalıyken hiçbiri istenmez.
+function loadCommentator(){if(soundOn)window.recordings?.prepare(window.gameText.language);else window.recordings?.pause();}
 function toggleSound(){
  soundOn=!soundOn;
  try{localStorage.setItem("son-penalti-spiker",soundOn?"on":"off");}catch{}
  syncSoundButtons();
  window.gameSounds?.setOn(soundOn);
+ loadCommentator();
  if(!soundOn){hushCommentary();return;}
  window.gameSounds?.wake();
  commentary(matchDialog.open?(matchState.cup?"cupReady":"matchReady"):freeDialog.open?"matchReady":"welcome");
 }
 for(const id of ["soundToggle","matchSoundToggle","freeSoundToggle"])get(id).addEventListener("click",toggleSound);
-window.gameSounds?.setOn(soundOn);
+window.gameSounds?.setOn(soundOn);loadCommentator();
 // Tarayıcı sesi ancak dokunmayla açar; tercih açıksa ilk dokunma tribünü başlatır, telefon sesi keserse sonraki dokunma sürdürür.
 for(const type of ["pointerup","click","keydown"])window.addEventListener(type,()=>{if(soundOn)window.gameSounds?.wake();},{capture:true,passive:true});
 syncSoundButtons();
@@ -2322,6 +2345,7 @@ for(const [code,name] of Object.entries(window.gameText.names)){
   languageDialog.close();
   hushCommentary();
   window.gameText.setLanguage(code);
+  loadCommentator();
   renderLanguage();
  };
  languageButtons.set(code,button);get("languageList").append(button);

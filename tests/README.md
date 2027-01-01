@@ -39,6 +39,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `gorev.test.js` | Menüde olmayan mod için görev yok; eski korner görevlerinin kayıpsız dönüşümü |
 | `pencere.test.js` | Pencere açıkken klavye ve kaydırma, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |
 | `spiker.test.js` | Doğru sonuç ve doğru an, parçalı ve şuta göre anons, tek konuşma, hızlı goller, kapat/aç, dil ve mod değişimi, taklit ses motorunda Android ve takılma hâlleri |
+| `kayitli-spiker.test.js` | Spiker kayıtları (K-041): her sözün dosyası, doğru olayda doğru kayıt, tek anons, indirme, yavaş ve kopuk bağlantı, cihaz sesine dönüş |
 | `ses.test.js` | Seslerin süresi, düzeyi ve frekansı; doğru an, tek düğme, birikme, gizlenen sayfa, ses izni, Web Audio olmayan tarayıcı |
 | `akis.test.js` | Kendiliğinden sıradaki şut, tek kaydırma tek şut, dokunarak atlama, pencere ve gizli sayfada duraklama, aynı zar ve ödül |
 | `mac.test.js` | Maç gücü ve kaydırma, her aşamada kapatılan turnuvanın aynı zar, sonuç ve ödülle sürmesi, dostluk maçı, yeni turnuva onayı |
@@ -55,7 +56,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te kaydırırken çizilen nişanı ekran görüntüsünden ölçer |
 | `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, 44 piksellik dokunma hedefleri, en küçük yazı, saha genişliği, boş maç günlüğü, ilk oyun ipucunun yeri, telefonu çevirme |
 | `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
-| `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
+| `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: 81 spiker kaydı çözülür, uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
 | `tarayici/akis.js` | Aynı motorlarda gerçek kaydırmayla şut, hızın güce etkisi, kurtarış, bekleme süresi, atlama, pencerede duraklama |
 | `tarayici/animasyon.js` | Aynı motorlarda gol ve maç, hareketi azalt seçeneği, dalgalı karenin süresi; ana kareleri tek görüntüde saklar |
 | `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı, ölçüm için çözünürlük sınırı |
