@@ -110,11 +110,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
         return (...a) => {
           cizim.toplam++;
           cizim.cagrilar[k] = (cizim.cagrilar[k] || 0) + 1;
+          if (k === "fillText") cizim.yazilar.add(String(a[0]));
           if (!tuval.id) return v.apply(t, a.map(x => x?.__tuval ?? x)); // saklanan parçalar (stadyum, baş, top karesi) sahadaki yer sayılmaz
           if (k === "translate") { onceki = cizim.sonKonum; cizim.konumlar.push(cizim.sonKonum = {x: a[0], y: a[1]}); }
           if (k === "scale" && a[0] === SUTOR_OLCEGI) { cizim.konumlar.pop(); cizim.sonKonum = onceki; } // şutörün yeri top veya kaleci sayılmaz
           if (k === "arc") cizim.yaylar.push({x: a[0], y: a[1], r: a[2]});
-          if (k === "fillText") cizim.yazilar.add(String(a[0]));
           return v.apply(t, a.map(x => x?.__tuval ?? x));
         };
       },

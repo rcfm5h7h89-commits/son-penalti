@@ -16,6 +16,7 @@ Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 - [ ] Oklara, güç çubuğuna ve düğmelere rahat basılıyor, yanlış düğmeye basılmıyor (K-028).
 - [ ] Yazılar okunuyor.
 - [ ] Telefonu çevirince oyun kaldığı yerden sürüyor. Yarım saniyeyi bulan donma varsa yaz (#21).
+- [ ] Güç (K-036): yavaş, normal ve hızlı kaydırmanın her birini beşer kez dene, ekrandaki yüzdeyi yaz. Aynı hareket yakın yüzde veriyor mu; küçük hareket yanlışlıkla sert şut oluyor mu?
 
 - [ ] Kaydırma (K-035): parmak nereye giderse top oraya gidiyor; kısa dokunuş, topa geri dönme ve ikinci parmak şut atmıyor. Dar ekranda kale ve top hep görünüyor. Tablette de dene.
 

@@ -18,6 +18,7 @@
  
  "Sol":"Gauche","Orta":"Centre","Sağ":"Droite",
  
+ "Yumuşak":"Doux","İyi":"Bien","Sert":"Fort","Bomba!":"Boulet !","BOMBA!":"BOULET !",
  "Şut gücü":"Puissance","%{0}":"{0} %",
  "Yeniden oyna":"Rejouer",
  "Şut {0} / {1}":"Tir {0} / {1}","Top sende":"À toi de jouer","Şut çekildi":"Tir effectué",

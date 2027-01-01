@@ -808,7 +808,7 @@ function drawSwipe(ctx,swipe,wall=null) {
   if(!swipe?.aim)return;
   polygon(ctx,[[spot.x,spot.y],[swipe.aim.x,swipe.aim.y]],null,"#fff9c480",3);
   drawAim(ctx,swipe.aim,swipe.power,wall);
-  fx.powerBar(ctx,swipe.power);
+  fx.powerBar(ctx,swipe.power,tr(powerNames[fx.powerTier(swipe.power)]));
 }
 // Yazı okumadan anlaşılsın diye ne yapılacağını gösteren el: ilk şutta hemen, sonra yalnızca duraksayan oyuncuya.
 const handDelay=5;
@@ -821,6 +821,7 @@ function drawHand(ctx,swipe,waited,sideways=false) {
 function showPower(id,power) {
   const box=get(id);
   box.style.setProperty("--p",(power??0)+"%");
+  setText(box.querySelector("span"),power===null?"Şut gücü":powerNames[fx.powerTier(power)]);
   setText(box.querySelector("output"),...(power===null?["—"]:[["%{0}",power]]));
 }
 
@@ -1057,7 +1058,7 @@ function defendMatch(direction) {
   saveCup();
   renderMatch();
   const dive=zoneX[direction];
-  animateMatch({kit:"robot",ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:mix(.9,.44,(68-20)/80)},()=>{
+  animateMatch({kit:"robot",ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:flightTime(68)},()=>{
     if(matchState!==s||!s.settle)return;
     s.settle();
     announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
@@ -1234,6 +1235,8 @@ function reset() {
 const keeperRules={
   sway:46,                      // ana oyunda ortadan sağa ve sola salınım (px)
   read:.26,readPerRound:.045,   // topun yönünü okuma olasılığı, her şutta artar
+  readPerSoft:.006,             // %68'in altındaki her puanda topun yönü daha kolay okunur (K-036)
+  readPerHard:.0036,            // üstündeki her puanda daha zor
   reach:150,reachPerRound:4,    // %68 güçte uzanabildiği ortalama yatay uzaklık
   reachPerPower:.6,             // güç arttıkça kalecinin süresi ve uzanması azalır
   reachVariation:40,            // okuduğu şutta uzanma, zamanlamasına göre ± bu kadar değişir
@@ -1249,7 +1252,12 @@ const keeperHeight=y=>clamp(y,154,246);
 // Zayıf şut nişanın altına, %93'ün üstündeki şut nişanın üstüne gider.
 const landingPoint=(aim,power)=>({x:aim.x,y:aim.y+Math.max(0,33-power)*5-Math.max(0,power-93)*3.6});
 // Güçlü şutun bedeli: %68'in üstünde top, o merkezin çevresinde bu yarıçapta bir yere gider.
-const scatterRadius=power=>Math.max(0,power-68)*.5;
+const scatterRadius=power=>Math.max(0,power-68);
+// Gücün görünen yanı (K-036). Sonucu değiştirmez: yumuşak top yavaş ve yüksekten süzülür, sert top düz ve hızlı gider.
+const force=power=>clamp((power-20)/80,0,1);
+const flightTime=power=>1.3*(.34/1.3)**force(power);
+const arcHeight=power=>mix(64,9,force(power));
+const powerNames=["Yumuşak","İyi","Sert","Bomba!"];
 function scatter(aim,power) {
   const radius=scatterRadius(power)*Math.sqrt(Math.random()),angle=Math.random()*Math.PI*2;
   return {x:aim.x+radius*Math.cos(angle),y:aim.y+radius*Math.sin(angle)};
@@ -1266,7 +1274,7 @@ function makeShot(target,power,keeper,round,random) {
   const k=keeperRules,ends=landingPoint(target,power);
   const inside=ends.x>=goal.left+8&&ends.x<=goal.right-8&&ends.y>=goal.top+8&&ends.y<=goal.bottom-6;
   const reach=k.reach-(power-68)*k.reachPerPower+round*k.reachPerRound;
-  const reads=k.read+round*k.readPerRound;
+  const reads=clamp(k.read+round*k.readPerRound-(power-68)*(power<68?k.readPerSoft:k.readPerHard),.05,.6);
   let stride=0;
   if(random<reads) {
     const stretch=reach+(random/reads*2-1)*k.reachVariation-
@@ -1285,7 +1293,7 @@ function makeShot(target,power,keeper,round,random) {
   const saved=inside&&Math.abs(ends.x-dive)<k.handsX&&Math.abs(ends.y-height)<k.handsY;
   const postHit=hitsFrame(ends.x,ends.y);
   const outcome=postHit?"post":inside?saved?"save":"goal":"miss";
-  const flight=mix(.9,.44,(power-20)/80);
+  const flight=flightTime(power);
   return {ends,keeper,dive,height,lean,outcome,duration:postHit?flight/postMoment:flight};
 }
 
@@ -1333,7 +1341,7 @@ function ballPath(end,travel,power,post=false) {
   const back=post?clamp((travel-postMoment)/(1-postMoment),0,1):0;
   return {t,size:mix(22,7,t)+back*4,
     x:mix(spot.x,hit.x,t)+(hit.x<410?95:-95)*back,
-    y:mix(spot.y,hit.y,t)-Math.sin(Math.PI*t)*(power/4)+105*back*back};
+    y:mix(spot.y,hit.y,t)-Math.sin(Math.PI*t)*arcHeight(power)+105*back*back};
 }
 
 function fire() {
@@ -1391,7 +1399,7 @@ function fall(y,ground,t,v=0) {
 // Baraja çarpan top önce yolunu izler, sonra yana ve yere seker. Çok zayıf şutta da ekranda kalır.
 const wallMoment=.57;
 function wallPath(shot,travel) {
-  const before=t=>({x:mix(spot.x,shot.ends.x,t),y:mix(spot.y,shot.ends.y,t)-Math.sin(Math.PI*t)*(shot.power/4)});
+  const before=t=>({x:mix(spot.x,shot.ends.x,t),y:mix(spot.y,shot.ends.y,t)-Math.sin(Math.PI*t)*arcHeight(shot.power)});
   if(travel<wallMoment)return {...before(travel),size:mix(22,13,travel/wallMoment),t:travel};
   const hit=before(wallMoment),after=clamp((travel-wallMoment)/(1-wallMoment),0,1);
   return {x:hit.x+shot.bounceDirection*115*after,y:hit.y-35*Math.sin(Math.PI*after)+Math.min(175,478-hit.y)*after*after,size:mix(13,16,after),t:travel};
@@ -1399,7 +1407,7 @@ function wallPath(shot,travel) {
 // Şutun travel anındaki (0–1) ve top vardıktan after saniye sonraki görüntüsü: top, gölgesi, kaleci ve ağ.
 function shotScene(shot,travel,after=0) {
   const {ends,power,outcome}=shot,blocked=outcome==="wall";
-  const dive=blocked?0:smooth(clamp((travel-.12)/.88,0,1));
+  const late=mix(.04,.3,force(power)),dive=blocked?0:smooth(clamp((travel-late)/(1-late),0,1)); // sert topa kaleci geç kalkar
   const keeper={x:mix(shot.keeper,shot.dive,dive),y:mix(241,shot.height+15,dive),lean:shot.lean*dive*.98};
   const ball={alpha:1,spin:travel*(blocked?16:13),...(blocked?wallPath(shot,travel):ballPath(ends,travel,power,outcome==="post"))};
   const shadow=blocked?{x:ball.x,y:Math.min(H-15,ball.y+12),w:ball.size,h:4}:
@@ -1425,7 +1433,7 @@ function shotScene(shot,travel,after=0) {
     ball.x=mix(mix(ends.x,back.x,sink),rest,roll);ball.size=mix(7,6,sink);
     ball.y=after<.09?mix(ends.y,back.y,sink):fall(back.y,273,after-.09);
     shadow.x=ball.x;shadow.y=mix(goal.bottom,278,sink);
-    scene.net={...back,time:after};scene.place="net";
+    scene.net={...back,time:after,power};scene.place="net";
   } else if(outcome==="save") {
     // Eldivenden yana ve sahaya doğru seker; çizgiye yaklaşmaz.
     const side=ends.x<shot.dive?-1:1,ground=mix(goal.bottom,332,roll);
@@ -1446,7 +1454,7 @@ function shotScene(shot,travel,after=0) {
     // Dışarı giden top yoluna devam eder ve uzakta kaybolur.
     const away=easeOut(after,.55);
     ball.x+=(ends.x-spot.x)*.3*away;
-    ball.y=Math.min(Math.max(262,ends.y),ends.y+(ends.y-spot.y+Math.PI*power/4)*.3*away);
+    ball.y=Math.min(Math.max(262,ends.y),ends.y+(ends.y-spot.y+Math.PI*arcHeight(power))*.3*away);
     ball.size=mix(7,3,away);ball.alpha=1-clamp((after-.25)/.3,0,1);
     shadow.w=0;
   }
@@ -1454,9 +1462,9 @@ function shotScene(shot,travel,after=0) {
 }
 // Golde ağın topun çevresindeki parçası esner: ipsiz zemin, üstüne eğrilmiş ipler. Dairenin kenarında esneme sıfırdır, durgun ağla birleşir.
 const rippleLength=.6;
-function drawNetRipple(ctx,{x,y,time}) {
-  const R=62,{left,right,top,bottom}=goal;
-  const push=19*Math.exp(-5*time)*Math.sin(time*15+.35)*(1-time/rippleLength);
+function drawNetRipple(ctx,{x,y,time,power=68}) {
+  const R=mix(48,71,force(power)),{left,right,top,bottom}=goal;
+  const push=mix(6,31,force(power))*Math.exp(-5*time)*Math.sin(time*15+.35)*(1-time/rippleLength);
   ctx.save();
   ctx.beginPath();ctx.rect(left+5.5,top+5.5,right-left-11,bottom-top-5.5);ctx.clip();
   ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.clip();
@@ -1486,7 +1494,7 @@ function keeperView(shot,{keeper,ball},travel,after) {
 // Şut sırasındaki tam görüntü: kamera, stadyum ve şut
 function drawPlay(ctx,shot,travel,after,time,skin,options) {
   ctx.save();
-  if(!isStill())fx.camera(ctx,travel,after,shot.outcome);
+  if(!isStill())fx.camera(ctx,travel,after,shot.outcome,force(shot.power));
   drawStadium(ctx,shot,after);
   drawShot(ctx,shot,travel,after,time,skin,options);
   ctx.restore();
@@ -1519,6 +1527,7 @@ function drawShot(ctx,shot,travel,after,time,skin,{between}={}) {
 function drawEffects(ctx,shot,scene,travel,after) {
   const {outcome,ends,power,duration}=shot,age=after>0?duration+after:travel*duration;
   fx.kick(ctx,spot.x,spot.y,age,power);
+  if(shot.kit!=="robot"&&fx.powerTier(power)===3)fx.shout(ctx,tr("BOMBA!"),age);
   const [moment,at]=outcome==="wall"?[wallMoment,()=>wallPath(shot,wallMoment)]:outcome==="post"?[postMoment,()=>ballPath(ends,postMoment,power,true)]:
     [1,()=>scene.net??ends],since=age-moment*duration;
   if(outcome!=="save"&&since>=0&&since<.5){const {x,y}=at();fx.impact(ctx,outcome,x,y,since);}
@@ -1592,7 +1601,7 @@ function playRun(dialog,waiting,redraw) {
 function drawRestingBall(ctx,skin) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
   drawBall(ctx,spot.x,spot.y,22,0,skin);
-  window.playerArt.warm(ctx,skin,strikerKits.robot);
+  if(window.playerArt.warm(ctx,skin,strikerKits.robot)&&!isStill())fx.warm(ctx,tr("BOMBA!"));
 }
 function draw() {
   const skin=shot?.skin??balls.get(profile.selected),last=results.length===4&&state!=="done",still=isStill();
@@ -1908,12 +1917,14 @@ const eventSounds={
 const playSound=(name,options)=>window.gameSounds?.play(name,options);
 // Kesinleşen olay: efektleri ve spiker anonsu.
 function announce(event,options) {
- eventSounds[event]?.forEach(name=>playSound(name));
+ eventSounds[event]?.forEach(name=>playSound(name,name==="net"?{level:mix(.45,1.3,lastForce),rate:mix(1.25,.85,lastForce)}:{}));
  commentary(event,options);
 }
 // Şut anı: vuruş sesi güçle sertleşir; önceki anons kesilir.
+let lastForce=.6; // ağın sesi de şutun gücündedir (K-036)
 function shotTaken(shotPower,event=null) {
- playSound("kick",{level:mix(.55,1,clamp((shotPower-20)/80,0,1))});
+ lastForce=force(shotPower);
+ playSound("kick",{level:mix(.35,1,lastForce),rate:mix(1.3,.82,lastForce)});
  newShotCommentary(event);
 }
 // Mod değişimi: süren anons ve efektler biter, tribün uğultusu kalır.

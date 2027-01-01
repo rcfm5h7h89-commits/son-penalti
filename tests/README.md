@@ -31,6 +31,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `birlesik.test.js` | Dil, kayıt ve denge birlikte: iki dilde kayıt uyarısı ve şut sonuçları, dil değişirken tek ödül |
 | `kayit.test.js` | Eski kayıt biçimleri, yedek, bozuk veri, yazılamayan depolama, sekmeler |
 | `denge.test.js` | K-007 hedefleri, garantili nokta taraması, sağ-sol eşitliği, güç ve direk kuralları, maç ve turnuva |
+| `guc.test.js` | Zayıf, orta ve sert şutun uçuş süresi, yolu, sesi, adı ve gol oranı; en sert şutta çizim bütçesi |
 | `cizim.test.js` | Stadyumun ne zaman çizildiği, pencere arkasında çizimin durması, tuval çözünürlüğü |
 | `gorev.test.js` | Menüde olmayan mod için görev yok; eski korner görevlerinin kayıpsız dönüşümü |
 | `pencere.test.js` | Pencere açıkken klavye ve kaydırma, görevler penceresi, maç ve frikikte sonuç yazısı, frikik saati ve gücü |

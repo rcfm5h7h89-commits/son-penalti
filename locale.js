@@ -22,6 +22,7 @@ const en={
  
  "Sol":"Left","Orta":"Center","Sağ":"Right",
  
+ "Yumuşak":"Soft","İyi":"Good","Sert":"Hard","Bomba!":"Rocket!","BOMBA!":"ROCKET!",
  "Şut gücü":"Shot power","%{0}":"{0}%",
  "Yeniden oyna":"Play again",
  "Şut {0} / {1}":"Shot {0} / {1}","Top sende":"Your turn","Şut çekildi":"Shot taken",

@@ -357,16 +357,16 @@ function ball(ctx,x,y,r,spin,skin) {
 function warm(ctx,skin,robot) {
   const sheet=ballSheets.get(ballId(skin,fieldBall));
   for(let i=sheet?.ready??0;i<ballFrames;i++) {
-    if(!sheet?.[i]?.smaller?.[2]){ballImage(skin,fieldBall,i,2);return;}
+    if(!sheet?.[i]?.smaller?.[2]){ballImage(skin,fieldBall,i,2);return false;}
     sheet.ready=i+1;
   }
-  if(warm.done)return;
+  if(warm.done)return true;
   // Görünmeyen yere çizilir; tek işi parçayı saklamaktır.
   const away=draw=>{ctx.save();ctx.translate(-900,-900);draw();ctx.restore();};
-  for(const mood of keeperMoods)if(!stamped("kaleci-bas:"+mood)){away(()=>keeperHead(ctx,mood));return;}
-  if(!stamped("govde:robot")){away(()=>{ctx.scale(1.42,1.42);robotParts(ctx,robot);});return;}
-  for(let i=0;i<wallMen.length;i++)for(const jumping of [false,true])if(!stamped("baraj:"+i+jumping)){away(()=>wall(ctx,0,0,i,jumping));return;}
-  warm.done=true;
+  for(const mood of keeperMoods)if(!stamped("kaleci-bas:"+mood)){away(()=>keeperHead(ctx,mood));return false;}
+  if(!stamped("govde:robot")){away(()=>{ctx.scale(1.42,1.42);robotParts(ctx,robot);});return false;}
+  for(let i=0;i<wallMen.length;i++)for(const jumping of [false,true])if(!stamped("baraj:"+i+jumping)){away(()=>wall(ctx,0,0,i,jumping));return false;}
+  return warm.done=true;
 }
 // Dükkândaki forma: 152×128'lik kartta, askıda duruyormuş gibi
 function shirtCard(g,skin) {

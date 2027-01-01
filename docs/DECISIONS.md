@@ -123,6 +123,8 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-016 — Kaleci ve şut dengesi
 
+> **K-036 ile değişti (31 Aralık 2026):** %68 üstündeki sapma iki katına çıktı (en çok 32 birim) ve kalecinin topu okuması güce bağlandı. Öteki kurallar sürer.
+
 - **Durum:** Geçici kabul ([PR #10 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/10#issuecomment-8096505972), yol haritası PR-5). Güç-isabet kuralı ve 46 birimlik salınım ilkece uygun bulundu; insan denemesi yapılana kadar denge kesin değildir.
 - **Tek kural seti:** Ana oyun, maç ve frikik aynı `makeShot` hesabını ve `keeperRules` değerlerini kullanır. Oranlar oyundaki işlevlerle ölçülür; değer değişirse `tests/denge.test.js` K-007 hedeflerini yeniden denetler.
 - **Kaleci:** Şutu okursa topa uzanır; ne kadar uzanacağı zamanlamasına göre değişir. Okuyamazsa ortada kalır veya eşit olasılıkla sağa ya da sola atlar. Üst köşeye uzanmak daha zordur. Ortadan başlayan kaleci kalenin her noktasına bazen yetişebilir.
@@ -411,3 +413,14 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Yol gösteren el:** Hiç şut atmamış oyuncuya hemen, duraksayan oyuncuya beş saniye sonra topu kaydıran bir el gösterilir. "Hareketi azalt" açıkken kıpırdamaz.
 - **Bedeli:** Şut ve kurtarış klavyeyle yapılamaz. Menüler, pencereler ve duraklatma klavyeyle çalışır.
 - **Çizim:** Oyuncu beklenirken maç ve frikik sahası da ana oyun gibi her karede çizilir; K-021 sınırları kare başına geçerlidir.
+
+## K-036 — Şut gücünün hissi
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #48: "şut gücü daha hassas olsun, şu an farkı anlaşılmıyor"), ürün kararı [geçici kabul](https://github.com/rcfm5h7h89-commits/son-penalti/issues/48#issuecomment-8249050932). Kod kabulü PR incelemesindedir (yol haritası PR-21). Hız eşikleri ve son denge, gerçek telefon denemesine kadar **geçicidir**. Hissin doğru olduğu gerçek telefonda denenmedi.
+- **Dört basamak:** %45 altı Yumuşak, %68'e kadar İyi, %88'e kadar Sert, üstü Bomba. Ad ve renk kaydırırken topun yanında, sonra göstergede yazar. Basamak yalnızca addır; hesap yüzdeyle yapılır.
+- **Görüntü (sonucu değiştirmez):** Uçuş %35 / %68 / %95'te 1,01 / 0,58 / 0,37 saniye (eskiden 0,81 / 0,62 / 0,47). Yumuşak top yüksekten süzülür, sert top düz gider. İz, vuruş tozu, kamera yaklaşması, sarsıntı ve ağın esnemesi güçle büyür; Bomba'da alevli iz, halka ve "BOMBA!" sözü vardır. Kaleci sert topa geç kalkar.
+- **Ses:** Vuruş ve ağ sesi güçle yükselir ve toklaşır. Yeni ses dosyası yoktur.
+- **Kaleci (K-016'ya ek):** %68'in altındaki her puanda topun yönünü okuması 0,6 puan kolaylaşır, üstündeki her puanda 0,36 puan zorlaşır. %68'de kural değişmez.
+- **Bedel:** %68'in üstünde sapma her puan için 1 birimdir (eskiden 0,5). Bu yüzden en sert şut kenarda en iyi, üst köşede en kötü seçimdir.
+- **Ölçüm (60.000 şut):** Kenara (530, 200) gol %38 / %56 / %68. K-007 hedefleri %68 güçte aynı kaldı. En avantajlı birleşim 22.880 noktalık taramada %87,0; sınır %90'dır.
+- **Bütçe:** En pahalı kare 400 çağrı sınırının altındadır (K-021). "Hareketi azalt" açıkken iz, sarsıntı ve söz yoktur; uçuş süresi ve yolu aynıdır.

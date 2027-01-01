@@ -208,14 +208,15 @@ function forget(item) {
 }
 // Kısılmayı beklemeden, o anda keser.
 function cut(item){forget(item);try{item.source.stop();}catch{}}
-function start(name,{delay=0,level=1}) {
+// rate: 1'den küçük değer daha tok, büyük değer daha tiz ve kısa duyulur.
+function start(name,{delay=0,level=1,rate=1}) {
  if(!tracks.has(name)&&!quick.has(name))return; // uzun ses hazır değilse oyunu bekletmek yerine atlanır
  // Aynı anda tek tribün tepkisi: yenisi eskisini yumuşakça bitirir.
  if(crowdSounds.has(name))playing.filter(item=>crowdSounds.has(item.name)).forEach(item=>stop(item,.25));
  while(playing.length+fading.length>=maxPlaying)cut(fading[0]??playing[0]);
  const source=context.createBufferSource(),gain=context.createGain(),item={name,source,gain};
  source.buffer=buffer(name);
- if(name==="kick"||name==="net")source.playbackRate.value=.95+.1*variation(); // her vuruş biraz farklı
+ if(name==="kick"||name==="net")source.playbackRate.value=rate*(.95+.1*variation()); // her vuruş biraz farklı
  gain.gain.value=levels[name]*level;
  source.connect(gain);gain.connect(crowdSounds.has(name)?crowdBus:master);
  source.onended=()=>forget(item);
