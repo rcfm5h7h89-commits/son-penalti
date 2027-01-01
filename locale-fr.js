@@ -66,6 +66,7 @@
  "🏆 Şampiyonluk ödülü:":"🏆 Prix du vainqueur :","100 altın":"100 pièces","Turnuvaya başla":"Commencer la coupe",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Ta coupe en cours : {0} · {1}/3 victoires","· Sen {0} – {1} {2}":"· Toi {0} – {1} {2}","Turnuvaya devam et":"Continuer la coupe","Yeni turnuva başlat":"Commencer une nouvelle coupe",
  "Yarım turnuvan silinecek. Yeni turnuva başlasın mı?":"Ta coupe en cours sera effacée. En commencer une nouvelle ?","Evet, eskisini sil ve başla":"Oui, l’effacer et commencer","Vazgeç":"Annuler",
+ "Turnuvan bu cihazda saklanır. Sayfayı kapatsan da kaldığın yerden devam edersin.":"Ta coupe est enregistrée sur cet appareil. Même si tu fermes la page, tu reprends où tu en étais.",
  "Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.":"Ta coupe est gardée seulement tant que cette page reste ouverte. Si tu la fermes ou la recharges, elle est effacée.",
  "Kapat":"Fermer",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 victoires","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Gagner la coupe : 100 pièces",

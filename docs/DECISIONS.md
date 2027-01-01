@@ -284,7 +284,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Son şutta kapanma:** Maç sonucu ve ödülü o anda bir kez yazılır. Görülmemiş turnuva sonucu dönüşte bir kez gösterilir.
 - **Yeni turnuva:** Yarım turnuva varken ayrı bir onay ister; odak "Vazgeç"tedir.
 - **Dostluk maçı:** Yarıda kapanırsa silinir, sonucu belirlenmişse ödülü yine bir kez yazılır. Saklanan turnuvaya dokunmaz.
-- **Saklama sınırı:** Sayfa kapanır veya yenilenirse turnuva silinir; pencere bunu iki dilde yazar. K-017 kaydına alan eklenmedi.
+- **Saklama sınırı:** Sayfa kapanır veya yenilenirse turnuva silinirdi; bu sınır K-034 ile kalktı.
 - **Denge:** Güç seçimi maça yeni geldiği için %50, %68, %85 ve %100'de maç ve turnuva oranları ölçülür; K-007 sınırları (her sabit noktada mağlubiyet %10'dan çok, turnuva %50'den az) hepsinde geçerlidir.
 
 ## K-027 — Frikikte ortak güç ve isabet
@@ -376,3 +376,13 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Güç çubuğu (PR-18d):** Yeşil bölüm %68'e kadar isabetli gücü, sarıdan kırmızıya geçen bölüm sert ama dağınık şutu gösterir (K-016). Kural değişmez.
 - **Sonuç yazısı (PR-18d):** Çizgi roman afişi; gol sarı-yeşil, kurtarış mavi, kaçan şut turuncu. "Hareketi azalt" açıkken sıçramaz.
 - **Saha süzgeci (PR-18d):** Tuvale CSS ile uygulanan renk süzgeci kalktı; renkler artık resmin kendisindedir ve her karede ek işlem yapılmaz.
+
+## K-034 — Yarım turnuva sayfa kapanınca da kalır
+
+- **Durum:** İstek ürün sahibinin (31 Aralık 2026, #46). Kod kabulü PR incelemesindedir (yol haritası PR-19).
+- **Yer:** Turnuva, oyun kaydından (K-017) ayrı bir anahtarda durur. Oyun kaydının biçimi değişmez, eski sürümler yeni anahtarı görmez.
+- **An:** Her şutta, her sıra değişiminde, maç sonunda ve sayfadan çıkarken yazılır. Havadaki şut, vuruş anında belirlenen sonucuyla yazılır; sayfayı yenilemek kötü şutu geri aldırmaz.
+- **Ödül:** 100 altın ve kupa görevi, turnuvanın kimliğiyle bir kez yazılır (oyun kaydındaki `lastCup`). Sayfa tam ödül anında kapansa da ne kaybolur ne ikinci kez verilir.
+- **Bozuk kayıt:** Yalnızca oyunun üretebileceği bir maç geri açılır; ötekiler sessizce silinir ve ödül kazandırmaz.
+- **İki sekme:** Turnuva penceresi açılırken cihazdaki son hâl okunur; eski sekme turnuvayı geri saramaz.
+- **Depolama engelliyse** turnuva eskisi gibi sayfa açık kaldıkça sürer ve pencere bunu yazar.

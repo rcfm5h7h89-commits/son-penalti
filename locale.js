@@ -70,6 +70,7 @@ const en={
  "🏆 Şampiyonluk ödülü:":"🏆 Winner's prize:","100 altın":"100 coins","Turnuvaya başla":"Start the cup",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Your unfinished cup: {0} · {1}/3 wins","· Sen {0} – {1} {2}":"· You {0} – {1} {2}","Turnuvaya devam et":"Continue the cup","Yeni turnuva başlat":"Start a new cup",
  "Yarım turnuvan silinecek. Yeni turnuva başlasın mı?":"Your unfinished cup will be deleted. Start a new one?","Evet, eskisini sil ve başla":"Yes, delete it and start","Vazgeç":"Cancel",
+ "Turnuvan bu cihazda saklanır. Sayfayı kapatsan da kaldığın yerden devam edersin.":"Your cup is saved on this device. Close the page and you can still pick up where you left off.",
  "Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.":"Your cup is kept only while this page stays open. Closing or reloading the page deletes it.",
  "Kapat":"Close",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 wins","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Winning the cup: 100 coins",

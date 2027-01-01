@@ -66,6 +66,7 @@
  "🏆 Şampiyonluk ödülü:":"🏆 Premio al campeón:","100 altın":"100 monedas","Turnuvaya başla":"Empezar la copa",
  "Yarım turnuvan: {0} · {1}/3 galibiyet":"Tu copa sin terminar: {0} · {1}/3 victorias","· Sen {0} – {1} {2}":"· Tú {0} – {1} {2}","Turnuvaya devam et":"Continuar la copa","Yeni turnuva başlat":"Empezar una copa nueva",
  "Yarım turnuvan silinecek. Yeni turnuva başlasın mı?":"Se borrará tu copa sin terminar. ¿Empezar una nueva?","Evet, eskisini sil ve başla":"Sí, borrarla y empezar","Vazgeç":"Cancelar",
+ "Turnuvan bu cihazda saklanır. Sayfayı kapatsan da kaldığın yerden devam edersin.":"Tu copa se guarda en este dispositivo. Aunque cierres la página, sigues donde la dejaste.",
  "Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.":"Tu copa solo se guarda mientras esta página siga abierta. Si la cierras o la recargas, se borra.",
  "Kapat":"Cerrar",
  "🏆 {0} · {1}/3 galibiyet":"🏆 {0} · {1}/3 victorias","🏆 Turnuva şampiyonluğu: 100 altın":"🏆 Ganar la copa: 100 monedas",

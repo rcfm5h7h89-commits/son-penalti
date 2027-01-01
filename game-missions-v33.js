@@ -655,22 +655,72 @@ function renderShop() {
 }
 
 // Maç ve turnuva (K-026). matchState ekrandaki maçtır; turnuva maçıysa cup alanı turnuvasını gösterir.
-// tournament süren turnuvadır, cupMatch ise ondan ayrılırken bırakılan maç ekranı. İkisi yalnızca sayfa açık kaldıkça yaşar.
+// tournament süren turnuvadır, cupMatch ise ondan ayrılırken bırakılan maç ekranı. İkisi cihazda da saklanır (K-034).
 // Dostluk maçı ikisine de dokunmaz.
 let matchState=null;
 let tournament=null;
 let cupMatch=null;
 let matchOpen=false;
 const tournamentStages=["Çeyrek final","Yarı final","Final"];
+// Yarım turnuva kaydı (K-034). Oyun kaydından (K-017) ayrı bir anahtardadır; eski sürümler onu görmez.
+// Havadaki şut, vuruş anında belirlenen sonucuyla yazılır: sayfayı yenilemek şutu geri aldırmaz.
+const cupKey=profileKey+"-turnuva";
+let cupRaw=null,cupStored=true; // cihazda durduğunu bildiğimiz metin; son yazma başarılı mı
+const readCup=()=>{try {return localStorage.getItem(cupKey);} catch {return cupRaw;}};
+function saveCup() {
+  const s=matchOpen&&matchState.cup?matchState:cupMatch;
+  let raw=null;
+  // Oyuncunun gördüğü ve biten turnuva saklanmaz. Şampiyonluk ekrandan çıkılınca silinir; ödül o ana kadar güvendedir.
+  if(s&&!(matchOpen&&s.outcome==="eliminated")) {
+    const {cup,outcome,round,playerGoals,robotGoals,phase,log,robotName,aim,power,status}=s;
+    const kept={cup,outcome,round,playerGoals,robotGoals,phase,log:[...log],robotName,aim,power,status};
+    if(s.settle)s.result(kept);
+    raw=JSON.stringify(kept);
+  }
+  if(raw===cupRaw)return;
+  try {
+    if(raw===null)localStorage.removeItem(cupKey);else localStorage.setItem(cupKey,raw);
+    cupStored=localStorage.getItem(cupKey)===raw;
+  } catch {cupStored=false;}
+  cupRaw=raw;
+}
+// Kayıt elle değişmiş veya bozulmuş olabilir: yalnızca oyunun üretebileceği bir maç geri açılır, gerisi yok sayılır.
+function parseCup(raw) {
+  try {
+    const s=JSON.parse(raw),{cup,aim}=s,count=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max,text=v=>typeof v==="string"&&v.length<200;
+    const ended=s.phase==="done",won=s.outcome==="advanced"||s.outcome==="champion";
+    const good=text(cup.id)&&count(cup.stage,2)&&cup.wins===cup.stage+won&&count(s.round,3)&&(s.round===3)===ended&&
+      ["player","defend","playerResult","robotResult","done"].includes(s.phase)&&["",..."advanced champion draw eliminated".split(" ")].includes(s.outcome)&&ended===(s.outcome!=="")&&
+      (s.outcome==="champion")===(ended&&cup.wins===3)&&count(s.playerGoals,3)&&count(s.robotGoals,3)&&robotNames.includes(s.robotName)&&
+      aim.x>=goal.left-25&&aim.x<=goal.right+25&&aim.y>=goal.top-40&&aim.y<=goal.bottom+20&&count(s.power,100)&&s.power>=20&&(text(s.status)||Array.isArray(s.status)&&text(s.status[0]))&&
+      Array.isArray(s.log)&&s.log.length<=6&&s.log.every(e=>text(e.who)&&text(e.direction)&&typeof e.goal==="boolean");
+    return good?{...s,aim:{x:aim.x,y:aim.y},settle:null,keeperZone:"Orta",robotShotZone:"Orta"}:null;
+  } catch {return null;}
+}
+// Cihazdaki turnuvayı açar: sayfa açılırken ve başka sekmede ilerlemiş olabileceği için turnuva penceresinden önce.
+function loadCup() {
+  const raw=readCup();
+  if(matchOpen||raw===cupRaw||!cupStored)return;
+  const s=raw===null?null:parseCup(raw);
+  cupRaw=raw;cupMatch=null;tournament=null;
+  if(s) {
+    matchState=cupMatch=s;
+    tournament=["champion","eliminated"].includes(s.outcome)?null:s.cup;
+    if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);} // son şut kapanırken havadaydı
+    else if(s.outcome==="champion")rewardCup(s.cup);
+  }
+  saveCup();
+}
 function startTournament(){
  settleClosedMatch();
  cupMatch=null;
- tournament={stage:0,wins:0};
+ tournament={stage:0,wins:0,id:Date.now().toString(36)};
  get("tournamentDialog").close();
  startMatch(tournament);
 }
 // Yarım turnuva yalnızca oyuncu ayrıca onaylarsa bırakılır.
 function renderTournamentDialog(asking=false){
+ setText(get("cupNote"),cupStored?"Turnuvan bu cihazda saklanır. Sayfayı kapatsan da kaldığın yerden devam edersin.":"Turnuvan yalnızca bu sayfa açık kaldıkça saklanır. Sayfayı kapatır veya yenilersen silinir.");
  const saved=get("tournamentSaved");
  saved.hidden=!cupMatch;
  get("tournamentRules").hidden=!!cupMatch; // dar ekranda yer, bilinen kurallar yerine kalan maça ayrılır
@@ -682,15 +732,15 @@ function renderTournamentDialog(asking=false){
  get("dropTournament").hidden=get("keepTournament").hidden=!asking;
 }
 function openTournament(){
- settleClosedMatch();
+ settleClosedMatch();loadCup();
  // Kapanırken biten turnuvanın görülmemiş sonucu önce gösterilir.
  if(cupMatch&&!tournament){resumeTournament();return;}
  renderTournamentDialog();
  get("tournamentDialog").showModal();
 }
 function resumeTournament(){
- settleClosedMatch();
- if(!cupMatch)return;
+ settleClosedMatch();loadCup();
+ if(!cupMatch){renderTournamentDialog();return;} // başka sekmede bitmiş olabilir
  matchState=cupMatch;cupMatch=null;
  get("tournamentDialog").close();
  showMatch();
@@ -801,6 +851,7 @@ function startMatch(cup=null) {
     aim:{x:410,y:195},keeperZone:"Orta",robotShotZone:"Orta",
     status:"Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek."};
   showMatch();
+  saveCup();
   // Respect the shared commentator preference across all modes.
   if(cup)announce("cupStart",{args:[tournamentStages[cup.stage]]});else announce("matchStart");
 }
@@ -822,10 +873,17 @@ function leaveMatch() {
   s.settle?.();
   if(s.phase==="robotResult"&&s.round===2){s.round++;finishMatch(true);}
   if(s.cup)cupMatch=seen&&!tournament?null:s;
+  saveCup();
 }
 // Tarayıcı pencereyi kendi kapattıysa close olayı biraz sonra gelir. O arada yeni maç veya turnuva açılırsa eskisi önce burada kesinleşir.
 function settleClosedMatch() {
   if(matchOpen&&!matchDialog.open)leaveMatch();
+}
+// Turnuva ödülü ve görevi, turnuvanın kimliğiyle bir kez yazılır (K-034): sayfa tam o anda kapanıp turnuva yeniden açılsa da
+// ne kaybolur ne ikinci kez verilir.
+function rewardCup({id}) {
+  updateProfile(current=>current.lastCup===id?current:{...current,gold:current.gold+100,lastCup:id,
+    missionStats:{...current.missionStats,cup:(current.missionStats?.cup||0)+1}});
 }
 function finishMatch(silent=false) {
   const s=matchState;
@@ -839,8 +897,7 @@ function finishMatch(silent=false) {
     if(s.playerGoals>s.robotGoals){
       s.cup.wins++;
       if(s.cup.wins===3){
-        recordMission('cup');
-        updateProfile(current=>({...current,gold:current.gold+100}));
+        rewardCup(s.cup);
         s.status="🏆 Şampiyon oldun! 100 altın kazandın!";
         tournament=null;
         s.outcome="champion";
@@ -858,6 +915,7 @@ function finishMatch(silent=false) {
     }
   } else if(reward)updateProfile(current=>({...current,gold:current.gold+reward}));
   renderMatch();
+  saveCup();
   if(silent)return;
   // Son şutun anonsu bitsin, sonra maçın sonucu söylensin.
   announce({champion:"champion",advanced:"advanced",eliminated:"eliminated",draw:"replay"}[s.outcome]??
@@ -874,7 +932,7 @@ function continueMatch() {
   if(s.phase==="playerResult")matchLater(()=>{
     s.phase="defend";s.keeperZone="Orta";
     s.status=["{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.",s.robotName];
-    renderMatch();
+    renderMatch();saveCup();
     matchLater(()=>{if(s.phase==="defend")prepareMatchField();},850);
   },350);
   else if(s.phase==="robotResult")matchLater(()=>{
@@ -883,7 +941,7 @@ function continueMatch() {
     s.phase="player";s.keeperZone="Orta"; // nişan ve güç maç boyunca kalır
     s.status=["{0}. penaltını kullan! Kaleye nişan al.",s.round+1];
     prepareMatchField();
-    renderMatch();
+    renderMatch();saveCup();
   },950);
 }
 function fireMatch() {
@@ -895,13 +953,14 @@ function fireMatch() {
   shotTaken(matchPower);
   const direction=s.aim.x<350?"Sol":s.aim.x>470?"Sağ":"Orta";
   s.phase="playerFlight";s.status="Top kaleye gidiyor…";
-  s.settle=()=>{
-    s.settle=null;
-    s.playerGoals+=Number(scored);
-    s.log.push({who:"Sen",direction,goal:scored});
-    s.phase="playerResult";
-    s.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
+  s.result=m=>{
+    m.playerGoals+=Number(scored);
+    m.log.push({who:"Sen",direction,goal:scored});
+    m.phase="playerResult";
+    m.status=scored?"GOL! Şimdi kaleye geç.":shot.outcome==="save"?"Kaleci kurtardı!":shot.outcome==="post"?"Direkten döndü!":"Şut dışarı gitti!";
   };
+  s.settle=()=>{s.settle=null;s.result(s);};
+  saveCup();
   renderMatch();
   animateMatch({...shot,power:matchPower},()=>{
     if(matchState!==s||!s.settle)return;
@@ -922,13 +981,15 @@ function defendMatch(direction) {
   shotTaken(68);
   const end={x:zoneX[s.robotShotZone],y:onTarget?190:goal.top-30};
   s.phase="robotFlight";s.status=["{0} şut çekiyor…",s.robotName];
-  s.settle=()=>{
-    s.settle=null;
-    s.robotGoals+=Number(scored);
-    s.log.push({who:s.robotName,direction:s.robotShotZone,goal:scored});
-    s.phase="robotResult";
-    s.status=scored?"Robot gol attı!":saved?"Kurtardın!":"Robotun şutu dışarı gitti!";
+  const {robotShotZone}=s;
+  s.result=m=>{
+    m.robotGoals+=Number(scored);
+    m.log.push({who:m.robotName,direction:robotShotZone,goal:scored});
+    m.phase="robotResult";
+    m.status=scored?"Robot gol attı!":saved?"Kurtardın!":"Robotun şutu dışarı gitti!";
   };
+  s.settle=()=>{s.settle=null;s.result(s);};
+  saveCup();
   renderMatch();
   const dive=zoneX[direction];
   animateMatch({kit:"robot",ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:mix(.9,.44,(68-20)/80)},()=>{
@@ -2245,7 +2306,7 @@ function renderBoxes(){
 const pauseDialog=get("pauseDialog");
 const syncHidden=()=>document.hidden?pauseGame("hidden"):resumeGame("hidden");
 document.addEventListener("visibilitychange",syncHidden);
-window.addEventListener("pagehide",()=>pauseGame("away"));
+window.addEventListener("pagehide",()=>{pauseGame("away");saveCup();}); // son nişan ve güç de saklanır
 window.addEventListener("pageshow",()=>{resumeGame("away");syncHidden();});
 window.addEventListener("keydown",event=>{
  if(event.key!=="Escape"||event.repeat||event.defaultPrevented||pageCovered())return;
@@ -2291,3 +2352,4 @@ get("languageToggle").addEventListener("click",()=>{
  languageButtons.get(window.gameText.language).focus();
 });
 renderLanguage();
+loadCup();
