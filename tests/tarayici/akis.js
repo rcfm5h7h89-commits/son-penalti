@@ -207,7 +207,7 @@ oturum(MOTOR, async ({ac}) => {
     sayfa.on("request", i => istekler.push(i.url()));
     await sayfa.reload();
     await sayfa.waitForTimeout(400);
-    await sayfa.click("#kick");
+    await kaydir(sayfa, EKRANLAR[0], "#field", yolu(520, 180));
     await sayfa.waitForFunction(() => state === "scored", null, {timeout: 15000});
     await sayfa.click("#openMatch");
     const sonuc = await sayfa.evaluate(() => ({sut: results.length, mac: matchDialog.open, stil: getComputedStyle(document.body).margin, bicim: document.styleSheets.length}));
