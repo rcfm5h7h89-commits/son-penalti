@@ -176,6 +176,17 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await siradaki(sayfa);
     await kontrol(sayfa, e, "ana, ikinci şut" + ek, ANA);
     await ipucu(sayfa, e, ek, 2);
+    // Başlık satırındaki en uzun yazı sahayı oynatmaz; sürüm numarası öteki hâllerde görünür (K-040)
+    const surum = await sayfa.evaluate(() => {
+      const olc = () => { const r = get("field").getBoundingClientRect(), s = get("surum").getBoundingClientRect(), a = document.createRange(); a.selectNodeContents(get("surum")); const y = a.getBoundingClientRect(); return {saha: [r.left, r.top, r.width].map(Math.round).join(), gorunur: y.top >= s.top - 2 && y.bottom <= s.bottom + 2 && y.left >= s.left - 1 && y.right <= s.right + 1}; };
+      const yazi = get("fieldStatus").textContent, once = olc();
+      setText(get("fieldStatus"), "🔥 KRİTİK SON ŞUT!");
+      const sonra = olc(), sigar = get("fieldStatus").getBoundingClientRect().right <= innerWidth;
+      get("fieldStatus").textContent = yazi;
+      return {once, sonra, sigar};
+    });
+    if (!surum.once.gorunur) hata(`${e.ad} ${e.width}×${e.height}${ek}: sürüm numarası görünmüyor`);
+    if (surum.once.saha !== surum.sonra.saha || !surum.sigar) hata(`${e.ad} ${e.width}×${e.height}${ek}: son şut yazısı başlık satırını bozuyor (${surum.once.saha} → ${surum.sonra.saha})`);
     await sayfa.evaluate(() => { results = ["goal", "goal", "goal", "goal"]; });
     await at(sayfa);
     await bekle(sayfa, () => state === "done");

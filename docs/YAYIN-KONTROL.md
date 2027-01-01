@@ -4,7 +4,7 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 
 - **Kim:** 📱 telefonu olan biri, 👥 oyunu ilk kez oynayan biri, 🔧 Düet veya ChatGPT, ✋ ürün sahibi ve ailesi.
 - **Nerede:** https://rcfm5h7h89-commits.github.io/son-penalti/
-- **Sonuç nasıl yazılır:** Bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
+- **Sonuç nasıl yazılır:** Ekrandaki sürüm numarası (sahanın hemen üstündeki satırda, ortada), bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
 - **Bir madde ne zaman işaretlenir:** Biri gerçekten denediğinde. Simülasyon veya bilgisayardaki telefon görünümü sayılmaz.
 - **Birleştirmek yayımlamaktır:** `main`'e birleşen her PR birkaç dakika içinde yukarıdaki adreste görünür. Bu yüzden birleştirme, ChatGPT'nin teknik onayından sonra ürün sahibinin o PR için açık onayını bekler. Poki'ye başvuru ayrıca sorulur.
 
@@ -20,7 +20,7 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 | Spiker ve ses | Dil, erkek ses önceliği, tek konuşma, tek ses düğmesi | `spiker`, `ses` testleri |
 | Akıcılık | Çizim bütçesi ve bellek, sunucuda; telefonun yerine geçmez | `cizim.js` |
 
-**Birleşmeyi bekleyenler:** spiker (#69), balon avı (#70), dik ekranda sahanın sabit kalması (PR-25) ve bu liste (PR-26). Aşağıdaki maddeler bunlar yayına girince denenir; balon ve yeni spiker maddeleri ondan önce denenemez.
+Hangi sürümün yayında olduğu ve içinde ne bulunduğu [DURUM.md](DURUM.md) dosyasındadır. Bir madde, ekrandaki sürüm numarası o dosyadakiyle aynıysa denenir.
 
 **Denenenler:**
 
