@@ -32,14 +32,34 @@ test("Her sonuç afişinin rengi var; hareketi azalt seçeneği sıçramayı kap
   assert.match(css, /\.flash\[data-outcome="save"\]/);
 });
 
-test("Dükkândaki her top ve forma resmi çizilir; formalar birbirinden farklıdır", () => {
-  const o = ac(), resim = new Set();
-  for (const [, skin] of o.oyun.shirts) {
-    const t = Object.assign(o.w.document.createElement("canvas"), {width: 152, height: 128}), c = t.getContext("2d");
-    o.w.playerArt.shirtCard(c, skin);
-    resim.add(Buffer.from(t.__tuval.getContext("2d").getImageData(0, 0, 152, 128).data).toString("base64"));
-    assert.equal(c.globalAlpha, 1);
+test("Dükkândaki her ürünün resmi çizilir, birbirinden farklıdır ve hep aynı görünür", () => {
+  const o = ac(), {W, H, level, ...cizenler} = o.w.shopArt, {goal, spot} = o.oyun;
+  o.rastgele(() => { throw new Error("resim zar attı"); });
+  const ciz = (ad, skin) => {
+    const t = Object.assign(o.w.document.createElement("canvas"), {width: W, height: H}), c = t.getContext("2d");
+    cizenler[ad](c, skin, {goal, spot});
+    const m = c.getTransform();
+    assert.deepEqual([c.globalAlpha, c.globalCompositeOperation, m.a, m.b, m.d, m.e, m.f], [1, "source-over", 1, 0, 1, 0, 0]);
+    return Buffer.from(t.__tuval.getContext("2d").getImageData(0, 0, W, H).data).toString("base64");
+  };
+  for (const [ad, urunler] of [["ball", o.oyun.balls], ["shirt", o.oyun.shirts], ["scene", o.oyun.stadiums]]) {
+    const resim = new Set();
+    for (const [, skin] of urunler) { const r = ciz(ad, skin); assert.equal(ciz(ad, skin), r); resim.add(r); }
+    assert.equal(resim.size, urunler.size, ad);
   }
-  assert.equal(resim.size, o.oyun.shirts.size);
+  assert.deepEqual([{price: 0}, {price: 30}, {price: 120}, {price: 400}, {price: 100, boxOnly: true}].map(level), [0, 1, 2, 3, 4]);
+  assert.deepEqual(o.hatalar, []);
+});
+
+test("Dükkân resimleri yalnızca bölümü açılınca ve bir kez çizilir", () => {
+  const o = ac(), say = is => { o.cizim.toplam = 0; is(); return o.cizim.toplam; };
+  const dolu = bolum => o.oyun.shopCards[bolum].filter(k => !k.card.hidden).every(k => k.card.querySelector("canvas").__tuval?.getContext("2d").getImageData(135, 90, 1, 1).data[3] > 0);
+  assert.equal(dolu("balls"), false);
+  assert.ok(say(() => o.tikla("openShop")) > 0);
+  assert.equal(dolu("balls"), true);
+  assert.equal(dolu("stadiums"), false);
+  o.tikla("showStadiums");
+  assert.equal(dolu("stadiums"), true);
+  assert.equal(say(() => { o.tikla("showBalls"); o.tikla("showStadiums"); }), 0);
   assert.deepEqual(o.hatalar, []);
 });
