@@ -221,7 +221,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-022 — Spiker
 
-> **K-038 ile değişti (31 Aralık 2026):** Anonslar parçalı söylenir, ses seçiminde doğallık kalınlıktan önce gelir, sözler `commentary.js` içindedir. Zaman, kesme, izin ve son tarih kuralları sürer.
+> **K-038 ile değişti (31 Aralık 2026):** Anonslar parçalı söylenir, ses seçiminde erkek sesler önce gelir, aralarında en doğalı seçilir, sözler `commentary.js` içindedir. Zaman, kesme, izin ve son tarih kuralları sürer.
 
 - **Durum:** Kod kabulü kesin ([PR #23 onayı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/23#issuecomment-8123285589), [#22](https://github.com/rcfm5h7h89-commits/son-penalti/issues/22), yol haritası PR-12). Gerçek ses kabulü geçicidir: yayın kapısında cihazda dinlenerek verilir.
 - **Okunuş:** Ses motoruna "Gol!" ve "Goal!" gider. Uzatılmış "GOOOL" yalnızca ekranda kalır. Coşkuyu kısa cümle, hız ve ton verir; ton 0,85–0,95 arasındadır, çünkü daha düşüğü sesi robotlaştırıyor.
@@ -443,7 +443,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **K-022 sürer:** Aynı anda tek konuşma vardır. Yeni şut, sonuç, dil, mod, kapatma ve duraklatma kalan parçaları siler. Maç sonucu, süren parçayı bekler, kalanını beklemez. İlk parça son tarihe bağlıdır; uzayan anonsun yeni parçası 7 saniyeden sonra başlamaz.
 - **Şutu bilen yorum:** Sonucun ardından gücü (yumuşak, bomba), yeri (üst köşe, yerden, çok yüksek, kısa) ve üst üste golleri anlatan bir söz gelir. Üç sonuçtan birinde yorum yoktur. 75 söz beş dildedir.
 - **Tekrar yok:** Her havuz bitmeden aynı söz yinelenmez; sıranın başı saate göre değişir. Oyunun zarı kullanılmaz.
-- **Ses seçimi:** Cihazdaki en doğal ses (Natural, Neural, Premium, Enhanced, Siri) öne geçer, sonra Google ve çevrim içi sesler gelir; bilinen robotik sesler sona kalır. Eşitlikte kalın ses seçilir.
+- **Ses seçimi:** Seçili dilde adından erkek olduğu tahmin edilen sesler varsa spiker onlardan biridir; aralarında en doğalı (Natural, Neural, Premium, Enhanced, Siri, sonra Google ve çevrim içi) seçilir. Erkek sesi yoksa ya da yalnızca robotikse cihazdaki en doğal ses konuşur; bilinen robotik sesler hep sona kalır. Tarayıcı cinsiyet bildirmediği için bu bir tahmindir ([#69 kararı](https://github.com/rcfm5h7h89-commits/son-penalti/pull/69)).
 - **Sınır:** Ses yine cihazın kendi ses motorudur (K-022). Gerçek insan sesi, kaydedilmiş anonslar ister; bu ürün sahibinin ayrı kararıdır.
 
 ## K-039 — Çocuklar için eğlence

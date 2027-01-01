@@ -75,16 +75,19 @@ function voiceOf(event,text,i,count) {
 }
 
 // --- Ses seçimi ---
-// Cihazdaki en doğal ses öne geçer (K-038); eşitlikte kalın ses seçilir. Tarayıcı cinsiyet bildirmediği için ada bakılır.
+// Erkek olduğu tahmin edilen sesler önce gelir, aralarında en doğalı seçilir (K-038). Tarayıcı cinsiyet bildirmediği için ada bakılır.
+// Erkek sesi yoksa ya da yalnızca robotikse cihazdaki en doğal ses konuşur.
 const maleHints=/(?:^|[^a-zğüşıöç])(male|daniel|david|mark|george|james|ryan|guy|alex|arthur|erkek|cem|tolga|murat|ahmet|mehmet|emre|kerem|yusuf|ali|kaan|barış|baris|onur|hakan|serkan|fatih|osman|can|deniz|jorge|juan|diego|carlos|pablo|álvaro|alvaro|enrique|andrés|andres|markus|stefan|hans|conrad|killian|yannick|martin|klaus|bernd|christoph|jonas|florian|kasper|thomas|nicolas|henri|paul|claude|rémy|remy|alain|jérôme|jerome|antoine|jacques|gérard|gerard|fabrice|mathieu)(?:$|[^a-zğüşıöç])/i;
 const femaleHints=/(?:^|[^a-zğüşıöç])(female|samantha|zira|susan|hazel|karen|moira|tessa|kadın|kadin|aylin|filiz|zeynep|elif|esra|selin|ayşe|ayse|eda|seda|sibel|melis|gül|gul|dilara|emel|yelda|mónica|monica|paulina|marisol|helena|laura|sabina|elvira|dalia|lucía|lucia|conchita|penélope|penelope|anna|petra|katja|hedda|amala|seraphina|marlene|vicki|ingrid|louisa|gisela|helga|amélie|amelie|audrey|julie|hortense|denise|aurélie|aurelie|marie|virginie|sylvie|eloise|éloïse|brigitte|céline|celine|vivienne)(?:$|[^a-zğüşıöç])/i;
 const lifelike=/natural|neural|premium|enhanced|siri|wavenet|studio|journey/i,decent=/online|google/i;
 // Robotik motorlar ve bilgisayarların şaka sesleri
 const robotic=/espeak|compact|pico|festival|mbrola|eloquence|(?:^|[^a-z])(?:fred|albert|zarvox|trinoids|bells|boing|bubbles|cellos|jester|organ|superstar|whisper|wobble|bahh|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)(?:$|[^a-z])/i;
-const score=({name,localService})=>(lifelike.test(name)?6:decent.test(name)?3:0)-(robotic.test(name)?8:0)+(localService===false?1:0)+(femaleHints.test(name)?0:maleHints.test(name)?2:1);
+const score=({name,localService})=>(lifelike.test(name)?6:decent.test(name)?3:0)-(robotic.test(name)?8:0)+(localService===false?1:0)+(femaleHints.test(name)?0:.5);
+const male=({name})=>maleHints.test(name)&&!femaleHints.test(name)&&!robotic.test(name);
 function choose(voices,language) {
  const spokenHere=new RegExp("^"+language+"([-_]|$)","i");
- return voices.filter(voice=>spokenHere.test(voice.lang)).reduce((best,voice)=>!best||score(voice)>score(best)?voice:best,null);
+ const local=voices.filter(voice=>spokenHere.test(voice.lang)),men=local.filter(male);
+ return (men.length?men:local).reduce((best,voice)=>!best||score(voice)>score(best)?voice:best,null);
 }
 window.commentator={lines,details,compose,voiceOf,choose,split:text=>text.split("|").map(part=>part.trim()).filter(Boolean)};
 })();
