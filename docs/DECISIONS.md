@@ -83,8 +83,10 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 
 ## K-011 — Kutular yerine şeffaf ödüller
 
-- **Durum:** Değerlendirilecek (ChatGPT incelemesi)
-- **Karar:** Kutuların yerine ne kazanılacağını baştan gösteren koleksiyon ödülleri ayrı bir tasarım issue'sunda değerlendirilir. Mevcut kutu ürünleri kayıtta korunur.
+- **Durum:** Tasarım kabul ([#42 kararı](https://github.com/rcfm5h7h89-commits/son-penalti/issues/42), [#43](https://github.com/rcfm5h7h89-commits/son-penalti/issues/43), yol haritası PR-16). Kod kabulü kendi PR incelemesindedir.
+- **Karar:** Dükkândaki bölümün adı "Koleksiyon"dur. Sıradaki ürünün adı, resmi ve fiyatı alımdan önce görünür; alınan ürün, görünen üründür. Altın yetmese de görünür.
+- **Değişmeyen:** Fiyatlar (100 ve 200 altın), sıra, sahiplik ve kayıt biçimi. Rastgelelik yoktur. `tests/koleksiyon.test.js` eski kayıtlarda altı alımı önceki sürümün sonucuyla karşılaştırır.
+- **Anahtarlar:** Ürün anahtarları `box-` ile başlamayı sürdürür; değişirse oyuncular ürünlerini kaybeder. Bu ad ekranda görünmez.
 
 ## K-012 — Yayın kapısı
 

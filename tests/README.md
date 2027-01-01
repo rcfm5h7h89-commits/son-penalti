@@ -44,6 +44,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `animasyon.test.js` | Sonuç animasyonu: sonucu, zarı ve sesi değiştirmemesi, topun ve kalecinin durduğu yer, süreklilik, atlama ve kapatma, çizim bütçesi, az hareket |
 | `sutor.test.js` | Şutör: kaleyi örtmemesi, koşu, düğmeye basınca vuruş, robotun şutörü, boşta çizim olmaması, az hareket |
 | `duraklat.test.js` | Ortak saat: rastgele duraklatılan oyunun aynı sonucu vermesi, her aşamada sıfır çizim ve ses, Escape, gizli sekme, oyun durumu olayları |
+| `koleksiyon.test.js` | Görünen ürünün alınan ürün olması, eski kayıtlarda aynı fiyat ve sıra, hiçbir dilde kutu sözü olmaması |
 | `ek.test.js` | Diğer bulgular, engelli depolama ve çizim çağrısı bütçesi |
 | `bilinen.test.js` | Bilinen hata yardımcısının kendi testleri |
 | `rapor.js` | Ölçüm tabloları |

@@ -32,9 +32,9 @@
  "+{0} altın":"+{0} Münzen","Seri bitti":"Runde vorbei",
  "Seri tamamlandı. {0} / {1} gol.":"Runde: {0} / {1} Tore.","{0} altın kazandın!":"+{0} Münzen!",
 
- // Dükkân ve kutular
+ // Dükkân ve koleksiyon
  "Altının":"Deine Münzen","Dükkânı kapat":"Shop schließen","Dükkân bölümleri":"Shop-Bereiche",
- "Toplar":"Bälle","Kaleci Forması":"Trikots","Stadyum":"Stadien","📦 Kutular":"📦 Kisten","İlk formaya dön":"Starttrikot",
+ "Toplar":"Bälle","Kaleci Forması":"Trikots","Stadyum":"Stadien","Koleksiyon":"Sammlung","İlk formaya dön":"Starttrikot",
  "Aldığın top hemen oyuna girer.":"Ein gekaufter Ball ist sofort im Spiel.",
  "Her forma 40 altın. Seçtiğin formayı kaleci giyer.":"Jedes Trikot kostet 40 Münzen. Dein Torwart trägt das, das du auswählst.",
  "Satın aldığın stadyum oyun sahasında hemen kullanılır.":"Ein gekauftes Stadion wird sofort benutzt.",
@@ -43,8 +43,8 @@
  "{0} seçildi.":"Ausgewählt: {0}.","{0} alındı ve seçildi!":"{0}: gekauft und ausgewählt!",
  "Bu ürün için {0} altın daha gerekiyor.":"Für diesen Artikel fehlen noch Münzen: {0}.",
  "Kaleci ilk formasını giydi.":"Der Torwart trägt wieder sein Starttrikot.",
- "📦 Küçük kutu":"📦 Kleine Kiste","🎁 Büyük kutu":"🎁 Große Kiste","⚽ Özel top":"⚽ Besonderer Ball","👕 Forma + 🏟️ Stadyum":"👕 Trikot + 🏟️ Stadion",
- "Yeni modeller sırayla açılır":"Neue Modelle kommen der Reihe nach","{0} altın · Kutuyu al":"{0} Münzen · Kiste holen","Tüm modeller sende":"Du hast alle Modelle",
+ "Sıradaki top":"Nächster Ball","Sıradaki forma ve stadyum":"Nächstes Trikot und Stadion",
+ "{0} altın · Satın al":"{0} Münzen · Kaufen",
  "Koleksiyonuna eklendi:":"Neu in deiner Sammlung:","Yeni ürün":"Neuer Artikel","Yeni Top":"Neuer Ball","Yeni Forma":"Neues Trikot","Yeni Stadyum":"Neues Stadion",
  "Devam etmek için dokun":"Tippe, um weiterzumachen","Oyuna dönmek için dokun":"Tippe, um zum Spiel zurückzukehren",
 
