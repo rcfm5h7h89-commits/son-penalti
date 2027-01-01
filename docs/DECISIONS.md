@@ -165,11 +165,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Sayfa taraması yok (P2-8):** Eski yöntem her metin değişikliğinde bütün sayfayı tarıyordu. Artık sabit metinler açılışta bir kez, diğerleri yazılırken çevrilir.
 - **Dil düğmesi:** Ana ekrandadır ve seçili dilin kısaltmasını yazar. Basınca, eksiksiz dilleri kendi adlarıyla sıralayan küçük bir pencere açılır ([#40 kararı](https://github.com/rcfm5h7h89-commits/son-penalti/issues/40), PR-14; iki dilliyken düğme doğrudan ötekine geçiyordu). Oyun yeniden yüklenmez; seri, altın ve seçimler kalır.
 - **Cihaz dili (#40):** Elle seçim yoksa ve cihazın dili eksiksizse oyun o dilde, değilse İngilizce açılır. Elle seçim her zaman öndedir.
-- **Dil dosyası (PR-14):** Türkçe ve İngilizce dışındaki her dil kendi dosyasındadır (`locale-es.js`, `locale-de.js`) ve tek başına geri alınabilir. Sözlükler aynı anahtarları aynı sırayla taşır; bir dilde tek metin eksik kalırsa `tests/dil.test.js` kalır.
+- **Dil dosyası (PR-14):** Türkçe ve İngilizce dışındaki her dil kendi dosyasındadır (`locale-es.js`, `locale-de.js`, `locale-fr.js`) ve tek başına geri alınabilir. Sözlükler aynı anahtarları aynı sırayla taşır; bir dilde tek metin eksik kalırsa `tests/dil.test.js` kalır.
 - **Kayıt:** Elle seçim kendi anahtarında durur (`son-penalti-dil`). Böylece bozuk bir ilerleme kaydı dil seçimini etkilemez. Desteklenmeyen eski bir değer İngilizce açar ve oyuncu yeni bir seçim yapana kadar silinmez.
 - **Spiker:** Oyunun dilinde ses yoksa veya tarayıcı ses listesini henüz bildirmediyse susar; yanlış dildeki varsayılan ses kullanılmaz. Ses sonradan gelirse yalnızca sonraki anonslar söylenir. Dil değişince süren anons kesilir.
 - **Kayıt ve denge ile birlikte:** Kayıt uyarısı ve her modun şut sonuçları iki dilde sınanır. Dil, şut havadayken veya kayıt sekme kilidini beklerken değişse de sonuç aynı kalır ve ödül bir kez yazılır (`tests/birlesik.test.js`).
-- **Bitmemiş diller:** Kısmi sözlükler `locale-drafts.js` dosyasında durur, oyun bu dosyayı yüklemez. İspanyolca PR-14a'da, Almanca PR-14b'de baştan ve eksiksiz yazıldı; eski taslakları dosyada değişmeden kalır.
+- **Bitmemiş diller:** Kısmi sözlükler `locale-drafts.js` dosyasında durur, oyun bu dosyayı yüklemez. İspanyolca PR-14a'da, Almanca PR-14b'de, Fransızca PR-14c'de baştan ve eksiksiz yazıldı; eski taslakları dosyada değişmeden kalır.
 - **Yayın kapısı:** Gerçek cihazda ses, ana dili İngilizce olan birinin metin kontrolü ve gerçek telefon denemesi `ROADMAP.md` içindeki yayın kapısındadır.
 
 ## K-019 — Pencere, klavye ve sonuç yazısı
