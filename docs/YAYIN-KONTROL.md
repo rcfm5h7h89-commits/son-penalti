@@ -6,43 +6,71 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 - **Nerede:** https://rcfm5h7h89-commits.github.io/son-penalti/
 - **Sonuç nasıl yazılır:** Bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
 - **Bir madde ne zaman işaretlenir:** Biri gerçekten denediğinde. Simülasyon veya bilgisayardaki telefon görünümü sayılmaz.
+- **Birleştirmek yayımlamaktır:** `main`'e birleşen her PR birkaç dakika içinde yukarıdaki adreste görünür. Bu yüzden birleştirme, ChatGPT'nin teknik onayından sonra ürün sahibinin o PR için açık onayını bekler. Poki'ye başvuru ayrıca sorulur.
+
+## Son durum (2 Ocak 2027)
+
+**Otomatik testlerin her PR'da denetledikleri** 🔧. Bir PR, Node 22, Node 24, Chromium, Firefox ve WebKit işlerinin beşi de kendi son hâlinde yeşil olmadan hazır sayılmaz.
+
+| Alan | Ne denetleniyor | Nerede bakılır |
+|---|---|---|
+| Kaydırarak şut | Ana oyun, maç, kurtarış ve frikik; yön ve şut düğmesi olmaması; dokunuşun, tuşların ve yarım hareketin şut atmaması | `nisan`, `akis` testleri |
+| Ekranlar | 320×568'den 1920×1080'e 13 ekran, beş dil: taşma, kesilen yazı, en az 44 px düğme, kale ve topun görünmesi | `yerlesim.js` |
+| Kayıt ve ödül | Eski kayıtlar, altın, ürünler, yarım turnuva, çift ödül olmaması | `kayit`, `mac`, `koleksiyon` testleri |
+| Spiker ve ses | Dil, erkek ses önceliği, tek konuşma, tek ses düğmesi | `spiker`, `ses` testleri |
+| Akıcılık | Çizim bütçesi ve bellek, sunucuda; telefonun yerine geçmez | `cizim.js` |
+
+**Birleşmeyi bekleyenler:** spiker (#69), balon avı (#70), dik ekranda sahanın sabit kalması (PR-25) ve bu liste (PR-26). Aşağıdaki maddeler bunlar yayına girince denenir; balon ve yeni spiker maddeleri ondan önce denenemez.
+
+**Ürün sahibinin yapacağı en kısa deneme, yaklaşık 15 dakika.** Bir iPhone ve bir Android'de:
+
+1. Ana oyunda bir seri, bir maç ve bir frikik serisi oyna (bölüm 1 ve 2).
+2. Yavaş, normal ve hızlı kaydırıp ekrandaki yüzdeleri yaz (bölüm 1, güç).
+3. Sesi açıp spikeri Türkçe ve İngilizce dinle (bölüm 3).
+4. Turnuvanın ortasında sayfayı kapatıp yeniden aç (bölüm 4).
+5. Oyunu ilk kez gören en az üç kişiye ver, yardım etmeden izle (bölüm 5).
+
+Poki başvurusu için 6, 7 ve 8. bölümler de gerekir.
 
 ## 1. Telefonda ilk bakış 📱
 
 Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 
-- [ ] Sayfa kaymıyor; kale, top ve "Şut çek" aynı anda görünüyor (K-015).
-- [ ] Dokunduğun yer ile nişan aynı yerde (K-014).
-- [ ] Oklara, güç çubuğuna ve düğmelere rahat basılıyor, yanlış düğmeye basılmıyor (K-028).
+- [ ] Sayfa kaymıyor; kale ve top aynı anda görünüyor (K-015). Dik ekranda sahanın yanlarının kırpılması bilerektir (K-035).
+- [ ] Ekranda yön veya şut düğmesi yok; şut yalnızca kaydırarak çekiliyor (K-035).
+- [ ] Üstteki mod düğmelerine ve pencerelerin düğmelerine rahat basılıyor, yanlış düğmeye basılmıyor (K-028).
+- [ ] Şutun sonucu yazılınca saha küçülüp büyümüyor (PR-25). Serinin sonunda "Yeniden oyna" gelince dik ekranda saha küçülür; rahatsız ediyorsa yaz.
 - [ ] Yazılar okunuyor.
 - [ ] Telefonu çevirince oyun kaldığı yerden sürüyor. Yarım saniyeyi bulan donma varsa yaz (#21).
-- [ ] Güç (K-036): yavaş, normal ve hızlı kaydırmanın her birini beşer kez dene, ekrandaki yüzdeyi yaz. Aynı hareket yakın yüzde veriyor mu; küçük hareket yanlışlıkla sert şut oluyor mu?
-
+- [ ] Güç (K-036): yavaş, normal ve hızlı kaydırmanın her birini beşer kez dene, ekrandaki yüzdeyi yaz. Aynı hareket yakın yüzde veriyor mu; küçük hareket yanlışlıkla sert şut oluyor mu? Eşikler bu deneme yapılana kadar geçicidir.
 - [ ] Kaydırma (K-035): parmak nereye giderse top oraya gidiyor; kısa dokunuş, topa geri dönme ve ikinci parmak şut atmıyor. Dar ekranda kale ve top hep görünüyor. Tablette de dene.
 
 ## 2. Akıcılık 📱
 
 - [ ] Beş penaltı, bir maç ve beş frikik takılmadan oynanıyor.
-- [ ] Golde ağ dalgalanırken yavaşlama yok (K-030, PR-11a birleşince).
+- [ ] Golde ağ dalgalanırken yavaşlama yok (K-030).
 - [ ] Dükkândan stadyum değiştirince uzun bekleme yok.
 - [ ] 10 dakika oynayınca telefon aşırı ısınmıyor, oyun yavaşlamıyor.
 - [ ] Sayılar ölçüldü 🔧: çizim p95 en çok 8 ms, 60 FPS, bellek artmıyor (K-002, K-021). Aşılırsa çözünürlük sınırı 1×'e iner.
 
 ## 3. Ses ve spiker 📱
 
-Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı.
+Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa İspanyolca, Almanca ve Fransızca da.
 
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
-- [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle; hangi sesin konuştuğunu yaz.
+- [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
+- [ ] Cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).
 - [ ] Ses düğmesi hepsini kapatıyor. iPhone'un sessiz anahtarı açıkken ne olduğunu yaz.
+- [ ] Şut havadayken başka uygulamaya geçip dönünce oyun aynı noktadan sürüyor (K-031).
 - [ ] Arama gelince, ekran kilitlenince veya başka uygulamaya geçince ses susuyor; dönünce eski ses sürmüyor.
 
 ## 4. Kayıt 📱
 
 - [ ] Altın kazan, sayfayı kapat, yeniden aç: altın ve ürünler duruyor (K-017).
+- [ ] Koleksiyonda görünen ürün ile alınan ürün aynı (K-011).
 - [ ] Oyunu iki sekmede aç, ikisinde de altın kazan: hiçbiri kaybolmuyor.
 - [ ] Gizli sekmede oyun açılıyor ve oynanıyor.
 - [ ] Turnuvanın ortasında ana ekrana dön, sonra devam et: skor aynı (K-026).
@@ -55,7 +83,7 @@ En az üç kişi. Yardım etmeden izle, sonra sor.
 - [ ] İlk şutu kimse anlatmadan atabildi mi? İpuçları anlaşıldı mı (K-029)?
 - [ ] Beş serideki gol sayısı yazıldı. Hedef: orta %35–50, kenar %55–70, üst köşe %65–80 (K-007).
 - [ ] Kaçan şuttan sonra "Neden kaçtı?" sorusunu cevaplayabildi mi?
-- [ ] Güç arttıkça topun sapabileceğini halkadan anladı mı (K-016)?
+- [ ] Hızlı kaydırınca topun sertleştiğini ve sapabileceğini anladı mı (K-016, K-036)?
 - [ ] 1,2 saniyelik bekleme sonucu görmeye yetti mi? İstemeden şut attı mı (K-025)?
 - [ ] Frikikte baraj uyarısını anladı mı? Zayıf şutun baraja gitmesi haksız geldi mi (K-027)?
 - [ ] Şut, kaleci ve top hareketleri doğal görünüyor mu (K-030)?
@@ -67,7 +95,8 @@ En az üç kişi. Yardım etmeden izle, sonra sor.
 
 - [ ] VoiceOver veya TalkBack ile bir seri ve bir frikik oynandı; sonuç okunuyor (K-019) 📱.
 - [ ] "Hareketi azalt" açıkken oyun oynanıyor (K-030) 📱.
-- [ ] İngilizce metinleri ana dili İngilizce olan biri okudu (K-018). Eklenen her yeni dil için aynısı (K-009).
+- [ ] İngilizce metinleri ana dili İngilizce olan biri okudu (K-018).
+- [ ] İspanyolca, Almanca ve Fransızca metinleri ana dili o dil olan biri okudu (K-009); üçü de yayında ve okunmadı.
 
 ## 7. Tarayıcılar
 
