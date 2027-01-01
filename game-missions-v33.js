@@ -315,6 +315,8 @@ background.width=W;background.height=H;
 // Kalenin ipsiz hali, stadyumla birlikte bir kez saklanır. Golde dalgalanan alan bununla kapanır; stadyum yeniden çizilmez (K-030).
 const netArea={x:220,y:110,w:380,h:180};
 const behindNet=document.createElement("canvas");
+// Aynı stadyum, tribün ayakta: sevinçte kısa süre bununla değişir (K-033).
+const cheering=document.createElement("canvas");
 // Stadyum yalnızca seçim değişince veya daha yüksek çözünürlük gerekince çizilir (P1-10).
 let builtStadium=null,stadiumDetail=1;
 function updateStadium(detail=1) {
@@ -322,6 +324,8 @@ function updateStadium(detail=1) {
   stadiumDetail=Math.max(stadiumDetail,detail);
   background.width=Math.round(W*stadiumDetail);background.height=Math.round(H*stadiumDetail);
   background.getContext("2d").setTransform(stadiumDetail,0,0,stadiumDetail,0,0);
+  cheering.width=background.width;cheering.height=background.height;
+  cheering.getContext("2d").setTransform(stadiumDetail,0,0,stadiumDetail,0,0);
   behindNet.width=Math.round(netArea.w*stadiumDetail);behindNet.height=Math.round(netArea.h*stadiumDetail);
   buildStadium();
   builtStadium=activeStadium;
@@ -343,6 +347,14 @@ function buildStadium() {
     b.setTransform(stadiumDetail,0,0,stadiumDetail,-netArea.x*stadiumDetail,-netArea.y*stadiumDetail);
     b.drawImage(background,0,0,W,H);
   }});
+  window.stadiumArt.paintCheer(cheering.getContext("2d"),activeStadium,background,{detail:stadiumDetail});
+}
+const fx=window.matchFx,isStill=()=>!!stillMotion?.matches;
+// Tribün oyuncunun golüne ve maçta robotun kaçırdığı şuta sevinir: ayakta ve oturan resim sırayla görünür.
+const cheerEnd=1;
+function drawStadium(ctx,shot=null,after=0) {
+  const happy=shot&&(shot.kit==="robot")!==(shot.outcome==="goal"),up=happy&&after>0&&after<cheerEnd&&!isStill()&&Math.floor(after*7)%2===0;
+  ctx.drawImage(up?cheering:background,0,0,W,H);
 }
 
 // Oyuncuların ve topun resmi players.js'tedir (K-033). Buradaki işlevler oyunun ölçülerini ve seçilen formayı verir.
@@ -738,12 +750,12 @@ function prepareMatchField() {
 function renderMatchField() {
   if(!matchState)return;
   const s=matchState,shot=matchShot,now=gameNow();
-  mc.drawImage(background,0,0,W,H);
   if(shot) {
     const since=(now-shot.start)/1000;
-    drawShot(mc,shot,clamp(since/shot.duration,0,1),since-shot.duration,now/1000,balls.get(profile.selected));
+    drawPlay(mc,shot,clamp(since/shot.duration,0,1),since-shot.duration,now/1000,balls.get(profile.selected));
     return;
   }
+  drawStadium(mc);
   drawKeeper(410,241,0,now/1000,mc);
   drawStriker(mc,s.phase==="defend"?"robot":"player",(now-matchRun)/1000);
   if(s.phase==="player") drawAim(mc,s.aim,s.power);
@@ -1204,7 +1216,7 @@ function makeShot(target,power,keeper,round,random) {
 // wall verilirse alanın barajda kalan parçası kırmızı dolar.
 function drawAim(ctx,aim,power,wall=null) {
   const area=landingPoint(aim,power),radius=scatterRadius(power),{x,y}=aim;
-  const drawLines=(lines,widths=[5,2])=>{
+  const drawLines=(lines,widths=[6.5,3])=>{
     for(const [i,color] of ["#12221d","#fff34f"].entries()){
       ctx.lineWidth=widths[i];ctx.strokeStyle=color;ctx.beginPath();
       for(const [x1,y1,x2,y2] of lines){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}
@@ -1287,7 +1299,7 @@ function settle() {
 // Sonuçtan sonraki hareket (K-030). Yalnızca şutun belli olan sonucundan ve geçen süreden hesaplanır:
 // zar atmaz; skora, kayda ve bekleme sürelerine dokunmaz. Süreler saniyedir.
 const stillMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
-const afterLength=.9; // en uzun hareketin süresi; sonrasında görüntü durur
+const afterLength=1.12; // en uzun hareketin ve efektin süresi; sonrasında görüntü durur
 const easeOut=(t,length)=>1-(1-clamp(t/length,0,1))**2;
 // y'den bırakılan (veya v hızıyla giden) top yere iner ve bir kez seker.
 function fall(y,ground,t,v=0) {
@@ -1391,19 +1403,21 @@ function keeperView(shot,{keeper,ball},travel,after) {
   const amount=outcome==="wall"?0:smooth(clamp((travel-.12)/.6,0,1))*(done?1-smooth(clamp((after-.1)/.4,0,1)):1);
   return {mood,look:[dx/far,dy/far],reach:amount>0?{x:ends.x,y:ends.y,amount,short:outcome!=="save"}:null};
 }
+// Şut sırasındaki tam görüntü: kamera, stadyum ve şut
+function drawPlay(ctx,shot,travel,after,time,skin,options) {
+  ctx.save();
+  if(!isStill())fx.camera(ctx,travel,after,shot.outcome);
+  drawStadium(ctx,shot,after);
+  drawShot(ctx,shot,travel,after,time,skin,options);
+  ctx.restore();
+}
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
 // between, kale ile şutör arasında duranları (barajı) çizer.
-function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
+function drawShot(ctx,shot,travel,after,time,skin,{between}={}) {
   const still=!!stillMotion?.matches,seen=after>0&&still?Infinity:after,scene=shotScene(shot,travel,seen),{keeper,ball,shadow}=scene;
   const drawTheBall=()=>{
     if(shadow.w>0)ellipse(ctx,shadow.x,shadow.y,shadow.w,shadow.h,"#142f2478");
-    // Soft ball trail adds motion without affecting trajectory or scoring.
-    if(trail&&travel>.04&&travel<.96) {
-      const behind=shotScene(shot,Math.max(0,travel-.055)).ball;
-      ctx.save();ctx.globalAlpha=.15*(1-travel*.6);
-      ellipse(ctx,behind.x,behind.y,mix(18,6,ball.t),mix(18,6,ball.t),"#f0fff2");
-      ctx.restore();
-    }
+    if(!still&&travel<.96)fx.trail(ctx,t=>shotScene(shot,t).ball,travel,shot.power);
     if(ball.alpha<=0)return;
     ctx.globalAlpha=ball.alpha;
     drawBall(ctx,ball.x,ball.y,ball.size,ball.spin,skin);
@@ -1411,6 +1425,7 @@ function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   };
   if(scene.net&&!still&&scene.net.time<rippleLength)drawNetRipple(ctx,scene.net);
   if(scene.place==="net")drawTheBall();
+  if(!still&&shot.outcome==="save"&&after>0)fx.impact(ctx,"save",shot.ends.x,shot.ends.y,after); // eldivenin arkasında: yüzü örtmez
   drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx,keeperView(shot,scene,travel,seen));
   if(scene.place==="goal")drawTheBall();
   between?.();
@@ -1418,6 +1433,16 @@ function drawShot(ctx,shot,travel,after,time,skin,{trail=false,between}={}) {
   if(beyond)drawTheBall();
   drawStriker(ctx,shot.kit??"player",runLength,travel<1?travel*shot.duration:shot.duration+Math.max(0,after));
   if(scene.place==="field"&&!beyond)drawTheBall();
+  if(!still)drawEffects(ctx,shot,scene,travel,after);
+}
+// Efektlerin yeri ve yaşı şutun kendisinden gelir (K-033).
+function drawEffects(ctx,shot,scene,travel,after) {
+  const {outcome,ends,power,duration}=shot,age=after>0?duration+after:travel*duration;
+  fx.kick(ctx,spot.x,spot.y,age,power);
+  const [moment,at]=outcome==="wall"?[wallMoment,()=>wallPath(shot,wallMoment)]:outcome==="post"?[postMoment,()=>ballPath(ends,postMoment,power,true)]:
+    [1,()=>scene.net??ends],since=age-moment*duration;
+  if(outcome!=="save"&&since>=0&&since<.5){const {x,y}=at();fx.impact(ctx,outcome,x,y,since);}
+  if(outcome==="goal"&&shot.kit!=="robot")fx.confetti(ctx,after);
 }
 // Şutör (K-030). Topun solunda, sırtı dönük durur; en üstü kale çizgisinin altındadır ve nişan hep onun üstüne çizilir.
 // Duruşlar eklem noktalarıdır: önce kalça, omuz; sonra sol ve sağ diz, ayak, dirsek, el. Birim, 1,42 ile büyür.
@@ -1489,39 +1514,24 @@ function drawRestingBall(ctx,skin) {
   window.playerArt.warm(ctx,skin,strikerKits.robot);
 }
 function draw() {
-  c.drawImage(background,0,0,W,H);
-  // Subtle broadcast-style light glints; drawn at low opacity.
-  c.save();
-  c.globalAlpha=.12+.035*Math.sin(clock*1.7);
-  for(const x of [80,740]){
-    const flare=c.createRadialGradient(x,52,1,x,52,50);
-    flare.addColorStop(0,"#fffde7");
-    flare.addColorStop(.2,"#e7ffda70");
-    flare.addColorStop(1,"#e7ffda00");
-    c.fillStyle=flare;c.fillRect(x-50,2,100,100);
-  }
-  c.restore();
-  if(results.length===4&&state!=="done"){
-    c.save();c.fillStyle="rgba(105,20,5,.12)";c.fillRect(0,0,W,H);
-    c.strokeStyle="#ffb84e";c.lineWidth=9;c.strokeRect(6,6,W-12,H-12);
-    c.font="bold 29px system-ui";c.fillStyle="#fff3b3";c.textAlign="center";
-    c.fillText(tr("🔥 KRİTİK SON ŞUT"),W/2,50);c.restore();
-  }
-  const skin=shot?.skin??balls.get(profile.selected);
+  const skin=shot?.skin??balls.get(profile.selected),last=results.length===4&&state!=="done",still=isStill();
   if(shot) {
     const since=clock-shot.begin;
-    drawShot(c,shot,clamp(since/shot.duration,0,1),since-shot.duration,clock,skin);
-    return;
-  }
-  drawKeeper(keeperAt(clock),241,0,clock);
-  drawStriker(c,"player",clock-runStart);
-  if(state==="ready") {
-    if(gesture?.swipe) {
-      polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
+    drawPlay(c,shot,clamp(since/shot.duration,0,1),since-shot.duration,clock,skin);
+  } else {
+    drawStadium(c);
+    if(!still)fx.flashes(c,clock,last?5:2);
+    drawKeeper(keeperAt(clock),241,0,clock);
+    drawStriker(c,"player",clock-runStart);
+    if(state==="ready") {
+      if(gesture?.swipe) {
+        polygon(c,[[spot.x,spot.y],[aim.x,aim.y]],null,"#dafa586b",2);
+      }
+      drawAim(c,aim,power);
     }
-    drawAim(c,aim,power);
+    drawRestingBall(c,skin);
   }
-  drawRestingBall(c,skin);
+  if(last)fx.critical(c,still?0:clock,tr("🔥 KRİTİK SON ŞUT"));
 }
 
 function frame(stamp) {
@@ -1646,8 +1656,6 @@ function wallRisk(aim,power){
 let freeView=[]; // son çizilen kare; boyut değişince aynısı yeniden çizilir
 function drawFree(progress=null,freeShot=null,after=0){
   freeView=[progress,freeShot,after];
-  fc.clearRect(0,0,W,H);
-  fc.drawImage(background,0,0,W,H);
   const moving=progress!==null&&freeShot!==null;
   const travel=moving?clamp(progress,0,1):0,now=gameNow()/1000;
   const skin=balls.get(profile.selected)||balls.get("classic");
@@ -1658,19 +1666,9 @@ function drawFree(progress=null,freeShot=null,after=0){
     }
   };
   if(moving){
-    drawShot(fc,freeShot,travel,after,now,skin,{trail:!freeShot.wallBlocked,between:drawWall});
-    const bounced=(travel-wallMoment)/(1-wallMoment);
-    if(freeShot.wallBlocked&&bounced>=0&&bounced<.23){
-      const hit=wallPath(freeShot,wallMoment);
-      fc.save();fc.strokeStyle="#fff4a2";fc.lineWidth=3;
-      for(let i=0;i<5;i++){
-        const angle=i*Math.PI*2/5;
-        fc.beginPath();fc.moveTo(hit.x+Math.cos(angle)*15,hit.y+Math.sin(angle)*15);
-        fc.lineTo(hit.x+Math.cos(angle)*29,hit.y+Math.sin(angle)*29);fc.stroke();
-      }
-      fc.restore();
-    }
+    drawPlay(fc,freeShot,travel,after,now,skin,{between:drawWall});
   }else{
+    drawStadium(fc);
     drawKeeper(410,241,0,now,fc);
     drawWall();
     drawStriker(fc,"player",now-freeRun/1000);

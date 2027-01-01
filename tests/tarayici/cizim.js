@@ -94,6 +94,14 @@ oturum(MOTOR, async ({ac}) => {
     const piksel = () => sayfa.evaluate(() => [field, matchField, freeCanvas, cornerCanvas, background].reduce((t, x) => t + x.width * x.height, 0));
     const tur = async n => { for (let i = 0; i < n; i++) for (const e of [YATAY, {width: 1300, height: 900}, {width: 700, height: 500}, DIK]) { await sayfa.setViewportSize({width: e.width, height: e.height}); await ikiKare(sayfa); } };
     await sayfa.waitForTimeout(1500); // şutör yerini alsın, saklanan duruşu çizilsin
+    // Parçalar beklerken kare kare hazırlanır (K-021); yavaş motorda süre yetmeyebilir. Hazırlık, 40 kare boyunca yeni tuval açılmayınca bitmiştir.
+    await sayfa.evaluate(() => new Promise((tamam, olmadi) => {
+      let once = window.__tuval, bos = 0; const son = performance.now() + 20000;
+      (function kare() {
+        if (window.__tuval !== once) { once = window.__tuval; bos = 0; } else bos++;
+        if (bos >= 40) tamam(); else if (performance.now() > son) olmadi(new Error("parçaların hazırlığı 20 saniyede bitmedi")); else requestAnimationFrame(kare);
+      })();
+    }));
     await tur(3); // önbellekler dolsun
     await sayfa.evaluate(() => { window.__tuval = 0; }); // bundan sonra hiç yeni tuval açılmaz
     const once = {yigin: await yigin(), piksel: await piksel()};
