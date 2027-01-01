@@ -107,7 +107,7 @@ test("Maç: robotun şutunu kendi formasıyla robotun şutörü atar; yön seçm
   assert.deepEqual(o.hatalar, []);
 });
 
-test("Maç ve frikikte koşu kare kare çizilir, bitince çizim durur; kapatınca eski koşu sürmez", () => {
+test("Maç ve frikik sahası oyuncu beklenirken canlıdır ve bütçenin içindedir; kapatınca eski çizim sürmez", () => {
   for (const [ac_, kapat, tuval] of [["openMatch", "closeMatch", "matchField"], ["openFree", "closeFree", "freeField"]]) {
     const o = izle();
     o.temizle();
@@ -116,9 +116,10 @@ test("Maç ve frikikte koşu kare kare çizilir, bitince çizim durur; kapatınc
     const kosu = o.w.__sutor.filter(k => k[3] === tuval).map(k => k[1]);
     assert.ok(kosu.length > 15 && kosu.at(-1) > 0.3, `${tuval}: ${kosu.length} kare`);
     o.ilerlet(200);
+    let enCok = 0, kareler = 0;
     o.cizim.toplam = 0;
-    o.ilerlet(500);
-    assert.equal(o.cizim.toplam, 0, tuval);
+    o.ilerlet(2500, () => { enCok = Math.max(enCok, o.cizim.toplam); kareler += o.cizim.toplam > 0; o.cizim.toplam = 0; });
+    assert.ok(kareler > 140 && enCok <= (tuval === "freeField" ? 1000 : 400), `${tuval}: ${kareler} kare, en çok ${enCok} çağrı`); // K-021
     o.tikla(kapat);
     o.tikla(ac_);
     o.ilerlet(100);
@@ -149,14 +150,13 @@ test("Nişan ve hazır top şutörün üstüne çizilir", () => {
   const o = ac(), ctx = o.el("field").__vekil, sira = [];
   o.ilerlet(1000);
   for (const ad of ["drawImage"]) { const asil = ctx[ad]; ctx[ad] = (...a) => { sira.push([ad, a]); return asil(...a); }; }
-  o.oyun.target(300, 250);
-  o.oyun.draw();
+  o.oyun.goster.field({aim: {x: 300, y: 250}, power: 68});
   const sutor = sira.findLastIndex(([ad]) => ad === "drawImage");
   assert.ok(sutor > 0, "duran şutör tek görüntü olarak çizilmedi");
   const kod = require("node:fs").readFileSync(require("node:path").join(require("./lib/oyun").KOK, o.dosyalar.at(-1)), "utf8");
   for (const [govde, sutorAdi] of [["function draw() {", "drawStriker(c"], ["function renderMatchField() {", "drawStriker(mc"], ["function drawFree(progress=null", "drawStriker(fc"]]) {
     const g = kod.slice(kod.indexOf(govde)).split("\n}\n")[0], yer = g.indexOf(sutorAdi);
-    assert.ok(yer > 0 && g.indexOf("drawAim(") > yer && g.indexOf("drawRestingBall(") > yer, govde);
+    assert.ok(yer > 0 && g.indexOf("drawSwipe(") > yer && g.indexOf("drawRestingBall(") > yer, govde);
   }
 });
 
@@ -173,7 +173,7 @@ test("Hareketi azalt: koşu ve savrulma yok, şutör vuruş duruşunda sabit; oy
   o.kare();
   o.cizim.toplam = 0;
   o.ilerlet(1000);
-  assert.equal(o.cizim.toplam, 0);
+  assert.equal(o.cizim.toplam, 0, "beklerken saha kıpırdamaz");
 });
 
 // --- Kaleci (PR-17a, K-032) ---

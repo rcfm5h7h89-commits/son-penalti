@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {ac, KAYIT} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const BIR = "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.", IKI = "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir.";
+const BIR = "Topu parmağınla kaleye doğru kaydır.", IKI = "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.";
 const ipucu = o => o.el("tip").hidden ? "" : o.el("tip").textContent;
 const temiz = o => assert.deepEqual(o.hatalar, []);
 // Bir şut: gol istenirse kaleci sola atlar, top sağa gider; istenmezse top kalenin üstünden dışarı gider
@@ -15,7 +15,6 @@ function sut(o, gol) {
   Object.assign(o.oyun.aim, gol ? {x: 565, y: 200} : {x: 410, y: 60});
   o.rastgele(sirayla([gol ? 0.593 : 0.5]));
   const n = o.oyun.results.length;
-  o.ilerlet(350); // hazırlıktan sonraki 300 ms'de düğme sayılmaz (K-025)
   o.tikla("kick");
   assert.equal(ipucu(o), "", "top havadayken ipucu görünmez");
   o.bekle("sonuç", () => o.oyun.results.length === n + 1);
@@ -93,42 +92,53 @@ test("İlk şuttan önce başka modda ilerleyen oyuncuda birinci ipucu kalkar; t
   temiz(o); temiz(iki);
 });
 
-test("İpucu klavyeyi ve kaydırmayı engellemez, odak almaz; dil değişince çevrilir", () => {
-  for (const at of [
-    o => o.w.dispatchEvent(new o.w.KeyboardEvent("keydown", {code: "Space", key: " ", bubbles: true, cancelable: true})),
-    o => {
-      const saha = o.el("field"), olay = (tur, x, y) => { const e = new o.w.Event(tur, {bubbles: true}); Object.assign(e, {button: 0, pointerId: 1, clientX: x, clientY: y}); saha.dispatchEvent(e); };
-      saha.getBoundingClientRect = () => ({left: 0, top: 0, right: 820, bottom: 510, width: 820, height: 510});
-      olay("pointerdown", 410, 435); olay("pointermove", 430, 330); olay("pointerup", 430, 300);
-    }
-  ]) {
-    const o = ac();
-    const once = o.oyun.aim.x;
-    o.w.dispatchEvent(new o.w.KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true, cancelable: true}));
-    assert.equal(o.oyun.aim.x, once + 26);
-    assert.equal(ipucu(o), BIR, "nişan almak ipucunu kapatmaz");
-    assert.equal(o.el("tip").getAttribute("role"), "status");
-    assert.ok(!o.el("tip").contains(o.w.document.activeElement) && !o.el("tip").hasAttribute("tabindex"));
-    at(o);
-    assert.equal(o.oyun.state, "flying");
-    assert.equal(ipucu(o), "");
-    temiz(o);
-  }
+test("İpucu kaydırmayı engellemez, odak almaz; dil değişince çevrilir", () => {
+  const k = ac();
+  k.kutu("field", {genislik: 820, yukseklik: 510});
+  k.dokun("field", 300, 150);
+  assert.equal(ipucu(k), BIR, "dokunmak ipucunu kapatmaz");
+  assert.equal(k.el("tip").getAttribute("role"), "status");
+  assert.ok(!k.el("tip").contains(k.w.document.activeElement) && !k.el("tip").hasAttribute("tabindex"));
+  k.surukle("field", [[410, 435], [430, 330], [430, 300]], 200);
+  assert.equal(k.oyun.state, "flying");
+  assert.equal(ipucu(k), "");
+  temiz(k);
   const o = ac({dil: "en-US"});
-  assert.equal(ipucu(o), "Swipe the ball toward the goal. Or tap the goal and press Shoot.");
-  sut(o); assert.equal(ipucu(o), "Above 68% power the ball can stray. The ring shows where it may go.");
+  assert.equal(ipucu(o), "Swipe the ball toward the goal with your finger.");
+  sut(o); assert.equal(ipucu(o), "Swipe fast for a hard shot, but it may stray inside the ring.");
   o.dilSec(); assert.equal(ipucu(o), IKI);
   assert.deepEqual([...o.w.gameText.missing], []);
 });
 
 test("Nişan çizimi ve ipucu zar kullanmaz", () => {
   const o = ac();
-  o.oyun.target(500, 190);
-  o.el("power").value = "100"; o.el("power").dispatchEvent(new o.w.Event("input"));
   let zar = 0;
   o.rastgele(() => { zar++; return 0.5; });
+  o.oyun.goster.field({aim: {x: 500, y: 190}, power: 100});
   o.ilerlet(300);
+  o.oyun.goster.field(null); o.ilerlet(300);
   assert.equal(zar, 0);
   o.tikla("kick");
   assert.equal(zar, 3, "ana oyunda şut başına üç zar");
+});
+
+// --- Yol gösteren el (K-035) ---
+test("El, hiç kaydırmamış oyuncuya hemen; oynayana ancak 5 saniye duraksayınca görünür. Parmak değince kaybolur", () => {
+  const say = o => { let n = 0; const asil = o.w.matchFx.hand; o.w.matchFx.hand = (...a) => { n++; return asil(...a); }; return () => { const k = n; n = 0; return k; }; };
+  const o = ac(), el = say(o);
+  o.kutu("field", {genislik: 820, yukseklik: 510});
+  o.ilerlet(300); assert.equal(el(), 0, "şutör yerini alırken görünmez");
+  o.ilerlet(400); assert.ok(el() > 5);
+  o.isaret("field", "pointerdown", [410, 440]); el();
+  o.ilerlet(200); assert.equal(el(), 0);
+  o.isaret("field", "pointermove", [430, 330]); o.isaret("field", "pointerup", [440, 280]);
+  o.bekle("sıradaki", () => o.oyun.state === "ready"); el();
+  o.ilerlet(4800); assert.equal(el(), 0);
+  o.ilerlet(400); assert.ok(el() > 5, "duraksayan oyuncuya");
+  const e = ac({kayit: {gold: 50}}), eski = say(e);
+  e.ilerlet(4800); assert.equal(eski(), 0, "eski oyuncu");
+  // Maç ve frikikte de
+  e.tikla("openFree"); e.ilerlet(5300); assert.ok(eski() > 5);
+  e.tikla("closeFree"); e.tikla("openMatch"); e.ilerlet(5300); assert.ok(eski() > 5);
+  temiz(o); temiz(e);
 });

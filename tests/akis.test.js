@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {ac} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const BEKLEME = 1200, KORUMA = 300;
+const BEKLEME = 1200;
 const varan = o => o.bekle("şut", () => o.oyun.state !== "flying");
 function sut(o, x = 560, y = 200, zar = 0.7) {
   assert.equal(o.oyun.state, "ready");
@@ -22,15 +22,12 @@ const temiz = o => assert.deepEqual(o.hatalar, []);
 // scored durumunun ne kadar sürdüğü (ms)
 function beklemeSuresi(o) { const t = o.saat(); o.bekle("sıradaki şut", () => o.oyun.state === "ready"); return o.saat() - t; }
 
-test("Beş şut beş basışla oynanır; seri bitince yenisi kendiliğinden başlamaz, ödül bir kez gelir", () => {
+test("Beş şut beş kaydırmayla oynanır; seri bitince yenisi kendiliğinden başlamaz, ödül bir kez gelir", () => {
   const o = ac(), altin = o.oyun.profile.gold;
-  let basis = 0;
-  o.el("kick").addEventListener("click", () => basis++);
   for (let i = 0; i < 5; i++) {
     sut(o);
-    if (i < 4) { assert.equal(o.oyun.state, "scored"); assert.ok(Math.abs(beklemeSuresi(o) - BEKLEME) < 40); o.ilerlet(KORUMA); }
+    if (i < 4) { assert.equal(o.oyun.state, "scored"); assert.ok(Math.abs(beklemeSuresi(o) - BEKLEME) < 40); }
   }
-  assert.equal(basis, 5);
   assert.equal(o.oyun.state, "done");
   o.ilerlet(20000);
   assert.equal(o.oyun.state, "done");
@@ -49,28 +46,26 @@ test("Sonuç, bekleme boyunca ekranda kalır; sıradaki şutta temizlenir", () =
   o.ilerlet(150);
   assert.equal(o.el("flash").hidden, true);
   assert.equal(o.el("counter").textContent, "Şut 2 / 5");
-  assert.equal(o.el("kick").disabled, false);
   temiz(o);
 });
 
-test("Aynı seride nişan ve güç kalır; yeni seri varsayılanla başlar", () => {
+test("Gösterge son şutun gücünü yazar; yeni seri boş göstergeyle başlar", () => {
   const o = ac();
-  guc(o, "84");
+  assert.equal(o.el("powerText").textContent, "—");
   for (let i = 0; i < 5; i++) {
+    guc(o, String(84 + i));
     sut(o, 520, 150);
-    if (i === 4) break;
-    if (i % 2) o.siradaki(); else o.ilerlet(BEKLEME + KORUMA + 50);
-    assert.deepEqual([o.oyun.aim.x, o.oyun.aim.y, o.el("power").value, o.el("powerText").textContent], [520, 150, "84", "%84"]);
+    assert.equal(o.el("powerText").textContent, "%" + (84 + i));
+    if (i < 4) { o.siradaki(); assert.equal(o.el("powerText").textContent, "%" + (84 + i), "sıradaki şuta kadar kalır"); }
   }
-  o.siradaki();
-  assert.deepEqual([o.oyun.state, o.oyun.results.length, o.oyun.aim.x, o.oyun.aim.y, o.el("power").value], ["ready", 0, 410, 195, "68"]);
+  assert.equal(o.el("playAgain").hidden, false);
+  o.tikla("playAgain");
+  assert.deepEqual([o.oyun.state, o.oyun.results.length, o.el("powerText").textContent, o.el("playAgain").hidden], ["ready", 0, "—", true]);
   temiz(o);
 });
 
 // --- Beklemeyi atlamak ---
 const ATLA = {
-  düğme: o => o.tikla("kick"),
-  "boşluk tuşu": o => o.tus(" ", "Space"),
   "sahaya dokunma": o => o.dokun("field", 300, 150),
   "toptan kaydırma": o => o.surukle("field", [[410, 440], [450, 330], [480, 250]])
 };
@@ -91,95 +86,32 @@ test("Beklemeyi atlayan hareket yalnızca sıradaki şutu hazırlar: şut atmaz,
   }
 });
 
-test("Çift basış istemsiz şut atmaz: atladıktan veya kendiliğinden hazırlandıktan hemen sonraki basış sayılmaz", () => {
-  for (const [ad, bas] of Object.entries({düğme: ATLA["düğme"], boşluk: ATLA["boşluk tuşu"]})) {
-    // Bilerek atlama, ardından ikinci basış
-    const o = ac();
-    sut(o);
-    bas(o); o.ilerlet(120); bas(o);
-    assert.equal(o.oyun.state, "ready", ad);
-    o.ilerlet(KORUMA); bas(o);
-    assert.equal(o.oyun.state, "flying", ad + ": koruma bitince şut atılır");
-    // Tam o anda kendiliğinden hazırlanan şut
-    const k = ac();
-    sut(k);
-    k.bekle("sıradaki şut", () => k.oyun.state === "ready");
-    k.ilerlet(100); bas(k);
-    assert.equal(k.oyun.state, "ready", ad);
-    // Seri bitince: yeniden oyna, ardından ikinci basış
-    const s = ac();
-    for (let i = 0; i < 5; i++) { sut(s); if (i < 4) s.siradaki(); }
-    bas(s); s.ilerlet(100); bas(s);
-    assert.deepEqual([s.oyun.state, s.oyun.results.length], ["ready", 0], ad);
-    temiz(o); temiz(k); temiz(s);
-  }
-});
-
-test("Beklerken başlayan uzun basış, şut hazırlandıktan sonra bırakılırsa top atmaz; sonraki basış atar", () => {
-  for (const [basla, tur] of [["pointerdown", "MouseEvent"], ["keydown", "KeyboardEvent"]]) {
-    const o = ac(), basildi = () => o.el("kick").dispatchEvent(new o.w[tur](basla, {bubbles: true, key: "Enter", cancelable: true}));
-    sut(o);
-    o.ilerlet(BEKLEME - 200);
-    basildi();
-    o.ilerlet(1000); // şut bu arada hazırlanır, koruma süresi de geçer
-    assert.equal(o.oyun.state, "ready");
-    o.tikla("kick");
-    assert.equal(o.oyun.state, "ready", basla);
-    basildi(); o.tikla("kick");
-    assert.equal(o.oyun.state, "flying", basla);
-    temiz(o);
-  }
-});
-
-test("İptal edilen veya ilgisiz basış unutulur: sonraki bağımsız tıklama çalışır", () => {
-  const isaret = (o, tur, ayar = {}) => { const e = new o.w.MouseEvent(tur, {bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: 20, ...ayar}); Object.defineProperty(e, "isPrimary", {value: ayar.birincil ?? true}); return e; };
-  const tus = (o, key) => o.el("kick").dispatchEvent(new o.w.KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
-  const basislar = {
-    "Tab": o => tus(o, "Tab"),
-    "ok tuşu": o => tus(o, "ArrowUp"),
-    "sağ düğme": o => o.el("kick").dispatchEvent(isaret(o, "pointerdown", {button: 2})),
-    "ikinci parmak": o => o.el("kick").dispatchEvent(isaret(o, "pointerdown", {birincil: false})),
-    "pointercancel": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.el("kick").dispatchEvent(isaret(o, "pointercancel")); },
-    "odak kaybı": o => { tus(o, " "); o.el("kick").dispatchEvent(new o.w.FocusEvent("blur")); },
-    "düğmenin dışında bırakma": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.w.document.body.dispatchEvent(isaret(o, "pointerup", {clientX: 400, clientY: 400})); },
-    "dokunup dışına kaydırma": o => { o.el("kick").dispatchEvent(isaret(o, "pointerdown")); o.el("kick").dispatchEvent(isaret(o, "pointerup", {clientX: 50, clientY: 90})); }
-  };
-  for (const [ad, basis] of Object.entries(basislar)) {
-    const o = ac();
-    o.kutu("kick", {genislik: 200, yukseklik: 40});
-    sut(o);
-    o.ilerlet(200);
-    basis(o);
-    o.ilerlet(2000);
-    assert.equal(o.oyun.state, "ready", ad);
-    o.tikla("kick"); // ekran okuyucu gibi: öncesinde pointerdown veya keydown yok
-    assert.equal(o.oyun.state, "flying", ad);
-    temiz(o);
-  }
-  // Düğmenin içinde bırakılan uzun basış korunmaya devam eder
-  const u = ac();
-  u.kutu("kick", {genislik: 200, yukseklik: 40});
-  sut(u);
-  u.el("kick").dispatchEvent(isaret(u, "pointerdown"));
-  u.ilerlet(2000);
-  u.el("kick").dispatchEvent(isaret(u, "pointerup"));
-  u.tikla("kick");
-  assert.equal(u.oyun.state, "ready");
-});
-
-test("Basılı tutulan Enter ve boşluk şutları kendiliğinden sürdürmez", () => {
+test("Beklerken başlayan kaydırma, şut bu arada hazırlansa da top atmaz; sonraki kaydırma atar", () => {
   const o = ac();
+  o.kutu("field", {genislik: 820, yukseklik: 510});
   sut(o);
-  o.ilerlet(2000);
-  const olay = new o.w.KeyboardEvent("keydown", {key: "Enter", repeat: true, bubbles: true, cancelable: true});
-  o.el("kick").dispatchEvent(olay);
-  assert.ok(olay.defaultPrevented, "yinelenen Enter düğmeye basmaz");
-  o.w.dispatchEvent(new o.w.KeyboardEvent("keydown", {key: " ", code: "Space", repeat: true, bubbles: true, cancelable: true}));
+  o.ilerlet(BEKLEME - 100);
+  o.isaret("field", "pointerdown", [410, 440]); // beklemeyi atlar
   assert.equal(o.oyun.state, "ready");
-  // Boşluğun yinelenmesi engellenmez: tarayıcı onu tek tıklamaya çevirir, engellemek o tıklamayı da silebilir
-  const bosluk = new o.w.KeyboardEvent("keydown", {key: " ", code: "Space", repeat: true, bubbles: true, cancelable: true});
-  o.el("kick").focus(); o.el("kick").dispatchEvent(bosluk);
-  assert.equal(bosluk.defaultPrevented, false);
+  o.isaret("field", "pointermove", [430, 330]); o.isaret("field", "pointerup", [440, 280]);
+  assert.equal(o.oyun.state, "ready");
+  o.surukle("field", [[410, 440], [450, 330], [480, 250]]);
+  assert.equal(o.oyun.state, "flying");
+  temiz(o);
+});
+
+test("Yeniden oyna yalnızca seri bitince görünür ve bir kez yeni seri açar", () => {
+  const o = ac();
+  for (let i = 0; i < 5; i++) {
+    assert.equal(o.el("playAgain").hidden, true);
+    sut(o);
+    if (i < 4) o.siradaki();
+  }
+  o.el("playAgain").click(); o.el("playAgain").click();
+  assert.deepEqual([o.oyun.state, o.oyun.results.length], ["ready", 0]);
+  sut(o);
+  o.el("playAgain").click();
+  assert.equal(o.oyun.results.length, 1, "seri sürerken bir şey yapmaz");
   temiz(o);
 });
 

@@ -64,7 +64,7 @@ jobs:
         run: npm ci --engine-strict --no-audit --no-fund
       - name: Tarayıcı motorunu kur
         run: npx playwright install --with-deps ${{ matrix.motor }}
-      - name: Gerçek tarayıcıda nişanı ölç
+      - name: Gerçek tarayıcıda kaydırarak nişanı ölç
         run: npm run tarayici -- ${{ matrix.motor }}
       - name: Gerçek tarayıcıda yerleşimi denetle
         if: ${{ !cancelled() }}

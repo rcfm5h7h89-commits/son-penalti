@@ -69,8 +69,8 @@ test("Frikik: 5 şut tamamlanır, goller görev sayacına işlenir", () => {
   o.rastgele(sirayla(0.5));
   o.tikla("openFree");
   for (let i = 0; i < 5; i++) { o.tikla("freeKick"); o.ilerlet(4000); }
-  const [, gol, sut] = o.el("freeScore").textContent.match(/Gol: (\d+) \/ (\d+)/);
-  assert.equal(Number(sut), 5);
+  const gol = o.el("freeGoals").textContent;
+  assert.equal(o.el("freeLeft").textContent, "0");
   assert.ok(Number(gol) > 0, "senaryo en az bir gol vermeli");
   assert.equal(o.oyun.profile.missionStats.free, Number(gol));
 });
@@ -123,12 +123,13 @@ test("Tanınmayan ürün ve alan sonraki kayıtta korunur", () => {
 
 
 // P0-1, yol haritası PR-2'de düzeldi.
-test("Ana sahada dokunulan yer ile nişan arası en fazla 2 px", () => {
+test("Ana sahada kaydırmanın gösterdiği yer ile nişan arası en fazla 2 px", () => {
   const o = ac();
   // Tuval object-fit:contain ile çiziliyor: görüntü küçülüp ortalanıyor.
   o.kutu("field", {genislik: 848, yukseklik: 440});
   const olcek = Math.min(848 / 820, 440 / 510), bosluk = (848 - 820 * olcek) / 2;
-  o.dokun("field", bosluk + 594 * olcek, 116 * olcek);
+  const ekran = (x, y) => [bosluk + x * olcek, y * olcek];
+  o.surukle("field", [ekran(410, 440), ekran(410 + (594 - 410) / 1.55, 440 - (267 - 116) / 0.55)], 200);
   const p = o.oyun.aim;
   assert.ok(Math.hypot(p.x - 594, p.y - 116) <= 2, `(594, 116) yerine (${p.x.toFixed(0)}, ${p.y.toFixed(0)})`);
 });

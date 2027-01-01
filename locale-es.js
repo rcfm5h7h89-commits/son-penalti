@@ -11,20 +11,15 @@
  "🔇 Ses Kapalı":"🔇 Sin sonido","🔊 Ses Açık":"🔊 Con sonido",
  "🎯 Frikik":"🎯 Tiro libre","🏆 Turnuva":"🏆 Copa","🤖 Maç":"🤖 Partido","🚩 Korner":"🚩 Córner","🎯 Görevler":"🎯 Misiones","Dükkân":"Tienda",
  "Penaltı sahası":"Campo de penaltis",
- "Penaltı sahası. Kaleye dokunarak nişan alabilir veya topu yukarı doğru kaydırarak şut çekebilirsin.":"Campo de penaltis. Toca la portería para apuntar o desliza el balón hacia arriba para tirar.",
- "Kaleye dokunarak nişan al veya topu yukarı kaydırarak şut çek.":"Toca la portería para apuntar o desliza el balón.",
+ 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"No se puede guardar. Si cierras, pierdes lo nuevo.",
- "Skor ve şut ayarları":"Marcador y ajustes del tiro",
  "Gol":"Goles","Rekor":"Récord","Altın":"Monedas","Penaltı sonuçları":"Resultados de los penaltis",
  "5 şutta 3 veya daha fazla gol at, 10 altın kazan.":"Marca 3 o más de 5 y gana 10 monedas.",
- "Nişan":"Puntería","Nişanı ayarla":"Ajustar la puntería",
- "Sola nişan al":"Apuntar a la izquierda","Sağa nişan al":"Apuntar a la derecha","Yukarı nişan al":"Apuntar arriba","Aşağı nişan al":"Apuntar abajo",
+ 
  "Sol":"Izquierda","Orta":"Centro","Sağ":"Derecha",
- "Sol üst":"Arriba a la izquierda","Orta üst":"Arriba en el centro","Sağ üst":"Arriba a la derecha",
- "Sol alt":"Abajo a la izquierda","Orta alt":"Abajo en el centro","Sağ alt":"Abajo a la derecha",
+ 
  "Şut gücü":"Potencia","%{0}":"{0} %",
- "Ok tuşlarıyla nişan al, boşlukla şut çek.":"Apunta con las flechas, tira con espacio.",
- "Şut çek":"Tirar","Sıradaki şut":"Siguiente tiro","Yeniden oyna":"Jugar otra vez","Top havada":"En el aire",
+ "Yeniden oyna":"Jugar otra vez",
  "Şut {0} / {1}":"Tiro {0} / {1}","Top sende":"Te toca","Şut çekildi":"Tiro lanzado",
  "🔥 KRİTİK SON ŞUT!":"🔥 ¡ÚLTIMO TIRO DECISIVO!","🔥 KRİTİK SON ŞUT":"🔥 ÚLTIMO TIRO DECISIVO",
  "{0}. şut, gol":"Tiro {0}, gol","{0}. şut, kurtarış":"Tiro {0}, parada","{0}. şut, dışarı":"Tiro {0}, fuera","{0}. şut, bekliyor":"Tiro {0}, pendiente",
@@ -50,14 +45,11 @@
 
  // Maç ve turnuva
  "ÖZEL MOD":"MODO ESPECIAL","YENİ MOD":"MODO NUEVO","Robotla Penaltı Maçı":"Penaltis contra el robot","Maçı kapat":"Cerrar el partido",
- "Maç sahası. Şut için kaleye dokun veya topu yukarı kaydır. Robot şutunda kurtarmak istediğin yönü seç.":"Campo del partido. Toca la portería o desliza el balón hacia arriba para tirar. Cuando tire el robot, elige el lado que quieres parar.",
  "Sen":"Tú","Robot":"Robot","Atlas":"Atlas","RoboGol":"RoboGol","Demir":"Hierro","Turbo":"Turbo","Kaptan Bot":"Capitán Bot","Şimşek":"Relámpago",
  "3 penaltılık karşılaşma":"Duelo a 3 penaltis","Penaltı {0} / 3":"Penalti {0} / 3","Maç tamamlandı":"Partido terminado","Maç başlamak üzere!":"¡El partido está a punto de empezar!",
- "İlk penaltını kullanmak için kaleye nişan al.":"Apunta a la portería y lanza tu penalti.",
- "{0}. penaltını kullan! Kaleye nişan al.":"¡Penalti {0}! Apunta a la portería.",
- "← Sol":"← Izq.","↑ Orta":"↑ Centro","Sağ →":"Der. →","Şut çek ⚽":"Tirar ⚽",
+ 
+ 
  "Top kaleye gidiyor…":"El balón va hacia la portería…","GOL! Şimdi kaleye geç.":"¡GOL! Ahora ponte de portero.","Şut dışarı gitti!":"¡El tiro se fue fuera!",
- "{0} şut çekecek! Kurtarmak için Sol, Orta veya Sağ seç.":"¡{0} va a tirar! Elige Izq., Centro o Der.",
  "{0} şut çekiyor…":"{0} está tirando…","Robot gol attı!":"¡Gol del robot!","Kurtardın!":"¡Lo paraste!","Robotun şutu dışarı gitti!":"¡El robot falló!",
  "GOL":"GOL","KAÇTI":"FALLO","Tekrar oyna":"Jugar otra vez","Kazanan: 30 altın · Beraberlik: 10 altın":"Victoria: 30 monedas · Empate: 10 monedas",
  "{0} kazandı. Bir dahaki sefere!":"Ganó {0}. ¡Suerte la próxima vez!","Maçı kazandın! 30 altın senin!":"¡Has ganado el partido! ¡Te llevas 30 monedas!","Berabere! 10 altın kazandın.":"¡Empate! Has ganado 10 monedas.",
@@ -76,11 +68,11 @@
  "Yarı Finale Geçiş →":"Ir a la semifinal →","Finale Geçiş →":"Ir a la final →","Turu tekrar oyna":"Repetir la ronda","🏆 Yeni Turnuvaya Geçiş":"🏆 Empezar otra copa",
 
  // Frikik
- "🎯 Frikik Modu":"🎯 Modo Tiro libre","Frikiği kapat":"Cerrar los tiros libres","Frikik sahası, kaleye dokunarak nişan al":"Campo de tiros libres, toca la portería para apuntar",
- "Gol: 0 / 0 · Kalan: 5":"Goles: 0 / 0 · Quedan: 5","Gol: {0} / {1} · Kalan: {2}":"Goles: {0} / {1} · Quedan: {2}",
- "Barajın yanından veya üzerinden nişan al.":"Apunta por un lado de la barrera o por encima.","Dikkat: halka baraja değiyor, top baraja çarpabilir.":"Cuidado: el círculo toca la barrera y el balón puede darle.","Bu şut baraja çarpar. Gücü veya nişanı değiştir.":"Este tiro dará en la barrera. Cambia la potencia o la puntería.","⚽ Frikik Çek":"⚽ Lanzar tiro libre","↻ Yeniden Oyna":"↻ Jugar otra vez",
+ "🎯 Frikik Modu":"🎯 Modo Tiro libre","Frikiği kapat":"Cerrar los tiros libres",
+ "Gol: 0 / 0 · Kalan: 5":"Goles: 0 / 0 · Quedan: 5",
+ "Dikkat: halka baraja değiyor, top baraja çarpabilir.":"Cuidado: el círculo toca la barrera y el balón puede darle.","↻ Yeniden Oyna":"↻ Jugar otra vez",
  "Frikik açıldı. Şut çekmeyi deneyebilirsin.":"El tiro libre está abierto. Puedes probar un tiro.",
- "⚽ Top kaleye gidiyor...":"⚽ El balón va hacia la portería...","⚽ Şut hareket ediyor · %{0}":"⚽ Tiro en marcha · {0} %",
+ "⚽ Top kaleye gidiyor...":"⚽ El balón va hacia la portería...",
  "🧱 Top baraja çarptı!":"🧱 ¡El balón dio en la barrera!","🥅 Direkten döndü!":"🥅 ¡Al poste!","⚽ GOL!":"⚽ ¡GOL!","🧤 Kaleci kurtardı!":"🧤 ¡Paró el portero!",
  "🧱 BARAJ!":"🧱 ¡BARRERA!","🥅 DİREK!":"🥅 ¡POSTE!","⚽ GOOOL!":"⚽ ¡GOOOL!","🧤 KURTARIŞ!":"🧤 ¡PARADA!","❌ DIŞARI!":"❌ ¡FUERA!",
  "Seri bitti! {0} gol attın.":"¡Serie terminada! Goles: {0}.",
@@ -117,9 +109,29 @@
  "Robot dışarı attı!":"¡El robot la manda fuera!","Robot kaleyi bulamadı!":"¡El robot no encuentra la portería!",
  "Harika bir kafa golü!":"¡Un gol de cabeza maravilloso!","Harika bir vole golü!":"¡Un gol de volea maravilloso!","Oyuncu topu ıskaladı!":"¡El jugador no le da al balón!",
  "Şampiyon! Kupayı kazandın!":"¡Campeón! ¡Has ganado la copa!","Harika! Bir üst tura çıktın!":"¡Fantástico! ¡Pasas a la siguiente ronda!","Turnuvaya veda ediyoruz!":"¡Nos despedimos de la copa!",
- "Topu kaleye doğru kaydır. Ya da kaleye dokun, Şut çek'e bas.":"Desliza el balón a la portería. O tócala y pulsa Tirar.",
- "Güç %68'i aşınca top sapabilir. Halka gidebileceği alanı gösterir.":"Si pasas del 68 %, el balón se desvía dentro del círculo.",
+ 
  "Beraberlik! Tur tekrar oynanacak!":"¡Empate! ¡La ronda se repite!","Maçı kazandın!":"¡Has ganado el partido!","Maç berabere bitti!":"¡El partido termina en empate!","Maçı robot kazandı!":"¡El robot gana el partido!",
+
+ "Gol: {0} / {1} · Kalan: {2}":"Goles: {0} / {1} · Quedan: {2}",
+ // Parmakla oynama (K-035)
+ "Penaltı sahası. Topu parmağınla kaleye doğru kaydırarak şut çek.":"Campo de penaltis. Desliza el balón con el dedo hacia la portería para tirar.",
+ "Topu parmağınla kaleye kaydır. Ne kadar hızlı kaydırırsan o kadar sert gider!":"Desliza el balón hacia la portería. ¡Cuanto más rápido, más fuerte sale!",
+ "Skor":"Marcador",
+ "Topu parmağınla kaleye doğru kaydır.":"Desliza el balón con el dedo hacia la portería.",
+ "Hızlı kaydırırsan top sert gider ama halka içinde sapabilir.":"Más rápido, más fuerte, pero puede desviarse en el círculo.",
+ "Maç sahası. Şut için topu parmağınla kaleye kaydır. Robot şut çekerken kaleciyi sola veya sağa kaydır, ortada kalmak için ortaya dokun.":"Campo del partido. Desliza el balón hacia la portería para tirar. Cuando tire el robot, desliza al portero a la izquierda o a la derecha, o toca el centro para quedarte.",
+ "İlk penaltın için topu kaleye kaydır.":"Desliza el balón hacia la portería para tu primer penalti.",
+ "Topu parmağınla kaleye kaydır!":"¡Desliza el balón hacia la portería!",
+ "{0}. penaltın! Topu kaleye kaydır.":"¡Penalti {0}! Desliza el balón hacia la portería.",
+ "{0} şut çekecek! Kaleciyi sola veya sağa kaydır; ortada kalmak için ortaya dokun.":"¡{0} va a tirar! Desliza al portero a un lado o toca el centro para quedarte.",
+ "Kalan şut":"Tiros restantes",
+ "Barajı aş, golü bul!":"¡Supera la barrera y marca!",
+ "Frikik sahası. Topu parmağınla barajın yanından veya üstünden kaleye kaydır.":"Campo de tiro libre. Desliza el balón a la portería por un lado o por encima de la barrera.",
+ "Topu barajın yanından veya üstünden kaydır.":"Desliza el balón por un lado o por encima de la barrera.",
+ "Yol açık! Bırak ve vur.":"¡Camino libre! Suelta y tira.",
+ "Bu şut baraja çarpar. Daha yukarı veya yana kaydır.":"Este tiro dará en la barrera. Desliza más arriba o hacia un lado.",
+ "Frikik sonuçları":"Resultados de los tiros libres",
+ "Her gol görevlerine sayılır.":"Cada gol cuenta para tus misiones.",
 
  // Ürün adları
  "Klasik Top":"Balón clásico","Mavi Top":"Balón azul","Kırmızı Top":"Balón rojo","Mor Top":"Balón morado","Yeşil Top":"Balón verde","Gün Batımı":"Atardecer","Turkuaz Dalga":"Ola turquesa","Pembe Yıldız":"Estrella rosa","Kaplan":"Tigre",

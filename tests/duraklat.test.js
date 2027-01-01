@@ -171,7 +171,7 @@ test("Oyun durumu: ilk hareketle başlar, durma ve doğal ara bir kez bildirilir
   const al = () => olaylar.splice(0).join(" ");
   o.ilerlet(500);
   assert.deepEqual([al(), k.playing], ["", false], "oyuncu dokunmadan oyun başlamış sayılmaz");
-  o.isaret("kick", "pointerdown", [1, 1]); o.ilerlet(50);
+  o.isaret("field", "pointerdown", [1, 1]); o.ilerlet(50);
   assert.deepEqual([al(), k.playing], ["play", true]);
   o.gizle(true); o.gizle(true); assert.equal(al(), "stop");
   o.gizle(false); o.ilerlet(50); assert.equal(al(), "play");
@@ -179,7 +179,7 @@ test("Oyun durumu: ilk hareketle başlar, durma ve doğal ara bir kez bildirilir
   o.el("shop").close(); o.ilerlet(100); assert.equal(al(), "play");
   for (let i = 0; i < 5; i++) { o.tikla("kick"); o.bekle("şut", () => o.oyun.results.length === i + 1); o.ilerlet(100); if (i < 4) o.siradaki(); }
   assert.equal(al(), "stop", "seri bitti");
-  o.siradaki(); assert.equal(al(), "break play", "yeni seri");
+  o.siradaki(); o.ilerlet(50); assert.equal(al(), "break play", "yeni seri");
   o.tikla("openMatch"); o.ilerlet(50); assert.equal(al(), "stop break play", "yeni maç");
   o.tikla("closeMatch"); o.tikla("openFree"); o.ilerlet(50); assert.equal(al(), "stop break play", "yeni frikik serisi");
   assert.deepEqual(o.hatalar, []);

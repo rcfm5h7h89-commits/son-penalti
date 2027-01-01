@@ -6,7 +6,7 @@
 // Kulakla dinleme değildir: gerçekçilik ve ses düzeyi gerçek cihazda onaylanır.
 // CI sunucusunda ses aygıtı yoksa motor ses saatini ilerletmeyebilir; bu durum "ölçülemedi" diye yazılır, geçti sayılmaz.
 
-const {oturum, bitir} = require("./ortak");
+const {oturum, kaydir, yolu, bitir} = require("./ortak");
 
 const MOTOR = process.argv[2] || "chromium";
 const EKRAN = {ad: "masaüstü", width: 1280, height: 720};
@@ -47,7 +47,7 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.waitForTimeout(1500);
     const ugultu = await enYuksek(1000);
     denetle("Uğultu duyulur ama hafiftir", ugultu > 0.005 && ugultu < 0.2, `tepe ${ugultu.toFixed(3)}`);
-    await sayfa.click("#kick");
+    await kaydir(sayfa, EKRAN, "#field", yolu(520, 180));
     const sut = await enYuksek(1800);
     denetle("Şut ve sonucu uğultudan belirgin yüksek", sut > ugultu * 2 && sut <= 1.5, `tepe ${sut.toFixed(3)}`);
     await sayfa.click("#soundToggle");
@@ -60,7 +60,7 @@ oturum(MOTOR, async ({ac}) => {
     await sayfa.waitForTimeout(1500);
     await sayfa.waitForFunction(() => state === "ready"); // sıradaki şut kendiliğinden hazırlanır (K-025)
     await sayfa.waitForTimeout(350);
-    const kisilan = await sayfa.evaluate(() => { get("kick").click(); gameSounds.play("cheer"); gameSounds.silence(); const n = gameSounds.status.fading; get("soundToggle").click(); const kalan = gameSounds.status.fading; get("soundToggle").click(); return {n, kalan}; });
+    const kisilan = await sayfa.evaluate(() => { fire(); gameSounds.play("cheer"); gameSounds.silence(); const n = gameSounds.status.fading; get("soundToggle").click(); const kalan = gameSounds.status.fading; get("soundToggle").click(); return {n, kalan}; });
     denetle("Kısılan ses kapatınca hemen kesilir", kisilan.n > 0 && kisilan.kalan === 0, JSON.stringify(kisilan));
     for (let i = 0; i < 4; i++) await sayfa.click("#soundToggle"); // hızlı kapat-aç, sonunda açık
     denetle("Hızlı kapat-aç sonrası ses sürer", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running"), JSON.stringify(await durum()));

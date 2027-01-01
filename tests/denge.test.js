@@ -137,27 +137,19 @@ test("İnceleme örneği: %100 güçte y=145 nişanı üst direğe yakın düşe
 });
 
 test("Ekrana çizilen halka topun gideceği alandır: ana oyun ve maç, bütün güçler", () => {
-  const o = ac(), slider = o.el("power");
-  const cizilen = () => { o.cizim.yaylar.length = 0; o.kare(); return o.cizim.yaylar; };
+  const o = ac();
   // Merkezi varış noktası olan dairelerin yarıçapları: payı ve nabzı olmayan tam alan, iki çizgiyle; %68 ve altında daire yok (K-029)
   const merkezde = (yaylar, m) => yaylar.filter(a => a.x === m.x && Math.abs(a.y - m.y) < 1e-9).map(a => a.r);
   for (const guc of GUCLER) {
     const beklenen = h.varis({x: 500, y: 190}, guc), r = h.sapma(guc);
-    slider.value = String(guc);
-    slider.dispatchEvent(new o.w.Event("input"));
-    o.oyun.target(500, 190);
-    const tam = guc > 68 ? [r, r] : [];
-    for (let kare = 0; kare < 3; kare++) assert.deepEqual(merkezde(cizilen(), beklenen), tam, `ana oyun güç ${guc}, kare ${kare}`);
-    // Ana oyunun gücü başka kalır: maçın halkası onu değil, maç gücünü kullanmalı
-    slider.value = String(guc > 60 ? 20 : 100);
-    slider.dispatchEvent(new o.w.Event("input"));
-    o.tikla("openMatch");
-    const macGucu = o.el("matchPower");
-    macGucu.value = String(guc);
-    macGucu.dispatchEvent(new o.w.Event("input"));
+    const tam = guc > 68 ? [r, r] : [], swipe = {aim: {x: 500, y: 190}, power: guc};
     o.cizim.yaylar.length = 0;
-    o.oyun.matchState.aim = {x: 500, y: 190};
-    o.oyun.renderMatchField();
+    o.oyun.goster.field(swipe);
+    assert.deepEqual(merkezde(o.cizim.yaylar, beklenen), tam, `ana oyun güç ${guc}`);
+    o.oyun.goster.field(null);
+    o.tikla("openMatch");
+    o.cizim.yaylar.length = 0;
+    o.oyun.goster.matchField(swipe);
     assert.deepEqual(merkezde(o.cizim.yaylar, beklenen), tam, `maç güç ${guc}`);
     o.tikla("closeMatch");
   }

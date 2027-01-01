@@ -73,12 +73,8 @@ function zamanliGolOrani(h, nokta, guc, hata, {n = 40000, tohum = TOHUM} = {}) {
 
 // Nişanın gidebildiği en uç noktalar ve gücün sınırları, oyunun kendisinden.
 function sinirlar() {
-  const o = ac();
-  o.oyun.target(-1e9, -1e9);
-  const sol = o.oyun.aim.x, ust = o.oyun.aim.y;
-  o.oyun.target(1e9, 1e9);
-  const guc = o.el("power");
-  return {sol, ust, sag: o.oyun.aim.x, alt: o.oyun.aim.y, gucEnAz: Number(guc.min), gucEnCok: Number(guc.max), goal: {...o.oyun.goal}};
+  const {swipeAim, swipePower, goal} = ac().oyun, a = swipeAim(-1e9, 1e9), b = swipeAim(1e9, -1e9);
+  return {sol: a.x, ust: a.y, sag: b.x, alt: b.y, gucEnAz: swipePower(0), gucEnCok: swipePower(1e9), goal: {...goal}};
 }
 
 // İki ucu da içeren dizi; son adım kısa kalsa bile tam sınır değeri eklenir.

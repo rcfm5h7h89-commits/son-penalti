@@ -24,8 +24,7 @@ async function dolas(o) {
   const oyna = (ad, kosul) => { o.bekle(ad, () => { al(); return kosul(); }, {enFazla: 9000, adim: 80}); al(); };
   al();
 
-  // Ana oyun: gol, kurtarış, dışarı, direk; ödüllü ve ödülsüz seri; dokuz nişan bölgesi
-  for (const x of [300, 410, 520]) for (const y of [140, 200, 260]) { o.oyun.target(x, y); al(); }
+  // Ana oyun: gol, kurtarış, dışarı, direk; ödüllü ve ödülsüz seri
   for (const sutlar of [[[560, 200], [410, 200], [640, 200], [226, 200], [560, 200]], Array(5).fill([560, 200])]) {
     for (const [i, [x, y]] of sutlar.entries()) {
       o.rastgele(sirayla(i === 1 ? 0.5 : 0.7));
@@ -33,7 +32,6 @@ async function dolas(o) {
       bas("kick");
       oyna("şut", () => o.oyun.state !== "flying");
       bas("kick");
-      o.ilerlet(300); // hemen ardından gelen basış şut atmaz (K-025)
     }
   }
 
@@ -80,8 +78,7 @@ async function dolas(o) {
       oyna("robotun sırası", () => o.oyun.matchState.phase === "defend");
       // Robot yönünü ve isabetini zardan seçer; doğru ya da yanlış yöne atlanır
       const s = o.oyun.matchState, yon = {Sol: 0, Orta: 1, "Sağ": 2}[s.robotShotZone];
-      const dugme = o.w.document.querySelectorAll("#matchDirections button");
-      dugme[kurtar ? yon ?? 0 : ((yon ?? 0) + 1) % 3].click();
+      o.oyun.defendMatch(["Sol", "Orta", "Sağ"][kurtar ? yon ?? 0 : ((yon ?? 0) + 1) % 3]);
       al();
       oyna("robotun şutu", () => ["player", "done"].includes(o.oyun.matchState.phase));
     }
@@ -107,6 +104,8 @@ async function dolas(o) {
 
   // Frikik ve (menüde gizli) korner: zar değerleri ve nişanlar bütün sonuçları üretir
   bas("openFree");
+  for (const [x, y, guc] of [[560, 150, 68], [410, 230, 100], [410, 270, 68]]) { o.oyun.goster.freeField({aim: {x, y}, power: guc}); al(); }
+  o.oyun.goster.freeField(null);
   for (let i = 0; i < 25; i++) {
     o.rastgele(sirayla(...[[0.5], [0.1], [0.9], [0.3, 0.8], [0.7, 0.2]][i % 5]));
     Object.assign(o.oyun.freeAim, [{x: 410, y: 270}, {x: 560, y: 150}, {x: 410, y: 150}, {x: 620, y: 80}, {x: 594, y: 200}][Math.floor(i / 5)]);

@@ -20,7 +20,13 @@ const SUTOR_OLCEGI = 1.42; // game-missions-v33.js, strikerScale
 // Oyunun üst düzey değişkenleri dışarıdan görünmez. Bu satır yalnızca bellekteki
 // kopyanın sonuna eklenir; depodaki dosya değişmez.
 const KOPRU = `
-;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,wallRisk,hitsWall,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,shotScene,drawShot,drawNetRipple,drawKeeper,drawStriker,strikerScene,strikerPoses,updateProfile,renderShop,target,
+;window.__oyun={makeShot,scatter,scatterRadius,landingPoint,hitsFrame,wallRisk,hitsWall,keeperAt,keeperRules,ballPath,buildStadium,updateStadium,background,renderMatchField,draw,drawFree,shotScene,drawShot,drawNetRipple,drawKeeper,drawStriker,strikerScene,strikerPoses,updateProfile,renderShop,swipePower,swipeAim,steadySpeed,watchSwipe,defendMatch,
+target(x,y){const {left,right,top,bottom}=goal;aim={x:clamp(x,left-32,right+32),y:clamp(y,top-52,bottom+26)};},
+kollar:{kick(){if(state==="ready")fire();else if(state==="scored")nextShot();else if(state==="done")get("playAgain").click();},matchKick:fireMatch,freeKick:fireFree},
+gucler:{get power(){return power},set power(v){power=v},get matchPower(){return matchState.power},set matchPower(v){matchState.power=v},get freePower(){return freePower},set freePower(v){freePower=v}},
+// Süren kaydırmanın ekrandaki hâli: nişan, halka, güç çubuğu (null: parmak kalktı)
+goster:{field(swipe){gesture=swipe;draw();},matchField(swipe){matchSwipe=swipe;renderMatchField();},freeField:aimFree},
+get gesture(){return gesture},get matchSwipe(){return matchSwipe},get freeSwipe(){return freeSwipe},
 goal,spot,balls,shirts,stadiums,shopCards,
 get state(){return state},get nextShotIn(){return nextShotIn},get results(){return results},get aim(){return aim},
 get freeAim(){return freeAim},get freeScore(){return {shots:freeShots,goals:freeGoals,busy:freeBusy}},get profile(){return profile},get matchState(){return matchState},get tournament(){return tournament},get cupMatch(){return cupMatch}};`;
@@ -213,21 +219,28 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     w.eval(kod.includes("function makeShot(") ? kod + KOPRU : kod);
   });
 
-  const el = id => w.document.getElementById(id);
+  // Şut düğmesi ve güç çubuğu yoktur (K-035). Şutun kendisini değil sonucunu sınayan testler, eski adlarla bu kolları kullanır:
+  // tikla("kick" | "matchKick" | "freeKick") nişanı ve gücü belli şutu doğrudan atar, el("power" | "matchPower" | "freePower") gücü okur ve yazar.
+  // Gerçek kaydırma parmak.test.js, nisan.test.js ve tarayici/ içinde sınanır.
+  const kollar = w.__oyun.kollar, gucler = w.__oyun.gucler;
+  const gucKolu = id => ({get value() { return String(gucler[id]); }, set value(v) { gucler[id] = Number(v); }, dispatchEvent() {}});
+  const el = id => id in gucler ? gucKolu(id) : w.document.getElementById(id);
   // Tek bir pointer olayı; ikinci parmak için başka bir pointerId verilir.
   function isaret(id, tur, [clientX, clientY], pointerId = 1) {
     const olay = new w.MouseEvent(tur, {clientX, clientY, button: 0, bubbles: true, cancelable: true});
     Object.defineProperty(olay, "pointerId", {value: pointerId});
+    Object.defineProperty(olay, "timeStamp", {value: simdi});
     el(id).dispatchEvent(olay);
   }
   // İlk noktada basar, aradakilerden geçer, sonuncuda bırakır.
-  function surukle(id, noktalar) {
+  // sure: basıştan bırakışa geçen süre (ms); verilirse hız, dolayısıyla güç buna göredir (K-035).
+  function surukle(id, noktalar, sure = 0) {
     isaret(id, "pointerdown", noktalar[0]);
-    for (const n of noktalar.slice(1)) isaret(id, "pointermove", n);
+    for (const n of noktalar.slice(1)) { simdi += sure / (noktalar.length - 1); isaret(id, "pointermove", n); }
     isaret(id, "pointerup", noktalar.at(-1));
   }
   const bas = oge => { hareket = true; try { oge.click(); } finally { hareket = false; } };
-  const tikla = id => bas(el(id));
+  const tikla = id => bas(id in kollar ? {click() { w.dispatchEvent(new w.Event("pointerup")); kollar[id](); }} : el(id));
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
     saat: () => simdi, efektler,
@@ -245,7 +258,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       bas(w.document.querySelector(`#languageList [data-language="${kod}"]`));
     },
     // Beklemeyi atlayıp sıradaki şutu (seri bittiyse yeni seriyi) hazırlar; hemen ardından gelen basış şut atmaz (K-025).
-    siradaki: () => { tikla("kick"); ilerlet(300); },
+    siradaki: () => { tikla("kick"); },
     tus: (key, code = key) => w.dispatchEvent(new w.KeyboardEvent("keydown", {key, code, bubbles: true, cancelable: true})),
     rastgele: f => { w.Math.random = f; },
     kaydedilen: () => w.localStorage.getItem(KAYIT),
@@ -267,7 +280,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   };
 }
 
-const yonSec = (o, ad) => o.w.document.querySelector(`[data-match-direction="${ad}"]`).click();
+const yonSec = (o, ad) => o.oyun.defendMatch(ad);
 const asama = (o, ad, adim) => o.bekle("maç aşaması " + ad, () => o.oyun.matchState.phase === ad, {adim});
 
 // Üç penaltılık maçı senaryoya göre oynar.

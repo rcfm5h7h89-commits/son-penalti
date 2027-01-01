@@ -66,6 +66,31 @@ const goruntuYeri = tuval => tuval.evaluate((el, [en, boy]) => {
     boslukX: (sag - sol - en * olcek) / 2, boslukY: (alt - ust - boy * olcek) / 2};
 }, [EN, BOY]);
 
+// Topu saha koordinatlarındaki yol boyunca gerçek giriş olaylarıyla kaydırır (K-035). Chromium'un dokunmatik ekranlarında gerçek
+// dokunma, öteki yerlerde fare kullanılır; Playwright öteki motorlarda sürüklenen dokunma göndermez. birak: false ise basılı kalır.
+async function kaydir(sayfa, e, tuval, yol, {ms = 120, birak = true} = {}) {
+  const k = await goruntuYeri(sayfa.locator(tuval)), nokta = ([x, y]) => [k.sol + x * k.olcek, k.ust + y * k.olcek];
+  const parmak = e.dokunma && sayfa.context().browser().browserType().name() === "chromium" ? await sayfa.context().newCDPSession(sayfa) : null;
+  const yolla = (type, yer) => parmak.send("Input.dispatchTouchEvent", {type, touchPoints: yer ? [{x: yer[0], y: yer[1]}] : []});
+  const git = yer => parmak ? yolla("touchMove", yer) : sayfa.mouse.move(...yer);
+  const kaldir = async () => { if (parmak) { await yolla("touchEnd"); await parmak.detach(); } else await sayfa.mouse.up(); };
+  if (parmak) await yolla("touchStart", nokta(yol[0])); else { await sayfa.mouse.move(...nokta(yol[0])); await sayfa.mouse.down(); }
+  const adim = 5;
+  for (let i = 1; i < yol.length; i++) for (let j = 1; j <= adim; j++) {
+    await sayfa.waitForTimeout(ms / adim / (yol.length - 1));
+    await git(nokta([0, 1].map(n => yol[i - 1][n] + (yol[i][n] - yol[i - 1][n]) * j / adim)));
+  }
+  // Chromium dokunuş hareketini sayfaya bir sonraki karede ulaştırır
+  const ulassin = () => parmak && ikiKare(sayfa);
+  await ulassin();
+  if (birak) await kaldir();
+  // vazgec: topa dönüp bırakmak şut atmaz.
+  return {k, git: async yer => { await git(nokta(yer)); await ulassin(); }, birak: kaldir, vazgec: async () => { await git(nokta(TOP)); await kaldir(); }};
+}
+const TOP = [410, 440];
+// Bu noktaya nişan aldıran kaydırma (oyundaki swipeAim'in tersi).
+const yolu = (x, y) => [TOP, [410 + (x - 410) / 1.55, 440 - (267 - y) / 0.55]];
+
 const ikiKare = sayfa => sayfa.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 const ekranAdi = e => `${e.ad} ${e.width}×${e.height}${e.dpr > 1 ? ` @${e.dpr}x` : ""}`;
 
@@ -77,4 +102,4 @@ function bitir(satirlar, hatalar) {
   process.exitCode = hatalar.length ? 1 : 0;
 }
 
-module.exports = {EKRANLAR, EN, BOY, RESIMLER, oturum, goruntuYeri, ikiKare, ekranAdi, bitir};
+module.exports = {EKRANLAR, EN, BOY, RESIMLER, oturum, goruntuYeri, kaydir, yolu, TOP, ikiKare, ekranAdi, bitir};

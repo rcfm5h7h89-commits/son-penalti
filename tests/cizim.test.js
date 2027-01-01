@@ -43,9 +43,13 @@ for (const [ad, ac_, kapat] of [
 ]) {
   test(`${ad} açıkken arkadaki saha çizilmez, kapanınca sonraki karede çizilir`, () => {
     const o = ac();
+    let arka = 0;
+    const ana = o.el("field").getContext("2d"), asil = ana.drawImage;
+    ana.drawImage = (...a) => { arka++; return asil(...a); };
     o.tikla(ac_);
-    o.ilerlet(500); // maç ve frikikte şutörün koşusu kendi sahasında çizilir ve biter
-    assert.equal(olc(o, () => o.ilerlet(500)), 0);
+    o.ilerlet(1000); // maç ve frikik kendi sahasını çizer
+    assert.equal(arka, 0);
+    delete ana.drawImage;
     kapat(o);
     assert.ok(olc(o, () => o.kare()) > 100);
   });

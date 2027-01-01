@@ -52,6 +52,11 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 3. **Koleksiyon ödülleri (PR-16, #43):** Kutuların yerine, sıradaki ürünü alımdan önce gösteren koleksiyon (P2-10, K-011).
 4. **Poki hazırlığı (PR-15, K-031, #41):** Duraklatma, sesi kapatma ve girişi durdurma altyapısı; SDK olaylarının yerleri. SDK'nın kendisi ve reklam çağrıları ürün sahibinin onayı olmadan eklenmez.
 5. **Yarım turnuva kalıcı (PR-19, K-034, #46):** Sayfa kapanınca da kalınan yerden sürer. Ürün sahibinin isteği.
+6. **Yalnızca parmakla oynama (PR-20, K-035, #47):** Şut ve kurtarış kaydırarak; frikik maçla aynı pencerede. Ürün sahibinin isteği; sonraki dört iş de onun aynı mesajındandır.
+7. **Şut gücünün hissi (PR-21, K-036, #48):** Yumuşak, orta ve sert şut gözle, sesle ve sonuçla ayrılır.
+8. **Dükkân resimleri (PR-22, K-037, #49):** Ürünler kendi sahnesinde ve daha ayrıntılı çizilir.
+9. **Daha doğal spiker (PR-23, K-038, #50):** Ses seçimi, tonlama ve sohbet gibi cümleler; dış ses hizmeti yok.
+10. **Çocuklar için eğlence (PR-24, K-039, #51):** Balon avı, seri ateşi, kaleci şakaları; gerçek para ve geri gelme baskısı yok.
 
 ## Yayın kapısı
 
