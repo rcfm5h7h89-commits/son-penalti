@@ -516,56 +516,47 @@ function drawNetThreads(g) {
   polygon(g,[[left,bottom],[left,top],[right,top],[right,bottom]],null,"#eff6eb",7);
 }
 
+// Kaleci, şutör ve baraj aynı ölçüde ve aynı hatla çizilir (K-032): koyu dış çizgi, düz renk, aynı baş ve gövde oranı.
+const figureEdge="#15222c";
+function strokeLines(ctx,list,width,color) {
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  for(const [a,...rest] of list){ctx.moveTo(a[0],a[1]);for(const p of rest)ctx.lineTo(p[0],p[1]);}
+  ctx.stroke();
+}
+const along=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+// y, kalecinin orta noktasıdır; ayakları 39 birim altındadır. Ellerin yeri keeperRules'taki kurtarış alanına uyar.
+const keeperScale=.74;
 function drawKeeper(x,y,lean,t,ctx=c) {
   const shirt=shirts.get(profile.selectedShirt)??defaultShirt;
-  ctx.save();
-  const shadow=ctx.createRadialGradient(x,goal.bottom-4,1,x,goal.bottom-4,42);
-  shadow.addColorStop(0,"#04150c8c");
-  shadow.addColorStop(1,"#04150c00");
-  ellipse(ctx,x,goal.bottom-4,42,10,shadow);
-  ctx.restore();
-  ctx.save();ctx.translate(x,y);ctx.rotate(lean);
-  const stride=Math.sin(t*10)*3*(1-Math.min(1,Math.abs(lean)));
-  ctx.lineCap="round";
-  polygon(ctx,[[-9,9],[-13+stride,25],[-20+stride,38]],null,"#223343",9);
-  polygon(ctx,[[8,9],[14-stride,24],[19-stride,38]],null,"#223343",9);
-  polygon(ctx,[[-20+stride,38],[-26+stride,39]],null,"#ebf3dd",5);
-  polygon(ctx,[[19-stride,38],[25-stride,38]],null,"#ebf3dd",5);
-  polygon(ctx,[[-13,-17],[-24,-8],[-28,-14]],null,shirt.sleeves,8);
-  polygon(ctx,[[13,-17],[24,-8],[29,-15]],null,shirt.sleeves,8);
-  ellipse(ctx,-29,-14,5,6,"#f5eee3");ellipse(ctx,30,-15,5,6,"#f5eee3");
-  polygon(ctx,[[-13,-20],[13,-20],[11,6],[-11,6]],shirt.body,"#243a34",1.5);
+  ellipse(ctx,x,goal.bottom-4,30,6,"#07121b55");
+  ctx.save();ctx.translate(x,y);ctx.rotate(lean);ctx.translate(0,39);ctx.scale(keeperScale,keeperScale);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  const step=Math.sin(t*10)*4*(1-Math.min(1,Math.abs(lean)));
+  const legs=[[[-7,-37],[-16+step,-19],[-23+step,-3]],[[7,-37],[16-step,-19],[23-step,-3]]];
+  const arms=[[[-12,-71],[-26,-61],[-38,-71]],[[12,-71],[26,-61],[38,-72]]];
+  strokeLines(ctx,legs,10,figureEdge);
+  strokeLines(ctx,arms,10,figureEdge);
+  strokeLines(ctx,legs.map(([hip,knee])=>[hip,knee]),7,"#e0ad86");
+  strokeLines(ctx,legs.map(([,knee,foot])=>[along(knee,foot,.2),foot]),7.5,shirt.sleeves);
+  strokeLines(ctx,legs.map(([hip,knee])=>[hip,along(hip,knee,.65)]),10,"#223343");
+  strokeLines(ctx,legs.map(([,,foot],i)=>[foot,[foot[0]+(i?5:-5),foot[1]+1]]),6.5,"#f4f7ee");
+  strokeLines(ctx,arms,7.5,shirt.sleeves);
+  for(const [,,hand] of arms){
+    ellipse(ctx,hand[0],hand[1],8,9,figureEdge);
+    ellipse(ctx,hand[0],hand[1],6.7,7.7,"#f5eee3");
+  }
+  const torso=[[-14,-76],[14,-76],[17,-63],[12,-37],[-12,-37],[-17,-63]];
+  polygon(ctx,torso,shirt.body);
   if(shirt.national){
-    ctx.save();ctx.beginPath();ctx.moveTo(-13,-20);ctx.lineTo(13,-20);ctx.lineTo(11,6);ctx.lineTo(-11,6);ctx.closePath();ctx.clip();
-    drawNationalKit(ctx,shirt,-13,-20,26,26);ctx.restore();
-  }else{
-  polygon(ctx,[[-4,-17],[-1,3],[4,3],[2,-17]],shirt.stripe);
-  }
-  // Jersey fabric sheen, seams and goalkeeper glove detail.
-  ctx.save();
-  ctx.globalAlpha=.23;
-  polygon(ctx,[[-10,-18],[-4,-16],[-3,2],[-10,3]],"#ffffff");
-  polygon(ctx,[[6,-17],[10,-16],[9,2],[6,3]],"#ffffff");
-  ctx.restore();
-  ctx.strokeStyle="#f4f8e3aa";ctx.lineWidth=1.3;
-  ctx.beginPath();ctx.moveTo(-9,-18);ctx.lineTo(-9,-10);ctx.moveTo(9,-18);ctx.lineTo(9,-10);ctx.stroke();
-  for(const gx of [-29,30]){
-    ctx.save();ctx.translate(gx,-15);
-    ctx.strokeStyle="#2d4b47";ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(3,3);ctx.moveTo(3,-3);ctx.lineTo(-3,3);ctx.stroke();
-    ctx.restore();
-  }
-  // Highlights on gloves, shin guards and kit give the 2D keeper more depth.
-  ctx.save();
-  ctx.globalAlpha=.32;
-  polygon(ctx,[[-15,11],[-13,23],[-16,29]],"#c8d9e4");
-  polygon(ctx,[[12,10],[15,23],[17,29]],"#c8d9e4");
-  ellipse(ctx,-29,-17,2,2,"#ffffff");
-  ellipse(ctx,30,-18,2,2,"#ffffff");
-  ctx.restore();
-  ellipse(ctx,0,-28,9,10,"#b56e4f");
-  polygon(ctx,[[-9,-30],[-7,-36],[2,-39],[9,-32]],"#3c2e28");
-  // Face and shirt finishing touches, scaled with every goalkeeper.
+    ctx.save();ctx.beginPath();torso.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.clip();
+    drawNationalKit(ctx,shirt,-17,-76,34,39);ctx.restore();
+  }else polygon(ctx,[[-4,-76],[4,-76],[4,-37],[-4,-37]],shirt.stripe);
+  strokeLines(ctx,[[...torso,torso[0]]],2,figureEdge);
+  ellipse(ctx,0,-78,4.5,5,"#c98a62");
+  ellipse(ctx,0,-91,12.2,14.2,figureEdge);
+  ellipse(ctx,0,-91,11,13,"#e0ad86");
+  polygon(ctx,[[-11,-93],[-11,-101],[-5,-105.5],[5,-105.5],[11,-100],[11,-93],[6,-98],[-6,-98]],"#3c2e28");
+  ellipse(ctx,-4,-90,1.3,1.5,"#26303a");ellipse(ctx,4,-90,1.3,1.5,"#26303a");
   ctx.restore();
 }
 
@@ -1799,22 +1790,16 @@ function strikerScene(run,kick=null) {
 function drawStrikerPose(ctx,pose,kit) {
   const [hip,shoulder,kneeL,footL,kneeR,footR,elbowL,handL,elbowR,handR]=pose;
   const hipL=[hip[0]-6,hip[1]],hipR=[hip[0]+6,hip[1]],armL=[shoulder[0]-12,shoulder[1]+4],armR=[shoulder[0]+12,shoulder[1]+4];
-  const lines=(list,width,color)=>{
-    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
-    for(const [a,...rest] of list){ctx.moveTo(a[0],a[1]);for(const p of rest)ctx.lineTo(p[0],p[1]);}
-    ctx.stroke();
-  };
-  const near=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
   ctx.lineCap="round";ctx.lineJoin="round";
-  lines([[hipL,kneeL,footL],[hipR,kneeR,footR]],10.5,"#15222c");
-  lines([[armL,elbowL,handL],[armR,elbowR,handR]],8.5,"#15222c");
-  lines([[hipL,kneeL],[hipR,kneeR],[armL,elbowL,handL],[armR,elbowR,handR]],7,kit.skin);
-  lines([[near(kneeL,footL,.25),footL],[near(kneeR,footR,.25),footR]],7.5,kit.socks);
-  lines([[hipL,near(hipL,kneeL,.6)],[hipR,near(hipR,kneeR,.6)]],10,kit.shorts);
-  lines([[armL,near(armL,elbowL,.8)],[armR,near(armR,elbowR,.8)]],8,kit.sleeves);
-  lines([[footL,[footL[0]+3,footL[1]+1]],[footR,[footR[0]+3,footR[1]+1]]],6.5,"#f4f7ee");
+  strokeLines(ctx,[[hipL,kneeL,footL],[hipR,kneeR,footR]],10.5,figureEdge);
+  strokeLines(ctx,[[armL,elbowL,handL],[armR,elbowR,handR]],8.5,figureEdge);
+  strokeLines(ctx,[[hipL,kneeL],[hipR,kneeR],[armL,elbowL,handL],[armR,elbowR,handR]],7,kit.skin);
+  strokeLines(ctx,[[along(kneeL,footL,.25),footL],[along(kneeR,footR,.25),footR]],7.5,kit.socks);
+  strokeLines(ctx,[[hipL,along(hipL,kneeL,.6)],[hipR,along(hipR,kneeR,.6)]],10,kit.shorts);
+  strokeLines(ctx,[[armL,along(armL,elbowL,.8)],[armR,along(armR,elbowR,.8)]],8,kit.sleeves);
+  strokeLines(ctx,[[footL,[footL[0]+3,footL[1]+1]],[footR,[footR[0]+3,footR[1]+1]]],6.5,"#f4f7ee");
   const [sx,sy]=shoulder,[hx,hy]=hip;
-  polygon(ctx,[[sx-14,sy],[sx+14,sy],[hx+11,hy+3],[hx-11,hy+3]],kit.body,"#15222c",1.6);
+  polygon(ctx,[[sx-14,sy],[sx+14,sy],[hx+11,hy+3],[hx-11,hy+3]],kit.body,figureEdge,1.6);
   ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillStyle=kit.stripe;ctx.fillText(kit.number,(sx+hx)/2,(sy+hy)/2-2);
   ellipse(ctx,sx,sy-6,4.5,6,kit.skin);

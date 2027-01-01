@@ -175,3 +175,26 @@ test("Hareketi azalt: koşu ve savrulma yok, şutör vuruş duruşunda sabit; oy
   o.ilerlet(1000);
   assert.equal(o.cizim.toplam, 0);
 });
+
+// --- Kaleci (PR-17a, K-032) ---
+test("Kaleci: boyu, ayakları ve elleri eski yerinde; her formada çizim çağrısı artmaz", () => {
+  const o = ac(), g = o.oyun, {createCanvas} = require("@napi-rs/canvas");
+  const eskiCagri = {sade: 129, turkey: 155, diger: 138}; // PR-16'daki kaleciden ölçüldü
+  for (const id of [null, ...g.shirts.keys()]) {
+    const skin = id && g.shirts.get(id);
+    if (skin?.boxOnly) continue;
+    g.updateProfile(p => ({...p, ownedShirts: id ? [id] : [], selectedShirt: id}));
+    const once = o.cizim.toplam;
+    g.drawKeeper(410, 241, 0, 0, o.el("field").getContext("2d"));
+    const cagri = o.cizim.toplam - once, sinir = eskiCagri[skin?.national === "turkey" ? "turkey" : skin?.national ? "diger" : "sade"];
+    assert.ok(cagri <= sinir, `${id}: ${cagri} / ${sinir} çağrı`);
+  }
+  // Çizilen alan: gölge dışında, gerçek pikselden
+  const t = createCanvas(820, 510), c = t.getContext("2d");
+  g.drawKeeper(410, 241, 0, 0, c);
+  const {data} = c.getImageData(0, 0, 820, 510);
+  let [sol, sag, ust, alt] = [820, 0, 510, 0];
+  for (let y = 0; y < 510; y++) for (let x = 0; x < 820; x++) if (data[(y * 820 + x) * 4 + 3] > 200) { sol = Math.min(sol, x); sag = Math.max(sag, x); ust = Math.min(ust, y); alt = Math.max(alt, y); }
+  const yakin = (deger, beklenen, ad) => assert.ok(Math.abs(deger - beklenen) <= 3, `${ad}: ${deger}, beklenen ${beklenen}`);
+  yakin(sol, 410 - 34, "sol el"); yakin(sag, 410 + 35, "sağ el"); yakin(ust, 202, "baş"); yakin(alt, 282, "ayak");
+});
