@@ -126,10 +126,10 @@ const crowdSounds=new Set(["cheer","groan"]);
 const maxPlaying=6,    // uğultu dışında aynı anda çalan ses kaynağı; yumuşak bitişi sürenler de sayılır
  wakeLimit=.25;        // sn: ses izni açılana kadar bu süreden çok geçtiyse olay artık çalınmaz
 const quick=new Set(["kick","net","whistle","fullTime"]); // hazır değilse o anda hesaplanabilecek kadar kısa olanlar
-let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,playing=[],fading=[],turn=0;
+let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,paused=false,playing=[],fading=[],turn=0;
 // playing: süren sesler. fading: bitirilmiş ama kısılması süren kaynaklar; gerçekten bitene kadar izlenir.
 const tracks=new Map(),buffers=new Map(),variation=seeded(71);
-const wanted=()=>on&&!away&&!document.hidden;
+const wanted=()=>on&&!away&&!paused&&!document.hidden;
 const running=()=>wanted()&&context?.state==="running";
 function buffer(name) {
  if(!buffers.has(name)) {
@@ -251,11 +251,16 @@ function setOn(value) {
  on=!!value;
  if(on)prepare();else sleep();
 }
+// Oyun duraklayınca bütün sesler kesilir, sürünce uğultu geri gelir (K-031).
+function setPaused(value) {
+ paused=value;
+ if(paused)sleep();else wake();
+}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sleep();else wake();});
 window.addEventListener("pagehide",()=>{away=true;sleep();});
 window.addEventListener("pageshow",()=>{away=false;if(context)wake();});
 
-window.gameSounds={RATE,recipes,setOn,wake,play,duck,silence,
+window.gameSounds={RATE,recipes,setOn,setPaused,wake,play,duck,silence,
  get status(){return {on,failed,state:context?.state??"yok",playing:playing.map(item=>item.name),fading:fading.length,ambience:!!ambience,ready:[...tracks.keys()]};},
  get output(){return master;}};
 })();

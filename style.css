@@ -86,6 +86,8 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .shop-categories{flex:none;display:flex;gap:8px}
 .shop-categories button{flex:1;min-width:0;padding:2px;font-size:clamp(12px,3.4vw,14px);line-height:1.15;font-weight:750}
 .shop-categories button[aria-pressed="true"]{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.shop.pause{width:min(300px,calc(100% - 16px));text-align:center}
+.pause h2{font-size:clamp(20px,5vmin,28px)}
 .shop.language{width:min(340px,calc(100% - 16px))}
 .language-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .language-list button{min-height:48px;padding:2px 8px;font-size:16px;font-weight:750}

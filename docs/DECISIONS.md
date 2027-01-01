@@ -337,3 +337,14 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Koşu ve vuruş (PR-11b):** Koşu 0,4 saniyedir ve şut hazırlanırken olur; nişanı, gücü ve şutu bekletmez. Düğmeye basınca ilk karede ayak topa değer. Top, vuruş sesi ve sonuç bugünkü anda gelir.
 - **Robotun sırası (PR-11b):** Son görüntü en az 1,2 saniye kalır, sonra saha robotun şutuna hazırlanır ve şutörü koşup gelir. Oyuncu bunu beklemeden yön seçebilir.
 - **Çizim yükü (PR-11b):** Duran duruşlar bir kez çizilip saklanır, kare başına tek görüntüdür. Maç ve frikikte koşu bitince çizim durur.
+
+## K-031 — Ortak oyun saati ve duraklatma
+
+- **Durum:** Tasarım kabul ([#41 kararları](https://github.com/rcfm5h7h89-commits/son-penalti/issues/41), yol haritası PR-15). Kod kabulü kendi PR incelemesindedir. SDK, reklam, takip ve dış istek yoktur (K-006).
+- **Tek saat:** Üç modun ve kornerin bütün kareleri, zamanlayıcıları ve süreleri `gameNow`, `gameFrame` ve `gameTimer` üzerinden geçer. Duraklayınca hepsi birlikte durur, sürünce kaldığı yerden devam eder. Spikerin kendi süreleri gerçek saattedir, çünkü ses motorunu ölçer; duraklama onu susturur.
+- **Tek nokta:** `pauseGame(sebep)` ve `resumeGame(sebep)` saati, çizimi, sesi ve girişi birlikte yönetir. Aynı sebep iki kez etki etmez; birden çok sebep varsa oyun hepsi kalkınca sürer.
+- **Gizli sekme:** Havadaki şut da durur, dönünce aynı noktadan ve aynı sonuçla sürer. Önceden şut gizliyken geçen süreyi sayıp dönüşte hemen sonuçlanıyordu.
+- **Duraklatma penceresi:** Ana ekranda Escape ile açılır, "Devam et" veya ikinci Escape ile kapanır. Görünür düğme yoktur (K-028).
+- **Maçta ve frikikte Escape:** K-026 ve K-027'deki gibi moddan çıkar; #41 bunu değiştirmeyi istemedi. Çıkışta havadaki şut bir kez işlenir, turnuva kalır.
+- **Oyun durumu:** `play`, `stop` ve `break` olayları `window.gameControl` içindedir. İlk oyuncu hareketinden önce olay yoktur, aynı olay art arda gelmez. Bugün dinleyen yoktur; ileride bir platform yalnızca buraya bağlanır.
+- **Değişmeyen:** Aynı tohumla duraklatmalı ve duraklatmasız oyun aynı sonucu, skoru, altını ve zarı verir (`tests/duraklat.test.js`).
