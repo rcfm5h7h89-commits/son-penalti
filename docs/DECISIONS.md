@@ -499,3 +499,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Birleşme koşulu:** Beş test PR'ın son hâlinde geçer, denetçinin engel saydığı bulgular kapanır, ürün sahibi o PR için izin verir. Denetim yalnızca yazıldığı baş için geçerlidir.
 - **Sınır:** Yazan da denetleyen de Claude'dur; aynı yanılgıya ikisi de düşebilir. Bu yüzden ürün sahibinin gerçek cihaz denemeleri ve yayın kapısı olduğu gibi kalır.
 - **Geri alma:** Ürün sahibi isterse ChatGPT incelemesi geri gelir; belgelerdeki dört cümle değişir.
+
+## K-044 — Dik ekranda seri bitince de saha yerinde kalır
+
+- **Durum:** Kod kabulü PR incelemesindedir (PR-32). #71'de yazılan kalan kusurun düzeltmesidir.
+- **Neden:** Beşinci şuttan sonra "Yeniden oyna" düğmesi ve sonuç özeti alttaki kutuya ekleniyor, dik ekranda saha o anda küçülüyordu.
+- **Yeni yerleşim:** Dik ekranda "Yeniden oyna" sahanın alt kenarının üstünde açılır; sahanın ve kutunun boyu değişmez. Yatay ekran aynıdır.
+- **Özet:** Gol sayısı kutuda, kazanılan altın sahanın üstündeki satırda, yıldızlar ve söz sahada zaten görünür. Özet cümlesi dik ekranda yalnızca ekran okuyucuya kalır.
+- **Değişmeyenler:** Düğmenin işi, seri akışı, ödül, kayıt ve şut.

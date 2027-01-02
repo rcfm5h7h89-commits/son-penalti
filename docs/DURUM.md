@@ -4,9 +4,9 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 | | |
 |---|---|
-| Sürüm | `2.0.78` |
-| Son oyun değişikliği | #78 |
-| Parmak izi | `c367a7c58f64` |
+| Sürüm | `2.0.79` |
+| Son oyun değişikliği | #79 |
+| Parmak izi | `afba39a01e00` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
@@ -25,7 +25,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - Spiker beş dilde de stüdyo kaydıdır: dil başına 81 söz. Ses açılınca yalnızca seçili dilin kayıtları iner (K-041; Türkçe #75, öteki dört dil #76). Kayıt kullanılamazsa cihazın kendi sesi konuşur; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
 - "Kritik son şut" ve "Son frikik" top oyuncudayken, şuttan önce söylenir (K-042, #78).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
-- Dik ekranda şutun sonucu yazılınca saha yerinde kalır (#71).
+- Dik ekranda şutun sonucu yazılınca ve seri bitince saha yerinde kalır; "Yeniden oyna" sahanın alt kenarındadır (#71, K-044, #79).
 
 ## Bu sürümde olmayanlar
 
@@ -33,7 +33,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 ## Açık PR'lar
 
-Bu sürüm #75, #76 ve #77'yi de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
+Bu sürüm #75, #76, #77 ve #78'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
 
 Bir PR, beş testi kendi son hâlinde geçmeden, bağımsız denetçinin engel saydığı bulgular kapanmadan (K-043) ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
 

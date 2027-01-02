@@ -81,8 +81,13 @@ input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .submit span{font-size:20px}
 .result{color:var(--lime);line-height:1.35;font-weight:700}
 .result:empty{display:none}
-/* Dik ekranda şutun sonucu sahanın üstünde zaten yazar; seri sürerken bu satır yer kaplamaz, yoksa her şutta saha küçülüp büyür. Ekran okuyucu onu yine okur. */
-@media(max-aspect-ratio:109/100){.panel{position:relative}#playAgain[hidden]~.result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Dik ekranda seri boyunca ve seri bitince saha yerinden oynamaz (#71, K-044). Sonuç sahanın üstünde zaten yazar, satırı yalnızca ekran okuyucuya kalır.
+   "Yeniden oyna" kutuda yer istemez: kendi akış yerinden yukarı, sahanın alt kenarının üstüne çekilir. Mutlak öge, kutunun kayan alanında kesilmesin diye .layout'a bağlıdır. */
+@media(max-aspect-ratio:109/100){
+  .layout{position:relative}
+  .result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #playAgain{position:absolute;left:12px;right:12px;width:auto;margin:0;translate:0 calc(-100% - var(--pad) - var(--gap) - 8px)}
+}
 
 /* Başlıktaki düğmeler: önce oyun modları, sonra sakin duran araçlar (P2-9, K-028) */
 .match-open,.shop-open{display:inline-flex;align-items:center;justify-content:center;font-weight:800}
@@ -209,7 +214,7 @@ h1{font-size:1em}
    Görünen en, 820 birimin en az 470'idir; kale (226–594) ve top her zaman içindedir. */
 .view,.play-field{--w:calc(100vw - 2*var(--gap));position:relative;width:100%;overflow:hidden;flex:0 1 auto;height:calc(var(--w)*1.085);min-height:calc(var(--w)*.622)}
 .view canvas,.play-field canvas{position:absolute;top:0;left:50%;width:auto;height:100%;aspect-ratio:820/510;transform:translateX(-50%)}
-.panel{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px);min-width:0;padding:clamp(7px,1.6vh,16px) clamp(8px,2.4vw,16px);overflow-y:auto}
+.panel{--pad:clamp(7px,1.6vh,16px);flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px);min-width:0;padding:var(--pad) clamp(8px,2.4vw,16px);overflow-y:auto}
 .panel>*{flex:none}
 .score{gap:8px}
 .score>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}

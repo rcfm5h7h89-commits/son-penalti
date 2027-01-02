@@ -25,8 +25,8 @@ const ARALIK = 4; // px, 44 pikselden küçük hedefin komşusuna uzaklığı
 // 7d'den önceki saha genişlikleri (ana oyun, seri bitti, maç, frikik); hiçbiri %5'ten fazla küçülmez. Dik ekranda saha ekrandan geniş olabilir: kenarları kırpılır (K-035).
 const ONCEKI_SAHA = {
   "1440×813": [1045, 1045, 1085, 1085], "1031×580": [706, 706, 766, 766], "836×470": [593, 593, 602, 602], "640×360": [448, 448, 406, 406],
-  "390×844": [375, 375, 364, 364], "360×640": [346, 317, 334, 334], "844×390": [497, 497, 579, 579], "390×664": [375, 331, 364, 364],
-  "360×560": [346, 290, 334, 334], "750×340": [416, 416, 498, 498], "320×568": [306, 298, 294, 294], "768×1024": [655, 608, 602, 602],
+  "390×844": [375, 375, 364, 364], "360×640": [346, 346, 334, 334], "844×390": [497, 497, 579, 579], "390×664": [375, 375, 364, 364],
+  "360×560": [346, 346, 334, 334], "750×340": [416, 416, 498, 498], "320×568": [306, 306, 294, 294], "768×1024": [655, 655, 602, 602],
   "1920×1080": [1465, 1465, 1129, 1129]
 };
 const SAHA_HALLERI = ["ana oyun", "ana, seri bitti", "maç, şut sırası", "frikik"];
@@ -113,7 +113,7 @@ const MODLAR = ["#soundToggle", "#openFree", "#openTournament", "#openMatch", "#
 oturum(MOTOR, async ({tarayici, ac}) => {
   const satirlar = [], hatalar = [], planlar = [], hata = h => hatalar.push(h);
 
-  async function kontrol(sayfa, e, ad, {kap, gerekli, tuval = null, kayan = ["#matchLog"], resim = true}) {
+  async function kontrol(sayfa, e, ad, {kap, gerekli, tuval = null, kayan = ["#matchLog"], resim = true, top = true}) {
     await ikiKare(sayfa);
     let genislik = null, noktalar = [];
     if (tuval) {
@@ -122,7 +122,7 @@ oturum(MOTOR, async ({tarayici, ac}) => {
       // Tuvalin çözünürlüğü ekrana uyar, 1× ile 1,5× arasındadır (P1-14, K-021)
       const kat = Math.min(1.5, Math.max(1, Math.ceil(k.olcek * (e.dpr ?? 1) * 10 - 0.01) / 10)), [en, boy] = await sayfa.locator(tuval).evaluate(t => [t.width, t.height]);
       if (en !== Math.round(820 * kat) || boy !== Math.round(510 * kat)) hata(`${e.ad} ${e.width}×${e.height}, ${ad}: tuval ${en}×${boy}, beklenen ${kat} kat`);
-      noktalar = Object.entries(NOKTALAR).flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
+      noktalar = Object.entries(NOKTALAR).filter(([n]) => top || n !== "top").flatMap(([n, liste]) => liste.map(([x, y]) => [n, k.sol + x * k.olcek, k.ust + y * k.olcek, tuval]));
     }
     const {sorun, enKucukDugme, plan} = await sayfa.evaluate(incele, {kap, gerekli, kayan, enKucuk: EN_KUCUK_DUGME, enKucukYazi: EN_KUCUK_YAZI, aralik: ARALIK, noktalar});
     const onceki = ONCEKI_SAHA[`${e.width}×${e.height}`]?.[SAHA_HALLERI.indexOf(ad.replace(/ \(\p{L}{2}\)$/u, ""))];
@@ -192,10 +192,16 @@ oturum(MOTOR, async ({tarayici, ac}) => {
     await bekle(sayfa, () => state === "done");
     // Sonuç satırının en uzun hâli
     await sayfa.evaluate(() => setText(get("result"), "Kaleci kurtardı!", ["Seri tamamlandı. {0} / {1} gol.", 4, 5], ["{0} altın kazandın!", 10]));
-    await kontrol(sayfa, e, "ana, seri bitti" + ek, {...ANA, gerekli: [...MODLAR, "#playAgain"]});
+    await ikiKare(sayfa);
+    // Seri bitince de saha oynamaz (K-044). Dik ekranda "Yeniden oyna" sahanın alt kenarındadır, atılacak top yoktur; kale açık kalır.
+    const bitti = await goruntuYeri(sayfa.locator("#field")), oynayan = ["sol", "ust", "olcek"].filter(a => Math.abs(once[a] - bitti[a]) > (a === "olcek" ? 0.002 : 0.6));
+    if (oynayan.length) hata(`${e.ad} ${e.width}×${e.height}${ek}: seri bitince saha oynuyor (${Math.round(once.olcek * 820)} → ${Math.round(bitti.olcek * 820)} px)`);
+    if (!await sayfa.evaluate(() => get("result").checkVisibility())) hata(`${e.ad} ${e.width}×${e.height}${ek}: seri sonucu ekran okuyucuya kapalı`);
+    const SERI_SONU = {...ANA, gerekli: [...MODLAR, "#playAgain"], top: false};
+    await kontrol(sayfa, e, "ana, seri bitti" + ek, SERI_SONU);
     // Kayıt uyarısı görünür, kaleyi örtmez
     await sayfa.evaluate(() => { get("saveWarning").hidden = false; });
-    await kontrol(sayfa, e, "ana, kayıt uyarısı" + ek, {...ANA, gerekli: [...MODLAR, "#playAgain"]});
+    await kontrol(sayfa, e, "ana, kayıt uyarısı" + ek, SERI_SONU);
     const saha = await goruntuYeri(sayfa.locator("#field")), uyari = await sayfa.locator("#saveWarning").boundingBox();
     const kale = saha.ust + 105 * saha.olcek; // üst direğin üst kenarı
     if (!uyari || uyari.y + uyari.height > kale) hata(`${e.ad} ${e.width}×${e.height}: kayıt uyarısı kaleyi örtüyor (${uyari && Math.round(uyari.y + uyari.height)} > ${Math.round(kale)})`);

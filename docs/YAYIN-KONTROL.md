@@ -48,7 +48,7 @@ Bir Android ve bir iPhone'da, dik ve yatay. Yaklaşık 10 dakika.
 - [ ] Sayfa kaymıyor; kale ve top aynı anda görünüyor (K-015). Dik ekranda sahanın yanlarının kırpılması bilerektir (K-035).
 - [ ] Ekranda yön veya şut düğmesi yok; şut yalnızca kaydırarak çekiliyor (K-035).
 - [ ] Üstteki mod düğmelerine ve pencerelerin düğmelerine rahat basılıyor, yanlış düğmeye basılmıyor (K-028).
-- [ ] Şutun sonucu yazılınca saha küçülüp büyümüyor (PR-25). Serinin sonunda "Yeniden oyna" gelince dik ekranda saha küçülür; rahatsız ediyorsa yaz.
+- [ ] Şutun sonucu yazılınca ve seri bitince saha küçülüp büyümüyor (#71, #79). Dik ekranda "Yeniden oyna" sahanın alt kenarında açılıyor, kaleyi ve yıldızları örtmüyor (K-044).
 - [ ] Yazılar okunuyor.
 - [ ] Telefonu çevirince oyun kaldığı yerden sürüyor. Yarım saniyeyi bulan donma varsa yaz (#21).
 - [ ] Güç (K-036): yavaş, normal ve hızlı kaydırmanın her birini beşer kez dene, ekrandaki yüzdeyi yaz. Aynı hareket yakın yüzde veriyor mu; küçük hareket yanlışlıkla sert şut oluyor mu? Eşikler bu deneme yapılana kadar geçicidir.
