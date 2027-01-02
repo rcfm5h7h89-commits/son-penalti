@@ -458,3 +458,13 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Değişmeyenler:** Şutun hesabı, zar sırası, seri ödülü, ses ve anons sırası. Aynı tohumlarda balonlu ve balonsuz oyun birebir aynıdır; tek fark, balona değen gol başına 3 altındır (testte). Balonun patlaması ayrı ses çalmaz. Çizim bütçesi (K-021) sürer: ölçülen en yoğun kare ana oyunda 346, frikikte 405 çağrıdır.
 - **"Hareketi azalt":** Balon kıpırdamaz, yıldızlar durur; ziyaretçi, ışıltı, uçuşan altın, fırlayan şapka ve havai fişek yoktur.
 - Çizim ve kurallar `fun.js` içindedir; şapkalar ve robot başları `players.js` içindedir.
+
+## K-040 — Sürüm numarası ve tek durum dosyası
+
+- **Durum:** İstek ürün sahibinin (2 Ocak 2027). Kod kabulü PR incelemesindedir (PR-27).
+- **Neden:** Kontrol listesi, kalkmış düğmeleri denetlemeyi istemeyi sürdürdü ve eski sürümün testleri yaptırıldı. Kimin hangi sürümden söz ettiği ekranda görünmüyordu.
+- **Numara:** `2.0.<PR>`; oyunu değiştiren son PR'ın numarasıdır. Ana ekranda, sahanın üstündeki satırın ortasında yazar. En uzun yazı yer bırakmazsa o an gizlenir; satır büyümez, saha oynamaz.
+- **Durum dosyası:** `docs/DURUM.md` bulunduğu dalı anlatır: `main`'deki hâli yayındaki oyun, PR dalındaki hâli o PR birleşince oluşacak oyundur. Karar yazmadan önce okunur.
+- **Geride kalmaz:** Dosya, oyun dosyalarının parmak izini taşır. Oyun değişip sürüm ve dosya yenilenmezse test kalır. Kontrol listesi oyunda olmayan bir düğmeyi adıyla sorarsa yine kalır.
+- **Sınır:** Test, dosyadaki cümlelerin doğru olduğunu bilemez; yalnızca gözden geçirilmesini zorlar. PR başları ve test sonuçları dosyaya yazılamaz, çünkü her yazış başı değiştirir; onlar #1'deki "GÜNCEL DURUM" notundadır.
+- **Değişmeyenler:** Şut, ödül, kayıt, ses ve çizim.

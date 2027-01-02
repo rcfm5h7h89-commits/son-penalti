@@ -256,7 +256,7 @@ function show({node,attr,key}) {
 function translatePage(root) {
  const first=pageTexts.length,letters=/\p{L}/u;
  for(const element of [root,...root.querySelectorAll("*")]) {
-  if(["SCRIPT","STYLE"].includes(element.tagName)) continue;
+  if(["SCRIPT","STYLE"].includes(element.tagName)||element.getAttribute("translate")==="no") continue;
   for(const attr of ["aria-label","title"]) if(letters.test(element.getAttribute(attr)??"")) pageTexts.push({node:element,attr,key:element.getAttribute(attr)});
   for(const node of element.childNodes) if(node.nodeType===3&&letters.test(node.nodeValue)) pageTexts.push({node,key:node.nodeValue.trim()});
  }

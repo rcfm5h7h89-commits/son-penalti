@@ -7,6 +7,7 @@ cd tests
 npm ci
 npm test        # işlev, denge ve çizim kontrolleri
 npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
+npm run surum -- 74   # oyun dosyası değişen PR'da: sürümü ve durum dosyasını PR #74'e getirir
 
 # gerçek tarayıcı motorunda nişan ve yerleşim (chromium, firefox veya webkit)
 npx playwright install chromium
@@ -25,6 +26,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 
 | Dosya | İçerik |
 |---|---|
+| `surum.test.js` | Ekrandaki sürüm numarası, dosya damgaları ve `docs/DURUM.md` aynı; oyun dosyası değişince ikisi de yenilenmiş; kontrol listesi oyunda olmayan düğmeyi denetlemiyor |
 | `denetim.test.js` | Aşama 1 denetimindeki 18 kontrol |
 | `nisan.test.js` | Kaydırmanın nişanı ve gücü: farklı oranlar, kırpılan saha, yoğun ekran, ikinci parmak, kesilen ve vazgeçilen hareket, kaydırarak kurtarış, kalkan düğmeler |
 | `dil.test.js` | Dil seçimi, eksik çeviri, bütün ekranlar Türkçe dışındaki her dilde, spiker dili |

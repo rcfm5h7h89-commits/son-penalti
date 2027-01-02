@@ -4,7 +4,7 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 
 - **Kim:** 📱 telefonu olan biri, 👥 oyunu ilk kez oynayan biri, 🔧 Düet veya ChatGPT, ✋ ürün sahibi ve ailesi.
 - **Nerede:** https://rcfm5h7h89-commits.github.io/son-penalti/
-- **Sonuç nasıl yazılır:** Bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
+- **Sonuç nasıl yazılır:** Ekrandaki sürüm numarası (sahanın hemen üstündeki satırda, ortada), bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
 - **Bir madde ne zaman işaretlenir:** Biri gerçekten denediğinde. Simülasyon veya bilgisayardaki telefon görünümü sayılmaz.
 - **Birleştirmek yayımlamaktır:** `main`'e birleşen her PR birkaç dakika içinde yukarıdaki adreste görünür. Bu yüzden birleştirme, ChatGPT'nin teknik onayından sonra ürün sahibinin o PR için açık onayını bekler. Poki'ye başvuru ayrıca sorulur.
 
@@ -20,7 +20,7 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 | Spiker ve ses | Dil, erkek ses önceliği, tek konuşma, tek ses düğmesi | `spiker`, `ses` testleri |
 | Akıcılık | Çizim bütçesi ve bellek, sunucuda; telefonun yerine geçmez | `cizim.js` |
 
-**Birleşmeyi bekleyenler:** spiker (#69), balon avı (#70), dik ekranda sahanın sabit kalması (PR-25) ve bu liste (PR-26). Aşağıdaki maddeler bunlar yayına girince denenir; balon ve yeni spiker maddeleri ondan önce denenemez.
+Hangi sürümün yayında olduğu ve içinde ne bulunduğu [DURUM.md](DURUM.md) dosyasındadır. Bir madde, ekrandaki sürüm numarası o dosyadakiyle aynıysa denenir.
 
 **Denenenler:**
 
@@ -70,6 +70,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
 - [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
 - [ ] Cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.
+- [ ] Spiker hiç konuşmuyorsa cihazda o dilin sesi yüklü mü bak; yoksa susması bilerektir, oyun ve efektler sürer (K-038). Cihazı ve dili yaz.
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).
