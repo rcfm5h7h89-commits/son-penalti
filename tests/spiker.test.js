@@ -89,14 +89,14 @@ test("Arka arkaya hızlı gollerde kuyruk oluşmaz: yeni şut eskisini keser, he
     }
     o.ilerlet(20000);
     assert.equal(o.sesler.length, 5, "sonradan eski anons gelmemeli");
-    assert.match(o.sesler[4].metin, /^Kritik son şut/); // dördüncü şuttan sonra yalnızca son şutun duyurusu (K-042)
+    assert.match(o.sesler[4].metin, /^Kritik son şut/); // dördüncü şuttan sonra yalnızca son şutun duyurusu (K-043)
     // Konuşmalar zaman içinde hiç çakışmaz
     for (const [i, s] of o.sesler.slice(1).entries()) assert.ok((o.sesler[i].bitti ?? o.sesler[i].kesildi) <= s.basladi);
     temiz(o);
   }
 });
 
-// K-042: duyuru şut anında başlasaydı 0,3–1,3 saniye sonra gelen sonuç onu keserdi.
+// K-043: duyuru şut anında başlasaydı 0,3–1,3 saniye sonra gelen sonuç onu keserdi.
 const SON = /^Kritik son şut/, SONFRIKIK = /^Son frikik/;
 const duyuru = (o, desen) => o.sesler.filter(s => desen.test(s.metin));
 
