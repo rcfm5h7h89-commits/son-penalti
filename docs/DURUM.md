@@ -4,9 +4,9 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 | | |
 |---|---|
-| Sürüm | `2.0.76` |
-| Son oyun değişikliği | #76 |
-| Parmak izi | `c2197fae8b5d` |
+| Sürüm | `2.0.77` |
+| Son oyun değişikliği | #77 |
+| Parmak izi | `ad68d8a2959f` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
@@ -23,6 +23,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - Beş dil: Türkçe, İngilizce, İspanyolca, Almanca, Fransızca.
 - Yarım turnuva sayfa kapanınca da kalır (K-034).
 - Spiker beş dilde de stüdyo kaydıdır: dil başına 81 söz. Ses açılınca yalnızca seçili dilin kayıtları iner (K-041; Türkçe #75, öteki dört dil #76). Kayıt kullanılamazsa cihazın kendi sesi konuşur; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
+- "Kritik son şut" ve "Son frikik" top oyuncudayken, şuttan önce söylenir (K-042, #77).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
 - Dik ekranda şutun sonucu yazılınca saha yerinde kalır (#71).
 
@@ -32,7 +33,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 ## Açık PR'lar
 
-Bu sürüm #69, #70, #71, #72, #73 ve #75'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
+Bu sürüm #75 ve #76'yı da içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
 
 Bir PR, beş testi kendi son hâlinde geçmeden, ChatGPT kesin karar yazmadan ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
 

@@ -88,25 +88,105 @@ test("Arka arkaya hızlı gollerde kuyruk oluşmaz: yeni şut eskisini keser, he
       assert.ok(!o.sesler.at(-1).kayboldu, "anons cancel() yüzünden kaybolmamalı");
     }
     o.ilerlet(20000);
-    assert.equal(o.sesler.length, 4, "sonradan eski anons gelmemeli");
+    assert.equal(o.sesler.length, 5, "sonradan eski anons gelmemeli");
+    assert.match(o.sesler[4].metin, /^Kritik son şut/); // dördüncü şuttan sonra yalnızca son şutun duyurusu (K-042)
     // Konuşmalar zaman içinde hiç çakışmaz
     for (const [i, s] of o.sesler.slice(1).entries()) assert.ok((o.sesler[i].bitti ?? o.sesler[i].kesildi) <= s.basladi);
     temiz(o);
   }
 });
 
-test("Son şut anonsu sürerken sonuç gelir: güncel sonuç söylenir", () => {
+// K-042: duyuru şut anında başlasaydı 0,3–1,3 saniye sonra gelen sonuç onu keserdi.
+const SON = /^Kritik son şut/, SONFRIKIK = /^Son frikik/;
+const duyuru = (o, desen) => o.sesler.filter(s => desen.test(s.metin));
+
+test("Son şut, top oyuncudayken bir kez duyurulur; şut sırasında ve önceki şutlarda söylenmez", () => {
+  const o = ac({spiker: SESLER, sesMotoru: {sure: 500}});
+  for (let i = 0; i < 4; i++) {
+    assert.equal(duyuru(o, SON).length, 0);
+    sut(o, "disari"); varan(o);
+  }
+  o.ilerlet(6000);
+  assert.equal(o.oyun.state, "ready", "duyuru şutu beklemez");
+  assert.equal(duyuru(o, SON).length, 1);
+  assert.equal(duyuru(o, SON)[0].kesildi, undefined, "sonuna kadar söylenir");
+  const n = o.sesler.length;
+  sut(o, "gol");
+  o.bekle("şut", () => { if (o.oyun.state === "flying") assert.equal(o.sesler.length, n, "şut havadayken duyuru yok"); return o.oyun.state !== "flying"; });
+  o.ilerlet(300);
+  assert.match(o.sesler[n].metin, SOZ.gol);
+  assert.equal(duyuru(o, SON).length, 1);
+  temiz(o);
+});
+
+test("Son şutun duyurusu önceki sonucu kesmez, en çok 2,5 saniye bekler", () => {
+  for (const [sure, kesilir] of [[1800, false], [60000, true]]) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure}});
+    for (let i = 0; i < 4; i++) { sut(o, "disari"); varan(o); }
+    const once = o.sesler.at(-1);
+    o.ilerlet(5000);
+    assert.equal(duyuru(o, SON).length, 1);
+    assert.equal(once.kesildi !== undefined, kesilir);
+    temiz(o);
+  }
+});
+
+test("Duyuru sürerken şut çekilirse duyuru susar, sonuç söylenir", () => {
   const o = ac({spiker: SESLER, sesMotoru: {sure: 4000, yutma: 100}});
   for (let i = 0; i < 4; i++) { sut(o, "disari"); varan(o); }
-  sut(o, "gol");
+  o.bekle("duyuru", () => duyuru(o, SON).length === 1);
   o.ilerlet(200);
-  assert.match(o.sesler.at(-1).metin, /^Kritik son şut/);
-  varan(o);
-  o.ilerlet(300);
+  sut(o, "gol");
+  assert.ok(duyuru(o, SON)[0].kesildi !== undefined, "şut anında susar");
+  varan(o); o.ilerlet(300);
   assert.match(o.sesler.at(-1).metin, SOZ.gol);
-  assert.ok(o.sesler.at(-2).kesildi !== undefined);
   assert.deepEqual(o.sesler.filter(s => s.kayboldu), [], "cancel() ardından bekleme olmalı (Android)");
   temiz(o);
+  // Çok hızlı şut: bekleyen duyuru sonradan da gelmez
+  const h = ac({spiker: SESLER, sesMotoru: {sure: 4000}});
+  for (let i = 0; i < 4; i++) { sut(h, "disari"); varan(h); }
+  sut(h, "gol"); varan(h); h.ilerlet(10000);
+  assert.equal(duyuru(h, SON).length, 0);
+  temiz(h);
+});
+
+test("Son frikik de top oyuncudayken duyurulur", () => {
+  const o = ac({spiker: SESLER, sesMotoru: {sure: 500}});
+  const frikik = () => {
+    Object.assign(o.oyun.freeAim, {x: 620, y: 80});
+    o.rastgele(sirayla(0.9));
+    o.tikla("freeKick");
+    o.bekle("sonuç", () => !o.el("freeOutcome").hidden);
+  };
+  o.tikla("openFree");
+  for (let i = 0; i < 4; i++) {
+    assert.equal(duyuru(o, SONFRIKIK).length, 0);
+    frikik();
+    o.bekle("sıradaki frikik", () => o.el("freeOutcome").hidden);
+  }
+  o.ilerlet(5000);
+  assert.equal(duyuru(o, SONFRIKIK).length, 1);
+  assert.equal(duyuru(o, SONFRIKIK)[0].kesildi, undefined);
+  const n = o.sesler.length;
+  frikik(); o.ilerlet(300);
+  assert.match(o.sesler[n].metin, SOZ.disari, "sonuçtan önce başka söz yok");
+  assert.equal(duyuru(o, SONFRIKIK).length, 1);
+  temiz(o);
+});
+
+test("Başka mod açıkken ana oyunun son şutu duyurulmaz; ses kapalıyken de söylenmez", () => {
+  const o = ac({spiker: SESLER, sesMotoru: {sure: 300}});
+  for (let i = 0; i < 4; i++) { sut(o, "disari"); varan(o); }
+  o.tikla("openFree");
+  o.ilerlet(8000);
+  assert.equal(duyuru(o, SON).length, 0);
+  temiz(o);
+  const k = ac({spiker: SESLER, sesMotoru: {sure: 300}});
+  for (let i = 0; i < 4; i++) { sut(k, "disari"); varan(k); }
+  k.tikla("soundToggle");
+  k.ilerlet(8000);
+  assert.equal(duyuru(k, SON).length, 0);
+  temiz(k);
 });
 
 test("Maçın sonucu son şutun anonsunu kesmeden söylenir; uzarsa en çok 2,5 saniye bekler", () => {
