@@ -26,6 +26,21 @@ oturum(MOTOR, async ({ac}) => {
   denetle("Sesler ayrı iş parçacığında hazırlanır", await bekle(() => gameSounds.status.ready.length === 7), JSON.stringify((await durum()).ready));
   denetle("Ses hattı hatasız kurulur", !(await durum()).failed && (await durum()).state !== "yok", JSON.stringify(await durum()));
 
+  // Spiker kayıtları (K-041): hepsi iner, bu motorda çözülür ve boş değildir. Düzeyi sayıdır; tonu dinleyen kişi onaylar.
+  const kayit = await sayfa.evaluate(async () => {
+    const sonuc = [], {names} = recordings;
+    for (let i = 0; i < names.length; i += 9) sonuc.push(...await Promise.all(names.slice(i, i + 9).map(async ad => {
+      try {
+        const b = await gameSounds.decode(await (await fetch(`sesler/tr/${ad}.mp3`)).arrayBuffer());
+        return {ad, sure: b.duration, tepe: b.getChannelData(0).reduce((t, v) => Math.max(t, Math.abs(v)), 0)};
+      } catch (h) { return {ad, hata: String(h)}; }
+    })));
+    return sonuc;
+  });
+  const kusurlu = kayit.filter(k => k.hata || k.sure < 0.5 || k.sure > 5 || k.tepe < 0.1 || k.tepe > 1.1);
+  denetle("Spiker kayıtlarının hepsi çözülür", kayit.length === 81 && !kusurlu.length, kusurlu.length ? JSON.stringify(kusurlu.slice(0, 5)) : `${kayit.length} kayıt, ${kayit.reduce((t, k) => t + k.sure, 0).toFixed(0)} sn`);
+  denetle("Türkçede kayıt konuşur", await sayfa.evaluate(() => recordings.active("tr")), "recordings.active");
+
   // Ses saati ilerliyor mu?
   const calisiyor = await sayfa.evaluate(async () => {
     const c = gameSounds.output?.context, t = c?.currentTime;
@@ -43,17 +58,19 @@ oturum(MOTOR, async ({ac}) => {
       while (performance.now() < son) { __olcer.getFloatTimeDomainData(veri); for (const v of veri) tepe = Math.max(tepe, Math.abs(v)); await new Promise(r => setTimeout(r, 15)); }
       return tepe;
     }, sure);
+    denetle("Açılış sözü biter", await bekle(() => !gameSounds.talking), "gameSounds.talking");
     denetle("Tribün uğultusu başlar", await bekle(() => gameSounds.status.ambience), JSON.stringify(await durum()));
     await sayfa.waitForTimeout(1500);
     const ugultu = await enYuksek(1000);
     denetle("Uğultu duyulur ama hafiftir", ugultu > 0.005 && ugultu < 0.2, `tepe ${ugultu.toFixed(3)}`);
     await kaydir(sayfa, EKRAN, "#field", yolu(520, 180));
-    const sut = await enYuksek(1800);
+    denetle("Sonucun kaydı çalmaya başlar", await bekle(() => gameSounds.talking, 3000), "gameSounds.talking");
+    const sut = await enYuksek(1500);
     denetle("Şut ve sonucu uğultudan belirgin yüksek", sut > ugultu * 2 && sut <= 1.5, `tepe ${sut.toFixed(3)}`);
     await sayfa.click("#soundToggle");
     await sayfa.waitForTimeout(300);
     const kapali = await durum();
-    denetle("Kapatınca susar", kapali.state === "suspended" && !kapali.ambience && !kapali.playing.length && !kapali.fading, JSON.stringify(kapali));
+    denetle("Kapatınca susar", kapali.state === "suspended" && !kapali.ambience && !kapali.playing.length && !kapali.fading && !await sayfa.evaluate(() => gameSounds.talking), JSON.stringify(kapali));
     await sayfa.click("#soundToggle");
     denetle("Yeniden açılınca yalnızca tribün döner", await bekle(() => gameSounds.status.ambience && gameSounds.status.state === "running" && !gameSounds.status.playing.length), JSON.stringify(await durum()));
     // Mod geçişinde kısılmaya başlayan şut sesi, kapat-açtan sonra kalan kısmından duyulmamalı

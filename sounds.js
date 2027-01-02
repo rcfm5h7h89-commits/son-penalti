@@ -1,6 +1,7 @@
 "use strict";
 
-// Ses efektleri (K-023). Bütün sesler burada hesaplanır: dış dosya, lisans, indirme veya hizmet yok.
+// Ses efektleri (K-023). Bütün efektler burada hesaplanır: dış dosya, lisans, indirme veya hizmet yok.
+// Kaydedilmiş spiker de (K-041) aynı hattan çalar: decode, say, hush, finishClip.
 // recipes: her ses için örnek dizisi üreten saf işlevler. Aynı tohumla hep aynı sesi verir, oyunun zarını (Math.random) kullanmaz.
 // Oyun yalnızca setOn, wake, play, duck ve silence çağırır; ses yoksa veya engelliyse hepsi sessizce hiçbir şey yapmaz.
 (() => {
@@ -128,6 +129,8 @@ const maxPlaying=6,    // uğultu dışında aynı anda çalan ses kaynağı; yu
 const quick=new Set(["kick","net","whistle","fullTime"]); // hazır değilse o anda hesaplanabilecek kadar kısa olanlar
 let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,paused=false,playing=[],fading=[],turn=0;
 // playing: süren sesler. fading: bitirilmiş ama kısılması süren kaynaklar; gerçekten bitene kadar izlenir.
+let speech=[]; // spikerin çalan ve sıradaki kayıtları
+const voiceLevel=.9,voiceGap=.15; // sn: iki söz arasındaki nefes
 const tracks=new Map(),buffers=new Map(),variation=seeded(71);
 const wanted=()=>on&&!away&&!paused&&!document.hidden;
 const running=()=>wanted()&&context?.state==="running";
@@ -204,7 +207,7 @@ function stop(item,fade=.08) {
  fading.push(item);
 }
 function forget(item) {
- playing=playing.filter(other=>other!==item);fading=fading.filter(other=>other!==item);
+ [playing,fading,speech]=[playing,fading,speech].map(list=>list.filter(other=>other!==item));
 }
 // Kısılmayı beklemeden, o anda keser.
 function cut(item){forget(item);try{item.source.stop();}catch{}}
@@ -236,7 +239,7 @@ function silence(){turn++;[...playing].forEach(item=>stop(item));}
 function sleep() {
  turn++;
  if(!context)return;
- for(const item of [...playing,...fading,ambience].filter(Boolean))cut(item);
+ for(const item of [...playing,...fading,...speech,ambience].filter(Boolean))cut(item);
  ambience=null;
  crowdBus.gain.cancelScheduledValues(context.currentTime);crowdBus.gain.setValueAtTime(1,context.currentTime);
  suspend();
@@ -247,6 +250,50 @@ function duck(seconds) {
  const now=context.currentTime,g=crowdBus.gain;
  g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(.5,now+.15);
  g.setValueAtTime(.5,now+seconds);g.linearRampToValueAtTime(1,now+seconds+.6);
+}
+// Spiker bitmeden sustuysa tribün hemen geri gelir.
+function unduck() {
+ const now=context.currentTime,g=crowdBus.gain;
+ g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(1,now+.4);
+}
+// --- Kaydedilmiş spiker ---
+// Geri çağrılı biçim eski Safari'de de çalışır; yenilerde dönen söz ayrıca hata vermesin diye susturulur.
+const decode=data=>new Promise((done,lost)=>{context.decodeAudioData(data.slice(0),done,lost)?.catch?.(()=>{});});
+// Kayıtları arka arkaya çalar; önceki anons kesilir. Tribün, konuşma boyunca kısılır.
+function say(clips) {
+ if(!running())return false;
+ hush();
+ let at=context.currentTime;
+ for(const clip of clips) {
+  const source=context.createBufferSource(),gain=context.createGain(),item={source,gain,from:at};
+  source.buffer=clip;gain.gain.value=voiceLevel;
+  source.connect(gain);gain.connect(master);
+  source.onended=()=>forget(item);
+  source.start(at);speech.push(item);
+  at+=clip.duration;item.until=at;at+=voiceGap;
+ }
+ duck(at-voiceGap-context.currentTime);
+ return true;
+}
+// Anonsu yumuşakça keser.
+function hush() {
+ if(!speech.length)return;
+ const now=context.currentTime;
+ for(const item of speech)try {
+  const {source,gain,from}=item;
+  if(from>now){source.stop();continue;}
+  fading.push(item); // kısılırken sayfa gizlenirse kalanı dönünce duyulmasın
+  gain.gain.setValueAtTime(gain.gain.value,now);gain.gain.linearRampToValueAtTime(0,now+.06);source.stop(now+.06);
+ } catch {}
+ speech=[];unduck();
+}
+// Süren söz biter, sıradaki başlamaz.
+function finishClip() {
+ const now=context?.currentTime,waiting=speech.filter(item=>item.from>now);
+ if(!waiting.length)return;
+ for(const {source} of waiting)try{source.stop();}catch{}
+ speech=speech.filter(item=>item.from<=now);
+ if(speech.length)duck(Math.max(.2,speech.at(-1).until-now));else unduck();
 }
 function setOn(value) {
  on=!!value;
@@ -261,7 +308,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)sleep();els
 window.addEventListener("pagehide",()=>{away=true;sleep();});
 window.addEventListener("pageshow",()=>{away=false;if(context)wake();});
 
-window.gameSounds={RATE,recipes,setOn,setPaused,wake,play,duck,silence,
+window.gameSounds={RATE,recipes,setOn,setPaused,wake,play,duck,silence,decode,say,hush,finishClip,
+ get talking(){return speech.length>0;},
+ get usable(){return !failed&&!!(window.AudioContext||window.webkitAudioContext);},
  get status(){return {on,failed,state:context?.state??"yok",playing:playing.map(item=>item.name),fading:fading.length,ambience:!!ambience,ready:[...tracks.keys()]};},
  get output(){return master;}};
 })();

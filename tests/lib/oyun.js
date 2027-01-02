@@ -10,7 +10,7 @@ const path = require("node:path");
 const {JSDOM, VirtualConsole} = require("jsdom");
 const {createCanvas} = require("@napi-rs/canvas");
 const {rastgele, sirayla} = require("./rastgele");
-const {sesHatti, sahteWorker} = require("./seshatti");
+const {sesHatti, sahteWorker, kayitSunucusu} = require("./seshatti");
 
 const KOK = path.resolve(__dirname, "..", "..");
 const KAYIT = "son-penalti-ekipman";
@@ -38,7 +38,7 @@ function betikler(html) {
 // kodDegistir: oyun kodunu bellekte değiştirir. hazirla: oyun yüklenmeden önce pencereyle çalışır.
 // depoEngeli: "yontem" → getItem/setItem hata verir; "erisim" → localStorage'a dokunmak bile hata verir.
 // İkisi de oyun yüklenmeden önce uygulanır.
-function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, sesMotoru = {}, efekt = null, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
+function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0, spiker = false, sesMotoru = {}, efekt = null, kayitlar = null, depoEngeli = null, dpr = 1, kodDegistir = kod => kod, hazirla = () => {}} = {}) {
   const html = fs.readFileSync(path.join(KOK, "index.html"), "utf8");
   const hatalar = [];
   const konsol = new VirtualConsole();
@@ -204,6 +204,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
     efektler = sesHatti(w, {saat: () => simdi, hareket: () => hareket, ...efekt});
   }
 
+  // Spiker kayıtları (recordings.js): verilmezse dosya yoktur ve cihazın sesi konuşur. Adres, betiğin kendi adresinden bulunur.
+  const istekler = kayitlar ? kayitSunucusu(w, kayitlar) : [];
+  let betik = null;
+  if (kayitlar) Object.defineProperty(w.document, "currentScript", {get: () => betik && {src: new URL(betik, w.location).href}, configurable: true});
+
   if (depoEngeli) {
     const engel = () => { throw new w.DOMException("depolama engelli", "SecurityError"); };
     if (depoEngeli === "erisim") Object.defineProperty(w, "localStorage", {get: engel});
@@ -220,8 +225,11 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   const dosyalar = betikler(html);
   dosyalar.forEach(dosya => {
     const kod = kodDegistir(fs.readFileSync(path.join(KOK, dosya), "utf8"), dosya);
+    betik = dosya;
     w.eval(kod.includes("function makeShot(") ? kod + KOPRU : kod);
   });
+
+  betik = null;
 
   // Şut düğmesi ve güç çubuğu yoktur (K-035). Şutun kendisini değil sonucunu sınayan testler, eski adlarla bu kolları kullanır:
   // tikla("kick" | "matchKick" | "freeKick") nişanı ve gücü belli şutu doğrudan atar, el("power" | "matchPower" | "freePower") gücü okur ve yazar.
@@ -247,7 +255,9 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
   const tikla = id => bas(id in kollar ? {click() { w.dispatchEvent(new w.Event("pointerup")); kollar[id](); }} : el(id));
   return {
     w, el, hatalar, cizim, sesler, dosyalar, oyun: w.__oyun, kare, ilerlet, bekle,
-    saat: () => simdi, efektler,
+    saat: () => simdi, efektler, istekler,
+    // Kare kare ilerler, aralarda bekleyen Promise'leri de bitirir: indirme ve ses çözme ancak böyle sonuçlanır.
+    async akit(sure) { for (const bitis = simdi + sure; simdi < bitis;) { await new Promise(coz => setImmediate(coz)); kare(); } await new Promise(coz => setImmediate(coz)); },
     // Karelerin durduğu süre: saat ilerler, hiçbir kare ve zamanlayıcı çalışmaz.
     dur: sure => { simdi += sure; },
     gizle(gizli) {

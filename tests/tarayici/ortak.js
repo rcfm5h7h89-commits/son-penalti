@@ -11,7 +11,7 @@ const playwright = require("playwright");
 const KOK = path.resolve(__dirname, "..", "..");
 const RESIMLER = path.join(__dirname, "cikti");
 const EN = 820, BOY = 510; // oyunun mantıksal koordinatları
-const TURLER = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"};
+const TURLER = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".mp3": "audio/mpeg"};
 
 const EKRANLAR = [
   {ad: "masaüstü", width: 1440, height: 813},
@@ -28,7 +28,8 @@ async function oturum(motor, is) {
   fs.mkdirSync(RESIMLER, {recursive: true});
   const gomulu = await (await import("../../chatgpt-app/oyun.mjs")).gameHtml(); // tek dosyalık sayfa (K-008)
   const sunucu = http.createServer((istek, yanit) => {
-    const ad = path.basename(new URL(istek.url, "http://x").pathname) || "index.html";
+    const yol = new URL(istek.url, "http://x").pathname, kayit = /^\/sesler\/[a-z]+\/[\w-]+\.mp3$/.test(yol);
+    const ad = kayit ? yol.slice(1) : path.basename(yol) || "index.html";
     if (ad === "gomulu") { yanit.writeHead(200, {"content-type": TURLER[".html"]}).end(gomulu); return; }
     const dosya = path.join(KOK, ad);
     if (!TURLER[path.extname(ad)] || !fs.existsSync(dosya)) { yanit.writeHead(404).end(); return; }
