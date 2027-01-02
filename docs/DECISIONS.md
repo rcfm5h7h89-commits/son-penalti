@@ -489,7 +489,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Neden:** "Kritik son şut" ve "Son frikik" şut çekilirken başlıyordu. Top 0,3–1,3 saniyede vardığı için sonuç anonsu onları çoğu kez ilk sözcüklerde kesiyordu.
 - **Yeni sıra:** Duyuru, son şut veya son frikik için top oyuncuya gelince söylenir. Önceki sonucun sözü bitince başlar; en çok 2,5 saniye bekler ve sıradaki yorumun yerini alır (maç sonucuyla aynı kural, K-022).
 - **Oyunu bekletmez:** Şut duyurudan bağımsızdır. Oyuncu beklemeden çekerse duyuru susar veya hiç başlamaz; sonradan gelmez.
-- **Söylenmediği yerler:** Ses kapalıyken, oyun duraklamışken ve ana oyunun sırası gelirken başka bir mod açıksa.
+- **Söylenmediği yerler:** Ses kapalıyken, oyun duraklamışken, ana oyunun sırası gelirken başka bir mod açıksa ve son sonuç üç veya daha uzun bir gol serisiyse. O durumda "dörtte dört" gibi seri yorumu sonuna kadar duyulur; son şutu ekrandaki şerit söyler.
 - **Değişmeyenler:** Sözler, kayıtlar, ekrandaki yazı ve çizim, şutun hesabı, ödüller, süreler. Gizli korner modunun "Son korner" sözü eski yerindedir; mod açılırsa aynı kurala geçer.
 
 ## K-043 — PR'ları bağımsız denetçi inceler

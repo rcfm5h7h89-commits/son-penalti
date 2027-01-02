@@ -6,7 +6,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 |---|---|
 | Sürüm | `2.0.78` |
 | Son oyun değişikliği | #78 |
-| Parmak izi | `ad68d8a2959f` |
+| Parmak izi | `c367a7c58f64` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
