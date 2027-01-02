@@ -6,7 +6,7 @@ Bu plan `AUDIT.md` bulgularına ve `DECISIONS.md` kararlarına dayanır. ChatGPT
 
 ## Kurallar
 
-- Her iş ayrı issue, ayrı dal ve ayrı PR'dır. `main`'e bağımsız denetim ve ürün sahibinin izni olmadan birleştirme yapılmaz (K-042).
+- Her iş ayrı issue, ayrı dal ve ayrı PR'dır. `main`'e bağımsız denetim ve ürün sahibinin izni olmadan birleştirme yapılmaz (K-043).
 - Her PR test sonucu ve geri alma planı içerir.
 - Penaltı, maç, turnuva, frikik, görevler, dükkân, altın ve kayıtlar her PR'dan sonra çalışmaya devam eder. Korner menüde gizli kalır.
 - Gerçek para, takip ve reklam entegrasyonu eklenmez.

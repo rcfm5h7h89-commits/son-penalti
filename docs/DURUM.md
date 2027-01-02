@@ -34,7 +34,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 Bu sürüm #69, #70, #71, #72, #73 ve #75'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
 
-Bir PR, beş testi kendi son hâlinde geçmeden, bağımsız denetçinin engel saydığı bulgular kapanmadan (K-042) ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
+Bir PR, beş testi kendi son hâlinde geçmeden, bağımsız denetçinin engel saydığı bulgular kapanmadan (K-043) ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
 
 ## Sıradaki adım
 
