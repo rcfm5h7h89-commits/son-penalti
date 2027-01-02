@@ -6,7 +6,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 |---|---|
 | Sürüm | `2.0.73` |
 | Son oyun değişikliği | #73 |
-| Parmak izi | `c575cbaaec1d` |
+| Parmak izi | `894fff743307` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
@@ -22,7 +22,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - Modlar: ana oyun, maç, turnuva, frikik, görevler, dükkân ve koleksiyon. Korner gizlidir.
 - Beş dil: Türkçe, İngilizce, İspanyolca, Almanca, Fransızca.
 - Yarım turnuva sayfa kapanınca da kalır (K-034).
-- Spiker parçalı konuşur, cihazda varsa erkek sesi öne alır (K-038, #69).
+- Spiker parçalı konuşur ve yalnızca cihazın kendi sesini kullanır; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
 - Dik ekranda şutun sonucu yazılınca saha yerinde kalır (#71).
 

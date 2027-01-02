@@ -70,6 +70,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
 - [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
 - [ ] Cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.
+- [ ] Spiker hiç konuşmuyorsa cihazda o dilin sesi yüklü mü bak; yoksa susması bilerektir, oyun ve efektler sürer (K-038). Cihazı ve dili yaz.
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).
