@@ -73,6 +73,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] Türkçe spikerin düzeyi uygun: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
 - [ ] Mobil veriyle sesi ilk kez aç: oyun takılmıyor, spiker birkaç saniye içinde konuşmaya başlıyor (K-041).
 - [ ] Türkçe dışındaki dillerde: cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.
+- [ ] Türkçe dışındaki dillerde spiker hiç konuşmuyorsa cihazda o dilin sesi yüklü mü bak; yoksa susması bilerektir, oyun ve efektler sürer (K-038). Cihazı ve dili yaz.
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).
