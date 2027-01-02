@@ -1845,8 +1845,8 @@ get("freeRestart").addEventListener("click",()=>{closeFree();startFree();});
 // Sözler, tonlama ve ses seçimi commentary.js içindedir (K-038). Bir anons parçalar hâlinde söylenir; araya yeni olay girerse kalanı söylenmez.
 const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() çağrısını sessizce yutabiliyor
  lateLimit=1500,       // ms: olaydan bu kadar sonra anons ve yeniden denemesi artık başlatılmaz
- followLimit=2500,     // ms: maç sonucu ve son şutun duyurusu, süren anonsu en çok bu kadar bekler
- followLate=3000,      // ms: bu ikisi için son tarih
+ followLimit=2500,     // ms: maç sonucu ve son şutun duyurusu, cihazın sesini en çok bu kadar bekler; süresi belli olan kaydın bitmesini bekler
+ followGrace=500,      // ms: bu beklemeden sonra başlamak için kalan pay
  startCheck=450,       // ms: bu sürede başlamayan ve motorda görünmeyen anons bir kez daha denenir
  talkLimit=7000,       // ms: uzayan bir anonsun yeni parçası bu süreden sonra başlamaz
  wakePatience=1000;    // ms: ses hattı bu sürede açılmazsa o anonsu cihazın sesi söyler
@@ -1927,7 +1927,7 @@ const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",err
 function commentary(event,{args=[],shot=null,follow=false}={}){
  if(!canSpeak())return;
  if(follow){commentaryTurn++;clearTimeout(commentaryTimer);window.gameSounds?.finishClip();}else hushCommentary();
- const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
+ const turn=commentaryTurn,born=performance.now(),patience=Math.max(followLimit,(window.gameSounds?.left??0)*1000+100),deadline=born+(follow?patience+followGrace:lateLimit);
  let lines=null,device=false; // sözler bir kez seçilir; yedeğe geçen anons aynı sözü söyler
  const attempt=()=>{
   const now=performance.now(),gap=cancelledAt+cancelGap-now;
@@ -1939,7 +1939,7 @@ function commentary(event,{args=[],shot=null,follow=false}={}){
    const parts=lines.flatMap(([line,values])=>window.commentator.split(tr(line,...values)));
    attemptSpeech(()=>speakPart(event,parts,0,turn,deadline,false));return;
   }
-  if(follow&&now-born>=followLimit){
+  if(follow&&now-born>=patience){
    follow=false;
    if(synthBusy()){cancelledAt=now;attemptSpeech(()=>synth.cancel());}else window.gameSounds?.hush();
   }
