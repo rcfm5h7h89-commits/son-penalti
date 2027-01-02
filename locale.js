@@ -22,6 +22,8 @@ const en={
 
  "Sol":"Left","Orta":"Center","Sağ":"Right",
 
+ // Sürprizler (K-039)
+ "SERİ ×{0}":"STREAK ×{0}","İYİ DENEME!":"NICE TRY!","HARİKA!":"GREAT!","MÜKEMMEL!":"PERFECT!","🎈 +{0} altın":"🎈 +{0} coins","Balonu patlattın: +{0} altın!":"You popped the balloon: +{0} coins!",
  "Yumuşak":"Soft","İyi":"Good","Sert":"Hard","Bomba!":"Rocket!","BOMBA!":"ROCKET!",
  "Şut gücü":"Shot power","%{0}":"{0}%",
  "Yeniden oyna":"Play again",

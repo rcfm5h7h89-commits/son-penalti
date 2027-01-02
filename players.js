@@ -144,7 +144,7 @@ function keeperArms({x,y,lean=0,reach=null,bob=0}) {
 }
 const keeperMoods=["focus","strain","happy","sad","relief"];
 const keeperHead=(ctx,mood)=>stamp(ctx,"kaleci-bas:"+mood,headBox,g=>face(g,mood,"#e9b88f","#4a2f22","quiff"));
-function keeper(ctx,{x,y,lean=0,time=0,shirt=null,mood="focus",reach=null,look=[0,0],ground}) {
+function keeper(ctx,{x,y,lean=0,time=0,shirt=null,mood="focus",reach=null,look=[0,0],ground,hat=null,dizzy=0}) {
   const kit=shirt??starterShirt,upright=1-Math.min(1,Math.abs(lean)),step=Math.sin(time*10)*3*upright,bob=Math.abs(Math.sin(time*5))*1.3*upright*(mood==="focus"?1:0);
   oval(ctx,x,ground,mix(37,30,upright),5.6,"#04120d70");
   ctx.save();ctx.translate(x,y);ctx.rotate(lean);
@@ -172,20 +172,46 @@ function keeper(ctx,{x,y,lean=0,time=0,shirt=null,mood="focus",reach=null,look=[
   ctx.save();shift(ctx,mood==="sad"?1:0,-25.4+bob+(mood==="sad"?2:0));ctx.rotate(-lean*.25*flying);
   keeperHead(ctx,mood);
   pupils(ctx,mood,look);
+  // Golden sonra şapka fırlar, başın çevresinde yıldızlar döner (K-039).
+  if(hat) {
+    ctx.save();if(dizzy>0){const t=Math.min(dizzy,1);ctx.translate(26*t,-70*t+92*t*t);ctx.rotate(t*5);}
+    stamp(ctx,"sapka:"+hat,hatBox,hats[hat]);ctx.restore();
+  }
+  if(dizzy>.25)for(let i=0;i<3;i++){const a=dizzy*5+i*TAU/3;ctx.save();shift(ctx,Math.cos(a)*17,-13+Math.sin(a)*4.5);dizzyStar(ctx);ctx.restore();}
   ctx.restore();ctx.restore();
 }
+const dizzyStar=ctx=>stamp(ctx,"baş-yıldızı",{x:-5,y:-5,w:10,h:10},g=>poly(g,Array.from({length:10},(_,k)=>{const b=k*Math.PI/5-Math.PI/2,r=k%2?1.9:4;return [Math.cos(b)*r,Math.sin(b)*r];}),"#ffd94a",edge,1.1));
+// Kalecinin şapkaları: her seride sırayla değişir. Başın orta noktasına göre çizilir, saçın üstüne oturur.
+const hatBox={x:-22,y:-42,w:44,h:42};
+const hats={
+  party(g){poly(g,[[-9,-9],[2,-35],[10,-8]],"#ff5a7a",edge,2);g.save();g.beginPath();g.moveTo(-9,-9);g.lineTo(2,-35);g.lineTo(10,-8);g.closePath();g.clip();for(const [y,c] of [[-14,"#ffd94a"],[-22,"#46d7ff"],[-30,"#8ee04b"]]){g.strokeStyle=c;g.lineWidth=3.4;g.beginPath();g.moveTo(-12,y+2);g.lineTo(14,y-2);g.stroke();}g.restore();oval(g,2,-35,4.6,4.6,edge);oval(g,2,-35,3.2,3.2,"#fff3a8");},
+  cap(g){g.beginPath();g.moveTo(-12,-7);g.quadraticCurveTo(-12,-20,0,-20);g.quadraticCurveTo(12,-20,12,-7);g.closePath();g.fillStyle="#2f7be0";g.fill();g.strokeStyle=edge;g.lineWidth=2;g.stroke();poly(g,[[6,-10],[21,-8.4],[20,-4.6],[5,-6]],"#ffd94a",edge,2);oval(g,0,-20,2.4,1.8,"#ffd94a");oval(g,-2,-13,3.6,3.6,"#ffffff");},
+  propeller(g){for(const [a,b,c] of [[-12,-4,"#ff5a4d"],[-4,4,"#ffd94a"],[4,12,"#46c8ff"]]){g.beginPath();g.moveTo(a,-8);g.quadraticCurveTo(a*.9,-19,a<0?-1:1,-20);g.quadraticCurveTo(b*.9,-19,b,-8);g.closePath();g.fillStyle=c;g.fill();}g.beginPath();g.moveTo(-12.4,-8);g.quadraticCurveTo(-11,-20.6,0,-20.6);g.quadraticCurveTo(11,-20.6,12.4,-8);g.closePath();g.strokeStyle=edge;g.lineWidth=2;g.stroke();lines(g,[[[0,-20],[0,-27]]],2.6,edge);for(const s of [-1,1]){oval(g,s*7.6,-28,7.8,3,edge);oval(g,s*7.6,-28,6.2,1.7,s<0?"#8ee04b":"#ff9a2b");}oval(g,0,-28,2.2,2.2,edge);},
+  crown(g){poly(g,[[-12,-7],[-14,-23],[-6.6,-15.4],[0,-27],[6.6,-15.4],[14,-23],[12,-7]],"#ffc52e",edge,2.2);g.fillStyle="#ffe37a";g.fillRect(-11,-11,22,2.4);for(const [x,c] of [[-6.4,"#46c8ff"],[0,"#ff5a7a"],[6.4,"#8ee04b"]])oval(g,x,-9,1.9,1.9,c);for(const [x,y] of [[-14,-23],[0,-27],[14,-23]])oval(g,x,y,2,2,"#fff3a8");},
+  pirate(g){g.beginPath();g.moveTo(-19,-8);g.quadraticCurveTo(-15,-14,-11,-16);g.quadraticCurveTo(0,-32,11,-16);g.quadraticCurveTo(15,-14,19,-8);g.quadraticCurveTo(0,-14,-19,-8);g.closePath();g.fillStyle="#26304a";g.fill();g.strokeStyle=edge;g.lineWidth=2.2;g.stroke();g.strokeStyle="#ffd94a";g.lineWidth=1.8;g.beginPath();g.moveTo(-17,-9.4);g.quadraticCurveTo(0,-15.4,17,-9.4);g.stroke();oval(g,0,-20,3.8,3.4,"#ffffff");oval(g,-1.4,-20.2,1,1.1,edge);oval(g,1.4,-20.2,1,1.1,edge);g.fillStyle="#ffffff";g.fillRect(-1.7,-17.4,3.4,2);},
+  chef(g){for(const [x,y,r] of [[-7.4,-22,6.6],[0,-26,7.6],[7.4,-22,6.6]])oval(g,x,y,r+1.8,r+1.8,edge);g.fillStyle=edge;g.fillRect(-11.6,-20,23.2,13);for(const [x,y,r] of [[-7.4,-22,6.6],[0,-26,7.6],[7.4,-22,6.6]])oval(g,x,y,r,r,"#ffffff");g.fillStyle="#ffffff";g.fillRect(-9.8,-21,19.6,12.4);g.fillStyle="#d8e2ee";g.fillRect(-9.8,-11.4,19.6,2.8);},
+  wizard(g){poly(g,[[-11,-9],[-3,-28],[6,-37],[4,-26],[11,-9]],"#6a46d8",edge,2.2);oval(g,0,-8.6,18,4.2,edge);oval(g,0,-8.8,15.8,2.6,"#8a68f0");for(const [x,y,r] of [[-3,-17,2.6],[3.6,-23,1.9],[5,-13.6,1.7]])poly(g,Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return [x+Math.cos(a)*q,y+Math.sin(a)*q];}),"#ffe37a");}
+};
 
 // --- Şutör (arkadan) ve robot ---
 // pose: kalça, omuz, sol ve sağ diz, ayak, dirsek, el (strikerPoses). Birimler oyundaki eski ölçülerdir.
 const backBox={x:-18,y:-20,w:36,h:36},torsoBox={x:-19,y:-6,w:38,h:46};
+// Her robotun başının üstü ayrıdır (K-039).
+const robotTops={
+  ball(g){lines(g,[[[0,-10],[0,-15]]],3.4,edge);lines(g,[[[0,-10],[0,-15]]],1.5,"#c9d6e4");oval(g,0,-16,3.1,3.1,edge);oval(g,0,-16,2.1,2.1,"#ff5a4d");oval(g,-.6,-16.6,.7,.7,"#ffffff");},
+  bolt(g){poly(g,[[1,-19.4],[-5,-12.4],[-1,-12.4],[-2.4,-8],[5,-14.6],[1,-14.6]],"#ffe14a",edge,1.5);},
+  fin(g,kit){poly(g,[[-3.4,-9],[-2.4,-18],[3,-18],[3.8,-9]],kit.stripe,edge,1.8);for(const y of [-15.4,-12.6])lines(g,[[[-2.4,y],[2.8,y]]],1,edge);},
+  cap(g){g.beginPath();g.ellipse(0,-10.6,10.6,7.2,0,Math.PI,0);g.closePath();g.fillStyle="#ffffff";g.fill();g.strokeStyle=edge;g.lineWidth=1.7;g.stroke();g.fillStyle="#1f3f8a";g.fillRect(-10.6,-11.8,21.2,2.8);g.strokeRect(-10.6,-11.8,21.2,2.8);oval(g,0,-14.6,1.7,1.7,"#ffc52e");},
+  horns(g){for(const s of [-1,1]){lines(g,[[[s*6,-9],[s*8.4,-15.4]]],3.6,edge);lines(g,[[[s*6,-9],[s*8.4,-15.4]]],1.6,"#c9d6e4");oval(g,s*8.6,-16,2.6,2.6,edge);oval(g,s*8.6,-16,1.7,1.7,"#8ee04b");}},
+  spin(g){lines(g,[[[0,-10],[0,-15]]],3,edge);for(const s of [-1,1]){oval(g,s*5.4,-16,6,2.3,edge);oval(g,s*5.4,-16,4.6,1.2,"#ff9a2b");}oval(g,0,-16,1.7,1.7,edge);}
+};
 function backHead(g,kit) {
   if(kit.robot) {
-    g.strokeStyle=edge;g.lineWidth=3.4;g.beginPath();g.moveTo(0,-10);g.lineTo(0,-15);g.stroke();g.strokeStyle="#c9d6e4";g.lineWidth=1.5;g.stroke();
-    oval(g,0,-16,3.1,3.1,edge);oval(g,0,-16,2.1,2.1,"#ff5a4d");oval(g,-.6,-16.6,.7,.7,"#ffffff");
+    (robotTops[kit.top]??robotTops.ball)(g,kit);
     for(const s of [-1,1]){g.fillStyle=edge;g.fillRect(s*12-2.6,-3.4,5.2,8.8);g.fillStyle="#ffd35c";g.fillRect(s*12-1.5,-2.2,3,6.4);}
     const box=(i,r,fill)=>{g.beginPath();g.moveTo(-11+i+r,-11+i);g.arcTo(11-i,-11+i,11-i,10-i,r);g.arcTo(11-i,10-i,-11+i,10-i,4);g.arcTo(-11+i,10-i,-11+i,-11+i,4);g.arcTo(-11+i,-11+i,11-i,-11+i,r);g.closePath();g.fillStyle=fill;g.fill();};
-    box(0,9,edge);const f=g.createLinearGradient(-10,-9,10,9);f.addColorStop(0,"#f4f8fc");f.addColorStop(.5,"#b9c7d8");f.addColorStop(1,"#74869e");box(1.5,7.6,f);
-    g.fillStyle=edge;g.fillRect(-6.4,-3.6,12.8,7);for(let i=0;i<4;i++){g.fillStyle=["#46e6ff","#46e6ff","#46e6ff","#ffd35c"][i];g.fillRect(-5.2+i*2.8,-2.4,1.8,4.6);}
+    box(0,9,edge);const f=g.createLinearGradient(-10,-9,10,9);f.addColorStop(0,"#f4f8fc");f.addColorStop(.5,kit.metal??"#b9c7d8");f.addColorStop(1,shade(kit.metal??"#b9c7d8",.62));box(1.5,7.6,f);
+    g.fillStyle=edge;g.fillRect(-6.4,-3.6,12.8,7);for(let i=0;i<4;i++){g.fillStyle=i===3?"#ffd35c":kit.led??"#46e6ff";g.fillRect(-5.2+i*2.8,-2.4,1.8,4.6);}
     for(const [x,y] of [[-7.6,-7],[7.6,-7],[-7.6,6.4],[7.6,6.4]])oval(g,x,y,.95,.95,"#5a6b82");
     return;
   }
@@ -238,7 +264,6 @@ function striker(ctx,pose,kit,name) {
   ctx.restore();
 }
 
-function robotParts(ctx,kit) {stamp(ctx,"govde:robot",torsoBox,g=>backTorso(g,kit));stamp(ctx,"bas:robot",backBox,g=>backHead(g,kit));}
 
 // --- Baraj: beş ayrı oyuncu, elleri önde kavuşmuş ---
 const wallBox={x:-24,y:-110,w:48,h:116};
@@ -357,7 +382,7 @@ function ball(ctx,x,y,r,spin,skin) {
 }
 // Top beklerken her karede bir parça önceden hazırlanır: topun dönüş kareleri, kalecinin yüzleri, robot ve baraj.
 // Böylece vuruşta ve modlar açılınca hesap beklenmez (K-021).
-function warm(ctx,skin,robot) {
+function warm(ctx,skin) {
   const sheet=ballSheets.get(ballId(skin,fieldBall));
   for(let i=sheet?.ready??0;i<ballFrames;i++) {
     if(!sheet?.[i]?.smaller?.[2]){ballImage(skin,fieldBall,i,2);return false;}
@@ -367,9 +392,14 @@ function warm(ctx,skin,robot) {
   // Görünmeyen yere çizilir; tek işi parçayı saklamaktır.
   const away=draw=>{ctx.save();ctx.translate(-900,-900);draw();ctx.restore();};
   for(const mood of keeperMoods)if(!stamped("kaleci-bas:"+mood)){away(()=>keeperHead(ctx,mood));return false;}
-  if(!stamped("govde:robot")){away(()=>{ctx.scale(1.42,1.42);robotParts(ctx,robot);});return false;}
+  if(!stamped("baş-yıldızı")){away(()=>dizzyStar(ctx));return false;}
   for(let i=0;i<wallMen.length;i++)for(const jumping of [false,true])if(!stamped("baraj:"+i+jumping)){away(()=>wall(ctx,0,0,i,jumping));return false;}
   return warm.done=true;
+}
+// Rakip robotun parçalarını, sırası gelmeden saklar.
+function warmRobot(ctx,name,kit) {
+  if(stamped("govde:"+name))return;
+  ctx.save();ctx.translate(-900,-900);ctx.scale(1.42,1.42);stamp(ctx,"govde:"+name,torsoBox,g=>backTorso(g,kit));stamp(ctx,"bas:"+name,backBox,g=>backHead(g,kit));ctx.restore();
 }
 // Dükkândaki forma: kalecinin üstünde, belden yukarı. Birimler sahadaki kaleciyle aynıdır; orta nokta (0, 0), baş -44, bel 23.
 function portrait(g,skin) {
@@ -388,5 +418,5 @@ function portrait(g,skin) {
   g.save();shift(g,0,-25.4);face(g,"happy","#e9b88f","#4a2f22","quiff");g.restore();
   g.restore();
 }
-window.playerArt={portrait,keeper,keeperArms,striker,wall,ball,warm,nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
+window.playerArt={portrait,keeper,keeperArms,striker,wall,ball,warm,warmRobot,hats:Object.keys(hats),nationalKit,edge,ballFrames,moods:["focus","strain","happy","sad","relief","scared","brace"]};
 })();

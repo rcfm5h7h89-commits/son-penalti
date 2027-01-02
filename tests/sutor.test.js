@@ -94,12 +94,12 @@ test("Maç: robotun şutunu kendi formasıyla robotun şutörü atar; yön seçm
     asama(o, "defend");
     if (tur) { // ilk turda hazırlık beklenmeden seçilir
       o.ilerlet(tur === 1 ? 1000 : 3000);
-      assert.deepEqual([o.son()[0], o.son()[2]], ["robot", null]);
+      assert.deepEqual([o.son()[0], o.son()[2]], ["robot:" + o.oyun.matchState.robotName, null]);
     }
     o.rastgele(sirayla(0, 0.1, 0.1));
     yonSec(o, "Sağ");
     o.kare();
-    assert.equal(o.son()[0], "robot");
+    assert.equal(o.son()[0], "robot:" + o.oyun.matchState.robotName);
     assert.ok(o.son()[2] !== null && o.son()[2] < 0.04);
     o.bekle("robotun sonucu", () => /robotResult|done/.test(o.oyun.matchState.phase));
   }

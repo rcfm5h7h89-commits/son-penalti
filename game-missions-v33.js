@@ -870,7 +870,8 @@ function renderMatchField() {
   if(defending)fx.zones(mc,matchZones.map(name=>zoneX[name]),matchZones.indexOf(zone),isStill()?0:waited);
   const slide=zone&&zone!=="Orta"?Math.sign(zoneX[zone]-410):0;
   drawKeeper(410+slide*26,241,slide*.22,now/1000,mc);
-  drawStriker(mc,defending?"robot":"player",waited);
+  drawStriker(mc,defending?robotLook():"player",waited);
+  if(!defending)window.playerArt.warmRobot(mc,robotLook(),strikerKits[robotLook()]);
   drawSwipe(mc,matchSwipe);
   drawRestingBall(mc,balls.get(profile.selected));
   drawHand(mc,matchSwipe,waited,defending);
@@ -1063,7 +1064,7 @@ function defendMatch(direction) {
   saveCup();
   renderMatch();
   const dive=zoneX[direction];
-  animateMatch({kit:"robot",ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:flightTime(68)},()=>{
+  animateMatch({kit:"robot",look:robotLook(),ends:end,power:68,keeper:410,dive,height:200,lean:clamp((dive-410)/92,-1,1),outcome:scored?"goal":saved?"save":"miss",duration:flightTime(68)},()=>{
     if(matchState!==s||!s.settle)return;
     s.settle();
     announce(scored?"robotGoal":saved?"ownSave":"robotMiss");
@@ -1217,7 +1218,7 @@ function showTip() {
 }
 
 function prepare() {
-  state="ready";shot=null;gesture=null;runStart=clock;
+  state="ready";shot=null;gesture=null;runStart=clock;balloon=fun.balloonFor(series,results.length);
   get("flash").hidden=true;
   showTip();
   setText(get("fieldStatus"),"Top sende");
@@ -1230,8 +1231,11 @@ function nextShot() {
   prepare();
 }
 
+// Serinin sırası: balonun yeri, kalecinin şapkası ve ziyaretçi buna bakar (K-039). Kaydedilmez.
+let series=-1,balloon=null;
+const finaleWords=["İYİ DENEME!","HARİKA!","MÜKEMMEL!"],fun=window.fun;
 function reset() {
-  results=[];aim={x:410,y:195};power=68;showPower("powerRead",null);
+  series++;results=[];aim={x:410,y:195};power=68;showPower("powerRead",null);
   prepare();
 }
 
@@ -1352,7 +1356,7 @@ function ballPath(end,travel,power,post=false) {
 function fire() {
   if(state!=="ready") return;
   const live=makeShot(scatter(aim,power),power,keeperAt(clock),results.length,Math.random());
-  shot={...live,power,begin:clock,skin:balls.get(profile.selected)};
+  shot={...live,power,begin:clock,skin:balls.get(profile.selected),streak:goalsInRow(results),hat:fun.hatFor(series),popped:fun.balloonHit(balloon,live)};
   state="flying";gesture=null;
   if(!get("tip").hidden) {tipsSeen++;showTip();}
   everSwiped=true;showPower("powerRead",power);
@@ -1370,7 +1374,8 @@ function settle() {
     if(results.length===maxShots-1)playSound("fullTime",{delay:.7});
   }
   results.push(outcome);
-  if(outcome==='goal')updateProfile(current=>({...current,missionGoals:(current.missionGoals||0)+1}));
+  const bonus=shot.popped?fun.balloonGold:0;
+  if(outcome==='goal')updateProfile(current=>({...current,gold:current.gold+bonus,missionGoals:(current.missionGoals||0)+1}));
   state=results.length===maxShots?"done":"scored";nextShotIn=nextShotDelay;
   const goals=results.filter(result=>result==="goal").length;
   if(goals>best) {
@@ -1382,9 +1387,10 @@ function settle() {
   const flash=get("flash");
   flash.dataset.outcome=outcome;
   setText(flash,caption);flash.hidden=false;
-  setText(get("fieldStatus"),state==="done"?(rewarded?["+{0} altın",seriesReward]:"Seri bitti"):caption);
+  setText(get("fieldStatus"),state==="done"?(rewarded?["+{0} altın",seriesReward]:"Seri bitti"):bonus?["🎈 +{0} altın",bonus]:caption);
   const summary=state==="done"?[["Seri tamamlandı. {0} / {1} gol.",goals,maxShots]]:[];
   if(rewarded) summary.push(["{0} altın kazandın!",seriesReward]);
+  if(bonus) summary.push(["Balonu patlattın: +{0} altın!",bonus]);
   setText(get("result"),caption,...summary);
   renderBoard();
 }
@@ -1494,7 +1500,7 @@ function keeperView(shot,{keeper,ball},travel,after) {
   const {outcome,ends}=shot,done=travel>=1&&after>0,dx=ball.x-keeper.x,dy=ball.y-keeper.y,far=Math.hypot(dx,dy)||1;
   const mood=travel<.12?"focus":outcome==="wall"?done?"relief":"focus":!done?"strain":outcome==="goal"?"sad":outcome==="save"?"happy":"relief";
   const amount=outcome==="wall"?0:smooth(clamp((travel-.12)/.6,0,1))*(done?1-smooth(clamp((after-.1)/.4,0,1)):1);
-  return {mood,look:[dx/far,dy/far],reach:amount>0?{x:ends.x,y:ends.y,amount,short:outcome!=="save"}:null};
+  return {mood,hat:shot.hat,dizzy:done&&outcome==="goal"&&!isStill()?after:0,look:[dx/far,dy/far],reach:amount>0?{x:ends.x,y:ends.y,amount,short:outcome!=="save"}:null};
 }
 // Şut sırasındaki tam görüntü: kamera, stadyum ve şut
 function drawPlay(ctx,shot,travel,after,time,skin,options) {
@@ -1505,18 +1511,19 @@ function drawPlay(ctx,shot,travel,after,time,skin,options) {
   ctx.restore();
 }
 // Üç modun ortak şut çizimi. "Hareketi azalt" açıksa top varınca doğrudan son görüntü çizilir.
-// between, kale ile şutör arasında duranları (barajı) çizer.
-function drawShot(ctx,shot,travel,after,time,skin,{between}={}) {
+// behind, kalenin içinde kalecinin arkasında duranları; between, kale ile şutör arasında duranları (barajı) çizer.
+function drawShot(ctx,shot,travel,after,time,skin,{between,behind}={}) {
   const still=!!stillMotion?.matches,seen=after>0&&still?Infinity:after,scene=shotScene(shot,travel,seen),{keeper,ball,shadow}=scene;
   const drawTheBall=()=>{
     if(shadow.w>0)ellipse(ctx,shadow.x,shadow.y,shadow.w,shadow.h,"#142f2478");
-    if(!still&&travel<.96)fx.trail(ctx,t=>shotScene(shot,t).ball,travel,shot.power);
+    if(!still&&travel<.96)fx.trail(ctx,t=>shotScene(shot,t).ball,travel,shot.power,shot.streak);
     if(ball.alpha<=0)return;
     ctx.globalAlpha=ball.alpha;
     drawBall(ctx,ball.x,ball.y,ball.size,ball.spin,skin);
     ctx.globalAlpha=1;
   };
   if(scene.net&&!still&&scene.net.time<rippleLength)drawNetRipple(ctx,scene.net);
+  behind?.();
   if(scene.place==="net")drawTheBall();
   if(!still&&shot.outcome==="save"&&after>0)fx.impact(ctx,"save",shot.ends.x,shot.ends.y,after); // eldivenin arkasında: yüzü örtmez
   drawKeeper(keeper.x,keeper.y,keeper.lean,time,ctx,keeperView(shot,scene,travel,seen));
@@ -1524,10 +1531,13 @@ function drawShot(ctx,shot,travel,after,time,skin,{between}={}) {
   between?.();
   const beyond=scene.place==="field"&&travel>.05&&travel<wallMoment; // ayaktan çıkan top şutörün önünde, kameradan uzaktadır
   if(beyond)drawTheBall();
-  drawStriker(ctx,shot.kit??"player",runLength,travel<1?travel*shot.duration:shot.duration+Math.max(0,after));
+  drawStriker(ctx,shot.look??shot.kit??"player",runLength,travel<1?travel*shot.duration:shot.duration+Math.max(0,after));
   if(scene.place==="field"&&!beyond)drawTheBall();
   if(!still)drawEffects(ctx,shot,scene,travel,after);
 }
+const streakWord=count=>tr("SERİ ×{0}",count);
+// Son sonuçlardan geriye doğru üst üste gelen gol sayısı
+function goalsInRow(list) {let n=0;while(n<list.length&&list[list.length-1-n]==="goal")n++;return n;}
 // Efektlerin yeri ve yaşı şutun kendisinden gelir (K-033).
 function drawEffects(ctx,shot,scene,travel,after) {
   const {outcome,ends,power,duration}=shot,age=after>0?duration+after:travel*duration;
@@ -1537,6 +1547,7 @@ function drawEffects(ctx,shot,scene,travel,after) {
     [1,()=>scene.net??ends],since=age-moment*duration;
   if(outcome!=="save"&&since>=0&&since<.5){const {x,y}=at();fx.impact(ctx,outcome,x,y,since);}
   if(outcome==="goal"&&shot.kit!=="robot")fx.confetti(ctx,after);
+  if(outcome==="goal"&&shot.streak>=2)fx.shout(ctx,streakWord(shot.streak+1),after,250);
 }
 // Şutör (K-030). Topun solunda, sırtı dönük durur; en üstü kale çizgisinin altındadır ve nişan hep onun üstüne çizilir.
 // Duruşlar eklem noktalarıdır: önce kalça, omuz; sonra sol ve sağ diz, ayak, dirsek, el. Birim, 1,42 ile büyür.
@@ -1550,6 +1561,16 @@ const strikerKits={
   player:{body:"#dfff69",sleeves:"#b6dc3f",stripe:"#1d3d2c",shorts:"#1d3d2c",socks:"#dfff69",number:"10",hair:"#2a211d",skin:"#c98a62",band:"#ff5a4d",boots:"#ff5a4d"},
   robot:{body:"#2879dc",sleeves:"#25304b",stripe:"#d8faff",shorts:"#25304b",socks:"#d8faff",number:"9",robot:true}
 };
+// Her rakip robotun kendi rengi, numarası ve başı (K-039). Yalnızca görünüştür; oyunu hepsi aynıdır.
+for(const [name,kit] of Object.entries({
+  Atlas:{number:"9"},
+  RoboGol:{body:"#e0453a",sleeves:"#7a1f1a",stripe:"#ffe1a8",shorts:"#4a1512",socks:"#ffe1a8",number:"7",top:"horns",led:"#ffb52e"},
+  Demir:{body:"#6b7486",sleeves:"#3a4150",stripe:"#ff8a3d",shorts:"#2b313d",socks:"#ff8a3d",number:"4",top:"fin",led:"#ff5a4d",metal:"#8d97a8"},
+  Turbo:{body:"#f2a516",sleeves:"#8a5200",stripe:"#26304a",shorts:"#26304a",socks:"#fff3c4",number:"11",top:"spin",led:"#8ee04b",metal:"#d8c79a"},
+  "Kaptan Bot":{body:"#1f3f8a",sleeves:"#ffffff",stripe:"#ffc52e",shorts:"#ffffff",socks:"#1f3f8a",number:"1",top:"cap",led:"#46e6ff"},
+  "Şimşek":{body:"#7a45d8",sleeves:"#4a2596",stripe:"#ffe14a",shorts:"#2d1660",socks:"#ffe14a",number:"8",top:"bolt",led:"#ffe14a",metal:"#c3b4e8"}
+}))strikerKits["robot:"+name]={...strikerKits.robot,...kit};
+const robotLook=()=>"robot:"+matchState.robotName;
 const strikerSpot={x:365,y:452},strikerScale=1.42;
 const runLength=.4;      // hazırlık koşusu; nişanı ve şutu bekletmez
 const swingLength=.4;    // vuruştan sonra bacağın savrulup durulması; en hızlı uçuştan kısadır
@@ -1603,25 +1624,32 @@ function playRun(dialog,waiting,redraw) {
   gameFrame(tick);
   return start;
 }
-function drawRestingBall(ctx,skin) {
+function drawRestingBall(ctx,skin,streak=0) {
   ellipse(ctx,spot.x,spot.y+8,25,6,"#142f2478");
+  if(!isStill())fx.ballGlow(ctx,spot.x,spot.y,streak,gameNow()/1000);
   drawBall(ctx,spot.x,spot.y,22,0,skin);
-  if(window.playerArt.warm(ctx,skin,strikerKits.robot)&&!isStill())fx.warm(ctx,tr("BOMBA!"));
+  if(window.playerArt.warm(ctx,skin)&&!isStill())fx.warm(ctx,tr("BOMBA!"),...(streak>=2?[streakWord(streak+1)]:[]));
 }
 function draw() {
   const skin=shot?.skin??balls.get(profile.selected),last=results.length===4&&state!=="done",still=isStill();
   if(shot) {
-    const since=clock-shot.begin;
-    drawPlay(c,shot,clamp(since/shot.duration,0,1),since-shot.duration,clock,skin);
+    const since=clock-shot.begin,after=since-shot.duration;
+    drawPlay(c,shot,clamp(since/shot.duration,0,1),after,clock,skin,{behind() {
+      if(balloon)fun.balloon(c,balloon,clock,{still,popped:shot.popped&&after>=0?after:null,leave:shot.popped?0:Math.max(0,after)});
+      if(!still)fun.visitor(c,series,state==="flying"?results.length:results.length-1,clock-runStart);
+    }});
+    if(state==="done"&&after>=fun.finaleStart){get("flash").hidden=true;const goals=results.filter(result=>result==="goal").length;fun.finale(c,goals,after,tr(finaleWords[fun.starsFor(goals)-1]),still);}
   } else {
     drawStadium(c);
     if(!still)fx.flashes(c,clock,last?5:2);
-    drawKeeper(keeperAt(clock),241,0,clock);
+    if(balloon)fun.balloon(c,balloon,clock,{still});
+    if(!still)fun.visitor(c,series,results.length,clock-runStart);
+    drawKeeper(keeperAt(clock),241,0,clock,c,{hat:fun.hatFor(series)});
     drawStriker(c,"player",clock-runStart);
     if(state==="ready") {
       drawSwipe(c,gesture);
     }
-    drawRestingBall(c,skin);
+    drawRestingBall(c,skin,goalsInRow(results));
     if(state==="ready")drawHand(c,gesture,clock-runStart);
   }
   if(last)fx.critical(c,still?0:clock,tr("🔥 KRİTİK SON ŞUT"));

@@ -61,6 +61,7 @@ En az üç kişi. Yardım etmeden izle, sonra sor.
 - [ ] Şut, kaleci ve top hareketleri doğal görünüyor mu (K-030)?
 - [ ] 2, 5 ve 8 galibiyetlik görevler ne kadar sürdü (K-020)?
 - [ ] Ödüller sevindirdi mi, ne almak istedi?
+- [ ] Balonları ve sürprizleri fark etti mi, eğlendi mi? Kendiliğinden bir seri daha oynadı mı (K-039)?
 
 ## 6. Erişilebilirlik ve dil
 

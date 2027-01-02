@@ -24,7 +24,7 @@ function sticker(ctx,key,x,y,scale,half,draw) {
   if(!canvas) {
     canvas=document.createElement("canvas");canvas.width=canvas.height=half*2;
     const g=canvas.getContext("2d");g.setTransform(1,0,0,1,half,half);draw(g);
-    if(stickers.size>=24)stickers.delete(stickers.keys().next().value);
+    if(stickers.size>=48)stickers.delete(stickers.keys().next().value);
     stickers.set(key,canvas);
   }
   const r=half*scale;
@@ -35,8 +35,8 @@ const burst=(ctx,x,y,outer,inner,points,turn,fill,line=0)=>
 
 // Patlamaları oyuncu beklenirken birer birer hazırlar; vuruş anında yeni tuval açılmaz. word: en sert şutun sözü
 const bursts=[...["goal","save","post","wall"].flatMap(kind=>[[10,.5,.2,impactColors[kind][0],11],[8,.55,.5,impactColors[kind][1],0]]),[9,.42,.3,"#fff6c9e6",0]];
-function warm(ctx,word) {
-  if(!stickers.has("söz:"+word)){wordSticker(ctx,word,-900,-900,.1);return;}
+function warm(ctx,...words) {
+  for(const word of words)if(!stickers.has("söz:"+word)){wordSticker(ctx,word,-900,-900,.1);return;}
   const next=bursts.find(b=>!stickers.has([b[0],b[1],b[2],b[3],b[4]].join()));
   if(next)burst(ctx,-900,-900,10,next[1],next[0],next[2],next[3],next[4]);
 }
@@ -57,8 +57,10 @@ function camera(ctx,travel,after,outcome,force=.6) {
 
 // Top izi: arkaya doğru incelen şerit. Yumuşak şutta kısa ve silik, sertte uzun ve sarı, bombada alev (K-036).
 const trails=[[.07,[.5,"#ffffff2e"]],[.13,[.75,"#ffffff59"]],[.2,[.85,"#fff3a870"],[.45,"#ffffffa0"]],[.3,[1.05,"#ff4b1f8c"],[.75,"#ff9a2bb3"],[.4,"#fff3a8d9"]]];
-function trail(ctx,at,travel,power) {
-  const [length,...layers]=trails[powerTier(power)],from=Math.max(0,travel-length);
+const rainbow=[.3,[1.2,"#ff4b5cb3"],[1,"#ff9a2bb3"],[.8,"#ffe14ab3"],[.6,"#4fe07ab3"],[.4,"#46b8ffcc"],[.2,"#b98affe6"]];
+// streak: bu şuttan önce üst üste gelen gol. İki golden sonra top alevli, üçten sonra gökkuşağı izi bırakır (K-039).
+function trail(ctx,at,travel,power,streak=0) {
+  const [length,...layers]=streak>=3?rainbow:streak===2?trails[3]:trails[powerTier(power)],from=Math.max(0,travel-length);
   if(travel<.03||travel-from<.02)return;
   const points=Array.from({length:6},(_,i)=>at(mix(from,travel,i/5)));
   for(const [wide,color] of layers) {
@@ -70,6 +72,14 @@ function trail(ctx,at,travel,power) {
     const line=[...side(1),...side(-1).reverse()];
     line.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();
   }
+}
+
+// Üst üste gollerde bekleyen topun çevresindeki ışıltı
+const glowColors={2:["#ffb52e","#ff6a2b"],3:["#ff5ad1","#46b8ff"]};
+function ballGlow(ctx,x,y,streak,time) {
+  if(streak<2)return;
+  const [a,b]=glowColors[Math.min(3,streak)],beat=1+.07*Math.sin(time*6);
+  sticker(ctx,"ışıltı:"+a,x,y,.42*beat,110,g=>{burstShape(g,0,0,104,72,14,time?0:.1,b);burstShape(g,0,0,84,60,14,.22,a);});
 }
 
 // Vuruş anı: topun kalktığı yerde çim ve toz
@@ -103,8 +113,8 @@ function impact(ctx,kind,x,y,age) {
 // Konfeti: golde iki yandan sahaya fışkırır, dönerek iner. confettiEnd'den sonra hiç çizilmez.
 const confettiEnd=1.1,papers=["#ffd35c","#ff5a7a","#46d7ff","#7dff8a","#ffffff","#b98aff"],paperCount=42;
 function confetti(ctx,age) {
-  if(age<=.04||age>=confettiEnd)return;
-  const t=age-.04,m=ctx.getTransform();
+  if(age<=.085||age>=confettiEnd)return; // en hızlı şutta şutörün son hareketiyle aynı kareye binmez (K-021)
+  const t=age-.085,m=ctx.getTransform();
   ctx.globalAlpha=1-smooth((age-.85)/.3);
   papers.forEach((color,k)=>{
     ctx.fillStyle=color;
@@ -155,11 +165,11 @@ function comic(ctx,text,x,y,size,fill) {
   ctx.strokeStyle=edge;ctx.lineWidth=size*.3;ctx.strokeText(text,x,y);ctx.fillStyle=fill;ctx.fillText(text,x,y);
 }
 // En sert şutta topun yanında patlayan söz
-function shout(ctx,text,age) {
+function shout(ctx,text,age,x=560) {
   if(age<0||age>.8)return;
   const pop=1-(1-clamp(age/.14,0,1))**3,size=pop*(1+.12*Math.sin(age*40)*Math.exp(-age*7)),leave=smooth((age-.5)/.3);
   if(size<.05)return;
-  ctx.save();ctx.globalAlpha=1-leave;ctx.transform(size,-.16*size,.02,size,560,352-26*leave);
+  ctx.save();ctx.globalAlpha=1-leave;ctx.transform(size,-.16*size,.02,size,x,352-26*leave);
   wordSticker(ctx,text,0,0,.5);
   ctx.restore();
 }
@@ -205,5 +215,5 @@ function hand(ctx,time,sideways) {
   pill(ctx,-1,76,26,13,5,edge);pill(ctx,1,78,22,9,4,"#ff5a4d");
   ctx.restore();
 }
-window.matchFx={warm,powerTier,shout,powerBar,powerColor,zones,hand,camera,trail,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
+window.matchFx={sticker,burstShape,comic,wordSticker,warm,powerTier,shout,powerBar,powerColor,zones,hand,camera,trail,ballGlow,kick,impact,confetti,flashes,critical,cameraEnd,confettiEnd};
 })();

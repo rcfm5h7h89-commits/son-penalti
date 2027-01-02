@@ -64,10 +64,10 @@ oturum(MOTOR, async ({ac}) => {
     });
     satirlar.push(`| ${ekranAdi(e)} | Kare süresi p95 | dalgalı ${p95(sure.dalga).toFixed(1)} ms, durgun ${p95(sure.durgun).toFixed(1)} ms (sunucu, ekran kartı yok) |`);
 
-    // Hareketi azalt: top varır varmaz son görüntü.
+    // Hareketi azalt: top varır varmaz son görüntü. Direkten dönen top alınır: golde kalecinin başında dönen yıldızlar az harekette yoktur (K-039).
     // Kareler piksel piksel karşılaştırılır; sayı, kaç pikselin gözle görülür biçimde ayrıldığıdır.
     const kare = (ad, an) => sayfa.evaluate(([ad, an]) => {
-      const s = {ends: {x: 300, y: 170}, keeper: 410, dive: 480, height: 170, lean: 0.76, outcome: "goal", power: 75, duration: 0.6};
+      const s = {ends: {x: 300, y: 170}, keeper: 410, dive: 480, height: 170, lean: 0.76, outcome: "post", power: 75, duration: 0.6};
       c.drawImage(background, 0, 0, W, H); drawShot(c, s, 1, an, 1, balls.get("classic"));
       const m = c.getTransform(); // yalnızca kalenin çizgisine kadar: şutör, hareket azaltılınca kendi sabit duruşundadır (K-030)
       (window.__kareler ??= {})[ad] = c.getImageData(0, 0, field.width, Math.floor(284 * m.d + m.f)).data;
