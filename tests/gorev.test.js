@@ -7,11 +7,14 @@ const assert = require("node:assert/strict");
 const {ac, macOyna, KAYIT} = require("./lib/oyun");
 
 const YEDEK = KAYIT + "-yedek";
-const satirlar = o => [...o.w.document.querySelectorAll("#missionRows > div")].map(d => {
+// Yuva: görevin missionList içindeki yeri; kayıt ona bağlıdır. Ekrandaki sıra ayrıdır (K-045).
+const ekranda = o => [...o.w.document.querySelectorAll("#missionRows > div")];
+const yuvalar = o => ekranda(o).sort((a, b) => a.dataset.slot - b.dataset.slot);
+const satirlar = (o, sira = yuvalar) => sira(o).map(d => {
   const [, sayi, hedef, odul] = d.children[1].textContent.match(/^(\d+) \/ (\d+) · 🪙 (\d+) /);
   return {ad: d.querySelector("strong").textContent, sayi: +sayi, hedef: +hedef, odul: +odul, alinabilir: !d.querySelector("button").disabled};
 });
-const al = (o, yuva) => o.w.document.querySelectorAll("#missionRows button")[yuva].click();
+const al = (o, yuva) => yuvalar(o)[yuva].querySelector("button").click();
 const kayit = o => JSON.parse(o.w.localStorage.getItem(KAYIT));
 function yenidenAc(o) {
   const depo = Object.fromEntries(Array.from({length: o.w.localStorage.length}, (_, i) => o.w.localStorage.key(i)).map(k => [k, o.w.localStorage.getItem(k)]));
@@ -232,7 +235,7 @@ test("Dönüşen görevlerin ödülü alınırken odak listede kalır, pencere i
     o.tikla("openMissions");
     assert.equal(odak(), "missionRows");
     o.el("missionRows").scrollTop = 200;
-    const dugme = o.w.document.querySelectorAll("#missionRows button")[yuva];
+    const dugme = yuvalar(o)[yuva].querySelector("button");
     dugme.focus();
     dugme.click();
     beklenen += [15, 35, 60][i];
@@ -254,4 +257,22 @@ test("Dönüşen görevlerin ödülü alınırken odak listede kalır, pencere i
   }
   assert.equal(beklenen, 117);
   assert.deepEqual(o.hatalar, []);
+});
+
+test("Görevler ekranda moda ve hedefe göre sıralıdır; ödül alınınca satırlar yerinde kalır, kaydın yuvaları değişmez (K-045)", () => {
+  const o = ac({kayit: SEKIZ});
+  o.tikla("openMissions");
+  const sira = () => ekranda(o).map(d => +d.dataset.slot), hedefler = ad => satirlar(o, ekranda).filter(g => ad.test(g.ad)).map(g => g.hedef);
+  for (const ad of [/^Ana oyunda/, /^Frikikte/, /maç kazan$/, /turnuva kazan$/]) assert.deepEqual(hedefler(ad), [...hedefler(ad)].sort((a, b) => a - b));
+  const y = ac(); y.tikla("openMissions");
+  assert.deepEqual(satirlar(y, ekranda).filter(g => /maç kazan$/.test(g.ad)).map(g => g.hedef), [2, 3, 5, 8, 10]);
+  const once = sira();
+  assert.deepEqual([...once].sort((a, b) => a - b), Array.from({length: 15}, (_, i) => i));
+  al(o, UCU[0]);
+  assert.deepEqual(sira(), once, "ödülden sonra satırlar yer değiştirmez");
+  assert.deepEqual(Object.keys(kayit(o).missionSlots).filter(k => kayit(o).missionSlots[k].g > 0), [String(UCU[0])], "yalnızca o yuva ilerler");
+  // Yeniden açılınca sıra yeni hedeflere göre kurulur
+  o.tikla("closeMissions"); o.tikla("openMissions");
+  for (const ad of [/^Ana oyunda/, /^Frikikte/, /maç kazan$/, /turnuva kazan$/]) assert.deepEqual(hedefler(ad), [...hedefler(ad)].sort((a, b) => a - b));
+  assert.deepEqual([...o.hatalar, ...y.hatalar], []);
 });

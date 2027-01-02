@@ -4,9 +4,9 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 | | |
 |---|---|
-| Sürüm | `2.0.81` |
-| Son oyun değişikliği | #81 |
-| Parmak izi | `4982b0bf1d56` |
+| Sürüm | `2.0.82` |
+| Son oyun değişikliği | #82 |
+| Parmak izi | `bcf38c24c46f` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
@@ -26,6 +26,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - "Kritik son şut" ve "Son frikik" top oyuncudayken, şuttan önce söylenir (K-042, #78).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
 - Dik ekranda şutun sonucu yazılınca ve seri bitince saha yerinde kalır; "Yeniden oyna" sahanın alt kenarındadır (#71, K-044, #79).
+- Frikik tabelasında çizgi yok, görevler hedef sırasıyla, Görevler simgesi 📋 (K-045, #82).
 
 ## Bu sürümde olmayanlar
 
@@ -33,7 +34,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 ## Açık PR'lar
 
-Bu sürüm #77, #78, #79 ve #80'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
+Bu sürüm #77, #78, #79, #80 ve #81'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
 
 Bir PR, beş testi kendi son hâlinde geçmeden, bağımsız denetçinin engel saydığı bulgular kapanmadan (K-043) ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
 

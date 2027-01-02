@@ -338,7 +338,7 @@ test("Gelecek sürümün iç içe alanları gerçek oyun ve görev akışında k
   o.bekle("şut", () => o.oyun.state !== "flying");
   assert.deepEqual(gor(), korunan);
   o.tikla("openMissions");
-  o.w.document.querySelectorAll("#missionRows button")[5].click();
+  o.w.document.querySelector('#missionRows [data-slot="5"] button').click();
   const k = JSON.parse(oku(o, KAYIT));
   assert.equal(k.gold, 433, "görev ödülü alınmalı");
   assert.deepEqual([k.missionSlots[5].g, k.missionSlots[5].rozet], [2, {renk: "mavi"}], "yeni görev gelir, yuvadaki tanınmayan alan kalır");

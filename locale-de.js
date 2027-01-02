@@ -9,7 +9,7 @@
  "Dil":"Sprache","Dil seçimini kapat":"Sprachauswahl schließen",
  "Oyun durdu":"Spiel pausiert","Devam et":"Weiterspielen",
  "🔇 Ses Kapalı":"🔇 Ton aus","🔊 Ses Açık":"🔊 Ton an",
- "🎯 Frikik":"🎯 Freistoß","🏆 Turnuva":"🏆 Pokal","🤖 Maç":"🤖 Spiel","🚩 Korner":"🚩 Ecke","🎯 Görevler":"🎯 Aufgaben","Dükkân":"Shop",
+ "🎯 Frikik":"🎯 Freistoß","🏆 Turnuva":"🏆 Pokal","🤖 Maç":"🤖 Spiel","🚩 Korner":"🚩 Ecke","📋 Görevler":"📋 Aufgaben","Dükkân":"Shop",
  "Penaltı sahası":"Elfmeterplatz",
 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Speichern geht nicht. Beim Schließen geht Neues verloren.",
@@ -192,7 +192,7 @@
  "Yol açık! Bırak ve vur.":"Freie Bahn! Loslassen und schießen.",
  "Bu şut baraja çarpar. Daha yukarı veya yana kaydır.":"Dieser Schuss trifft die Mauer. Wische höher oder zur Seite.",
  "Frikik sonuçları":"Freistoß-Ergebnisse",
- "Her gol görevlerine sayılır.":"Jedes Tor zählt für deine Missionen.",
+ "Her gol görevlerine sayılır.":"Jedes Tor zählt für deine Aufgaben.",
 
  // Ürün adları
  "Klasik Top":"Klassischer Ball","Mavi Top":"Blauer Ball","Kırmızı Top":"Roter Ball","Mor Top":"Lila Ball","Yeşil Top":"Grüner Ball","Gün Batımı":"Sonnenuntergang","Turkuaz Dalga":"Türkise Welle","Pembe Yıldız":"Rosa Stern","Kaplan":"Tiger",

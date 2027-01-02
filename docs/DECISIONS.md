@@ -507,3 +507,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Yeni yerleşim:** Dik ekranda "Yeniden oyna" sahanın alt kenarının üstünde açılır; sahanın ve kutunun boyu değişmez. Yatay ekran aynıdır.
 - **Özet:** Gol sayısı kutuda, kazanılan altın sahanın üstündeki satırda, yıldızlar ve söz sahada zaten görünür. Özet cümlesi dik ekranda yalnızca ekran okuyucuya kalır.
 - **Değişmeyenler:** Düğmenin işi, seri akışı, ödül, kayıt ve şut.
+
+## K-045 — Denetimin dört küçük düzeltmesi
+
+- **Durum:** Öneri [bağımsız denetimden](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) (2 Ocak 2027). Kod kabulü PR incelemesindedir (PR-35).
+- **Frikik tabelası:** "Gol 0 — Kalan şut 5" maç skoru gibi okunuyordu; aradaki çizgi kalktı.
+- **Görevlerin sırası:** Ekranda mod, sonra hedef sırasıyla görünür (maçta 2, 3, 5, 8, 10). Kayıt, görevin `missionList` içindeki yerine bağlıdır ve değişmez; ilerleme ve alınmış ödüller aynı kalır. Sıra pencere açılırken kurulur, ödül alınınca satırlar yer değiştirmez.
+- **Simge:** Görevler 📋 oldu; 🎯 yalnızca frikiktedir.
+- **Almanca:** Frikikteki söz de düğme gibi "Aufgaben" der.
