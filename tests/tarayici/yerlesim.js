@@ -164,8 +164,14 @@ oturum(MOTOR, async ({tarayici, ac}) => {
   async function anaOyun(sayfa, e, ek = "") {
     await kontrol(sayfa, e, "ana oyun" + ek, ANA);
     await ipucu(sayfa, e, ek, 1);
+    const once = await goruntuYeri(sayfa.locator("#field"));
     await at(sayfa);
     await sonuctaDur(sayfa);
+    await ikiKare(sayfa);
+    // Sonuç yazılınca saha yerinde ve aynı boyda kalır; sonuç ekran okuyucu için sayfadadır
+    const sonra = await goruntuYeri(sayfa.locator("#field")), fark = ["sol", "ust", "olcek"].filter(a => Math.abs(once[a] - sonra[a]) > (a === "olcek" ? 0.002 : 0.6));
+    if (fark.length) hata(`${e.ad} ${e.width}×${e.height}${ek}: sonuç yazılınca saha oynuyor (${Math.round(once.olcek * 820)} → ${Math.round(sonra.olcek * 820)} px)`);
+    if (!await sayfa.evaluate(() => get("result").textContent.trim() && get("result").checkVisibility())) hata(`${e.ad} ${e.width}×${e.height}${ek}: sonuç ekran okuyucuya kapalı`);
     await kontrol(sayfa, e, "ana, şuttan sonra" + ek, {...ANA, resim: false});
     await siradaki(sayfa);
     await kontrol(sayfa, e, "ana, ikinci şut" + ek, ANA);
