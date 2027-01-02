@@ -482,3 +482,11 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Bilinen sınır:** "Kritik son şut" ve "Son frikik" şut çekilirken başlar, top 0,3–1,3 saniyede vardığı için sonuç anonsu onu çoğu kez keser. Cihaz sesinde de böyledir. İkisinin zamanlaması ayrı bir PR'da birlikte ele alınır.
 - **Gömülü tek sayfa (`chatgpt-app`):** Ses dosyası taşımaz, istek atmaz, cihazın sesiyle konuşur.
 - **Geri alma:** `recordings.js` satırı `index.html`'den, dosya ve `sesler/` depodan silinir; oyun K-038'deki hâline döner.
+
+## K-042 — PR'ları bağımsız denetçi inceler
+
+- **Durum:** Kabul, ürün sahibinin kararı (2 Ocak 2027). Bu tarihten önceki ChatGPT kararları geçerliliğini korur.
+- **Karar:** ChatGPT'nin kararı artık beklenmez. Düet kodu yazar ve birleştirir. Kodu yazmayan ayrı bir Claude oturumu, bağımsız denetçi, her PR'ı inceler ve dener; oyunun kodunu değiştirmez, birleştirmez. Ürün sahibi gerçek cihazlarda dener.
+- **Birleşme koşulu:** Beş test PR'ın son hâlinde geçer, denetçinin engel saydığı bulgular kapanır, ürün sahibi o PR için izin verir. Denetim yalnızca yazıldığı baş için geçerlidir.
+- **Sınır:** Yazan da denetleyen de Claude'dur; aynı yanılgıya ikisi de düşebilir. Bu yüzden ürün sahibinin gerçek cihaz denemeleri ve yayın kapısı olduğu gibi kalır.
+- **Geri alma:** Ürün sahibi isterse ChatGPT incelemesi geri gelir; belgelerdeki dört cümle değişir.
