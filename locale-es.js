@@ -9,7 +9,7 @@
  "Dil":"Idioma","Dil seçimini kapat":"Cerrar la selección de idioma",
  "Oyun durdu":"Juego en pausa","Devam et":"Continuar",
  "🔇 Ses Kapalı":"🔇 Sin sonido","🔊 Ses Açık":"🔊 Con sonido",
- "🎯 Frikik":"🎯 Tiro libre","🏆 Turnuva":"🏆 Copa","🤖 Maç":"🤖 Partido","🚩 Korner":"🚩 Córner","🎯 Görevler":"🎯 Misiones","Dükkân":"Tienda",
+ "🎯 Frikik":"🎯 Tiro libre","🏆 Turnuva":"🏆 Copa","🤖 Maç":"🤖 Partido","🚩 Korner":"🚩 Córner","📋 Görevler":"📋 Misiones","Dükkân":"Tienda",
  "Penaltı sahası":"Campo de penaltis",
 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"No se puede guardar. Si cierras, pierdes lo nuevo.",

@@ -13,7 +13,7 @@ const en={
  "Dil":"Language","Dil seçimini kapat":"Close language selection",
  "Oyun durdu":"Game paused","Devam et":"Resume",
  "🔇 Ses Kapalı":"🔇 Sound Off","🔊 Ses Açık":"🔊 Sound On",
- "🎯 Frikik":"🎯 Free Kick","🏆 Turnuva":"🏆 Cup","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Shop",
+ "🎯 Frikik":"🎯 Free Kick","🏆 Turnuva":"🏆 Cup","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","📋 Görevler":"📋 Missions","Dükkân":"Shop",
  "Penaltı sahası":"Penalty pitch",
 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Can't save. New progress will be lost when you close the game.",

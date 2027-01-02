@@ -9,7 +9,7 @@
  "Dil":"Langue","Dil seçimini kapat":"Fermer le choix de la langue",
  "Oyun durdu":"Jeu en pause","Devam et":"Reprendre",
  "🔇 Ses Kapalı":"🔇 Son coupé","🔊 Ses Açık":"🔊 Son activé",
- "🎯 Frikik":"🎯 Coup franc","🏆 Turnuva":"🏆 Coupe","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","🎯 Görevler":"🎯 Missions","Dükkân":"Boutique",
+ "🎯 Frikik":"🎯 Coup franc","🏆 Turnuva":"🏆 Coupe","🤖 Maç":"🤖 Match","🚩 Korner":"🚩 Corner","📋 Görevler":"📋 Missions","Dükkân":"Boutique",
  "Penaltı sahası":"Terrain de penalty",
 
  "Kayıt yapılamıyor. Oyunu kapatırsan yeni ilerlemen silinir.":"Sauvegarde impossible. Si tu fermes, tu perds tes progrès.",

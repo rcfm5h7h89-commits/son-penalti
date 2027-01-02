@@ -2243,13 +2243,16 @@ window.addEventListener("blur",()=>{cornerHeld=null;});
 function recordMission(key){updateProfile(current=>({...current,missionStats:{...current.missionStats,[key]:(current.missionStats?.[key]||0)+1}}));}
 const missionDialog=document.createElement('dialog');
 missionDialog.className='missions';
-missionDialog.innerHTML='<h2 id="missionTitle">🎯 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows" role="region" aria-labelledby="missionTitle" tabindex="0"></div><button id="closeMissions">Kapat</button>';
+missionDialog.innerHTML='<h2 id="missionTitle">📋 Görevler</h2><p>Farklı modlarda görevleri tamamla, altın kazan!</p><div id="missionRows" role="region" aria-labelledby="missionTitle" tabindex="0"></div><button id="closeMissions">Kapat</button>';
 missionDialog.setAttribute('aria-labelledby','missionTitle');
 document.body.append(missionDialog);translatePage(missionDialog);
+// Görünen sıra: mod, sonra hedefin küçüğünden büyüğüne. Kayıt görevin missionList içindeki yerine bağlıdır, o değişmez.
+// Sıra pencere açılırken kurulur; ödül alınınca gelen yeni görev aynı satırda kalır, liste kaymaz.
+let missionOrder=null;
 function renderMissions(){
  const rows=get('missionRows');if(!rows)return;
+ const made=[];
  const focused=rows!==document.activeElement&&rows.contains(document.activeElement);
- rows.replaceChildren();
  for(const [slot,entry] of missionList.entries()){
   const main=entry.length===2,originalKey=main?'main':entry[0],originalTarget=main?entry[0]:entry[1],originalReward=main?entry[1]:entry[2],originalId=main?originalTarget:originalKey+'-'+originalTarget;
   const modes=['main','free','corner','match','cup'],nextMode=key=>modes[(modes.indexOf(key)+1+slot%4)%5];
@@ -2269,13 +2272,15 @@ function renderMissions(){
  row.classList.add('ready');
  row.addEventListener('click',e=>{if(e.target!==btn&&!btn.disabled)btn.click();});
  }
- row.append(btn);rows.append(row);
+ row.append(btn);row.dataset.slot=slot;made.push({slot,row,mode:modes.indexOf(key),target});
  }
+ missionOrder??=[...made].sort((a,b)=>a.mode-b.mode||a.target-b.target||a.slot-b.slot).map(({slot})=>slot);
+ rows.replaceChildren(...missionOrder.map(slot=>made[slot].row));
  if(focused)focusMissions(); // basılan düğme yenilendi; klavye pencerede kalsın
 }
 // Yalnızca liste kayar; başlık ve "Kapat" hep ekrandadır. Odak listede durur, ok tuşları onu kaydırır (P1-6).
 function focusMissions(){get('missionRows').focus({preventScroll:true});}
-get('openMissions').onclick=()=>{renderMissions();missionDialog.showModal();focusMissions();get('missionRows').scrollTop=0;};
+get('openMissions').onclick=()=>{missionOrder=null;renderMissions();missionDialog.showModal();focusMissions();get('missionRows').scrollTop=0;};
 get('closeMissions').onclick=()=>missionDialog.close();
 
 function showBoxReward(items){
