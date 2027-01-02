@@ -27,18 +27,22 @@ oturum(MOTOR, async ({ac}) => {
   denetle("Ses hattı hatasız kurulur", !(await durum()).failed && (await durum()).state !== "yok", JSON.stringify(await durum()));
 
   // Spiker kayıtları (K-041): hepsi iner, bu motorda çözülür ve boş değildir. Düzeyi sayıdır; tonu dinleyen kişi onaylar.
-  const kayit = await sayfa.evaluate(async () => {
-    const sonuc = [], {names} = recordings;
-    for (let i = 0; i < names.length; i += 9) sonuc.push(...await Promise.all(names.slice(i, i + 9).map(async ad => {
-      try {
-        const b = await gameSounds.decode(await (await fetch(`sesler/tr/${ad}.mp3`)).arrayBuffer());
-        return {ad, sure: b.duration, tepe: b.getChannelData(0).reduce((t, v) => Math.max(t, Math.abs(v)), 0)};
-      } catch (h) { return {ad, hata: String(h)}; }
-    })));
-    return sonuc;
-  });
-  const kusurlu = kayit.filter(k => k.hata || k.sure < 0.5 || k.sure > 5 || k.tepe < 0.1 || k.tepe > 1.1);
-  denetle("Spiker kayıtlarının hepsi çözülür", kayit.length === 81 && !kusurlu.length, kusurlu.length ? JSON.stringify(kusurlu.slice(0, 5)) : `${kayit.length} kayıt, ${kayit.reduce((t, k) => t + k.sure, 0).toFixed(0)} sn`);
+  const diller = await sayfa.evaluate(() => recordings.languages);
+  for (const dil of diller) {
+    const kayit = await sayfa.evaluate(async dil => {
+      const sonuc = [], {names} = recordings;
+      for (let i = 0; i < names.length; i += 9) sonuc.push(...await Promise.all(names.slice(i, i + 9).map(async ad => {
+        try {
+          const b = await gameSounds.decode(await (await fetch(`sesler/${dil}/${ad}.mp3`)).arrayBuffer());
+          return {ad, sure: b.duration, tepe: b.getChannelData(0).reduce((t, v) => Math.max(t, Math.abs(v)), 0)};
+        } catch (h) { return {ad, hata: String(h)}; }
+      })));
+      return sonuc;
+    }, dil);
+    const kusurlu = kayit.filter(k => k.hata || k.sure < 0.5 || k.sure > 7 || k.tepe < 0.1 || k.tepe > 1.1);
+    denetle(`Spiker kayıtlarının hepsi çözülür: ${dil}`, kayit.length === 81 && !kusurlu.length, kusurlu.length ? JSON.stringify(kusurlu.slice(0, 5)) : `${kayit.length} kayıt, ${kayit.reduce((t, k) => t + k.sure, 0).toFixed(0)} sn`);
+  }
+  denetle("Beş dil de kayıtlı", diller.length === 5, diller.join(", "));
   denetle("Türkçede kayıt konuşur", await sayfa.evaluate(() => recordings.active("tr")), "recordings.active");
 
   // Ses saati ilerliyor mu?

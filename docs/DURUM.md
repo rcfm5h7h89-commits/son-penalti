@@ -4,9 +4,9 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 | | |
 |---|---|
-| Sürüm | `2.0.75` |
-| Son oyun değişikliği | #75 |
-| Parmak izi | `b4a45b1040cc` |
+| Sürüm | `2.0.76` |
+| Son oyun değişikliği | #76 |
+| Parmak izi | `c2197fae8b5d` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
 **Aynı sürüme mi bakıyoruz?** Numara ana ekranda, sahanın hemen üstündeki satırın ortasında yazar. Numara görünmüyorsa veya buradakinden farklıysa bakılan oyun başka bir sürümdür.
@@ -22,18 +22,17 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - Modlar: ana oyun, maç, turnuva, frikik, görevler, dükkân ve koleksiyon. Korner gizlidir.
 - Beş dil: Türkçe, İngilizce, İspanyolca, Almanca, Fransızca.
 - Yarım turnuva sayfa kapanınca da kalır (K-034).
-- Türkçe spiker stüdyo kaydıdır: 81 söz, ses açılınca iner (K-041, #75). Öteki dillerde spiker parçalı konuşur ve yalnızca cihazın kendi sesini kullanır; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
+- Spiker beş dilde de stüdyo kaydıdır: dil başına 81 söz. Ses açılınca yalnızca seçili dilin kayıtları iner (K-041; Türkçe #75, öteki dört dil #76). Kayıt kullanılamazsa cihazın kendi sesi konuşur; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
 - Dik ekranda şutun sonucu yazılınca saha yerinde kalır (#71).
 
 ## Bu sürümde olmayanlar
 
 - Poki SDK'sı, reklam, takip ve gerçek para. Ürün sahibinin onayı olmadan eklenmez.
-- Türkçe dışındaki dillerde kaydedilmiş spiker. Onlarda ses, cihazın kendi sesidir.
 
 ## Açık PR'lar
 
-Bu sürüm #69, #70, #71, #72 ve #73'ü de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
+Bu sürüm #69, #70, #71, #72, #73 ve #75'i de içerir; onlardan sonra birleşir. Güncel liste [PR sayfasındadır](https://github.com/rcfm5h7h89-commits/son-penalti/pulls); her birinin başı ve test sonucu [#1](https://github.com/rcfm5h7h89-commits/son-penalti/issues/1) altındaki "GÜNCEL DURUM" notundadır. Bir karar yalnızca yazıldığı baş için geçerlidir.
 
 Bir PR, beş testi kendi son hâlinde geçmeden, ChatGPT kesin karar yazmadan ve ürün sahibi o PR için açıkça onay vermeden birleşmez. `main`'e birleşen her PR yayına girer.
 

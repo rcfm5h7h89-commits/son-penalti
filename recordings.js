@@ -6,7 +6,7 @@
 // bir kayıt bir kez kullanılabildiyse tek bir dosyanın kusuru spikeri değiştirmez.
 (() => {
 const home=document.currentScript?.src; // tek sayfaya gömülen oyunda dosyalar yoktur; orada hiç istek atılmaz
-const recorded=new Set(["tr"]);         // bütün sözleri kaydedilmiş diller
+const recorded=new Set(["tr","en","es","de","fr"]); // bütün sözleri kaydedilmiş diller
 const atOnce=4,        // aynı anda inen dosya
  patience=15000,       // ms: yanıtı gelmeyen istek bu sürede bırakılır
  retryAfter=1000,      // ms: inmeyen dosya bir kez daha denenir

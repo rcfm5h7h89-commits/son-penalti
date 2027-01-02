@@ -17,7 +17,7 @@ Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki
 | Kaydırarak şut | Ana oyun, maç, kurtarış ve frikik; yön ve şut düğmesi olmaması; dokunuşun, tuşların ve yarım hareketin şut atmaması | `nisan`, `akis` testleri |
 | Ekranlar | 320×568'den 1920×1080'e 13 ekran, beş dil: taşma, kesilen yazı, en az 44 px düğme, kale ve topun görünmesi | `yerlesim.js` |
 | Kayıt ve ödül | Eski kayıtlar, altın, ürünler, yarım turnuva, çift ödül olmaması | `kayit`, `mac`, `koleksiyon` testleri |
-| Spiker ve ses | Dil, erkek ses önceliği, tek konuşma, tek ses düğmesi; Türkçe kayıtların tam, doğru olayda ve inmezse yedekli çalması | `spiker`, `ses`, `kayitli-spiker` testleri |
+| Spiker ve ses | Dil, erkek ses önceliği, tek konuşma, tek ses düğmesi; beş dilin kayıtlarının tam, doğru olayda ve inmezse yedekli çalması | `spiker`, `ses`, `kayitli-spiker` testleri |
 | Akıcılık | Çizim bütçesi ve bellek, sunucuda; telefonun yerine geçmez | `cizim.js` |
 
 Hangi sürümün yayında olduğu ve içinde ne bulunduğu [DURUM.md](DURUM.md) dosyasındadır. Bir madde, ekrandaki sürüm numarası o dosyadakiyle aynıysa denenir.
@@ -69,12 +69,12 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
 - [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
-- [ ] Türkçe spiker kayıttan konuşuyor (K-041): ses iPhone, Android ve bilgisayarda aynı kişi. Gol bağırışı coşkulu, son şut fısıltısı anlaşılır. Beğenmediğin sözü yaz; tek tek yeniden kaydedilebilir.
-- [ ] En az 15 şut boyunca spiker hep aynı kişi; araya cihazın eski sesi girmiyor (K-041). Girerse dili, cihazı ve kaçıncı şutta olduğunu yaz.
-- [ ] Türkçe spikerin düzeyi uygun: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
+- [ ] Spiker beş dilde de kayıttan konuşuyor (K-041): bir dilin sesi iPhone, Android ve bilgisayarda aynı kişi. Gol bağırışı coşkulu, son şut fısıltısı anlaşılır. Beğenmediğin sözü yaz; tek tek yeniden kaydedilebilir.
+- [ ] İngilizce, Almanca, İspanyolca ve Fransızca kayıtlarda telaffuz ve tonlama doğal; o dili bilen biri dinledi (K-041).
+- [ ] Spikerin düzeyi uygun, dil değişince ses yükselip alçalmıyor: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
 - [ ] Mobil veriyle sesi ilk kez aç: oyun takılmıyor, spiker birkaç saniye içinde konuşmaya başlıyor (K-041).
-- [ ] Türkçe dışındaki dillerde: cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.
-- [ ] Türkçe dışındaki dillerde spiker hiç konuşmuyorsa cihazda o dilin sesi yüklü mü bak; yoksa susması bilerektir, oyun ve efektler sürer (K-038). Cihazı ve dili yaz.
+- [ ] Her dilde en az 15 şut boyunca spiker hep aynı kişi; araya cihazın eski sesi girmiyor (K-041). Girerse dili, cihazı, bağlantıyı ve kaçıncı şutta olduğunu yaz.
+- [ ] Spiker hiç konuşmuyorsa cihazı ve dili yaz. Kayıt inmediyse ve cihazda o dilin sesi yoksa susması bilerektir; oyun ve efektler sürer (K-038).
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
 - [ ] Vuruş, ağ, düdük ve tribün doğal; spikeri bastırmıyor (K-023).

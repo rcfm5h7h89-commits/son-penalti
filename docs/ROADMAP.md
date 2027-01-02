@@ -57,7 +57,7 @@ Bu aşamanın her maddesi önce ayrı bir tasarım issue'su olarak konuşulur.
 8. **Dükkân resimleri (PR-22, K-037, #49):** Ürünler kendi sahnesinde ve daha ayrıntılı çizilir.
 9. **Daha doğal spiker (PR-23, K-038, #50):** Ses seçimi, tonlama ve sohbet gibi cümleler; dış ses hizmeti yok.
 10. **Çocuklar için eğlence (PR-24, K-039, #51):** Balon avı, seri ışıltısı, şapkalı kaleci, ziyaretçiler, robotların kendi yüzü, seri sonu yıldızları; gerçek para ve geri gelme baskısı yok.
-11. **Kaydedilmiş profesyonel spiker (PR-28, K-041, #74):** Sözler önceden kaydedilir, oyun dosyadan çalar. Önce Türkçe; öteki diller ayrı PR'larda. Ürün sahibinin isteği.
+11. **Kaydedilmiş profesyonel spiker (PR-28, K-041, #74):** Sözler önceden kaydedilir, oyun dosyadan çalar. Türkçe PR-28'de, İngilizce, Almanca, İspanyolca ve Fransızca PR-29'da. Ürün sahibinin isteği.
 
 ## Yayın kapısı
 

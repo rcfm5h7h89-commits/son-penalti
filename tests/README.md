@@ -56,7 +56,7 @@ Her PR'da ve `main`'e her gönderimde aynı testler GitHub Actions'ta Node 22 ve
 | `tarayici/nisan.js` | Chromium, Firefox ve WebKit'te kaydırırken çizilen nişanı ekran görüntüsünden ölçer |
 | `tarayici/yerlesim.js` | Aynı motorlarda 13 ekran boyutunda bütün hâlleri açar: kaydırma, görünürlük, örtülme, kesilen yazı, 44 piksellik dokunma hedefleri, en küçük yazı, saha genişliği, boş maç günlüğü, ilk oyun ipucunun yeri, telefonu çevirme |
 | `tarayici/cizim.js` | Aynı motorlarda çizim, stadyum seçimi ve ekran çevirme süreleri; tekrarlı boyut değişiminde bellek |
-| `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: 81 spiker kaydı çözülür, uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
+| `tarayici/ses.js` | Aynı motorlarda gerçek ses hattı: beş dilde 81'er spiker kaydı çözülür, uğultu ve şut ölçülür, düğme susturur. Ses aygıtı olmayan sunucuda "ölçülemedi" yazar |
 | `tarayici/akis.js` | Aynı motorlarda gerçek kaydırmayla şut, hızın güce etkisi, kurtarış, bekleme süresi, atlama, pencerede duraklama |
 | `tarayici/animasyon.js` | Aynı motorlarda gol ve maç, hareketi azalt seçeneği, dalgalı karenin süresi; ana kareleri tek görüntüde saklar |
 | `lib/` | Oyunu açan düzenek, denge modeli, bilinen hata yardımcısı, özet raporlayıcı, ölçüm için çözünürlük sınırı |
