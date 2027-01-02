@@ -73,7 +73,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] İngilizce, Almanca, İspanyolca ve Fransızca kayıtlarda telaffuz ve tonlama doğal; o dili bilen biri dinledi (K-041).
 - [ ] Spikerin düzeyi uygun, dil değişince ses yükselip alçalmıyor: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
 - [ ] Mobil veriyle sesi ilk kez aç: oyun takılmıyor, spiker birkaç saniye içinde konuşmaya başlıyor (K-041).
-- [ ] Spikerin sesi bir anda değişirse (kayıt yerine cihazın sesi) cihazı, dili ve bağlantıyı yaz (K-041).
+- [ ] Her dilde en az 15 şut boyunca spiker hep aynı kişi; araya cihazın eski sesi girmiyor (K-041). Girerse dili, cihazı, bağlantıyı ve kaçıncı şutta olduğunu yaz.
 - [ ] Spiker hiç konuşmuyorsa cihazı ve dili yaz. Kayıt inmediyse ve cihazda o dilin sesi yoksa susması bilerektir; oyun ve efektler sürer (K-038).
 - [ ] Hızlı şutlarda anonslar üst üste binmiyor.
 - [ ] iPhone'da ilk şutta spiker duyuluyor. Duyulmuyorsa kaçıncı şutta başladığını yaz.
