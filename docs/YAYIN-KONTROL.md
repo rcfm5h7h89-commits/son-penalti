@@ -2,11 +2,11 @@
 
 Otomatik testlerin yapamadığı işler buradadır. Hepsi `ROADMAP.md` içindeki yayın kapısının parçasıdır ve hepsi bitmeden Poki'ye başvurulmaz (K-012).
 
-- **Kim:** 📱 telefonu olan biri, 👥 oyunu ilk kez oynayan biri, 🔧 Düet veya ChatGPT, ✋ ürün sahibi ve ailesi.
+- **Kim:** 📱 telefonu olan biri, 👥 oyunu ilk kez oynayan biri, 🔧 Düet veya bağımsız denetçi, ✋ ürün sahibi ve ailesi.
 - **Nerede:** https://rcfm5h7h89-commits.github.io/son-penalti/
 - **Sonuç nasıl yazılır:** Ekrandaki sürüm numarası (sahanın hemen üstündeki satırda, ortada), bölüm numarası, cihaz ve tarayıcı adı, ne görüldüğü. Kişisel bilgi (ad, yaş, telefon numarası) yazılmaz, çünkü depo herkese açıktır.
 - **Bir madde ne zaman işaretlenir:** Biri gerçekten denediğinde. Simülasyon veya bilgisayardaki telefon görünümü sayılmaz.
-- **Birleştirmek yayımlamaktır:** `main`'e birleşen her PR birkaç dakika içinde yukarıdaki adreste görünür. Bu yüzden birleştirme, ChatGPT'nin teknik onayından sonra ürün sahibinin o PR için açık onayını bekler. Poki'ye başvuru ayrıca sorulur.
+- **Birleştirmek yayımlamaktır:** `main`'e birleşen her PR birkaç dakika içinde yukarıdaki adreste görünür. Bu yüzden birleştirme, bağımsız denetimden (K-042) sonra ürün sahibinin o PR için açık onayını bekler. Poki'ye başvuru ayrıca sorulur.
 
 ## Son durum (2 Ocak 2027)
 
