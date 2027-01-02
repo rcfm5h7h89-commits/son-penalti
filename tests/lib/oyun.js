@@ -168,7 +168,7 @@ function ac({dil = "tr-TR", kayit = null, depo = {}, tohum = 1, rafGecikmesi = 0
       paused: false,
       get speaking() { return !!calan || simdi < bosalma; },
       get pending() { return kuyruk.length > 0; },
-      getVoices: () => Array.isArray(spiker) ? spiker : [{name: "Türkçe", lang: "tr-TR"}, {name: "English", lang: "en-US"}],
+      getVoices: () => (Array.isArray(spiker) ? spiker : [{name: "Türkçe", lang: "tr-TR"}, {name: "English", lang: "en-US"}]).map(s => ({localService: true, ...s})), // tersi yazılmadıkça cihazın kendi sesi
       addEventListener(ad, f) { if (ad === "voiceschanged") sesDinleyen.push(f); },
       resume() {},
       cancel() {
