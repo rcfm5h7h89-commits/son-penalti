@@ -37,7 +37,7 @@ const temiz = o => assert.deepEqual(o.hatalar, []);
 
 test("Her sözün ve her değerin dosyası var, fazlası yok; dosyalar küçük", () => {
   const {w} = ac(), {names, languages, clipOf} = w.recordings, {lines, details} = w.commentator;
-  assert.deepEqual([...languages], ["tr"]);
+  assert.deepEqual([...languages].sort(), ["de", "en", "es", "fr", "tr"]);
   assert.equal(new Set(names).size, names.length);
   for (const dil of languages) {
     const dosyalar = fs.readdirSync(path.join(KLASOR, dil));
@@ -60,8 +60,8 @@ test("Her sözün ve her değerin dosyası var, fazlası yok; dosyalar küçük"
 
 // MPEG-1 Katman III çerçevelerini tek tek okur.
 test("Her kayıt 64 kbit/sn, tek kanal, 44,1 kHz MP3'tür", () => {
-  for (const ad of fs.readdirSync(path.join(KLASOR, "tr"))) {
-    const veri = fs.readFileSync(path.join(KLASOR, "tr", ad));
+  for (const dil of fs.readdirSync(KLASOR)) for (const dosya of fs.readdirSync(path.join(KLASOR, dil))) {
+    const ad = `${dil}/${dosya}`, veri = fs.readFileSync(path.join(KLASOR, ad));
     let yer = 0, kare = 0;
     for (; yer + 4 <= veri.length; kare++) {
       const [a, b, c, d] = veri.subarray(yer, yer + 4);
@@ -162,8 +162,31 @@ test("Ses kapalıyken hiçbir dosya istenmez; açılınca yalnızca seçili dili
   temiz(o);
 });
 
+test("Her dilde o dilin kendi kayıtları iner ve çalar; dil değişince eskisi inmeyi bırakır", async () => {
+  for (const [dil, kod] of [["en-GB", "en"], ["de-DE", "de"], ["es-ES", "es"], ["fr-FR", "fr"]]) {
+    const o = await hazir({dil});
+    sut(o); await varan(o); await o.akit(300);
+    assert.equal(duyulan(o).length, 1, kod);
+    assert.match(adlar(o)[0], new RegExp(`^${kod}/goal`));
+    assert.ok(o.istekler.length && o.istekler.every(i => i.ad.startsWith(kod + "/")), kod);
+    assert.deepEqual(o.sesler, []);
+    temiz(o);
+  }
+  const o = ac({spiker: SESLER, efekt: {}, kayitlar: {gecikme: 200}});
+  await o.akit(300); o.dilSec("de");
+  const turkce = o.istekler.filter(i => i.ad.startsWith("tr/")).length;
+  await o.akit(6000);
+  assert.ok(o.istekler.filter(i => i.ad.startsWith("tr/")).length <= turkce, "bırakılan dil inmeyi sürdürdü");
+  assert.equal(new Set(o.istekler.filter(i => i.ad.startsWith("de/")).map(i => i.ad)).size, 81);
+  sut(o); await varan(o); await o.akit(300);
+  assert.match(adlar(o).at(-1), /^de\/goal/);
+  temiz(o);
+});
+
+// Beş dilin beşi de kayıtlıdır; yeni eklenecek bir dil için yol açık kalır.
 test("Kaydı olmayan dilde cihazın sesi konuşur; Türkçeye dönünce kayıtlar çalar", async () => {
-  const o = ac({dil: "en-GB", spiker: SESLER, efekt: {}, kayitlar: {}});
+  const yalnizTurkce = kod => kod.replace(/recorded=new Set\([^)]*\)/, 'recorded=new Set(["tr"])');
+  const o = ac({dil: "en-GB", spiker: SESLER, efekt: {}, kayitlar: {}, kodDegistir: yalnizTurkce});
   await o.akit(500); sut(o); await varan(o); await o.akit(300);
   assert.deepEqual(o.istekler, []);
   assert.equal(o.sesler.length, 1); assert.equal(o.sesler[0].dil, "en-GB");
