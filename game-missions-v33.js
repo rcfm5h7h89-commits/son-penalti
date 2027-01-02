@@ -1229,6 +1229,7 @@ function prepare() {
 function nextShot() {
   if(state!=="scored") return;
   prepare();
+  if(![matchDialog,freeDialog,cornerDialog].some(dialog=>dialog.open))announceLast("lastShot",results); // başka mod açıksa söylenmez
 }
 
 // Serinin sırası: balonun yeri, kalecinin şapkası ve ziyaretçi buna bakar (K-039). Kaydedilmez.
@@ -1360,7 +1361,7 @@ function fire() {
   state="flying";gesture=null;
   if(!get("tip").hidden) {tipsSeen++;showTip();}
   everSwiped=true;showPower("powerRead",power);
-  shotTaken(power,results.length===4?"lastShot":null);
+  shotTaken(power);
   setText(get("fieldStatus"),results.length===4?"🔥 KRİTİK SON ŞUT!":"Şut çekildi");
 }
 
@@ -1791,7 +1792,7 @@ function fireFree(){
  if(!freeOpen||freeBusy||freeShots>=5)return;
  freeBusy=true;freeSwipe=null;everSwiped=true;
  showPower("freePowerRead",freePower);
- shotTaken(freePower,freeShots===4?"lastFreeKick":null);
+ shotTaken(freePower);
  get("freeOutcome").hidden=true;
  // Ana oyun ve maçla aynı sıra: sapma, varış noktası, kaleci (K-027). Baraj, topun gerçek varış noktasına bakar.
  const live=makeShot(scatter(freeAim,freePower),freePower,410,freeShots,Math.random());
@@ -1824,7 +1825,10 @@ function fireFree(){
        freeAnimation=gameFrame(holdResult);
      }else{
        freeAnimation=null;
-       if(freeShots<5){freeBusy=false;outcome.hidden=true;freeStatus(freeInvite);prepareFreeField();}
+       if(freeShots<5){
+         freeBusy=false;outcome.hidden=true;freeStatus(freeInvite);prepareFreeField();
+         announceLast("lastFreeKick",freeResults);
+       }
        else{freeBusy=false;renderFree();}
      }
    }
@@ -1841,8 +1845,8 @@ get("freeRestart").addEventListener("click",()=>{closeFree();startFree();});
 // Sözler, tonlama ve ses seçimi commentary.js içindedir (K-038). Bir anons parçalar hâlinde söylenir; araya yeni olay girerse kalanı söylenmez.
 const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() çağrısını sessizce yutabiliyor
  lateLimit=1500,       // ms: olaydan bu kadar sonra anons ve yeniden denemesi artık başlatılmaz
- followLimit=2500,     // ms: maç sonucu, son şutun anonsunu en çok bu kadar bekler
- followLate=3000,      // ms: maç sonucu için son tarih
+ followLimit=2500,     // ms: maç sonucu ve son şutun duyurusu, süren anonsu en çok bu kadar bekler
+ followLate=3000,      // ms: bu ikisi için son tarih
  startCheck=450,       // ms: bu sürede başlamayan ve motorda görünmeyen anons bir kez daha denenir
  talkLimit=7000,       // ms: uzayan bir anonsun yeni parçası bu süreden sonra başlamaz
  wakePatience=1000;    // ms: ses hattı bu sürede açılmazsa o anonsu cihazın sesi söyler
@@ -1865,7 +1869,7 @@ function hushCommentary(){
  cancelledAt=performance.now();
  try{synth.cancel();}catch(error){console.warn("Spiker:",error);}
 }
-// Yeni şut önceki anonsu geçersiz kılar; "son şut" gibi bir anonsu varsa söyler.
+// Yeni şut önceki anonsu geçersiz kılar. Son şut ve son frikik şuttan önce duyurulur; burada anonsu olan yalnızca gizli korner modudur.
 // iPhone konuşmaya ancak dokunma anında başlarsa izin verebilir, sonuç anonsu ise topun varışından sonra gelir. Bu yüzden
 // motor boşken şutta sessiz bir konuşma denenir. İzin ancak bir konuşma gerçekten başlayınca açılmış sayılır; olmazsa sonraki şutta yeniden denenir.
 function newShotCommentary(event=null){
@@ -1943,6 +1947,9 @@ function commentary(event,{args=[],shot=null,follow=false}={}){
  };
  attempt();
 }
+// Serinin son şutu, top oyuncudayken duyurulur: şut anında söylenseydi sonuç anonsu onu hemen keserdi (K-042).
+// Son sonuç seri golüyse (3 ve üstü) "dörtte dört" gibi yorumu sürer, duyuru onun yerini almaz; son şutu ekrandaki şerit söyler.
+function announceLast(event,taken){if(taken.length===maxShots-1&&goalsInRow(taken)<3)commentary(event,{follow:true});}
 synth?.getVoices(); // tarayıcı ses listesini yüklemeye başlasın
 // --- Ses merkezi: oyun yalnızca buradaki dört işlevi çağırır ---
 const eventSounds={

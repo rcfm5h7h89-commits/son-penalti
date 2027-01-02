@@ -120,11 +120,34 @@ test("Aynı anda tek anons: hızlı şutlarda yenisi eskisini keser, sıradaki y
   for (let i = 0; i < 4; i++) {
     sut(o, i % 2 ? "save" : "goal");
     await o.akit(100);
-    assert.deepEqual(duyulan(o), [], "yeni şut eski anonsu susturur"); // ilk dört şutun kendi anonsu yoktur
+    assert.deepEqual(duyulan(o), [], "yeni şut eski anonsu susturur"); // hiçbir şutun kendi anonsu yoktur
     await varan(o);
     for (let j = 0; j < 20; j++) { await o.akit(16); assert.ok(duyulan(o).length <= 1); }
   }
   temiz(o);
+});
+
+test("Son şutun kaydı top oyuncudayken, dördüncü sonucun sözü bitince çalar; şutla susar (K-042)", async () => {
+  const o = await hazir();
+  for (let i = 0; i < 4; i++) { sut(o, "miss"); await varan(o); }
+  assert.ok(!ana(o).includes("lastShot"));
+  await o.akit(6000);
+  assert.equal(o.oyun.state, "ready");
+  const k = kayitlar(o), [son] = k.slice(-1), [once] = k.slice(-2);
+  assert.match(son.ad, /^tr\/lastShot-/);
+  assert.match(once.ad, /^tr\/miss/);
+  assert.ok(son.basla >= once.bitis, "önceki söz yarıda kesilmez");
+  assert.equal(ana(o).filter(ad => ad === "lastShot").length, 1);
+  temiz(o);
+  // Duyuru sürerken şut: hemen susar, yerine sonuç gelir
+  const h = await hazir();
+  for (let i = 0; i < 4; i++) { sut(h, "miss"); await varan(h); }
+  for (let i = 0; !ana(h).includes("lastShot"); i++) { assert.ok(i < 400, "duyuru gelmedi"); await h.akit(16); }
+  sut(h, "goal"); await h.akit(100);
+  assert.deepEqual(duyulan(h), []);
+  await varan(h); await h.akit(200);
+  assert.match(duyulan(h).join(), /^tr\/goal/);
+  temiz(h);
 });
 
 test("Ses, dil, mod, duraklatma ve gizleme süren ve sıradaki kaydı susturur; sonradan hiçbiri çalmaz", async () => {
