@@ -4,8 +4,8 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 
 | | |
 |---|---|
-| Sürüm | `2.0.77` |
-| Son oyun değişikliği | #77 |
+| Sürüm | `2.0.78` |
+| Son oyun değişikliği | #78 |
 | Parmak izi | `ad68d8a2959f` |
 | Yayın adresi | https://rcfm5h7h89-commits.github.io/son-penalti/ |
 
@@ -23,7 +23,7 @@ Karar yazmadan, test istemeden veya oyunu denemeden önce bu dosya okunur (K-040
 - Beş dil: Türkçe, İngilizce, İspanyolca, Almanca, Fransızca.
 - Yarım turnuva sayfa kapanınca da kalır (K-034).
 - Spiker beş dilde de stüdyo kaydıdır: dil başına 81 söz. Ses açılınca yalnızca seçili dilin kayıtları iner (K-041; Türkçe #75, öteki dört dil #76). Kayıt kullanılamazsa cihazın kendi sesi konuşur; varsa erkek sesi öne alır, o dilin sesi yoksa susar (K-038, #69).
-- "Kritik son şut" ve "Son frikik" top oyuncudayken, şuttan önce söylenir (K-042, #77).
+- "Kritik son şut" ve "Son frikik" top oyuncudayken, şuttan önce söylenir (K-042, #78).
 - Balon avı: ikinci ve dördüncü şutta kalede balon, vuran gol 3 altın (K-039, #70).
 - Dik ekranda şutun sonucu yazılınca saha yerinde kalır (#71).
 
