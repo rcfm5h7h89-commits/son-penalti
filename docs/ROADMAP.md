@@ -75,8 +75,8 @@ Başvurudan önce hepsi zorunludur (K-012):
 - [ ] Kayıt gerçek telefonda ve Poki çerçevesinde denendi (K-017): kapatıp açınca kalıcılık, aynı anda iki sekme, depolama engeli ve uyarısı.
 - [ ] Sonuç yazıları gerçek bir ekran okuyucuda dinlendi (K-019).
 - [ ] Poki Inspector'da denendi.
-- [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı.
-- [ ] Küçük resimler hazır.
+- [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu, zorunlu diller doğrulandı. Son okuma 2 Ocak 2027: [POKI.md](POKI.md).
+- [ ] Küçük resimler hazır. Üç aday [POKI.md](POKI.md) içinde, seçim ürün sahibinin.
 - [ ] Ürün sahibi ve ailesi başvuruyu onayladı.
 
 ## Test planı
