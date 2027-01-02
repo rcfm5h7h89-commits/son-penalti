@@ -127,7 +127,7 @@ test("Aynı anda tek anons: hızlı şutlarda yenisi eskisini keser, sıradaki y
   temiz(o);
 });
 
-test("Son şutun kaydı top oyuncudayken, dördüncü sonucun sözü bitince çalar; şutla susar (K-043)", async () => {
+test("Son şutun kaydı top oyuncudayken, dördüncü sonucun sözü bitince çalar; şutla susar (K-042)", async () => {
   const o = await hazir();
   for (let i = 0; i < 4; i++) { sut(o, "miss"); await varan(o); }
   assert.ok(!ana(o).includes("lastShot"));

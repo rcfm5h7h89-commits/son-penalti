@@ -70,7 +70,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
 - [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
 - [ ] Spiker beş dilde de kayıttan konuşuyor (K-041): bir dilin sesi iPhone, Android ve bilgisayarda aynı kişi. Gol bağırışı coşkulu, son şut fısıltısı anlaşılır. Beğenmediğin sözü yaz; tek tek yeniden kaydedilebilir.
-- [ ] Ses açıkken beşinci şuttan önce bekle: spiker "Kritik son şut" sözünü sen şutu çekmeden söylüyor. Frikikte "Son frikik" de öyle (K-043).
+- [ ] Ses açıkken beşinci şuttan önce bekle: spiker "Kritik son şut" sözünü sen şutu çekmeden söylüyor. Frikikte "Son frikik" de öyle (K-042).
 - [ ] İngilizce, Almanca, İspanyolca ve Fransızca kayıtlarda telaffuz ve tonlama doğal; o dili bilen biri dinledi (K-041).
 - [ ] Spikerin düzeyi uygun, dil değişince ses yükselip alçalmıyor: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
 - [ ] Mobil veriyle sesi ilk kez aç: oyun takılmıyor, spiker birkaç saniye içinde konuşmaya başlıyor (K-041).

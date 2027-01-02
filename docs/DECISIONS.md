@@ -479,9 +479,18 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Zamanlama K-022'dedir:** Aynı anda tek anons; yeni şut, sonuç, dil, mod, kapatma, duraklatma ve gizleme süren kaydı keser. Maç sonucu, süren sözü bekler, sıradaki yorumu beklemez. 1,5 saniyede hazır olmayan anons atlanır.
 - **Yedek (2 Ocak 2027'de değişti):** Tek dosyanın kusuru spikeri değiştirmez. İki kez inmeyen veya çözülemeyen kayıt atlanır, yerine aynı olayın başka bir kaydı çalar; dosya 5, 20 ve 60 saniye arayla yeniden istenir. Cihazın sesine yalnızca kayıtlar hiç kullanılamıyorsa dönülür: hiçbir dosya inmeden üç ayrı dosya düştüyse, hiçbiri çözülemiyorsa veya Web Audio yoksa. Cihazın sesi de yoksa sessizlik. Kayıtlı spiker bir dilde bir kez çalıştıysa ses hattı takılsa da o dilde cihazın sesi araya girmez, yetişmeyen anons atlanır; henüz çalışmadıysa 1 saniyede açılmayan hatta o anonsu cihazın sesi söyler. Yedeğe geçen anons aynı sözle bir kez duyulur, kaydı sonradan çalmaz ([#75 incelemesi](https://github.com/rcfm5h7h89-commits/son-penalti/pull/75#issuecomment-8302236649)). Önceki kural, tek dosya düşünce dili oturum boyunca cihazın sesine bırakıyordu; ürün sahibi deneme sayfasında spikerin birkaç söz sonra değiştiğini gördü.
 - **Tek ses hattı:** Kayıtlar `sounds.js` içindeki hattan çalar; tribün bütün anons boyunca kısılır, anons kesilirse hemen döner.
-- **Son şutun duyurusu:** Zamanlaması K-043'dedir.
+- **Son şutun duyurusu:** Zamanlaması K-042'dedir.
 - **Gömülü tek sayfa (`chatgpt-app`):** Ses dosyası taşımaz, istek atmaz, cihazın sesiyle konuşur.
 - **Geri alma:** `recordings.js` satırı `index.html`'den, dosya ve `sesler/` depodan silinir; oyun K-038'deki hâline döner.
+
+## K-042 — Son şut, şuttan önce duyurulur
+
+- **Durum:** Ayrı PR isteği [teknik incelemeden](https://github.com/rcfm5h7h89-commits/son-penalti/pull/75#issuecomment-8302236649) (2 Ocak 2027). Kod kabulü PR incelemesindedir (PR-31).
+- **Neden:** "Kritik son şut" ve "Son frikik" şut çekilirken başlıyordu. Top 0,3–1,3 saniyede vardığı için sonuç anonsu onları çoğu kez ilk sözcüklerde kesiyordu.
+- **Yeni sıra:** Duyuru, son şut veya son frikik için top oyuncuya gelince söylenir. Önceki sonucun sözü bitince başlar; en çok 2,5 saniye bekler ve sıradaki yorumun yerini alır (maç sonucuyla aynı kural, K-022).
+- **Oyunu bekletmez:** Şut duyurudan bağımsızdır. Oyuncu beklemeden çekerse duyuru susar veya hiç başlamaz; sonradan gelmez.
+- **Söylenmediği yerler:** Ses kapalıyken, oyun duraklamışken ve ana oyunun sırası gelirken başka bir mod açıksa.
+- **Değişmeyenler:** Sözler, kayıtlar, ekrandaki yazı ve çizim, şutun hesabı, ödüller, süreler. Gizli korner modunun "Son korner" sözü eski yerindedir; mod açılırsa aynı kurala geçer.
 
 ## K-043 — PR'ları bağımsız denetçi inceler
 
@@ -490,12 +499,3 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Birleşme koşulu:** Beş test PR'ın son hâlinde geçer, denetçinin engel saydığı bulgular kapanır, ürün sahibi o PR için izin verir. Denetim yalnızca yazıldığı baş için geçerlidir.
 - **Sınır:** Yazan da denetleyen de Claude'dur; aynı yanılgıya ikisi de düşebilir. Bu yüzden ürün sahibinin gerçek cihaz denemeleri ve yayın kapısı olduğu gibi kalır.
 - **Geri alma:** Ürün sahibi isterse ChatGPT incelemesi geri gelir; belgelerdeki dört cümle değişir.
-
-## K-043 — Son şut, şuttan önce duyurulur
-
-- **Durum:** Ayrı PR isteği [teknik incelemeden](https://github.com/rcfm5h7h89-commits/son-penalti/pull/75#issuecomment-8302236649) (2 Ocak 2027). Kod kabulü PR incelemesindedir (PR-31).
-- **Neden:** "Kritik son şut" ve "Son frikik" şut çekilirken başlıyordu. Top 0,3–1,3 saniyede vardığı için sonuç anonsu onları çoğu kez ilk sözcüklerde kesiyordu.
-- **Yeni sıra:** Duyuru, son şut veya son frikik için top oyuncuya gelince söylenir. Önceki sonucun sözü bitince başlar; en çok 2,5 saniye bekler ve sıradaki yorumun yerini alır (maç sonucuyla aynı kural, K-022).
-- **Oyunu bekletmez:** Şut duyurudan bağımsızdır. Oyuncu beklemeden çekerse duyuru susar veya hiç başlamaz; sonradan gelmez.
-- **Söylenmediği yerler:** Ses kapalıyken, oyun duraklamışken ve ana oyunun sırası gelirken başka bir mod açıksa.
-- **Değişmeyenler:** Sözler, kayıtlar, ekrandaki yazı ve çizim, şutun hesabı, ödüller, süreler. Gizli korner modunun "Son korner" sözü eski yerindedir; mod açılırsa aynı kurala geçer.
