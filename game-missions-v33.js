@@ -1904,20 +1904,19 @@ function speakPart(event,parts,index,turn,deadline,retry){
  if(!retry)commentaryTimer=setTimeout(()=>{if(!seen&&!commentaryBusy())attemptSpeech(()=>speakPart(event,parts,index,turn,deadline,true));},startCheck);
 }
 // Kayıttan konuşur. Kayıt son tarihe kadar inmediyse bu anons atlanır, sonradan çalmaz.
-// Kayıt hiç kullanılamıyorsa (ses hattı açılmadı, dosya iki kez inmedi veya çözülemedi) useDevice aynı anonsu cihazın sesine bir kez verir.
+// Kayıtlar hiç kullanılamıyorsa (ses hattı açılmadı, dosyalar inmiyor veya çözülemiyor) useDevice aynı anonsu cihazın sesine bir kez verir.
+// Kayıtlı spiker bu dilde bir kez çalıştıysa araya cihazın sesi girmez; söylenemeyen anons atlanır.
 async function playRecorded(lines,turn,deadline,useDevice){
  const {recordings,gameSounds}=window,language=window.gameText.language;
  const coming=recordings.take(language,lines.map(([line,values])=>recordings.clipOf(line,values)));
  const late=()=>turn!==commentaryTurn||performance.now()>deadline||!canSpeak();
  const awake=await Promise.race([gameSounds.wake(),new Promise(done=>setTimeout(()=>done(false),wakePatience))]);
- if(!awake){useDevice();return;}
- const files=await coming;
+ if(!awake){if(!recordings.proven(language))useDevice();return;}
+ const names=await coming;
  if(late())return;
- if(!files){if(!recordedVoice())useDevice();return;}
- try {
-  const clips=await Promise.all(files.map(gameSounds.decode));
-  if(!late())gameSounds.say(clips);
- } catch(error) {recordings.giveUp(language,error);useDevice();}
+ const clips=names&&await recordings.decoded(language,names,gameSounds.decode);
+ if(clips){if(!late())attemptSpeech(()=>gameSounds.say(clips));}
+ else if(!recordedVoice())useDevice();
 }
 const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
 // follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.

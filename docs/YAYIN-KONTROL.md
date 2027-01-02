@@ -70,6 +70,7 @@ Sesi oyundaki düğmeden aç. Türkçe ve İngilizce, ayrı ayrı; vakit varsa �
 - [ ] Spiker seçili dilde konuşuyor, telaffuzu anlaşılıyor (K-022).
 - [ ] Spiker doğal geliyor (K-038): parçalar kopuk değil, tonu uygun. Android ve iPhone'da, Türkçe ve İngilizce dinle.
 - [ ] Türkçe spiker kayıttan konuşuyor (K-041): ses iPhone, Android ve bilgisayarda aynı kişi. Gol bağırışı coşkulu, son şut fısıltısı anlaşılır. Beğenmediğin sözü yaz; tek tek yeniden kaydedilebilir.
+- [ ] En az 15 şut boyunca spiker hep aynı kişi; araya cihazın eski sesi girmiyor (K-041). Girerse dili, cihazı ve kaçıncı şutta olduğunu yaz.
 - [ ] Türkçe spikerin düzeyi uygun: tribünün ve düdüğün üstünde, kulağı tırmalamıyor (K-041).
 - [ ] Mobil veriyle sesi ilk kez aç: oyun takılmıyor, spiker birkaç saniye içinde konuşmaya başlıyor (K-041).
 - [ ] Türkçe dışındaki dillerde: cihazda erkek ses varsa spiker erkek sesle konuşuyor (#69). Kadın ses duyuyorsan cihazı ve dili yaz; oyun sesi adından tahmin eder.

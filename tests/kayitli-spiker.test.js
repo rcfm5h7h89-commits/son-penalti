@@ -10,7 +10,8 @@ const path = require("node:path");
 const {ac, macOyna, asama, KOK} = require("./lib/oyun");
 const {sirayla} = require("./lib/rastgele");
 
-const SESLER = [{name: "Tolga", lang: "tr-TR"}, {name: "Daniel", lang: "en-GB"}];
+const SESLER = [{name: "Tolga", lang: "tr-TR"}, {name: "Daniel", lang: "en-GB"}, {name: "Jorge", lang: "es-ES"}, {name: "Markus", lang: "de-DE"}, {name: "Thomas", lang: "fr-FR"}];
+const ACILIS = {tr: "tr-TR", en: "en-GB", es: "es-ES", de: "de-DE", fr: "fr-FR"};
 const KLASOR = path.join(KOK, "sesler");
 // Spikerin çalınan kayıtları, sırayla
 const kayitlar = o => o.efektler.calanlar.filter(k => k.ad.includes("/"));
@@ -183,13 +184,13 @@ test("Yavaş bağlantı: inmemiş kayıt için oyun beklemez, geç gelen anons s
   temiz(o);
 });
 
-test("Dosya bir kez inmezse yeniden denenir; iki kez inmezse oturum boyunca yalnızca cihazın sesi konuşur", async () => {
+test("Dosya bir kez inmezse yeniden denenir; hiçbiri inmezse oturum boyunca yalnızca cihazın sesi konuşur", async () => {
   const birKez = await hazir({kayitlar: {yanit: (ad, n) => n ? "tamam" : "kopuk"}});
   await birKez.akit(25000);
   sut(birKez); await varan(birKez); await birKez.akit(300);
   assert.equal(duyulan(birKez).length, 1); assert.deepEqual(birKez.sesler, []);
   for (const kusur of ["yok", "kopuk"]) {
-    const o = await hazir({kayitlar: {yanit: ad => ad === "tr/matchDrawn-1" ? kusur : "tamam"}});
+    const o = await hazir({kayitlar: {yanit: () => kusur}});
     await o.akit(3000);
     for (let i = 0; i < 3; i++) { sut(o); await varan(o); await o.akit(3000); }
     assert.deepEqual(adlar(o), [], kusur); assert.equal(o.sesler.length, 3, kusur);
@@ -198,6 +199,49 @@ test("Dosya bir kez inmezse yeniden denenir; iki kez inmezse oturum boyunca yaln
     assert.equal(o.istekler.length, istek, "bırakılan dil yeniden indirilmez");
     temiz(o);
   }
+});
+
+// Ürün sahibinin bulduğu hata (2 Ocak 2027): birkaç sözden sonra kayıtlı spikerin yerini cihazın eski sesi alıyordu.
+test("Bütün dillerde: inmeyen veya çözülemeyen birkaç dosya spikeri değiştirmez, anons aynı sesle söylenir", async () => {
+  const {names, languages} = ac().w.recordings, kusurlar = {"matchDrawn-1": "yok", "goal-1": "bozuk", "goal-2": "kopuk"};
+  const goller = names.filter(ad => /^goal-/.test(ad)).length;
+  assert.ok(goller > 2);
+  for (const dil of languages) {
+    const o = await hazir({dil: ACILIS[dil], kayitlar: {yanit: ad => kusurlar[ad.split("/")[1]] ?? "tamam"}});
+    await o.akit(3000);
+    for (let i = 1; i <= goller + 1; i++) {
+      sut(o); await varan(o); await o.akit(300);
+      assert.match(duyulan(o).join(), new RegExp(`^${dil}/goal-(?![12]$)\\d+$`), `${dil}: ${i}. gol`);
+      await o.akit(3000);
+    }
+    assert.deepEqual(o.sesler, [], dil);
+    temiz(o);
+  }
+});
+
+test("Sonradan gelen dosya kendi sözünde çalar; gelmeyen dosya en çok birkaç kez istenir", async () => {
+  const gec = await hazir({kayitlar: {yanit: (ad, n) => ad === "tr/goal-1" && n < 2 ? "kopuk" : "tamam"}});
+  await gec.akit(10000);
+  for (let i = 0; i < 8; i++) { sut(gec); await varan(gec); await gec.akit(3000); }
+  assert.ok(adlar(gec).includes("tr/goal-1")); assert.deepEqual(gec.sesler, []);
+  const hic = await hazir({kayitlar: {yanit: ad => ad === "tr/matchDrawn-1" ? "yok" : "tamam"}});
+  await hic.akit(200000);
+  assert.equal(hic.istekler.filter(i => i.ad === "tr/matchDrawn-1").length, 8); // dört tur, ikişer istek
+  temiz(gec); temiz(hic);
+});
+
+test("Kayıtlı ses duyulduktan sonra ses hattı takılırsa cihazın sesi araya girmez; hat dönünce kayıt sürer", async () => {
+  const o = await hazir();
+  sut(o); await varan(o); await o.akit(3000);
+  const once = kayitlar(o).length, hat = o.efektler.baglamlar[0], {resume} = hat;
+  assert.ok(once);
+  hat.resume = () => new Promise(() => {}); hat.durum("interrupted"); // Safari, başka bir uygulama sesi alınca böyle bildirir
+  sut(o); await varan(o); await o.akit(5000);
+  assert.deepEqual(o.sesler, []); assert.equal(kayitlar(o).length, once);
+  hat.resume = resume;
+  sut(o); await varan(o); await o.akit(300);
+  assert.equal(duyulan(o).length, 1); assert.deepEqual(o.sesler, []);
+  temiz(o);
 });
 
 test("Yanıtı hiç gelmeyen istek bırakılır; çözülemeyen kayıtta cihazın sesine geçilir", async () => {
@@ -213,7 +257,7 @@ test("Yanıtı hiç gelmeyen istek bırakılır; çözülemeyen kayıtta cihazı
 });
 
 // #75 incelemesi: hatayı yaşayan anons da kaybolmaz, aynı sözü cihazın sesi bir kez söyler.
-test("Kayıt iki kez inmezse veya çözülemezse o anonsun kendisini cihazın sesi bir kez söyler", async () => {
+test("Hiçbir kayıt inmez veya çözülemezse o anonsun kendisini cihazın sesi bir kez söyler", async () => {
   for (const kusur of ["yok", "kopuk", "bozuk"]) {
     const o = ac({spiker: SESLER, efekt: {}, kayitlar: {yanit: ad => /goal/.test(ad) ? kusur : "asili"}});
     await o.akit(50);
