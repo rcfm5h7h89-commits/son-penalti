@@ -88,8 +88,7 @@ test("Arka arkaya hızlı gollerde kuyruk oluşmaz: yeni şut eskisini keser, he
       assert.ok(!o.sesler.at(-1).kayboldu, "anons cancel() yüzünden kaybolmamalı");
     }
     o.ilerlet(20000);
-    assert.equal(o.sesler.length, 5, "sonradan eski anons gelmemeli");
-    assert.match(o.sesler[4].metin, /^Kritik son şut/); // dördüncü şuttan sonra yalnızca son şutun duyurusu (K-042)
+    assert.equal(o.sesler.length, 4, "sonradan eski anons gelmemeli");
     // Konuşmalar zaman içinde hiç çakışmaz
     for (const [i, s] of o.sesler.slice(1).entries()) assert.ok((o.sesler[i].bitti ?? o.sesler[i].kesildi) <= s.basladi);
     temiz(o);
@@ -148,6 +147,17 @@ test("Duyuru sürerken şut çekilirse duyuru susar, sonuç söylenir", () => {
   sut(h, "gol"); varan(h); h.ilerlet(10000);
   assert.equal(duyuru(h, SON).length, 0);
   temiz(h);
+});
+
+test("Üç ve üstü seri golde duyuru, seri yorumunun yerini almaz", () => {
+  for (const [sonuclar, kac] of [[["gol", "gol", "gol", "gol"], 0], [["disari", "gol", "gol", "gol"], 0], [["gol", "disari", "gol", "gol"], 1]]) {
+    const o = ac({spiker: SESLER, sesMotoru: {sure: 1800}});
+    for (const sonuc of sonuclar) { sut(o, sonuc); varan(o); }
+    o.ilerlet(12000);
+    assert.equal(duyuru(o, SON).length, kac, sonuclar.join());
+    if (!kac) assert.equal(o.sesler.at(-1).kesildi, undefined, "seri yorumu sonuna kadar sürer");
+    temiz(o);
+  }
 });
 
 test("Son frikik de top oyuncudayken duyurulur", () => {

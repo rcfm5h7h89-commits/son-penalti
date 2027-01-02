@@ -1229,8 +1229,7 @@ function prepare() {
 function nextShot() {
   if(state!=="scored") return;
   prepare();
-  // Son şut, top oyuncudayken duyurulur: şut anında söylenseydi sonuç anonsu onu hemen keserdi. Başka mod açıksa söylenmez.
-  if(results.length===maxShots-1&&![matchDialog,freeDialog,cornerDialog].some(dialog=>dialog.open))commentary("lastShot",{follow:true});
+  if(![matchDialog,freeDialog,cornerDialog].some(dialog=>dialog.open))announceLast("lastShot",results); // başka mod açıksa söylenmez
 }
 
 // Serinin sırası: balonun yeri, kalecinin şapkası ve ziyaretçi buna bakar (K-039). Kaydedilmez.
@@ -1828,7 +1827,7 @@ function fireFree(){
        freeAnimation=null;
        if(freeShots<5){
          freeBusy=false;outcome.hidden=true;freeStatus(freeInvite);prepareFreeField();
-         if(freeShots===4)commentary("lastFreeKick",{follow:true}); // ana oyundaki gibi, şuttan önce
+         announceLast("lastFreeKick",freeResults);
        }
        else{freeBusy=false;renderFree();}
      }
@@ -1948,6 +1947,9 @@ function commentary(event,{args=[],shot=null,follow=false}={}){
  };
  attempt();
 }
+// Serinin son şutu, top oyuncudayken duyurulur: şut anında söylenseydi sonuç anonsu onu hemen keserdi (K-042).
+// Son sonuç seri golüyse (3 ve üstü) "dörtte dört" gibi yorumu sürer, duyuru onun yerini almaz; son şutu ekrandaki şerit söyler.
+function announceLast(event,taken){if(taken.length===maxShots-1&&goalsInRow(taken)<3)commentary(event,{follow:true});}
 synth?.getVoices(); // tarayıcı ses listesini yüklemeye başlasın
 // --- Ses merkezi: oyun yalnızca buradaki dört işlevi çağırır ---
 const eventSounds={
