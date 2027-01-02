@@ -1844,7 +1844,8 @@ const cancelGap=150,   // ms: Android, cancel() ardından hemen gelen speak() ç
  followLimit=2500,     // ms: maç sonucu, son şutun anonsunu en çok bu kadar bekler
  followLate=3000,      // ms: maç sonucu için son tarih
  startCheck=450,       // ms: bu sürede başlamayan ve motorda görünmeyen anons bir kez daha denenir
- talkLimit=7000;       // ms: uzayan bir anonsun yeni parçası bu süreden sonra başlamaz
+ talkLimit=7000,       // ms: uzayan bir anonsun yeni parçası bu süreden sonra başlamaz
+ wakePatience=1000;    // ms: ses hattı bu sürede açılmazsa o anonsu cihazın sesi söyler
 // Tek ses düğmesi (K-023): spiker, efektler ve tribün birlikte açılır, birlikte susar. Anahtarın adı eski sürümlerden kalmadır.
 let soundOn=(()=>{try{return localStorage.getItem("son-penalti-spiker")==="on";}catch{return false;}})();
 // commentaryTurn: her yeni olay, dil, mod veya kapatma artırır; eski sıradaki bekleyen işler kendiliğinden geçersiz olur.
@@ -1870,7 +1871,7 @@ function hushCommentary(){
 function newShotCommentary(event=null){
  hushCommentary();
  if(event)commentary(event);
- if(!canSpeak()||recordedVoice()||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
+ if(!synth||!canSpeak()||commentaryUnlocked||commentaryBusy()||performance.now()<cancelledAt+cancelGap)return;
  attemptSpeech(()=>{
   const silent=currentSpeech=new SpeechSynthesisUtterance("");
   silent.volume=0;silent.lang=window.gameText.language;
@@ -1902,17 +1903,21 @@ function speakPart(event,parts,index,turn,deadline,retry){
  synth.speak(speech);
  if(!retry)commentaryTimer=setTimeout(()=>{if(!seen&&!commentaryBusy())attemptSpeech(()=>speakPart(event,parts,index,turn,deadline,true));},startCheck);
 }
-// Kayıttan konuşur. Kayıt son tarihe kadar inmediyse bu anons atlanır; çözülemeyen kayıtta bu dil için cihazın sesine geçilir.
-async function playRecorded(event,args,shot,turn,deadline){
+// Kayıttan konuşur. Kayıt son tarihe kadar inmediyse bu anons atlanır, sonradan çalmaz.
+// Kayıt hiç kullanılamıyorsa (ses hattı açılmadı, dosya iki kez inmedi veya çözülemedi) useDevice aynı anonsu cihazın sesine bir kez verir.
+async function playRecorded(lines,turn,deadline,useDevice){
  const {recordings,gameSounds}=window,language=window.gameText.language;
- const names=window.commentator.compose(event,args,shot).map(([line,values])=>recordings.clipOf(line,values));
+ const coming=recordings.take(language,lines.map(([line,values])=>recordings.clipOf(line,values)));
  const late=()=>turn!==commentaryTurn||performance.now()>deadline||!canSpeak();
- const [awake,files]=await Promise.all([gameSounds.wake(),recordings.take(language,names)]);
- if(!awake||!files||late())return;
+ const awake=await Promise.race([gameSounds.wake(),new Promise(done=>setTimeout(()=>done(false),wakePatience))]);
+ if(!awake){useDevice();return;}
+ const files=await coming;
+ if(late())return;
+ if(!files){if(!recordedVoice())useDevice();return;}
  try {
   const clips=await Promise.all(files.map(gameSounds.decode));
   if(!late())gameSounds.say(clips);
- } catch(error) {recordings.giveUp(language,error);}
+ } catch(error) {recordings.giveUp(language,error);useDevice();}
 }
 const attemptSpeech=speak=>{try{speak();}catch(error){console.warn("Spiker:",error);}};
 // follow: süren anons bitince konuşur. Diğer olaylar süren anonsu keser.
@@ -1920,12 +1925,15 @@ function commentary(event,{args=[],shot=null,follow=false}={}){
  if(!canSpeak())return;
  if(follow){commentaryTurn++;clearTimeout(commentaryTimer);window.gameSounds?.finishClip();}else hushCommentary();
  const turn=commentaryTurn,born=performance.now(),deadline=born+(follow?followLate:lateLimit);
+ let lines=null,device=false; // sözler bir kez seçilir; yedeğe geçen anons aynı sözü söyler
  const attempt=()=>{
   const now=performance.now(),gap=cancelledAt+cancelGap-now;
   if(turn!==commentaryTurn||now>deadline||!canSpeak())return;
   if(!commentaryBusy()&&gap<=0){
-   if(recordedVoice()){playRecorded(event,args,shot,turn,deadline);return;}
-   const {compose,split}=window.commentator,parts=compose(event,args,shot).flatMap(([line,values])=>split(tr(line,...values)));
+   lines??=window.commentator.compose(event,args,shot);
+   if(!device&&recordedVoice()){playRecorded(lines,turn,deadline,()=>{device=true;attempt();});return;}
+   if(!synth)return;
+   const parts=lines.flatMap(([line,values])=>window.commentator.split(tr(line,...values)));
    attemptSpeech(()=>speakPart(event,parts,0,turn,deadline,false));return;
   }
   if(follow&&now-born>=followLimit){

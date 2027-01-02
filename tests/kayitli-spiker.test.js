@@ -58,6 +58,24 @@ test("Her sözün ve her değerin dosyası var, fazlası yok; dosyalar küçük"
   assert.equal(clipOf(details.goalStreak[0], [6]), null); // kaydı olmayan değer
 });
 
+// MPEG-1 Katman III çerçevelerini tek tek okur.
+test("Her kayıt 64 kbit/sn, tek kanal, 44,1 kHz MP3'tür", () => {
+  for (const ad of fs.readdirSync(path.join(KLASOR, "tr"))) {
+    const veri = fs.readFileSync(path.join(KLASOR, "tr", ad));
+    let yer = 0, kare = 0;
+    for (; yer + 4 <= veri.length; kare++) {
+      const [a, b, c, d] = veri.subarray(yer, yer + 4);
+      assert.ok(a === 0xff && (b & 0xfe) === 0xfa, `${ad}: ${yer}. baytta MP3 çerçevesi yok`);
+      assert.equal(c >> 4, 5, `${ad}: 64 kbit/sn değil`);
+      assert.equal(c >> 2 & 3, 0, `${ad}: 44,1 kHz değil`);
+      assert.equal(d >> 6, 3, `${ad}: tek kanal değil`);
+      yer += Math.floor(144 * 64000 / 44100) + (c >> 1 & 1);
+    }
+    assert.equal(yer, veri.length, `${ad}: yarım çerçeve`);
+    assert.ok(kare > 20, ad);
+  }
+});
+
 test("Ana oyunda her sonuç, top varınca doğru kayıtla söylenir; cihazın sesi karışmaz", async () => {
   for (const sonuc of Object.keys(SUT)) {
     const o = await hazir();
@@ -72,7 +90,7 @@ test("Ana oyunda her sonuç, top varınca doğru kayıtla söylenir; cihazın se
     for (const [i, {ad}] of k.entries()) if (i) assert.match(ad, new RegExp(`^tr/${sonuc}[A-Z]`), "yorum aynı sonucundur");
     if (k[1]) assert.ok(k[1].basla > k[0].bitis && k[1].basla < k[0].bitis + 0.3, "yorum, söz bitince kısa bir nefesle gelir");
     assert.deepEqual(o.sesler, []);
-    assert.equal(o.konusmaIzni(), 0, "kayıt varken cihaz sesinin izni denenmez");
+    assert.ok(o.konusmaIzni() <= 1, "yedek sesin izni en çok bir kez, sessizce denenir");
     temiz(o);
   }
 });
@@ -190,8 +208,50 @@ test("Yanıtı hiç gelmeyen istek bırakılır; çözülemeyen kayıtta cihazı
   const bozuk = await hazir({kayitlar: {yanit: () => "bozuk"}});
   sut(bozuk); await varan(bozuk); await bozuk.akit(3000);
   sut(bozuk); await varan(bozuk); await bozuk.akit(300);
-  assert.deepEqual(adlar(bozuk), []); assert.equal(bozuk.sesler.length, 1);
+  assert.deepEqual(adlar(bozuk), []); assert.equal(bozuk.sesler.length, 2); // hatayı yaşayan anons ve sonraki
   temiz(asili); temiz(bozuk);
+});
+
+// #75 incelemesi: hatayı yaşayan anons da kaybolmaz, aynı sözü cihazın sesi bir kez söyler.
+test("Kayıt iki kez inmezse veya çözülemezse o anonsun kendisini cihazın sesi bir kez söyler", async () => {
+  for (const kusur of ["yok", "kopuk", "bozuk"]) {
+    const o = ac({spiker: SESLER, efekt: {}, kayitlar: {yanit: ad => /goal/.test(ad) ? kusur : "asili"}});
+    await o.akit(50);
+    sut(o); await varan(o);
+    await o.akit(1400);
+    assert.equal(o.sesler.length, 1, kusur);
+    assert.match(o.sesler[0].metin, /gol/i);
+    await o.akit(5000);
+    assert.equal(o.sesler.length, 1, kusur); assert.deepEqual(adlar(o), [], kusur);
+    assert.equal(o.ustuste(), 0); assert.equal(o.erken(), 0);
+    temiz(o);
+  }
+});
+
+test("Ses hattı açılmazsa o anonsu cihazın sesi bir kez söyler; hat sonradan açılınca kaydı ayrıca çalmaz", async () => {
+  for (const gecikme of [1e9, 2500]) { // hiç açılmayan ve geç açılan
+    const o = ac({spiker: SESLER, efekt: {gecikme}, kayitlar: {}});
+    await o.akit(1500);
+    sut(o, "miss"); await varan(o);
+    await o.akit(1400);
+    assert.equal(o.sesler.length, 1, String(gecikme)); assert.match(o.sesler[0].metin, /dışarı|^Eyvah|^Olmadı/i);
+    await o.akit(5000);
+    assert.equal(o.sesler.length, 1); assert.deepEqual(adlar(o), []);
+    temiz(o);
+  }
+});
+
+test("Yedeğe geçen anons da eskimez: yeni şut, dil değişimi, kapatma ve geç kalan hata onu susturur", async () => {
+  const gec = ac({spiker: SESLER, efekt: {}, kayitlar: {gecikme: 900, yanit: () => "kopuk"}}); // ikinci hata son tarihten sonra
+  sut(gec); await varan(gec); await gec.akit(6000);
+  assert.deepEqual(gec.sesler, []); temiz(gec);
+  for (const kes of [o => o.tikla("soundToggle"), o => o.dilSec("en"), o => o.gizle(true)]) {
+    const o = ac({spiker: SESLER, efekt: {}, kayitlar: {yanit: () => "kopuk"}});
+    o.tikla("soundToggle"); o.tikla("soundToggle"); // açılış sözü ister, dosyası inmez
+    await o.akit(300); kes(o); await o.akit(3000);
+    assert.deepEqual(o.sesler, []); assert.deepEqual(adlar(o), []);
+    temiz(o);
+  }
 });
 
 test("Web Audio yoksa veya bozuksa cihazın sesi konuşur; o da yoksa oyun sessiz ve hatasız sürer", async () => {
