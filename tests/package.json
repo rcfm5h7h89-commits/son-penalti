@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./lib/ozet.js --test-reporter-destination=stdout \"*.test.js\"",
     "rapor": "node rapor.js",
+    "kucuk-resim": "node kucuk-resim.js",
     "surum": "node surum.js",
     "tarayici": "node tarayici/nisan.js",
     "cizim": "node tarayici/cizim.js",

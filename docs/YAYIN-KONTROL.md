@@ -121,10 +121,11 @@ En az üç kişi. Yardım etmeden izle, sonra sor.
 
 ## 8. Poki 🔧✋
 
-- [ ] Poki'nin o günkü resmî gereksinimleri yeniden okundu; zorunlu diller doğrulandı.
+- [ ] Başvuru günü Poki'nin resmî gereksinimleri bir kez daha okundu. Son okuma 2 Ocak 2027: [POKI.md](POKI.md); zorunlu dil yok.
+- [ ] Poki'nin yapay zekâ kuralı biliniyor ve başvuruda nasıl anlatılacağına karar verildi ✋ ([POKI.md](POKI.md)).
 - [ ] Oyun Poki Inspector'da denendi: 640×360, 836×470, 1031×580 ve telefon.
 - [ ] Kayıt Poki çerçevesinde ve gizli sekmede denendi (K-017).
-- [ ] Küçük resimler hazır.
+- [ ] Küçük resim seçildi ✋: üç aday [POKI.md](POKI.md) içinde.
 - [ ] Ülke formalarının adı ve bayrağı Poki kurallarına uyuyor.
 - [ ] SDK, duraklatma ve reklam yerleri için ürün sahibinin kararı alındı (K-006).
 - [ ] Ürün sahibi ve ailesi başvuruyu onayladı ✋.

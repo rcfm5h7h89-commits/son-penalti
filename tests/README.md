@@ -8,6 +8,7 @@ npm ci
 npm test        # işlev, denge ve çizim kontrolleri
 npm run rapor   # gol oranı, maç ve çizim tabloları (Markdown)
 npm run surum -- 74   # oyun dosyası değişen PR'da: sürümü ve durum dosyasını PR #74'e getirir
+npm run kucuk-resim    # Poki küçük resmi adaylarını oyunun çiziminden üretir: docs/poki/
 
 # gerçek tarayıcı motorunda nişan ve yerleşim (chromium, firefox veya webkit)
 npx playwright install chromium
