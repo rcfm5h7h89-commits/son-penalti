@@ -127,7 +127,7 @@ const crowdSounds=new Set(["cheer","groan"]);
 const maxPlaying=6,    // uğultu dışında aynı anda çalan ses kaynağı; yumuşak bitişi sürenler de sayılır
  wakeLimit=.25;        // sn: ses izni açılana kadar bu süreden çok geçtiyse olay artık çalınmaz
 const quick=new Set(["kick","net","whistle","fullTime"]); // hazır değilse o anda hesaplanabilecek kadar kısa olanlar
-let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,paused=false,playing=[],fading=[],turn=0;
+let on=false,context=null,failed=false,master=null,crowdBus=null,ambience=null,preparing=false,away=false,paused=false,playing=[],fading=[],turn=0,faults=0;
 // playing: süren sesler. fading: bitirilmiş ama kısılması süren kaynaklar; gerçekten bitene kadar izlenir.
 let speech=[]; // spikerin çalan ve sıradaki kayıtları
 const voiceLevel=.9,voiceGap=.15; // sn: iki söz arasındaki nefes
@@ -150,7 +150,7 @@ function prepare() {
  const steps=()=>{
   const name=missing()[0];
   if(!name){startAmbience();return;}
-  setTimeout(()=>{try{if(!tracks.has(name))tracks.set(name,recipes[name]());steps();}catch(error){fail(error);}},30);
+  setTimeout(()=>{try{if(!tracks.has(name))tracks.set(name,recipes[name]());steps();}catch(error){skip(error);}},30);
  };
  try {
   const worker=new Worker(file);
@@ -162,7 +162,10 @@ function prepare() {
   worker.postMessage(missing());
  } catch {steps();}
 }
+// Ses hattı hiç kurulamadı: efekt de kayıt da çalamaz.
 function fail(error){failed=true;console.warn("Ses:",error);}
+// Tek efekt çalamadı: o efekt atlanır, hat ve spiker sürer. Üst üste üç hatada efektler bırakılır.
+function skip(error){faults++;console.warn("Efekt:",error);}
 function open() {
  const Context=window.AudioContext||window.webkitAudioContext;
  if(!Context){failed=true;return;}
@@ -190,9 +193,10 @@ function wake() {
  } catch(error) {fail(error);return Promise.resolve(false);}
 }
 function startAmbience() {
- if(ambience||!running()||!tracks.has("murmur"))return;
- const gain=context.createGain(),source=context.createBufferSource();
- source.buffer=buffer("murmur");source.loop=true;
+ if(ambience||!running()||!tracks.has("murmur")||faults>=3)return;
+ let gain,source;
+ try{gain=context.createGain();source=context.createBufferSource();source.buffer=buffer("murmur");}catch(error){skip(error);return;}
+ source.loop=true;
  gain.gain.setValueAtTime(0,context.currentTime);gain.gain.linearRampToValueAtTime(levels.murmur,context.currentTime+1.2);
  source.connect(gain);gain.connect(crowdBus);source.start();
  ambience={source,gain};
@@ -228,9 +232,9 @@ function start(name,{delay=0,level=1,rate=1}) {
 }
 // Ses izni bu dokunmayla açılıyorsa kısa süre beklenir; daha geç açılırsa olay kaybolur, sonradan çalmaz.
 function play(name,options={}) {
- if(!wanted()||failed)return;
+ if(!wanted()||failed||faults>=3)return;
  const now=turn,asked=performance.now();
- const go=()=>{if(now===turn&&running()&&performance.now()-asked<=wakeLimit*1000)try{start(name,options);}catch(error){fail(error);}};
+ const go=()=>{if(now===turn&&running()&&performance.now()-asked<=wakeLimit*1000)try{start(name,options);faults=0;}catch(error){skip(error);}};
  if(running())go();else wake().then(go);
 }
 // Olay seslerini bitirir, uğultu sürer: yeni seri, mod değişimi.
@@ -310,6 +314,8 @@ window.addEventListener("pageshow",()=>{away=false;if(context)wake();});
 
 window.gameSounds={RATE,recipes,setOn,setPaused,wake,play,duck,silence,decode,say,hush,finishClip,
  get talking(){return speech.length>0;},
+ // Çalan anonsun bitmesine kalan süre (sn)
+ get left(){return speech.length?Math.max(0,speech.at(-1).until-context.currentTime):0;},
  get usable(){return !failed&&!!(window.AudioContext||window.webkitAudioContext);},
  get status(){return {on,failed,state:context?.state??"yok",playing:playing.map(item=>item.name),fading:fading.length,ambience:!!ambience,ready:[...tracks.keys()]};},
  get output(){return master;}};

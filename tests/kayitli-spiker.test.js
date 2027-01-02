@@ -290,6 +290,76 @@ test("Kayıtlı ses duyulduktan sonra ses hattı takılırsa cihazın sesi araya
   temiz(o);
 });
 
+// Bağımsız denetimin bulguları (#75 ve #76, 2 Ocak 2027)
+test("İlk çalınacak dosya bozuksa yalnızca o söz atlanır; cihazın sesine dönülmez", async () => {
+  for (const [dosya, baslat] of [["welcome-1", o => { o.tikla("soundToggle"); o.tikla("soundToggle"); }], ["cupStart-1-ceyrek", o => { o.tikla("openTournament"); o.tikla("startTournament"); }]]) {
+    const o = await hazir({kayitlar: {yanit: ad => ad === "tr/" + dosya ? "bozuk" : "tamam"}});
+    baslat(o); await o.akit(3000);
+    assert.ok(!adlar(o).includes("tr/" + dosya)); assert.deepEqual(o.sesler, [], dosya);
+    if (dosya === "welcome-1") for (let i = 0; i < 3; i++) { sut(o); await varan(o); await o.akit(300); assert.equal(duyulan(o).length, 1); await o.akit(3000); }
+    else { macOyna(o, {oyuncuGol: true, robotGol: false}); await o.akit(6000); assert.ok(adlar(o).length); }
+    assert.deepEqual(o.sesler, [], dosya);
+    temiz(o);
+  }
+});
+
+test("Efekt hattındaki hata spikeri susturmaz, cihazın sesine de döndürmez", async () => {
+  for (const kac of [1, Infinity]) {
+    const o = await hazir();
+    sut(o); await varan(o); await o.akit(3000);
+    const hat = o.efektler.baglamlar[0], {createBuffer} = hat;
+    let hata = 0;
+    o.w.console.warn = () => {};
+    hat.createBuffer = (...a) => { if (hata++ < kac) throw new Error("bellek yok"); return createBuffer.apply(hat, a); };
+    for (const sonuc of ["post", "miss", "goal"]) { o.w.gameSounds.play("fullTime"); sut(o, sonuc); await varan(o); await o.akit(300); assert.equal(duyulan(o).length, 1, `${kac} ${sonuc}`); await o.akit(3000); }
+    assert.ok(hata > 0, "hata denenmiş olmalı");
+    assert.deepEqual(o.sesler, []);
+    temiz(o);
+  }
+});
+
+test("Ağ sonradan gelirse kayıtlara dönülür; ses kapalıyken yoklanmaz", async () => {
+  let ag = false;
+  const o = await hazir({kayitlar: {yanit: () => ag ? "tamam" : "kopuk"}});
+  sut(o); await varan(o); await o.akit(1500);
+  assert.equal(o.sesler.length, 1, "ağ yokken cihazın sesi konuşur");
+  ag = true;
+  await o.akit(25000);
+  sut(o); await varan(o); await o.akit(300);
+  assert.equal(duyulan(o).length, 1); assert.equal(o.sesler.length, 1);
+  temiz(o);
+  const kapali = await hazir({kayitlar: {yanit: () => "kopuk"}});
+  await kapali.akit(2000); kapali.tikla("soundToggle");
+  const istek = kapali.istekler.length;
+  await kapali.akit(30000);
+  assert.equal(kapali.istekler.length, istek);
+  kapali.tikla("soundToggle"); await kapali.akit(1000);
+  assert.ok(kapali.istekler.length > istek, "açılınca yoklanır");
+  await kapali.akit(270000);
+  assert.ok(kapali.istekler.length <= istek + 4, "yoklama sınırlıdır");
+  temiz(kapali);
+});
+
+test("Maçın sonucu, robotun uzun sözünü kesmeden hemen ardından gelir", async () => {
+  const o = await hazir({efekt: {kayitSuresi: 4.6}});
+  o.tikla("openMatch"); await o.akit(300);
+  // macOyna kareleri tek solukta ilerletir, kayıtlar araya giremez; burada her karede kayıtların da sırası gelir.
+  const olana = async kosul => { for (let i = 0; !kosul(); i++) { assert.ok(i < 1500, "maç ilerlemedi"); await o.akit(16); } };
+  for (let tur = 0; tur < 3; tur++) {
+    await olana(() => o.oyun.matchState.phase === "player");
+    o.oyun.matchState.aim = {x: 410, y: 200}; o.rastgele(sirayla(0.1)); o.tikla("matchKick");
+    await olana(() => o.oyun.matchState.phase === "defend");
+    o.rastgele(sirayla(0, 0.1, 0.1)); o.oyun.defendMatch("Sağ");
+    await olana(() => ["player", "done"].includes(o.oyun.matchState.phase));
+  }
+  await o.akit(12000);
+  const calan = kayitlar(o).filter(k => k.bitis > k.basla), [robot, sonuc] = [calan.findLast(k => /robotGoal/.test(k.ad)), calan.findLast(k => /matchLost/.test(k.ad))];
+  assert.ok(sonuc, adlar(o).slice(-4).join());
+  assert.ok(Math.abs(robot.bitis - robot.basla - 4.6) < 0.01, "robotun sözü kesildi");
+  assert.ok(sonuc.basla >= robot.bitis && sonuc.basla < robot.bitis + 0.6);
+  temiz(o);
+});
+
 test("Yanıtı hiç gelmeyen istek bırakılır; çözülemeyen kayıtta cihazın sesine geçilir", async () => {
   const asili = ac({spiker: SESLER, efekt: {}, kayitlar: {yanit: () => "asili"}});
   await asili.akit(33000);

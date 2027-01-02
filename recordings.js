@@ -11,7 +11,8 @@ const atOnce=4,        // aynı anda inen dosya
  patience=15000,       // ms: yanıtı gelmeyen istek bu sürede bırakılır
  retryAfter=1000,      // ms: inmeyen dosya bir kez daha denenir
  later=[5000,20000,60000], // ms: yine inmezse arka planda bu aralarla yeniden istenir
- hopeless=3;           // hiçbiri inmeden bu kadar ayrı dosya düşerse o dilin kayıtları bırakılır
+ hopeless=3,           // hiçbiri çalışmadan bu kadar ayrı dosya düşerse o dilin kayıtları bırakılır
+ again=[20000,60000,180000]; // ms: ağ yüzünden bırakılan dil, tek dosyayla bu aralarla yeniden yoklanır
 // Bir serinin değerleri ayrı ayrı kaydedildi; birleştirilen parçalar doğal duyulmaz.
 const variants={cupStart:{"Çeyrek final":"ceyrek","Yarı final":"yari","Final":"final"},goalStreak:{3:"3",4:"4",5:"5"}};
 // Önce en sık duyulacak sözler iner.
@@ -30,9 +31,10 @@ function clipOf(line,[value]=[]) {
  return variants[event][value]?`${name}-${variants[event][value]}`:null;
 }
 
-const loads=new Map(); // dil → {clips: ad → {promise, data}, queue, busy, tries: ad → düşme sayısı, got, proven, failed}
-const load=language=>{if(!loads.has(language))loads.set(language,{clips:new Map(),queue:[...names],busy:0,tries:new Map(),got:0,proven:false,failed:false});return loads.get(language);};
-const active=language=>!!home&&recorded.has(language)&&typeof fetch==="function"&&!!window.gameSounds?.usable&&!loads.get(language)?.failed;
+const loads=new Map(); // dil → {clips: ad → {promise, data}, queue, busy, tries: ad → düşme sayısı, got, broken: çözülemeyen adlar, proven, failed, probes, due}
+const load=language=>{if(!loads.has(language))loads.set(language,{clips:new Map(),queue:[...names],busy:0,tries:new Map(),got:0,broken:new Set(),proven:false,failed:false,probes:0,due:false});return loads.get(language);};
+// Kayıtlı ses bir kez çalıştıysa ses hattı sonradan bozulsa da o dil kayıtta kalır; cihazın sesi araya girmez.
+const active=language=>!!home&&recorded.has(language)&&typeof fetch==="function"&&!loads.get(language)?.failed&&!!(window.gameSounds?.usable||loads.get(language)?.proven);
 async function download(language,name) {
  const stop=typeof AbortController==="function"?new AbortController():null,timer=setTimeout(()=>stop?.abort(),patience);
  try {
@@ -50,7 +52,7 @@ function clip(language,name) {
   entry.promise=download(language,name).catch(()=>new Promise(done=>setTimeout(done,retryAfter)).then(()=>state.failed?null:download(language,name)))
    .then(data=>{state.got++;return entry.data=data;},error=>{
     drop(language,name,error);
-    if(!state.got&&state.tries.size>=hopeless)giveUp(language,error);
+    if(!state.got&&state.tries.size>=hopeless){giveUp(language,error);probeLater(language);}
     return null;
    });
  }
@@ -69,11 +71,26 @@ function giveUp(language,error) {
  state.failed=true;state.queue=[];state.clips.clear();
  console.warn("Spiker kaydı kullanılamıyor, cihazın sesine geçildi:",error);
 }
+// Ağ sonradan gelebilir: bırakılan dil ses açıkken ve hâlâ seçiliyken tek dosyayla yoklanır, gelirse kayıtlara dönülür.
+function probeLater(language) {
+ const state=load(language);
+ if(state.probes<again.length)setTimeout(()=>{state.due=true;probe(language);},again[state.probes++]);
+}
+function probe(language) {
+ const state=load(language),name=names[0];
+ if(!state.due||current!==language||!window.gameSounds?.usable)return;
+ state.due=false;
+ download(language,name).then(data=>{
+  Object.assign(state,{failed:false,got:1,queue:[...names]});state.tries.clear();
+  state.clips.set(name,{data,promise:Promise.resolve(data)});
+  if(current===language)prepare(language);
+ },()=>probeLater(language));
+}
 // Ses açıkken seçili dilin dosyalarını arka planda, sırayla indirir. Başka dile geçilirse eskisinin kalanı beklemeye alınır.
 let current=null;
 function prepare(language) {
  current=language;
- if(!active(language))return;
+ if(!active(language)){if(loads.get(language)?.failed)probe(language);return;}
  const state=load(language);
  while(state.busy<atOnce&&state.queue.length) {
   const name=state.queue.shift();
@@ -94,19 +111,19 @@ async function take(language,[first,...rest]) {
  return name?[name,...rest.filter(other=>other&&ready(language,other))]:null;
 }
 // Kayıtları çözer. Çözülemeyen ilk sözün yerine aynı olayın inmiş öteki sözleri denenir.
-// Hiçbiri çözülemez ve bu dilde daha önce de çözülen olmadıysa dilin kayıtları bırakılır.
+// Bu dilde hiç çözülen yokken üç ayrı dosya çözülemediyse dilin kayıtları bırakılır; tek bozuk dosya yetmez.
 async function decoded(language,[first,...rest],decode) {
  const state=load(language);let problem;
  const open=async name=>{
   const data=state.clips.get(name)?.data;
   if(!data)return null;
-  try{const sound=await decode(data);state.proven=true;return sound;}catch(error){problem=error;drop(language,name,error);return null;}
+  try{const sound=await decode(data);state.proven=true;return sound;}catch(error){problem=error;state.broken.add(name);drop(language,name,error);return null;}
  };
  for(const name of [first,...kin(first)]) {
   const sound=await open(name);
   if(sound)return [sound,...(await Promise.all(rest.map(open))).filter(Boolean)];
  }
- if(problem&&!state.proven)giveUp(language,problem);
+ if(problem&&!state.proven&&state.broken.size>=hopeless)giveUp(language,problem);
  return null;
 }
 const proven=language=>load(language).proven; // bu dilde kayıtlı ses bir kez çalışır hâlde görüldü

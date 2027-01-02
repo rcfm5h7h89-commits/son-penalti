@@ -49,8 +49,8 @@ class Deger {
 }
 
 // izinGerekli: dokunma dışında resume() açmaz. gecikme: resume() bu kadar ms sonra açılır. askiGecikmesi: suspend() aynı.
-// yok: tarayıcıda Web Audio yok. bozuk: AudioContext açılırken hata verir.
-function sesHatti(w, {saat, hareket, izinGerekli = false, gecikme = 0, askiGecikmesi = 0, yok = false, bozuk = false}) {
+// kayitSuresi: spiker kayıtlarının süresi (sn); verilmezse dosyanınki. yok: tarayıcıda Web Audio yok. bozuk: AudioContext açılırken hata verir.
+function sesHatti(w, {saat, hareket, izinGerekli = false, gecikme = 0, askiGecikmesi = 0, yok = false, bozuk = false, kayitSuresi = null}) {
   const calanlar = [], baglamlar = [];
   if (yok) return {calanlar, baglamlar, ilerle() {}, duyulan: () => []};
   class Dugum {
@@ -89,7 +89,7 @@ function sesHatti(w, {saat, hareket, izinGerekli = false, gecikme = 0, askiGecik
       const ad = Buffer.from(veri).toString();
       w.setTimeout(() => {
         if (ad === "bozuk") { olmadi(new Error("çözülemedi")); return; }
-        const sure = fs.statSync(path.join(KAYITLAR, ad + ".mp3")).size / 8000;
+        const sure = kayitSuresi ?? fs.statSync(path.join(KAYITLAR, ad + ".mp3")).size / 8000;
         tamam({kayit: ad, duration: sure, length: sure * 44100, sampleRate: 44100});
       }, 0);
     }
