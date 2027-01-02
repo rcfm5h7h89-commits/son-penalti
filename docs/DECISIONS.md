@@ -483,7 +483,7 @@ Durumlar: **Öneri**, **Kabul**, **Geçici kabul**, **Değerlendirilecek**, **Re
 - **Gömülü tek sayfa (`chatgpt-app`):** Ses dosyası taşımaz, istek atmaz, cihazın sesiyle konuşur.
 - **Geri alma:** `recordings.js` satırı `index.html`'den, dosya ve `sesler/` depodan silinir; oyun K-038'deki hâline döner.
 
-## K-042 — PR'ları bağımsız denetçi inceler
+## K-043 — PR'ları bağımsız denetçi inceler
 
 - **Durum:** Kabul, ürün sahibinin kararı (2 Ocak 2027). Bu tarihten önceki ChatGPT kararları geçerliliğini korur.
 - **Karar:** ChatGPT'nin kararı artık beklenmez. Düet kodu yazar ve birleştirir. Kodu yazmayan ayrı bir Claude oturumu, bağımsız denetçi, her PR'ı inceler ve dener; oyunun kodunu değiştirmez, birleştirmez. Ürün sahibi gerçek cihazlarda dener.
